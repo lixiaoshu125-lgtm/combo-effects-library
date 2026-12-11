@@ -1,0 +1,98 @@
+"""把 data/entries.json 合成 library.json、site/library.json、site/library.js、site/llms.txt。
+
+每个零件（parts）写成「库:卡号」，这里到兄弟库里查名字、补在线网址；查不到就报问题。
+  camera:<卡号>  运镜库      C:\\Users\\langh\\repos\\camera-move-library\\library.json
+  fx:<卡号>      转场特效库  C:\\Users\\langh\\repos\\transition-fx-library\\library.json
+  sound:<卡号>   声音库公开版 C:\\Users\\langh\\repos\\sound-library\\dist\\public\\catalog.json
+  scale:<说明>   尺度感对照站（没有卡号）
+  pack:<说明>    包装（字幕、标注、标题，不在任何库里）
+用法：python -I -X utf8 tools/build.py   看到「问题 0 条」再提交。
+"""
+import json, pathlib, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+REPOS = ROOT.parent
+SITE = "https://lixiaoshu125-lgtm.github.io/combo-effects-library/"
+LIBS = {
+    "camera": ("运镜库", REPOS / "camera-move-library" / "library.json", "https://lixiaoshu125-lgtm.github.io/camera-move-library/#{id}"),
+    "fx": ("转场特效库", REPOS / "transition-fx-library" / "library.json", "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#{id}"),
+    "sound": ("声音库", REPOS / "sound-library" / "dist" / "public" / "catalog.json", "https://lixiaoshu125-lgtm.github.io/sound-library/"),
+}
+EXTRA = {
+    "scale": ("尺度感对照", "https://lixiaoshu125-lgtm.github.io/scale-sense/"),
+    "pack": ("包装", ""),
+}
+problems = []
+
+
+def load(path):
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        problems.append(f"找不到兄弟库文件 {path}")
+        return {}
+    return {e["id"]: e for e in d}
+
+
+index = {k: load(p) for k, (_, p, _) in LIBS.items()}
+entries = json.loads((ROOT / "data" / "entries.json").read_text(encoding="utf-8"))
+ids = {e["id"] for e in entries}
+
+for e in entries:
+    for seg in e["timeline"]:
+        out = []
+        for ref in seg["parts"]:
+            lib, _, key = ref.partition(":")
+            if lib in LIBS:
+                name_lib, _, url = LIBS[lib]
+                hit = index[lib].get(key)
+                if not hit:
+                    problems.append(f"{e['id']}：{name_lib}里没有 {key}")
+                    out.append({"lib": lib, "lib_name": name_lib, "id": key, "name": key, "url": ""})
+                    continue
+                out.append({"lib": lib, "lib_name": name_lib, "id": key, "name": hit.get("name_cn") or key,
+                            "url": url.format(id=key)})
+            elif lib in EXTRA:
+                name_lib, url = EXTRA[lib]
+                out.append({"lib": lib, "lib_name": name_lib, "id": "", "name": key, "url": url})
+            else:
+                problems.append(f"{e['id']}：不认识的零件写法 {ref}")
+        seg["parts"] = out
+    for r in e.get("related", []):
+        if r not in ids:
+            problems.append(f"{e['id']}：相关条目 {r} 不存在")
+    v = e.get("demo", {}).get("video")
+    if v and not (ROOT / "site" / v).exists():
+        problems.append(f"{e['id']}：示意片还没有 site/{v}")
+    for k in ("id", "name_cn", "oneliner", "why", "timeline", "ai", "refs"):
+        if not e.get(k):
+            problems.append(f"{e['id']}：缺字段 {k}")
+
+txt = json.dumps(entries, ensure_ascii=False, indent=1)
+(ROOT / "library.json").write_text(txt, encoding="utf-8")
+(ROOT / "site" / "library.json").write_text(txt, encoding="utf-8")
+(ROOT / "site" / "library.js").write_text("window.LIB=" + json.dumps(entries, ensure_ascii=False) + ";", encoding="utf-8")
+
+# llms.txt：给任何能联网的 AI 的入口
+lines = [
+    "# 组合效果库（combo-effects-library）",
+    "",
+    "> 网上流行的「炫技组合效果」（宇宙缩放、主角登场环绕、子弹时间……）拆成按秒的时间轴：每一段用了运镜库、转场特效库、声音库里的哪一条，为什么好看，怎么用 AI 分段做出来，会在哪里翻车。每条带一段代码做的示意动画。",
+    "",
+    "## 怎么用",
+    f"- 全部条目（完整字段）：{SITE}library.json",
+    f"- 看板（人看）：{SITE} ，单条：{SITE}#<卡号>",
+    "- 每条的 timeline[].parts 里的零件带 url，点过去是运镜库 / 转场特效库 / 声音库里的那一条，具体提示词、各模型写法、ffmpeg 配方在那边。",
+    "- ai.prompts 里的提示词都没有在视频模型上试过；ai.pitfalls 是按通行经验和我们遇到过的情况写的。",
+    "- 生成任何视频之前，先说出哪几段、怎么做、多少钱，等用户同意。",
+    "",
+    "## 条目",
+]
+for e in entries:
+    lines.append(f"- {e['id']}：{e['name_cn']}（{e['name_en']}）— {e['oneliner']}")
+(ROOT / "site" / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+print(f"条目 {len(entries)} 条；问题 {len(problems)} 条")
+for p in problems:
+    print(" -", p)
+sys.exit(1 if problems else 0)

@@ -1,0 +1,24 @@
+# 组合效果库（combo-effects-library）
+
+> 网上流行的「炫技组合效果」（宇宙缩放、主角登场环绕、子弹时间……）拆成按秒的时间轴：每一段用了运镜库、转场特效库、声音库里的哪一条，为什么好看，怎么用 AI 分段做出来，会在哪里翻车。每条带一段代码做的示意动画。
+
+## 怎么用
+- 全部条目（完整字段）：https://lixiaoshu125-lgtm.github.io/combo-effects-library/library.json
+- 看板（人看）：https://lixiaoshu125-lgtm.github.io/combo-effects-library/ ，单条：https://lixiaoshu125-lgtm.github.io/combo-effects-library/#<卡号>
+- 每条的 timeline[].parts 里的零件带 url，点过去是运镜库 / 转场特效库 / 声音库里的那一条，具体提示词、各模型写法、ffmpeg 配方在那边。
+- ai.prompts 里的提示词都没有在视频模型上试过；ai.pitfalls 是按通行经验和我们遇到过的情况写的。
+- 生成任何视频之前，先说出哪几段、怎么做、多少钱，等用户同意。
+
+## 条目
+- cosmic-zoom：宇宙缩放（连续尺度推进）（Cosmic zoom / Powers of Ten）— 从很远处看清整个大东西，镜头一路往里推、不切镜头，外壳拆开、一层层钻进去，最后停在一个很小的细节上。
+- hero-entrance：主角登场环绕（Hero entrance orbit）— 低机位倒退着拍主角走过来，接着镜头绕着他转一圈、画面变慢，他停步的那一下音乐重拍落下，最后推近亮名字。
+- bullet-time：子弹时间（Bullet time）— 动作进行到最精彩的一瞬，时间突然冻结，镜头绕着凝固的画面转一大圈，然后时间恢复、动作接着完成。
+- exploded-assembly：爆炸拆解再组装（Exploded view & reassemble）— 产品慢转，接着零件沿一根轴散开悬浮，镜头绕着转、每层旁边出现标注，然后「咔」一声合回去。
+- fpv-oner：FPV 穿越一镜到底（FPV fly-through one-take）— 镜头像一只小飞行器，从高空俯冲下来，贴着楼飞、穿过窗户进屋、在人和桌子之间穿行，再从另一边穿出去，最后落到主角身上，全程不切。
+- speed-ramp-hit：变速冲击卡点（Speed ramp hit）— 动作快速冲过来，到最高点突然慢下来让你看清，落地那一下恢复速度、音乐重拍、画面一震。
+- whip-chain：甩镜串场（Whip pan chain）— 画面快速横甩糊掉，下一个场景从同一个方向甩进来，人的动作接着上一个场景继续，好几个地方像一个镜头连下来。
+- match-cut-chain：匹配剪辑接龙（Match cut chain）— 同一个形状停在画面同一个位置、同样大小，一拍换一个东西：太阳、篮球、瞳孔、星球、咖啡杯，最后落到品牌标志。
+- cover-transform：遮挡变身（Cover / jump transformation）— 人走过来用手挡住镜头，手一拿开衣服和地方全变了；跳起来一落地，又换了一身。
+- product-hero-spin：产品悬浮旋转加扫光（Hero product spin with light sweep）— 纯黑背景里，产品的轮廓先被光勾出来，然后悬浮慢转，一道亮光从表面扫过，重拍时急推到一个细节，再拉回全身、标题落下。
+- into-the-screen：穿屏进入界面（Push into the screen）— 镜头推向桌上的手机，屏幕占满画面，白光一闪穿过屏幕，进入一个界面卡片悬浮在空中的世界，在卡片之间穿行。
+- scale-pullback-reveal：巨物拉远揭示（Pull-back scale reveal）— 开头是一块看不出是什么的金属纹理，镜头一路往后拉、往上升，纹理变成一台巨大机器的一角，直到画面底部出现一个很小的人，你才知道它有多大。

@@ -1,0 +1,2282 @@
+[
+ {
+  "id": "cosmic-zoom",
+  "name_cn": "宇宙缩放（连续尺度推进）",
+  "name_en": "Cosmic zoom / Powers of Ten",
+  "aliases": [
+   "宇宙缩放",
+   "十的次方式推进",
+   "Powers of Ten",
+   "无限缩放",
+   "尺度穿越",
+   "macro dive",
+   "scale journey",
+   "火箭推到芯片"
+  ],
+  "level": "高阶",
+  "genres": [
+   "产品发布片",
+   "科普解说",
+   "品牌片"
+  ],
+  "mood": [
+   "沉浸代入",
+   "炫技眩晕",
+   "震撼"
+  ],
+  "duration": "10–20 秒",
+  "oneliner": "从很远处看清整个大东西，镜头一路往里推、不切镜头，外壳拆开、一层层钻进去，最后停在一个很小的细节上。",
+  "why": "观众一直知道自己在哪：每一层都是从上一层里「长」出来的，所以小东西的重要性被大东西托着（这块芯片就是这枚火箭的大脑）。一刀切过去就只剩两张图，丢了「原来在这里面」的那一下。",
+  "use_when": "要讲清一个小部件在大系统里的位置：芯片在火箭 / 汽车 / 手机里，细胞在人体里，一个按钮在整个产品里。适合片头或揭示核心技术那一段。",
+  "avoid_when": "中间几层画不出来、或者观众不关心中间层时（直接匹配剪辑更省）；口播片里只占两三秒时（来不及看懂反而眩晕）。",
+  "key": [
+   "全程只往一个方向推，速度在对数尺度上均匀：每秒放大的倍数差不多，不是每秒前进的距离差不多。",
+   "每一层的细节要在推到够近时才淡入，下一层是从上一层里「长」出来的，不是切进来的。",
+   "所有层尽量对准画面同一个中心，镜头少横移；要拆开外壳时，拆开的动作和推进同时发生，推进不要停。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     3.1
+    ],
+    "what": "整枚火箭在发射塔边，镜头缓缓起推，对准仪器舱。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-ang01-extremewide",
+      "name": "大远景",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang01-extremewide"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-push-in",
+      "name": "推镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-push-in"
+     }
+    ]
+   },
+   {
+    "t": [
+     3.1,
+     5.7
+    ],
+    "what": "边推边拆：整流罩向两边掀开，上下几级分开，仪器舱留在中间。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-prd03-explodedbuild",
+      "name": "爆炸拆解组装",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-prd03-explodedbuild"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-hf-super-dolly-in",
+      "name": "超级推近",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-in"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.7,
+     7.8
+    ],
+    "what": "仪器舱两扇门滑开，露出里面的飞控板。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-hf-through-object-in",
+      "name": "穿过物体推进",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-through-object-in"
+     }
+    ]
+   },
+   {
+    "t": [
+     7.8,
+     9.6
+    ],
+    "what": "飞控板占满画面，主控芯片在正中。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj13-macroslider",
+      "name": "微距滑轨",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj13-macroslider"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-ang08-extremecloseup",
+      "name": "大特写",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang08-extremecloseup"
+     }
+    ]
+   },
+   {
+    "t": [
+     9.6,
+     11.6
+    ],
+    "what": "芯片封装变透明，露出晶圆上的几个功能区。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-cross-dissolve",
+      "name": "叠化",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-cross-dissolve"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-infinite-zoom",
+      "name": "无限缩放",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-infinite-zoom"
+     }
+    ]
+   },
+   {
+    "t": [
+     11.6,
+     15
+    ],
+    "what": "推进主核，电路单元和导线一层层浮出来，最后停住。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-infinite-zoom",
+      "name": "无限缩放",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-infinite-zoom"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-91dfbc9b",
+      "name": "上升音：impact riser 01",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "首尾帧接力（每段只推一层）+ 后期拼接；或全部用代码 / Blender 做。",
+   "segments": "5–6 段，每段 3–5 秒",
+   "steps": [
+    "先出一套分镜静图：每层一张（火箭远景、火箭近景、拆开、飞控板、芯片、晶圆、电路），检查每张的主体是不是都在画面中心、大小能不能接上。",
+    "相邻两张做首尾帧生视频：上一段的尾帧就是下一段的首帧，每段只放大 3–5 倍。",
+    "拆开那一段单独做：首帧是合着的火箭，尾帧是拆开的火箭，提示词里写镜头保持慢推。",
+    "剪辑里把几段首尾相接，接点处各裁掉 2–3 帧，速度曲线拉成一条（用变速把每段的起止速度对齐）。"
+   ],
+   "prompts": [
+    {
+     "seg": "任意一段推进",
+     "cn": "镜头匀速向前推进，全程不切换镜头、不改变方向，【起始画面】逐渐放大，直到【结束画面】填满整个画面。",
+     "en": "The camera pushes forward at a constant speed in one continuous shot, no cuts and no change of direction; [start] grows larger until [end] fills the entire frame."
+    },
+    {
+     "seg": "拆开",
+     "cn": "镜头缓慢前推，火箭的外壳和各级沿中轴向上下和两侧分开、悬浮在空中，露出中间的仪器舱，镜头一直对准仪器舱。",
+     "en": "The camera slowly pushes in while the rocket's outer shells and stages separate along the central axis and float apart, revealing the instrument bay in the middle; keep the bay centered."
+    }
+   ],
+   "pitfalls": [
+    "一段里跨的尺度太大（比如直接从整枚火箭到芯片），模型会在中间硬切一刀，这正是同事那次遇到的情况。",
+    "每段的首尾帧主体不在同一个中心，接起来会左右跳。",
+    "拆开那段模型容易把零件变形或变多，零件少、形状简单更稳。"
+   ],
+   "code_alt": "要求精密、4K 的，用 Blender 做一个嵌套模型，相机沿对数曲线推进，一条渲到底最稳，但渲染时间长。示意片是 Canvas 2D 画的：每层在推到够近时淡入细节。"
+  },
+  "demo": {
+   "video": "media/cosmic-zoom.mp4",
+   "poster": "media/cosmic-zoom.jpg",
+   "note": "代码示意：火箭 → 拆开 → 仪器舱 → 飞控板 → 芯片 → 晶圆 → 电路，15 秒一镜到底，放大约 1500 倍。源文件 demos/cosmic-zoom.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Powers of Ten（1977）",
+    "url": "https://www.youtube.com/watch?v=0fKBhvDjuy0",
+    "note": "这个效果的老祖宗，从野餐的人一路拉到宇宙再推进到原子。"
+   },
+   {
+    "type": "例子",
+    "title": "Cosmic Zoom（加拿大国家电影局，1968）",
+    "url": "https://nfb.ca/film/cosmic_zoom",
+    "note": "同一个思路的动画版；可能有地区限制。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Make INFINITE ZOOM EFFECT in After Effects",
+    "url": "https://www.youtube.com/watch?v=XPxLpU75l0U",
+    "note": "AE 用父子层缩放做无限推进。"
+   },
+   {
+    "type": "教程",
+    "title": "Create SUPER EASY Infinite Zoom",
+    "url": "https://www.youtube.com/watch?v=ck5eYHkUbqw",
+    "note": "新手版。"
+   }
+  ],
+  "related": [
+   "scale-pullback-reveal",
+   "exploded-assembly",
+   "into-the-screen"
+  ],
+  "story": "2026-12-11：同事做芯片科普片，想要「从远处看清火箭、一路推进、火箭拆开、再推到芯片占满屏」，让 AI 生成时模型在中途突然硬切到芯片。用户把这个需求讲给 Claude，才有了这个库。",
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "你的这个演示动画正是我想要的，也应该是我同事想要的，只是他做的那个可能需要的 blender 渲染时间更长一些，因为它那个特别特别精密，还有 4k 高清的。"
+   }
+  ]
+ },
+ {
+  "id": "hero-entrance",
+  "name_cn": "主角登场环绕",
+  "name_en": "Hero entrance orbit",
+  "aliases": [
+   "主角登场",
+   "英雄镜头",
+   "Hero Shot",
+   "迈克尔·贝环绕",
+   "Michael Bay shot",
+   "360 环绕登场",
+   "红毯出场"
+  ],
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "产品发布片",
+   "活动 / 晚会片",
+   "人物宣传片"
+  ],
+  "mood": [
+   "史诗",
+   "自信",
+   "主角感"
+  ],
+  "duration": "6–12 秒",
+  "oneliner": "低机位倒退着拍主角走过来，接着镜头绕着他转一圈、画面变慢，他停步的那一下音乐重拍落下，最后推近亮名字。",
+  "why": "「主角感」是三样东西同时到：低机位让人显得高大，环绕把全场都变成他的背景，慢动作加音乐重拍让他停步那一刻变成全片的重音。少了其中一样就只是「一个人走过来」。",
+  "use_when": "人物、品牌代言人、创始人第一次出现；发布会主讲人上台；产品片里把产品当「主角」登场（人换成产品也成立）。",
+  "avoid_when": "人物本身没什么气场或动作很随便时（镜头越隆重越尴尬）；一条片子里用两次以上。",
+  "key": [
+   "低机位（腰以下）倒退拍，镜头和人同速，人在画面里位置不变、背景在动。",
+   "环绕和慢动作同时开始；环绕最好在他停步时刚好转回正面。",
+   "停步、音乐重拍、闪光 / 轻微震动落在同一帧上。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     3
+    ],
+    "what": "低机位倒退跟拍：主角迎面走来，红毯和两边人群往后退。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam10-steadicamlead",
+      "name": "稳定器倒拍迎面",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam10-steadicamlead"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam29-lowanglehero",
+      "name": "低角度仰拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam29-lowanglehero"
+     }
+    ]
+   },
+   {
+    "t": [
+     3,
+     6.6
+    ],
+    "what": "转成环绕，同时画面变慢；电影黑边压下来，闪光灯此起彼伏。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-follow-orbit",
+      "name": "跟拍转环绕",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-follow-orbit"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-motion",
+      "name": "慢动作（升格）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-motion"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-letterbox",
+      "name": "电影黑边",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-letterbox"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.6,
+     8
+    ],
+    "what": "他停步的一刻：重拍落下，闪白一下，画面轻抖，身后一圈光。",
+    "parts": [
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-215b9801",
+      "name": "铜管轰鸣：Braam",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-dip-to-white",
+      "name": "闪白",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-dip-to-white"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-shake",
+      "name": "画面抖动",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-shake"
+     }
+    ]
+   },
+   {
+    "t": [
+     8,
+     10
+    ],
+    "what": "缓慢推近，名字条出现。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam38-pushtocloseup",
+      "name": "推到特写",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam38-pushtocloseup"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "名字条入场",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "两段生成 + 后期变速：倒退跟拍一段，环绕一段（模型直接出环绕），慢动作和重拍在剪辑里做。",
+   "segments": "2–3 段，每段 4–5 秒",
+   "steps": [
+    "第一段：人物迎面走来，镜头低机位倒退跟拍。",
+    "第二段：首帧用第一段的尾帧，写环绕；让人物在环绕结束时停步、正对镜头。",
+    "剪辑里把第二段放慢到 40–60%（生成时就写慢动作更好，后期放慢会卡），停步那一帧对上音乐重拍，叠一次闪白和 3–5 帧轻微抖动。",
+    "最后推近和名字条用后期做（数字推近 + 字幕）。"
+   ],
+   "prompts": [
+    {
+     "seg": "倒退跟拍",
+     "cn": "低机位，镜头在人物正前方与他同速后退，人物自信地迎面走来，背景是红毯和闪光灯，浅景深。",
+     "en": "Low-angle shot; the camera moves backward in front of the subject at the same pace as he walks confidently toward it, red carpet and camera flashes behind, shallow depth of field."
+    },
+    {
+     "seg": "环绕 + 慢动作",
+     "cn": "慢动作，镜头从人物正面开始低机位绕他转一整圈，他继续向前走，转回正面时他停下脚步直视镜头。",
+     "en": "Slow motion; starting from the front at a low angle, the camera orbits a full circle around the subject as he keeps walking, and as it returns to the front he stops and looks straight into the lens."
+    }
+   ],
+   "pitfalls": [
+    "模型做环绕时人物的脸和衣服容易在转到背面后变掉，环绕段最好给参考图锁人物。",
+    "整圈环绕在 4–5 秒里容易转不完或转过头，半圈（180°）更稳，再用剪辑接回正面。",
+    "后期硬放慢会卡顿，要么生成时写慢动作，要么用补帧。"
+   ],
+   "code_alt": "实拍：稳定器倒退跟拍 + 绕圈，升格拍 60 或 120 帧。"
+  },
+  "demo": {
+   "video": "media/hero-entrance.mp4",
+   "poster": "media/hero-entrance.jpg",
+   "note": "代码示意：倒退跟拍 → 环绕 + 慢动作 → 停步重拍 → 推近亮名字。源文件 demos/hero-entrance.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Michael Bay Epic Spinning Shot Supercut",
+    "url": "https://www.youtube.com/watch?v=DPtHPgZmZdA",
+    "note": "低机位绕人转的经典合集。"
+   },
+   {
+    "type": "例子",
+    "title": "Armageddon Walk",
+    "url": "https://www.youtube.com/watch?v=PpMslZdpVoA",
+    "note": "慢动作英雄走位名场面；有没有环绕没核实。"
+   },
+   {
+    "type": "教程",
+    "title": "How to shoot a great CHARACTER ENTRANCE",
+    "url": "https://www.youtube.com/watch?v=5C05jf4VQTU",
+    "note": "讲「主角登场」怎么拍。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Shoot a Michael Bay 360 Hero Shot",
+    "url": "https://www.youtube.com/watch?v=GbKiMJRVyg4",
+    "note": "低机位 360 环绕的拍法。"
+   }
+  ],
+  "related": [
+   "bullet-time",
+   "speed-ramp-hit",
+   "product-hero-spin"
+  ],
+  "story": "用户记得大约半年前周润发在一个颁奖典礼上出场，镜头一边跟一边绕着他转，配上音乐很有史诗感。查到他是 2025 年 MAMA（11 月 29 日，香港启德）的颁奖嘉宾，但有没有这个环绕镜头没查实，所以没放进例子。",
+  "user_notes": []
+ },
+ {
+  "id": "bullet-time",
+  "name_cn": "子弹时间",
+  "name_en": "Bullet time",
+  "aliases": [
+   "子弹时间",
+   "时间冻结环绕",
+   "时间切片",
+   "Time Slice",
+   "Frozen moment orbit"
+  ],
+  "level": "高阶",
+  "genres": [
+   "品牌片",
+   "产品发布片",
+   "运动广告"
+  ],
+  "mood": [
+   "炫技眩晕",
+   "震撼"
+  ],
+  "duration": "5–8 秒",
+  "oneliner": "动作进行到最精彩的一瞬，时间突然冻结，镜头绕着凝固的画面转一大圈，然后时间恢复、动作接着完成。",
+  "why": "把一个本来半秒就过去的瞬间撑成好几秒，观众有时间从各个角度看清它；冻结和恢复的两下「顿挫」本身就是节奏点。",
+  "use_when": "有一个值得放大的瞬间：跳起、击打、水花、产品被抛起或碎裂、发布会的关键动作。",
+  "avoid_when": "画面里没有在空中的东西（冻结了也看不出是冻结）；片子整体节奏很慢时。",
+  "key": [
+   "冻结前要有明显的运动（碎片、水珠、头发），冻结后这些东西停在空中，观众才看得出时间停了。",
+   "环绕时被冻结的东西一动不动，只有镜头在动。",
+   "恢复时用变速：先慢慢起速，再回到正常速度，配一个冲击声。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "正常速度：人物跃起飞踢，碎片四散。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-ang05-medium",
+      "name": "中景",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang05-medium"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-ang10-eyelevel",
+      "name": "平视",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang10-eyelevel"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     2.5
+    ],
+    "what": "时间冻结：画面一顿，所有东西停在空中。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-freeze-frame",
+      "name": "定格",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-freeze-frame"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-a6d599cd",
+      "name": "倒放吸入",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     6
+    ],
+    "what": "镜头绕着凝固的瞬间转 200° 左右。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-act01-bullettimeorbit",
+      "name": "子弹时间",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-act01-bullettimeorbit"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "时间恢复，动作接着完成，碎片继续飞散。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-6f4b4dbf",
+      "name": "标题重击（低音鼓加金属）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "三段：正常动作一段，冻结环绕一段（静止场景的环绕最好生成），恢复一段；接点用同一帧。",
+   "segments": "3 段，每段 2–5 秒",
+   "steps": [
+    "先出凝固瞬间的那张静图（人在空中、碎片悬停），它同时是第一段的尾帧、第二段的首帧和尾帧附近。",
+    "冻结环绕段：首帧是这张图，提示词写「所有东西静止不动，只有镜头绕着转」。",
+    "第一段和第三段用首尾帧分别接到这张图前后。",
+    "剪辑里在冻结处加一次轻微的倒吸声，恢复处加冲击声。"
+   ],
+   "prompts": [
+    {
+     "seg": "冻结环绕",
+     "cn": "时间完全静止，人物悬在空中，碎片和水珠凝固不动，只有镜头绕着他平稳地转半圈，子弹时间效果。",
+     "en": "Time is completely frozen: the subject hangs in mid-air, debris and droplets are suspended and motionless, only the camera smoothly orbits halfway around him, bullet time effect."
+    }
+   ],
+   "pitfalls": [
+    "模型常让「静止」的东西继续慢慢动，看起来像慢动作而不是冻结；提示词里反复强调静止，或者用代码 / 3D 做这一段。",
+    "环绕到背面时人物会变形，转 180° 以内更稳。"
+   ],
+   "code_alt": "实拍要多机位阵列；3D 里最简单：冻结所有物体，只动相机。"
+  },
+  "demo": {
+   "video": "media/bullet-time.mp4",
+   "poster": "media/bullet-time.jpg",
+   "note": "代码示意。源文件 demos/bullet-time.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "The Matrix（1999）子弹时间场景",
+    "url": "https://www.youtube.com/watch?v=3c8Dl2c1whM",
+    "note": "这个效果的出处。"
+   },
+   {
+    "type": "例子",
+    "title": "Gap Khakis Swing（1998 广告）",
+    "url": "https://www.youtube.com/watch?v=Jk0VXO6LLX4",
+    "note": "只看到网友说用了冻结环绕，没核实。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Build a Bullet Time Rig",
+    "url": "https://www.youtube.com/watch?v=dpINhlVoP68",
+    "note": "用多台 GoPro 搭阵列。"
+   },
+   {
+    "type": "教程",
+    "title": "The Ultimate BULLET TIME Tutorial",
+    "url": "https://m.youtube.com/watch?v=Hr6QOxS2GNs",
+    "note": "内容没核。"
+   }
+  ],
+  "related": [
+   "speed-ramp-hit",
+   "hero-entrance"
+  ],
+  "user_notes": []
+ },
+ {
+  "id": "exploded-assembly",
+  "name_cn": "爆炸拆解再组装",
+  "name_en": "Exploded view & reassemble",
+  "aliases": [
+   "爆炸图",
+   "拆解动画",
+   "零件悬浮",
+   "Exploded view",
+   "Teardown",
+   "Explode-assemble"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布片",
+   "硬件广告",
+   "科普解说"
+  ],
+  "mood": [
+   "精密",
+   "科技感",
+   "信赖"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "产品慢转，接着零件沿一根轴散开悬浮，镜头绕着转、每层旁边出现标注，然后「咔」一声合回去。",
+  "why": "让观众「看见」里面有多少东西，精密感就出来了；最后合回去那一下给了收束和满足感。",
+  "use_when": "硬件、汽车、耳机、手表、芯片这类内部有结构的产品；要讲清「里面有什么、每层管什么」。",
+  "avoid_when": "产品内部没什么可看的（拆开也只有一两层）；软件产品（用「穿屏进入界面」）。",
+  "key": [
+   "零件沿同一根轴、按顺序散开，间距均匀；不要乱飞。",
+   "散开时镜头同时环绕或推近，画面才有纵深。",
+   "合回去比拆开快，最后一下落在重拍上。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "完整产品慢转。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj16-productspin",
+      "name": "产品旋转展示",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj16-productspin"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "零件沿中轴依次散开，镜头螺旋推近。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-prd03-explodedbuild",
+      "name": "爆炸拆解组装",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-prd03-explodedbuild"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-orbit-push",
+      "name": "环绕推近（螺旋推进）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-orbit-push"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "停在拆开状态，每层旁边出现引线标注。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-zoom-callout",
+      "name": "放大标注",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-zoom-callout"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "引线标注",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "零件合回去，最后一下「咔」。",
+    "parts": [
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-90b2406f",
+      "name": "界面点击：UI click",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-6f4b4dbf",
+      "name": "标题重击（低音鼓加金属）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     8,
+     9
+    ],
+    "what": "完整产品 + 产品名。",
+    "parts": [
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "标题落下",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "最好用 3D / 代码做；用视频模型时，拆开和合回各一段首尾帧。",
+   "segments": "2–3 段，每段 3–5 秒",
+   "steps": [
+    "先出两张图：完整产品、拆开后零件悬浮（零件尽量少，5–7 层）。",
+    "首尾帧生成「拆开」一段；合回去那段可以直接把拆开那段倒放。",
+    "标注和标题用后期加。"
+   ],
+   "prompts": [
+    {
+     "seg": "拆开",
+     "cn": "黑色背景，产品缓慢旋转，零件沿垂直中轴依次分离、等距悬浮在空中，镜头缓慢环绕，干净的工作室灯光。",
+     "en": "Black background; the product rotates slowly while its components separate one by one along the vertical axis and float evenly spaced, the camera slowly orbits, clean studio lighting."
+    }
+   ],
+   "pitfalls": [
+    "模型会编出不存在的零件或把零件变形；拿真实的拆解图做尾帧。",
+    "零件太多会糊成一团。"
+   ],
+   "code_alt": "Blender：每个零件一个物体，关键帧沿轴位移，相机绕转；或者用 Three.js。"
+  },
+  "demo": {
+   "video": "media/exploded-assembly.mp4",
+   "poster": "media/exploded-assembly.jpg",
+   "note": "代码示意。源文件 demos/exploded-assembly.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Inside AirPods Pro! Complete Exploded View",
+    "url": "https://www.youtube.com/shorts/0v7QPnNcuZc",
+    "note": "第三方做的，不是官方。"
+   },
+   {
+    "type": "例子",
+    "title": "iPhone Exploded View Animation",
+    "url": "https://www.youtube.com/shorts/ZScR0l1rPCI",
+    "note": "第三方做的。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Create an EXPLODED VIEW ANIMATION in Blender!",
+    "url": "https://www.youtube.com/watch?v=_9GYrjhjtdo",
+    "note": "Blender 做法。"
+   },
+   {
+    "type": "教程",
+    "title": "Earbuds Product Animation Tutorial",
+    "url": "https://www.youtube.com/watch?v=npRyeUA2Kng",
+    "note": "耳机拆解整套流程。"
+   }
+  ],
+  "related": [
+   "cosmic-zoom",
+   "product-hero-spin"
+  ],
+  "user_notes": []
+ },
+ {
+  "id": "fpv-oner",
+  "name_cn": "FPV 穿越一镜到底",
+  "name_en": "FPV fly-through one-take",
+  "aliases": [
+   "穿越机一镜到底",
+   "FPV 长镜头",
+   "Cinewhoop 穿梭",
+   "One-take fly-through",
+   "穿楼一镜到底"
+  ],
+  "level": "高阶",
+  "genres": [
+   "品牌片",
+   "空间 / 地产片",
+   "活动片"
+  ],
+  "mood": [
+   "沉浸代入",
+   "炫技眩晕",
+   "速度感"
+  ],
+  "duration": "10–60 秒",
+  "oneliner": "镜头像一只小飞行器，从高空俯冲下来，贴着楼飞、穿过窗户进屋、在人和桌子之间穿行，再从另一边穿出去，最后落到主角身上，全程不切。",
+  "why": "观众像坐在镜头上，跟着穿过一个个空间，「下一秒会穿到哪」的好奇心一直被吊着；一镜到底本身就是「真的」的证明。",
+  "use_when": "展示一个空间、一家店、一个园区、一场活动的全貌；需要把好几个地点串起来。",
+  "avoid_when": "空间很小、没东西可穿；要讲细节的产品片（太快看不清）。",
+  "key": [
+   "路线提前设计好：每一次「穿过」都要有一个洞（窗、门、拱）。",
+   "穿过时最快，穿过后减速让观众看清新空间。",
+   "最后减速、环绕落到一个主体上，给片子一个终点。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "从高空俯冲向城市。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam42-dronedive",
+      "name": "航拍俯冲",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam42-dronedive"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "贴着楼面飞，从一扇窗穿进去。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj14-flythroughwindow",
+      "name": "穿窗飞入",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj14-flythroughwindow"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     7
+    ],
+    "what": "室内穿行，桌子、柱子、人从身边掠过。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-fpv",
+      "name": "FPV 穿越机",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-fpv"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-foreground-pass",
+      "name": "穿过前景",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-foreground-pass"
+     }
+    ]
+   },
+   {
+    "t": [
+     7,
+     8.5
+    ],
+    "what": "从另一侧窗户穿出。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-hf-through-object-out",
+      "name": "穿过物体退出",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-through-object-out"
+     }
+    ]
+   },
+   {
+    "t": [
+     8.5,
+     10
+    ],
+    "what": "减速，环绕落到主角身上，风声收住。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-orbit-push",
+      "name": "环绕推近（螺旋推进）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-orbit-push"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-e2a919e7",
+      "name": "快速嗖声：Swoosh 15 Windy",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "分段生成 + 用遮挡点接（穿窗、穿门的那一下画面最暗最糊，正好藏接缝）。",
+   "segments": "3–5 段，每段 4–6 秒",
+   "steps": [
+    "画一张路线图：起点、每个穿过点、终点，每个穿过点就是一个接缝。",
+    "每段生成到「穿过洞口」那一刻结束，下一段从洞口另一边开始，首帧接尾帧。",
+    "剪辑里在穿过点加一点方向模糊和呼啸声，接缝就看不出来。"
+   ],
+   "prompts": [
+    {
+     "seg": "穿窗",
+     "cn": "第一人称穿越机视角，镜头贴着大楼外墙高速飞行，对准一扇打开的窗户穿进室内，动作流畅不切镜头。",
+     "en": "FPV drone POV flying fast along the building facade, lining up with an open window and flying straight through it into the room, smooth continuous motion with no cuts."
+    }
+   ],
+   "pitfalls": [
+    "模型常撞墙或穿不过洞（直接穿模），洞要大、写清从哪个洞穿。",
+    "一段里塞太多空间会切镜头。"
+   ],
+   "code_alt": "实拍用穿越机（cinewhoop）；3D 场景里沿样条线走相机最稳。"
+  },
+  "demo": {
+   "video": "media/fpv-oner.mp4",
+   "poster": "media/fpv-oner.jpg",
+   "note": "代码示意。源文件 demos/fpv-oner.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Right Up Our Alley - FPV Drone Fly Through",
+    "url": "https://www.youtube.com/watch?v=VgS54fqKxf0",
+    "note": "保龄球馆那条，2021 年走红的原片。"
+   },
+   {
+    "type": "例子",
+    "title": "Bryant Lake Bowl 原班人马穿越 Glensheen 庄园（新闻报道）",
+    "url": "https://www.youtube.com/watch?v=xg6kyKcc6r0",
+    "note": "同一组人的豪宅穿越。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Plan & Film a Cinematic FPV Drone ONE-SHOT",
+    "url": "https://www.youtube.com/watch?v=JQAmZeMrnjI",
+    "note": "一镜到底怎么规划路线。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Fly Cinematic Indoor FPV",
+    "url": "https://www.youtube.com/watch?v=2-c9e_OK-jM",
+    "note": "室内穿越。"
+   }
+  ],
+  "related": [
+   "into-the-screen",
+   "whip-chain"
+  ],
+  "user_notes": []
+ },
+ {
+  "id": "speed-ramp-hit",
+  "name_cn": "变速冲击卡点",
+  "name_en": "Speed ramp hit",
+  "aliases": [
+   "变速卡点",
+   "速度坡",
+   "Speed ramp",
+   "时间重映射",
+   "快慢快"
+  ],
+  "level": "入门",
+  "genres": [
+   "运动广告",
+   "汽车广告",
+   "品牌片",
+   "短视频"
+  ],
+  "mood": [
+   "力量",
+   "爽快",
+   "炫技"
+  ],
+  "duration": "3–8 秒",
+  "oneliner": "动作快速冲过来，到最高点突然慢下来让你看清，落地那一下恢复速度、音乐重拍、画面一震。",
+  "why": "快—慢—快的对比让「慢」的那一段显得格外有分量，重拍和震动把「落地」变成身体能感觉到的一下。",
+  "use_when": "有起跳、击打、甩尾、冲线这类有高点的动作；音乐有明显的重拍。",
+  "avoid_when": "动作本身没有高点（慢下来也没东西看）；一条片子里每个镜头都变速（观众会累）。",
+  "key": [
+   "慢下来的那一刻要在动作的最高点或最好看的那一帧。",
+   "速度变化要有坡度（几帧过渡），不是硬跳。",
+   "恢复速度的那一帧对准音乐重拍，再叠 3–6 帧震动。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "滑板手低位冲向跳台。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam45-lowfollow",
+      "name": "低位跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam45-lowfollow"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     2.3
+    ],
+    "what": "加速冲到最高点。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.3,
+     4.5
+    ],
+    "what": "空中突然慢到约 0.15 倍，镜头小幅推近。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-motion",
+      "name": "慢动作（升格）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-motion"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-digital-push",
+      "name": "缓慢数字推近",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     5
+    ],
+    "what": "落地：恢复速度，重拍 + 画面震动。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-shake",
+      "name": "画面抖动",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-shake"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-6f4b4dbf",
+      "name": "标题重击（低音鼓加金属）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     5,
+     7
+    ],
+    "what": "快速离开画面。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-fast-motion",
+      "name": "快动作（降格）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-fast-motion"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "生成一段完整动作（写慢动作或高帧率），速度曲线全部在剪辑里调。",
+   "segments": "1 段 5 秒左右",
+   "steps": [
+    "生成时就写「慢动作」，这样后期有足够的帧去放慢；正常速度的部分在后期加速。",
+    "剪辑里用速度曲线（时间重映射）做快—慢—快，慢段放在最高点。",
+    "恢复速度的那帧对准音乐重拍，加震动和冲击声。"
+   ],
+   "prompts": [
+    {
+     "seg": "整段",
+     "cn": "慢动作，低机位跟拍滑板手冲上跳台、高高跃起、在空中做动作后落地，镜头流畅跟随。",
+     "en": "Slow motion, low-angle tracking shot of a skateboarder racing up a ramp, launching high, performing a trick in mid-air and landing, the camera follows smoothly."
+    }
+   ],
+   "pitfalls": [
+    "普通速度生成的片段后期放慢会卡（帧不够），要补帧或生成时就写慢动作。",
+    "变速太多太密，片子显得廉价。"
+   ],
+   "code_alt": "剪映、Premiere 的速度曲线就能做；ffmpeg 用 setpts 分段。"
+  },
+  "demo": {
+   "video": "media/speed-ramp-hit.mp4",
+   "poster": "media/speed-ramp-hit.jpg",
+   "note": "代码示意。源文件 demos/speed-ramp-hit.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "300 First Battle Scene — Zack Snyder's Crazy Horse Shot, Morph Zooms, and Speed Ramps",
+    "url": "https://www.youtube.com/watch?v=IXL2Q8o91RI",
+    "note": "拆解《300》里的变速。"
+   },
+   {
+    "type": "例子",
+    "title": "300 - Slow Motion Fight Scene HD",
+    "url": "https://www.youtube.com/watch?v=lqU2nTcfPKE",
+    "note": "快慢切换的经典打斗。"
+   },
+   {
+    "type": "教程",
+    "title": "Beat-to-Beat Speed Ramping Tutorial In Premiere Pro",
+    "url": "https://www.youtube.com/watch?v=W-4kK8PvTJw",
+    "note": "带卡点。"
+   },
+   {
+    "type": "教程",
+    "title": "how to SPEED RAMP in Premiere Pro (Full Tutorial)",
+    "url": "https://www.youtube.com/watch?v=I0BjUzAlRXI",
+    "note": "完整变速教程。"
+   }
+  ],
+  "related": [
+   "bullet-time",
+   "hero-entrance"
+  ],
+  "user_notes": []
+ },
+ {
+  "id": "whip-chain",
+  "name_cn": "甩镜串场",
+  "name_en": "Whip pan chain",
+  "aliases": [
+   "甩镜转场串场",
+   "Whip pan transitions",
+   "Swish pan",
+   "甩摇转场"
+  ],
+  "level": "入门",
+  "genres": [
+   "品牌片",
+   "旅行片",
+   "短视频",
+   "产品发布片"
+  ],
+  "mood": [
+   "活力",
+   "速度感",
+   "俏皮"
+  ],
+  "duration": "6–15 秒",
+  "oneliner": "画面快速横甩糊掉，下一个场景从同一个方向甩进来，人的动作接着上一个场景继续，好几个地方像一个镜头连下来。",
+  "why": "甩镜的那一下糊掉的画面藏住了剪辑点，动作方向一致让大脑把几段当成一段；节奏感来自每次甩镜都卡在拍子上。",
+  "use_when": "要在很短时间里串起好几个地点、好几种用法；旅行、城市、产品多场景。",
+  "avoid_when": "情绪安静的片子；画面里没有统一的运动方向。",
+  "key": [
+   "所有甩镜往同一个方向，速度一样。",
+   "甩出和甩入各 4–6 帧，糊掉的那几帧里切。",
+   "人物的动作（走、转身、伸手）跨过剪辑点接上。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "场景一：城市，人物往前走。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-follow",
+      "name": "跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-follow"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     2.35
+    ],
+    "what": "向右甩镜，画面糊掉。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-whip-transition",
+      "name": "甩镜转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-whip-transition"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-whip-post",
+      "name": "甩镜转场（后期做）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-whip-post"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-52c08058",
+      "name": "甩镜嗖声 A（轻快空气声）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.35,
+     4.5
+    ],
+    "what": "场景二：海边，从同方向甩进来，人接着走。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-follow",
+      "name": "跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-follow"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     4.85
+    ],
+    "what": "再甩。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-whip-transition",
+      "name": "甩镜转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-whip-transition"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-bfc51698",
+      "name": "甩镜嗖声 B（带低音尾）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.85,
+     8
+    ],
+    "what": "场景三：夜街，推到特写收住。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam38-pushtocloseup",
+      "name": "推到特写",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam38-pushtocloseup"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "每个场景各生成一段（写清结尾向右甩、开头从左甩进），甩镜的糊在后期补。",
+   "segments": "场景数 × 3–4 秒",
+   "steps": [
+    "每段提示词里写好人物动作方向一致（都往画面右侧走）。",
+    "剪辑时每段结尾和下一段开头各加 4–6 帧方向模糊和位移，切点放在最糊的那一帧。",
+    "每个甩镜配一个呼啸声，卡在拍子上。"
+   ],
+   "prompts": [
+    {
+     "seg": "单个场景",
+     "cn": "人物在【场景】里向画面右侧走，镜头跟拍，结尾镜头快速向右甩出画面，产生强烈的运动模糊。",
+     "en": "The subject walks toward screen right through [scene], tracking shot; at the end the camera whips quickly to the right with strong motion blur."
+    }
+   ],
+   "pitfalls": [
+    "模型生成的甩镜方向和速度不一致，接起来会跳；甩镜部分在后期统一做更稳。",
+    "甩得太慢会看清切点。"
+   ],
+   "code_alt": "转场库的「甩镜转场（后期做）」有跑通的 ffmpeg 配方。"
+  },
+  "demo": {
+   "video": "media/whip-chain.mp4",
+   "poster": "media/whip-chain.jpg",
+   "note": "代码示意。源文件 demos/whip-chain.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Edgar Wright Hot Fuzz Transitions",
+    "url": "https://www.youtube.com/watch?v=7_5ynqd45OA",
+    "note": "甩镜转场的电影范例。"
+   },
+   {
+    "type": "例子",
+    "title": "The Signature Moves of Edgar Wright",
+    "url": "https://www.youtube.com/watch?v=auslPBcTEUA",
+    "note": "甩镜和快剪合集。"
+   },
+   {
+    "type": "教程",
+    "title": "Seamless Whip Pan Transition Tutorial in Premiere Pro",
+    "url": "https://www.youtube.com/watch?v=ztaWX9imD60",
+    "note": "后期做法。"
+   },
+   {
+    "type": "教程",
+    "title": "Create an In-Camera WHIP PAN Transition (Tutorial)",
+    "url": "https://www.youtube.com/watch?v=gF6d6CNY6Kc",
+    "note": "实拍做法。"
+   }
+  ],
+  "related": [
+   "match-cut-chain",
+   "cover-transform",
+   "fpv-oner"
+  ],
+  "user_notes": []
+ },
+ {
+  "id": "match-cut-chain",
+  "name_cn": "匹配剪辑接龙",
+  "name_en": "Match cut chain",
+  "aliases": [
+   "形状接龙",
+   "图形匹配剪辑",
+   "Match cut sequence",
+   "形似转场",
+   "圆接圆"
+  ],
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "产品发布片",
+   "片头"
+  ],
+  "mood": [
+   "巧思",
+   "节奏感"
+  ],
+  "duration": "4–10 秒",
+  "oneliner": "同一个形状停在画面同一个位置、同样大小，一拍换一个东西：太阳、篮球、瞳孔、星球、咖啡杯，最后落到品牌标志。",
+  "why": "形状不变、内容在变，观众的眼睛一直盯着同一个点，所以切得再快也不乱；最后落到标志，等于说「这些东西都通向我们」。",
+  "use_when": "品牌片头、发布片开场、要把很多场景收束到一个产品或标志上。",
+  "avoid_when": "找不到足够多形状一致的画面时；一段只有两三个镜头（那就只是一次匹配剪辑）。",
+  "key": [
+   "每个镜头里那个形状的位置、大小、角度都要对齐，偏一点就跳。",
+   "每次切换卡在拍子上，越到后面可以越快。",
+   "最后一个镜头停住，留给标志。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.2
+    ],
+    "what": "太阳。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-match-cut",
+      "name": "匹配剪辑",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-match-cut"
+     }
+    ]
+   },
+   {
+    "t": [
+     1.2,
+     2.4
+    ],
+    "what": "篮球。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-match-cut",
+      "name": "匹配剪辑",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-match-cut"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-1a56b41d",
+      "name": "界面轻点（木质 tick）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.4,
+     3.6
+    ],
+    "what": "瞳孔。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-rapid-cuts",
+      "name": "快切（卡点连切）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-rapid-cuts"
+     }
+    ]
+   },
+   {
+    "t": [
+     3.6,
+     4.8
+    ],
+    "what": "星球，全程带一点慢推。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-digital-push",
+      "name": "缓慢数字推近",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.8,
+     6
+    ],
+    "what": "俯视的咖啡杯。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-match-cut",
+      "name": "匹配剪辑",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-match-cut"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "落到圆形标志，停住。",
+    "parts": [
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "标志定版",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "每个东西出一张图或一小段（构图模板相同），剪辑里对齐。",
+   "segments": "5–8 个 1 秒左右的小段",
+   "steps": [
+    "先定一个构图模板：圆在画面正中、直径占画面宽度的 40%。",
+    "每个东西按这个模板生图（或生 2 秒小段），提示词写清位置和大小。",
+    "剪辑里逐个缩放、平移对齐，切点卡拍子。"
+   ],
+   "prompts": [
+    {
+     "seg": "单个镜头",
+     "cn": "【物体】正好位于画面正中央，圆形轮廓占画面宽度的五分之二，正面平视，背景简洁。",
+     "en": "[object] sits exactly in the center of the frame, its round outline about two fifths of the frame width, straight-on view, clean background."
+    }
+   ],
+   "pitfalls": [
+    "生成出来的位置大小总有偏差，一定要后期对齐。",
+    "内容之间没有联系就只是炫技，最好有一条线（比如都和「能量」有关）。"
+   ],
+   "code_alt": "代码做最稳：每个形状一张图，按同一中心缩放对齐。"
+  },
+  "demo": {
+   "video": "media/match-cut-chain.mp4",
+   "poster": "media/match-cut-chain.jpg",
+   "note": "代码示意。源文件 demos/match-cut-chain.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "From Bone To Satellite • Match Cut • 2001: A Space Odyssey",
+    "url": "https://www.youtube.com/watch?v=U1UQKFGdTEU",
+    "note": "影史最有名的一次匹配剪辑（单次，不是接龙）。"
+   },
+   {
+    "type": "例子",
+    "title": "Match Cut - Lawrence of Arabia",
+    "url": "https://www.youtube.com/watch?v=TT2dKct533Y",
+    "note": "火柴接日出（单次）。"
+   },
+   {
+    "type": "教程",
+    "title": "The PERFECT Match Cut Transition (Tutorial)",
+    "url": "https://www.youtube.com/watch?v=CWb6ldBOhNE",
+    "note": "怎么拍、怎么对齐。"
+   },
+   {
+    "type": "教程",
+    "title": "The Ultimate MATCH CUT Guide",
+    "url": "https://www.youtube.com/watch?v=MUZwoFBsq-s",
+    "note": "内容没核。"
+   }
+  ],
+  "related": [
+   "whip-chain",
+   "cover-transform"
+  ],
+  "user_notes": []
+ },
+ {
+  "id": "cover-transform",
+  "name_cn": "遮挡变身",
+  "name_en": "Cover / jump transformation",
+  "aliases": [
+   "变装转场",
+   "手挡镜头转场",
+   "跳跃变装",
+   "响指转场",
+   "Outfit change transition",
+   "Hand cover transition"
+  ],
+  "level": "入门",
+  "genres": [
+   "短视频",
+   "服饰 / 美妆广告",
+   "品牌片"
+  ],
+  "mood": [
+   "俏皮",
+   "惊喜",
+   "爽快"
+  ],
+  "duration": "4–10 秒",
+  "oneliner": "人走过来用手挡住镜头，手一拿开衣服和地方全变了；跳起来一落地，又换了一身。",
+  "why": "遮挡和跳跃都给了大脑一个「这里可以变」的理由，变化在一帧之内完成，所以像魔术；重拍落在揭开那一下，惊喜感翻倍。",
+  "use_when": "服饰、美妆、多款产品、多个场景的快速展示；社交平台短视频。",
+  "avoid_when": "要显得高级克制的品牌片；只有一款产品时。",
+  "key": [
+   "前后两段机位、人物位置、动作方向尽量一致，只换衣服和背景。",
+   "遮挡要挡满整个画面（全黑那一帧切）；跳跃在最高点切、落地接。",
+   "揭开或落地的那一帧对准重拍。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "普通装扮的人迎面走来。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam10-steadicamlead",
+      "name": "稳定器倒拍迎面",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam10-steadicamlead"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     2.5
+    ],
+    "what": "一只手挡住镜头，画面全黑。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-lens-cover",
+      "name": "手挡镜头转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-lens-cover"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-cover",
+      "name": "覆盖 / 揭开",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-cover"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "手拿开：换了衣服、换了地方，重拍。",
+    "parts": [
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-6f4b4dbf",
+      "name": "标题重击（低音鼓加金属）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     5
+    ],
+    "what": "起跳。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-cut-on-action",
+      "name": "动作顺接",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-cut-on-action"
+     }
+    ]
+   },
+   {
+    "t": [
+     5,
+     7
+    ],
+    "what": "落地又换了一身，重拍。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-cut-on-action",
+      "name": "动作顺接",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-cut-on-action"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-215b9801",
+      "name": "铜管轰鸣：Braam",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "每套装扮一段，用同一个人物参考图锁脸；切点在遮挡全黑或跳跃最高点，后期接。",
+   "segments": "装扮数 × 2–3 秒",
+   "steps": [
+    "先出一张人物参考图，每段都用它锁人物。",
+    "第一段结尾写「伸手挡住镜头」，第二段开头写「手从镜头前移开」。",
+    "跳跃的两段：前一段在最高点结束，后一段从同一高度开始落地。",
+    "剪辑里在全黑帧 / 最高点切，对准重拍。"
+   ],
+   "prompts": [
+    {
+     "seg": "遮挡",
+     "cn": "人物朝镜头走来，最后伸出手掌完全挡住镜头，画面变黑。",
+     "en": "The person walks toward the camera and finally covers the lens completely with an open palm, the frame goes dark."
+    }
+   ],
+   "pitfalls": [
+    "换装后人脸变了，要用参考图锁人物。",
+    "两段的机位不一致会穿帮。"
+   ],
+   "code_alt": "实拍最简单：三脚架不动，换装后同一位置接着拍。"
+  },
+  "demo": {
+   "video": "media/cover-transform.mp4",
+   "poster": "media/cover-transform.jpg",
+   "note": "代码示意。源文件 demos/cover-transform.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Outfit Change Transition TikTok Compilation",
+    "url": "https://www.youtube.com/watch?v=F4eocvvtXYk",
+    "note": "跳起变装合集。"
+   },
+   {
+    "type": "例子",
+    "title": "BEST TIKTOK OUTFIT CHANGE TRANSITIONS",
+    "url": "https://www.youtube.com/watch?v=yEoloXqfVP8",
+    "note": "多种变装转场。"
+   },
+   {
+    "type": "教程",
+    "title": "How To Do Jump, Snap, Tap Clothes Change Transitions",
+    "url": "https://www.youtube.com/watch?v=Z9Mi0ZHzWwA",
+    "note": "跳、响指、轻拍三种。"
+   },
+   {
+    "type": "教程",
+    "title": "「FLY UP」Outfit Change Transition Tutorial",
+    "url": "https://www.youtube.com/watch?v=mz7e48Y6vkE",
+    "note": "飞起变装。"
+   }
+  ],
+  "related": [
+   "whip-chain",
+   "match-cut-chain"
+  ],
+  "user_notes": []
+ },
+ {
+  "id": "product-hero-spin",
+  "name_cn": "产品悬浮旋转加扫光",
+  "name_en": "Hero product spin with light sweep",
+  "aliases": [
+   "产品英雄镜头",
+   "苹果式产品片",
+   "扫光",
+   "Hero product shot",
+   "Light sweep",
+   "Turntable reveal"
+  ],
+  "level": "入门",
+  "genres": [
+   "产品发布片",
+   "电商广告",
+   "硬件广告"
+  ],
+  "mood": [
+   "高级",
+   "精致",
+   "科技感"
+  ],
+  "duration": "5–10 秒",
+  "oneliner": "纯黑背景里，产品的轮廓先被光勾出来，然后悬浮慢转，一道亮光从表面扫过，重拍时急推到一个细节，再拉回全身、标题落下。",
+  "why": "黑背景把所有注意力给产品，扫光让材质「活」起来（金属、玻璃的反光在动）；急推是在说「看这里」，拉回再给全貌。",
+  "use_when": "实体产品首发、电商主图视频、发布片里的产品亮相。",
+  "avoid_when": "产品材质很普通、没有反光（扫光扫不出东西）；软件产品。",
+  "key": [
+   "先只亮轮廓，再亮全身，有一个「揭开」的过程。",
+   "扫光和旋转速度不同步，光扫过时材质的反光才会变。",
+   "急推只用一次，落在重拍上。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "黑场里亮起产品的轮廓光。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     5.5
+    ],
+    "what": "产品悬浮慢转，一道亮光从表面扫过。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-turntable",
+      "name": "转台展示（主体自转）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-turntable"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "扫光",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     6
+    ],
+    "what": "重拍时急推到一个细节。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-crash-zoom",
+      "name": "急推变焦",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-crash-zoom"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-6f4b4dbf",
+      "name": "标题重击（低音鼓加金属）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "拉回全身，标题文字落下。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "文字落下",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "一段生成慢转 + 扫光（模型很擅长），急推和标题在后期做。",
+   "segments": "1–2 段，每段 5 秒",
+   "steps": [
+    "用产品实拍图或 3D 渲染图当首帧，锁住产品外观。",
+    "提示词写黑背景、悬浮、慢转、一道光扫过表面。",
+    "后期：重拍处数字急推（放大 1.5–2 倍、加缩放模糊），再拉回，加标题。"
+   ],
+   "prompts": [
+    {
+     "seg": "慢转扫光",
+     "cn": "纯黑背景，产品悬浮在画面中央缓慢旋转，一道柔和的白色光带从左到右扫过产品表面，金属边框和玻璃上的反光随之流动，高级产品广告质感。",
+     "en": "Pure black background; the product floats in the center and rotates slowly while a soft white light band sweeps across its surface from left to right, reflections flowing over the metal frame and glass, premium product commercial look."
+    }
+   ],
+   "pitfalls": [
+    "模型会改产品的细节（按键、开孔、标志），一定要用产品图做首帧，并检查每一帧。",
+    "转太快会糊，慢转一圈至少 6–8 秒。"
+   ],
+   "code_alt": "Blender / Keyshot 转台动画 + 一盏移动的面光源。"
+  },
+  "demo": {
+   "video": "media/product-hero-spin.mp4",
+   "poster": "media/product-hero-spin.jpg",
+   "note": "代码示意。源文件 demos/product-hero-spin.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Introducing iPhone 17 Pro",
+    "url": "https://www.youtube.com/watch?v=NBSuvY3Dcmo",
+    "note": "Apple 发布片；里面有没有纯慢转扫光段没核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Spinning / Rotating Reveal CG Product Animation (Blender)",
+    "url": "https://www.youtube.com/watch?v=pLYQIGJv3rw",
+    "note": "旋转揭示产品。"
+   },
+   {
+    "type": "教程",
+    "title": "Blender sweeping light effect tutorial",
+    "url": "https://www.youtube.com/watch?v=O274dz1cK5c",
+    "note": "扫光做法。"
+   }
+  ],
+  "related": [
+   "exploded-assembly",
+   "hero-entrance"
+  ],
+  "user_notes": []
+ },
+ {
+  "id": "into-the-screen",
+  "name_cn": "穿屏进入界面",
+  "name_en": "Push into the screen",
+  "aliases": [
+   "穿屏转场",
+   "推入屏幕",
+   "进入屏幕",
+   "Zoom through phone transition",
+   "Screen zoom transition"
+  ],
+  "level": "进阶",
+  "genres": [
+   "AI 产品发布片",
+   "App 广告",
+   "软件演示"
+  ],
+  "mood": [
+   "沉浸代入",
+   "科技感",
+   "惊喜"
+  ],
+  "duration": "5–10 秒",
+  "oneliner": "镜头推向桌上的手机，屏幕占满画面，白光一闪穿过屏幕，进入一个界面卡片悬浮在空中的世界，在卡片之间穿行。",
+  "why": "把「看一个界面」变成「走进一个界面」：真实世界到数字世界的那一下穿越，就是软件产品片最缺的「画面奇观」。",
+  "use_when": "AI 产品、App、SaaS 发布片的开场或功能段落；要从真实场景过渡到界面演示。",
+  "avoid_when": "界面本身很简单、没几个元素（进去了没东西看）；整条片子都是录屏（就不需要「进入」了）。",
+  "key": [
+   "推进时屏幕里的界面要和后面「界面世界」里的元素对得上，观众才觉得是进去了而不是换了个画面。",
+   "穿过屏幕的那一下用一次闪白或缩放模糊藏接缝。",
+   "进去后的空间要有纵深：卡片分前后几层，镜头从中间穿过。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "镜头推向桌上亮着屏的手机。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj01-pushinobject",
+      "name": "推近物体",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj01-pushinobject"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4
+    ],
+    "what": "屏幕占满画面。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-screen-zoom",
+      "name": "界面放大",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-screen-zoom"
+     }
+    ]
+   },
+   {
+    "t": [
+     4,
+     4.6
+    ],
+    "what": "白光一闪，穿过屏幕。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-through-screen-mirror",
+      "name": "穿越屏幕 / 镜面转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-through-screen-mirror"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-dip-to-white",
+      "name": "闪白",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-dip-to-white"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-91dfbc9b",
+      "name": "上升音：impact riser 01",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.6,
+     8
+    ],
+    "what": "进入界面世界：卡片、按钮、图表悬浮在空中，镜头在其间穿行。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-iso-tilt",
+      "name": "界面三维倾斜悬浮",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-iso-tilt"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-text-fly-through",
+      "name": "文字穿越",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-text-fly-through"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "实拍或生成「推向手机」一段 + 代码做「界面世界」一段，闪白处接。",
+   "segments": "2 段：生成 3–4 秒 + 代码 4 秒",
+   "steps": [
+    "第一段（生成）：推向手机直到屏幕占满，尾帧是屏幕全屏的界面截图。",
+    "第二段（代码 / HyperFrames / AE）：用真实界面的元素拆成卡片，做 3D 悬浮穿行，首帧和第一段尾帧的界面一致。",
+    "接点处闪白 4–6 帧，配上升音。"
+   ],
+   "prompts": [
+    {
+     "seg": "推向手机",
+     "cn": "桌面上一台亮着屏幕的手机，镜头平稳地向屏幕推进，直到屏幕填满整个画面，屏幕上的界面清晰稳定。",
+     "en": "A phone with its screen on lies on a desk; the camera pushes steadily toward the screen until the screen fills the entire frame, the interface on it stays sharp and stable."
+    }
+   ],
+   "pitfalls": [
+    "视频模型会把屏幕上的界面画乱（文字变乱码），界面那部分最好后期贴上真实截图。",
+    "进去后的界面世界交给模型生成很难和真实界面一致，代码做更稳。"
+   ],
+   "code_alt": "整段都可以用代码：手机用 3D 模型或图片，推进到屏幕后切到 HTML 做的界面卡片空间。"
+  },
+  "demo": {
+   "video": "media/into-the-screen.mp4",
+   "poster": "media/into-the-screen.jpg",
+   "note": "代码示意。源文件 demos/into-the-screen.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Zoom Through Phone Screen Transition in After Effects",
+    "url": "https://www.youtube.com/watch?v=LOQuXLf_7sA",
+    "note": "AE 做穿屏。"
+   },
+   {
+    "type": "教程",
+    "title": "ZOOM Through Phone Transition - Premiere Pro",
+    "url": "https://www.youtube.com/watch?v=ynZJAYzP_0Y",
+    "note": "Premiere 版。"
+   },
+   {
+    "type": "教程",
+    "title": "AI ZOOM IN TRANSITION EFFECT - TUTORIAL",
+    "url": "https://www.youtube.com/watch?v=kYvRu7sD9N8",
+    "note": "用 AI 生成放大转场。"
+   }
+  ],
+  "refs_missing": "还没找到可靠的成片例子（搜到的都是教程）。",
+  "related": [
+   "cosmic-zoom",
+   "fpv-oner"
+  ],
+  "user_notes": []
+ },
+ {
+  "id": "scale-pullback-reveal",
+  "name_cn": "巨物拉远揭示",
+  "name_en": "Pull-back scale reveal",
+  "aliases": [
+   "拉远揭示",
+   "尺度揭示",
+   "后拉揭示",
+   "Pull-back reveal",
+   "Scale reveal",
+   "巨物感"
+  ],
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "科幻 / 概念片",
+   "工业片"
+  ],
+  "mood": [
+   "震撼",
+   "敬畏",
+   "史诗"
+  ],
+  "duration": "6–12 秒",
+  "oneliner": "开头是一块看不出是什么的金属纹理，镜头一路往后拉、往上升，纹理变成一台巨大机器的一角，直到画面底部出现一个很小的人，你才知道它有多大。",
+  "why": "大小是比出来的：开头不给参照物，观众不知道尺度；人一出现，尺度突然确定，「原来这么大」的那一下就是震撼。它和宇宙缩放正好相反。",
+  "use_when": "要表现工厂、机器、建筑、基础设施、数据中心的规模；科幻概念片。",
+  "avoid_when": "东西本身不大（拉出来只是一个桌面产品）；观众一开始就知道是什么。",
+  "key": [
+   "开头的特写要「看不出是什么」，不然没有揭示。",
+   "拉远速度在对数尺度上均匀（越拉越快地看到更多）。",
+   "参照物（人、车、门）出现得要晚，而且要小；出现时配低音下潜。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "一块看不出是什么的金属纹理特写。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-ang08-extremecloseup",
+      "name": "大特写",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang08-extremecloseup"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     6
+    ],
+    "what": "一路往后拉、往上升，纹理变成巨大机器的一部分。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-hf-super-dolly-out",
+      "name": "超级拉远",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-out"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-pull-rise",
+      "name": "拉升",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     7.5
+    ],
+    "what": "画面底部出现一个很小的人。",
+    "parts": [
+     {
+      "lib": "scale",
+      "lib_name": "尺度感对照",
+      "id": "",
+      "name": "人作参照物",
+      "url": "https://lixiaoshu125-lgtm.github.io/scale-sense/"
+     }
+    ]
+   },
+   {
+    "t": [
+     7.5,
+     9
+    ],
+    "what": "继续慢拉，低音下潜。",
+    "parts": [
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-bfc51698",
+      "name": "甩镜嗖声 B（带低音尾）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "首尾帧：首帧特写、尾帧全景（带小人），中间让模型补；尺度跨太大就拆两段。",
+   "segments": "1–2 段，每段 4–5 秒",
+   "steps": [
+    "先出尾帧：巨物全景，画面底部有一个小人。再从尾帧里裁出一块放大做首帧（保证是同一个东西）。",
+    "首尾帧生成拉远。",
+    "低音下潜放在小人出现的那一刻。"
+   ],
+   "prompts": [
+    {
+     "seg": "拉远",
+     "cn": "镜头从一块金属表面的极近特写开始，平稳地向后拉远并升高，逐渐露出这是一台巨大机器的一部分，最后画面底部出现一个渺小的人影，全程不切镜头。",
+     "en": "Starting from an extreme close-up of a metal surface, the camera pulls back and rises smoothly, gradually revealing it is part of a colossal machine, until a tiny human figure appears at the bottom of the frame; one continuous shot."
+    }
+   ],
+   "pitfalls": [
+    "模型拉远时会把东西越拉越小（物体在缩）而不是镜头在退，提示词写「镜头后退」。",
+    "人一开始就在画面里，揭示就没了。"
+   ],
+   "code_alt": "从一张超高分辨率的全景图里做数字拉远（Ken Burns 反向）就能做出大半效果。尺度感对照站有构图参考。"
+  },
+  "demo": {
+   "video": "media/scale-pullback-reveal.mp4",
+   "poster": "media/scale-pullback-reveal.jpg",
+   "note": "代码示意。源文件 demos/scale-pullback-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "The Pullback",
+    "url": "https://www.youtube.com/watch?v=AUB19XYHw-Y",
+    "note": "讲拉远镜头的解析，内容没核。"
+   },
+   {
+    "type": "教程",
+    "title": "Master the Pull Back Shot - Advanced Cinematic Tutorial for Gimbals",
+    "url": "https://www.youtube.com/watch?v=P92t2mLcL2I",
+    "note": "云台拉远拍法。"
+   },
+   {
+    "type": "教程",
+    "title": "Pull Out Shot That Instantly Looks Cinematic",
+    "url": "https://www.youtube.com/watch?v=Gaok9QkFUKI",
+    "note": "拉远镜头怎么拍。"
+   }
+  ],
+  "refs_missing": "还没找到明确的电影名场面例子。",
+  "related": [
+   "cosmic-zoom",
+   "fpv-oner"
+  ],
+  "user_notes": []
+ }
+]

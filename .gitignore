@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.claude/
+# 自查用的关键帧拼图只留本机
+research/sheets/

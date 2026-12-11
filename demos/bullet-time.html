@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>子弹时间 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 子弹时间：正常速度飞踢 → 时间冻结 → 镜头绕凝固的瞬间转 200° → 重拍时间恢复
+const {clamp,smooth,lerp,track,rng}=E;
+const TAU=Math.PI*2;
+const BEAT=6.0;
+const D={
+  title:'子弹时间', dur:8,
+  segs:[
+    {t0:0,  t1:2,   label:'① 正常速度起跳', parts:'运镜库 · 中景 · 平视'},
+    {t0:2,  t1:2.5, label:'② 时间冻结', parts:'转场库 · 定格 · 声音库 · 倒吸音效'},
+    {t0:2.5,t1:6,   label:'③ 绕着凝固的瞬间转', parts:'运镜库 · 子弹时间'},
+    {t0:6,  t1:8,   label:'④ 时间恢复', parts:'转场库 · 变速（速度坡）· 声音库 · 冲击声'},
+  ],
+  beats:[BEAT],
+};
+// 画面里的“内容时间” ct：正常是 1 倍速，2 秒左右刷地一下冻住，6 秒重拍后速度坡拉回 1 倍
+const ct=track([[0,0],[1.8,1.8],[2.25,2.07],[2.5,2.1],[6,2.2],[6.35,2.35],[6.9,2.95],[8,4.05]]);
+const JH=0.8, SPAWN=1.72, G=4;
+const jy=c=>{if(c<1||c>3)return 0;const u=c-2;return JH*(1-u*u);};
+const px=c=>c<=3?2*(c-2):2+0.5*(1-Math.exp(-(c-3)*3));
+// 摄影机
+const theta=track([[0,0],[2.5,0],[3.2,0.35],[4.25,1.75],[5.3,3.15],[6,3.49],[8,3.65]]);
+const radius=track([[0,5.6],[2.5,5.6],[4.25,6.3],[6,6.0],[8,5.4]]);
+const camH=track([[0,1.3],[2.5,1.3],[4.25,2.3],[6,1.5],[8,1.4]]);
+
+// 碎片 / 水珠
+const rnd=rng(11),debris=[];
+for(let i=0;i<48;i++){const drop=i<28;debris.push({drop,
+  v:[1.4+rnd()*3.8,(rnd()-0.3)*3.4,(rnd()-0.5)*3.8],
+  p0:[0.55+(rnd()-0.5)*0.25,1.55+(rnd()-0.5)*0.3,(rnd()-0.5)*0.3],
+  r:0.03+rnd()*0.03,s:0.07+rnd()*0.09,spin:[(rnd()-0.5)*9,(rnd()-0.5)*9]});}
+// 背景立柱
+const pr=rng(5),pillars=[];
+for(let i=0;i<18;i++){const a=i/18*TAU+pr()*0.2,rr=9.5+pr()*3;pillars.push([Math.cos(a)*rr,Math.sin(a)*rr,2.5+pr()*4.5,0.5+pr()*0.5,['#2b4a6b','#c8643c','#3c6e71','#4a3b66'][i%4]]);}
+
+// 画一段四棱柱（肢体）：从 a 到 b，面内厚度 w，侧向厚度 dz
+function seg(a,b,w,dz,color){
+  const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,px_=-dy/l*w/2,py_=dx/l*w/2,s=dz/2;
+  const A=[[a[0]-px_,a[1]-py_],[a[0]+px_,a[1]+py_]],B=[[b[0]-px_,b[1]-py_],[b[0]+px_,b[1]+py_]];
+  const v=(p,z)=>[p[0],p[1],z];
+  const o={twoSided:true};
+  E.addFace([v(A[0],-s),v(A[1],-s),v(B[1],-s),v(B[0],-s)],color,o);
+  E.addFace([v(A[0],s),v(A[1],s),v(B[1],s),v(B[0],s)],color,o);
+  E.addFace([v(A[0],-s),v(A[0],s),v(B[0],s),v(B[0],-s)],color,o);
+  E.addFace([v(A[1],-s),v(A[1],s),v(B[1],s),v(B[1],-s)],color,o);
+  E.addFace([v(A[0],-s),v(A[0],s),v(A[1],s),v(A[1],-s)],color,o);
+  E.addFace([v(B[0],-s),v(B[0],s),v(B[1],s),v(B[1],-s)],color,o);
+}
+function person(c){
+  const X=px(c);
+  const a=smooth(1.0,1.5,c)*(1-smooth(2.85,3.15,c));
+  const amp=0.62*(1-smooth(2.85,3.3,c));
+  const ph=c*TAU*1.7;
+  const rt1=amp*Math.sin(ph),rt2=-rt1;
+  const rs1=rt1-0.95*Math.max(0,-Math.cos(ph))*(amp/0.62)-0.1,rs2=rt2-0.95*Math.max(0,Math.cos(ph))*(amp/0.62)-0.1;
+  const t1=lerp(rt1,1.42,a),s1=lerp(rs1,1.5,a),t2=lerp(rt2,0.1,a),s2=lerp(rs2,-0.9,a);
+  const crouch=0.22*Math.sin(clamp((c-3)/0.35,0,1)*Math.PI)*(c>3&&c<3.4?1:0);
+  const hipY=0.9-0.05*Math.abs(Math.sin(ph))*(1-a)+jy(c)-crouch;
+  const lean=lerp(0.18*amp/0.62,-0.5,a);
+  const d=(an,l)=>[Math.sin(an)*l,-Math.cos(an)*l];
+  const W=(x,y)=>[X+x,y,0];
+  const hip=[0,hipY];
+  const dir=[Math.sin(lean),Math.cos(lean)];
+  const sh=[hip[0]+dir[0]*0.66,hip[1]+dir[1]*0.66];
+  const pants='#c4cde0',jacket='#ffc060',shoe='#2a2f3c';
+  // 腿（后腿在 -z，前腿在 +z，各 ±0.11）
+  for(const [t,s,z] of [[t2,s2,-1],[t1,s1,1]]){
+    const dt=d(t,0.46),k=[hip[0]+dt[0],hip[1]+dt[1]],ds=d(s,0.46),f=[k[0]+ds[0],k[1]+ds[1]];
+    const sz=z*0.11;
+    const pa=[hip[0],hip[1],sz],pk=[k[0],k[1],sz],pf=[f[0],f[1],sz];
+    const mk=(p,q,w,col)=>{const A=W(p[0],p[1]),B=W(q[0],q[1]);A[2]=p[2];B[2]=q[2];
+      // 用 seg 画在 xy 平面，再整体平移到 z=sz：这里直接平移面
+      const n0=E.faces.length;seg([p[0],p[1]],[q[0],q[1]],w,0.15,col);
+      for(let i=n0;i<E.faces.length;i++)E.faces[i].pts=E.faces[i].pts.map(P=>[P[0]+X,P[1],P[2]+p[2]]);};
+    mk(pa,pk,0.17,pants);mk(pk,pf,0.14,pants);
+    const n0=E.faces.length;seg([f[0],f[1]],[f[0]+Math.cos(s)*0.0+0.14,f[1]-0.02*0],0.08,0.16,shoe);
+    for(let i=n0;i<E.faces.length;i++)E.faces[i].pts=E.faces[i].pts.map(P=>[P[0]+X,P[1],P[2]+sz]);
+  }
+  // 躯干
+  { const n0=E.faces.length;seg(hip,sh,0.30,0.38,jacket);
+    for(let i=n0;i<E.faces.length;i++)E.faces[i].pts=E.faces[i].pts.map(P=>[P[0]+X,P[1],P[2]]); }
+  // 手臂
+  const a1=lerp(-rt1*0.9,1.15,a),a2=lerp(-rt2*0.9,-1.8,a);
+  for(const [an,z] of [[a2,-1],[a1,1]]){
+    const da=d(an,0.62),e=[sh[0]+da[0],sh[1]+da[1]];
+    const n0=E.faces.length;seg(sh,e,0.12,0.14,jacket);
+    for(let i=n0;i<E.faces.length;i++)E.faces[i].pts=E.faces[i].pts.map(P=>[P[0]+X,P[1],P[2]+z*0.27]);
+    E.sphere([X+e[0],e[1],z*0.27],0.075,'#e8c4a0');
+  }
+  E.sphere([X+sh[0]+dir[0]*0.27,sh[1]+dir[1]*0.27,0],0.17,'#e8c4a0');
+}
+
+D.draw=function(t){
+  const c=ct(t);
+  const P=px(c);
+  const T=[P+0.5,1.45,0];
+  const th=theta(t),R=radius(t);
+  E.camera([T[0]+Math.sin(th)*R,camH(t),T[2]+Math.cos(th)*R],T,50);
+  const [sx,sy]=E.shake(t,BEAT,10,0.35);
+  const ctx=E.ctx;ctx.save();ctx.translate(sx,sy);
+  E.bg('#0b1424','#2a3a58');
+  // 地面棋盘格
+  for(let i=-14;i<14;i++)for(let j=-14;j<14;j++){
+    const q=[[i,0,j],[i+1,0,j],[i+1,0,j+1],[i,0,j+1]].map(E.P);if(q.some(p=>p.z<0.05))continue;
+    ctx.beginPath();q.forEach((p,k)=>k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+    ctx.fillStyle=((i+j)&1)?'#1b2535':'#243047';ctx.fill();}
+  // 地面圆环：转的时候看得出在绕圈
+  ctx.lineWidth=2;
+  for(const rr of[0.9,1.7,2.6]){ctx.strokeStyle=`rgba(120,210,255,${0.55-rr*0.1})`;
+    for(let k=0;k<48;k++){const a0=k/48*TAU,a1=(k+0.7)/48*TAU;E.line3([0.3+Math.cos(a0)*rr,0.01,Math.sin(a0)*rr],[0.3+Math.cos(a1)*rr,0.01,Math.sin(a1)*rr]);}}
+  for(const [x,z,h,w,col] of pillars)E.box([x,h/2,z],[w*2,h,w*2],col);
+  // 被踢的东西：玻璃立方 + 台座，到 SPAWN 碎开
+  E.cylinder([0.55,0,0],0.1,1.34,'#58607a');
+  if(c<SPAWN)E.box([0.55,1.55,0],[0.4,0.4,0.4],'#8fd0ff',{alpha:0.8,stroke:'#ffffff'});
+  person(c);
+  // 碎片 / 水珠
+  if(c>SPAWN){const dt=c-SPAWN;
+    for(const d of debris){
+      let y=d.p0[1]+d.v[1]*dt-0.5*G*dt*dt;let x=d.p0[0]+d.v[0]*dt,z=d.p0[2]+d.v[2]*dt;
+      const grounded=y<0.04;if(grounded)y=0.04;
+      if(d.drop)E.sphere([x,y,z],d.r,'#a8dcff');
+      else E.box([x,y,z],[d.s,d.s*0.35,d.s],'#d4efff',{rx:d.spin[0]*dt*(grounded?0:1),ry:d.spin[1]*dt*(grounded?0:1),alpha:0.85,stroke:'#ffffff'});
+    }}
+  E.flush();
+  // 撞碎瞬间的闪光星
+  const ip=E.P([0.55,1.55,0]);const fk=1-clamp(Math.abs(c-SPAWN)/0.12,0,1);
+  if(fk>0&&ip.z>0.1){const r=140*fk;const g=ctx.createRadialGradient(ip.x,ip.y,0,ip.x,ip.y,r);g.addColorStop(0,'rgba(255,255,255,0.95)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ip.x,ip.y,r,0,7);ctx.fill();}
+  // 冻结：偏冷色 + 一圈冲击波
+  const fz=smooth(2.0,2.3,t)*(1-smooth(5.85,6.1,t));
+  ctx.fillStyle=`rgba(80,150,255,${0.16*fz})`;ctx.fillRect(0,0,E.W,E.H);
+  if(t>2.0&&t<2.7){const k=E.easeOut((t-2.0)/0.7);const p=E.P([0.55,1.55,0]);ctx.strokeStyle=`rgba(190,230,255,${0.9*(1-k)})`;ctx.lineWidth=10*(1-k)+2;ctx.beginPath();ctx.arc(p.x,p.y,40+k*520,0,7);ctx.stroke();}
+  // 重拍：一圈光环 + 闪白
+  if(t>BEAT&&t<BEAT+0.8){const k=E.easeOut((t-BEAT)/0.8);const p=E.P([T[0],1.5,0]);ctx.strokeStyle=`rgba(255,210,140,${0.9*(1-k)})`;ctx.lineWidth=14*(1-k)+2;ctx.beginPath();ctx.arc(p.x,p.y,60+k*600,0,7);ctx.stroke();}
+  ctx.restore();
+  E.vignette(0.45+0.25*fz);
+  if(t>=BEAT)E.flash(0.5*(1-smooth(BEAT,BEAT+0.3,t)));
+  if(t>2.0&&t<2.12)E.flash(0.35*(1-(t-2.0)/0.12));
+  E.zoomBlur(0.05*smooth(BEAT,BEAT+0.12,t)*(1-smooth(BEAT+0.12,BEAT+0.5,t)));
+  // 速度读数
+  const sp=clamp((ct(t+0.02)-ct(t-0.02))/0.04,0,2);
+  E.ctx.save();ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(28,1090,250,64);
+  E.text('时间 ×'+sp.toFixed(2),48,1122,34,sp<0.3?'#ff8a8a':'#9fe1ff',{align:'left'});ctx.restore();
+};
+E.start(D);
+</script>
+</body></html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>火箭到芯片连续推进 · 代码示意</title>
+<style>
+  html,body{margin:0;background:#000;}
+  canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// 一条连续推进：整枚火箭 → 箭体拆开 → 仪器舱开门 → 飞控板 → 主控芯片 → 芯片内部 → 核心电路
+// 世界坐标：火箭高 100 单位（y 向下为正），仪器舱中心 (0,-20)，芯片和晶圆都在同一个中心，所以全程是"正对着推进"。
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const DUR = 14.5;
+
+// ---------- 工具 ----------
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function smooth(a,b,t){const x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x);}
+function lerp(a,b,t){return a+(b-a)*t;}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+// 单调三次插值（速度连续，不会冲过头），用在 log(缩放) 上
+function monotone(xs, ys){
+  const n=xs.length, d=[], m=new Array(n);
+  for(let i=0;i<n-1;i++) d.push((ys[i+1]-ys[i])/(xs[i+1]-xs[i]));
+  m[0]=d[0]; m[n-1]=d[n-2];
+  for(let i=1;i<n-1;i++) m[i]=(d[i-1]*d[i]<=0)?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){ if(d[i]===0){m[i]=m[i+1]=0;continue;}
+    const a=m[i]/d[i], b=m[i+1]/d[i], h=a*a+b*b; if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i];} }
+  return function(x){
+    if(x<=xs[0]) return ys[0]; if(x>=xs[n-1]) return ys[n-1];
+    let i=0; while(x>xs[i+1]) i++;
+    const h=xs[i+1]-xs[i], t=(x-xs[i])/h, t2=t*t, t3=t2*t;
+    return (2*t3-3*t2+1)*ys[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*ys[i+1]+(t3-t2)*h*m[i+1];
+  };
+}
+
+// ---------- 镜头：每单位多少像素（缩放），只往里推，不切 ----------
+const ZT=[0, 1.5, 3,  5,  7,   8.5, 10,   11.5, 13.2,  14.5];
+const ZV=[16, 18, 32, 60, 130, 400, 1300, 5000, 21000, 24000].map(Math.log);
+const zoomAt = monotone(ZT, ZV);
+const CX=0, CY=-20;                 // 仪器舱 / 飞控板 / 芯片 / 晶圆的公共中心
+const CELL=0.045;                   // 核心电路单元大小
+function camAt(t){
+  const s=Math.exp(zoomAt(t));
+  const k=smooth(0.3,3.6,t);
+  const k2=smooth(11.0,13.6,t);     // 最后轻轻对准一个电路单元的中心
+  return {s, fx: lerp(0,CX,k)+k2*CELL/2, fy: lerp(0,CY,k)+k2*CELL/2};
+}
+
+let S=1, FX=0, FY=0;
+function setCam(c){S=c.s;FX=c.fx;FY=c.fy;ctx.setTransform(S,0,0,S,W/2-FX*S,H/2-FY*S);}
+function px(n){return n/S;}           // n 像素换成世界单位（线宽用）
+function view(){return {x0:FX-W/2/S, x1:FX+W/2/S, y0:FY-H/2/S, y1:FY+H/2/S};}
+function screenText(str, wx, wy, worldSize, color, align, weight){
+  const size=worldSize*S; if(size<5) return;
+  const fade=1-smooth(140,260,size); if(fade<=0) return;
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha*=fade;
+  ctx.font=`${weight||600} ${Math.min(size,400)}px "Microsoft YaHei", "PingFang SC", sans-serif`;
+  ctx.fillStyle=color; ctx.textAlign=align||'center'; ctx.textBaseline='middle';
+  ctx.fillText(str, (wx-FX)*S+W/2, (wy-FY)*S+H/2); ctx.restore();
+}
+function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
+
+// ---------- 背景：夜空、星星、发射塔 ----------
+const stars=(()=>{const r=rng(7),a=[];for(let i=0;i<700;i++)a.push([r()*700-350,r()*500-420,r()*0.25+0.05,r()]);return a;})();
+function drawBackground(){
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#05081a'); g.addColorStop(1,'#13213f');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.restore();
+  for(const [x,y,r,b] of stars){ ctx.fillStyle=`rgba(255,255,255,${0.35+0.6*b})`; ctx.beginPath(); ctx.arc(x,y,Math.max(r,px(1.2)),0,6.283); ctx.fill(); }
+  // 地面
+  rect(-400,50,800,200,'#0b1020'); rect(-400,50,800,px(3),'#2b3b60');
+  // 发射塔（桁架）
+  ctx.strokeStyle='#3a4a6e'; ctx.lineWidth=px(2.5);
+  const tx=-15; ctx.strokeRect(tx-3,-42,6,92);
+  ctx.beginPath(); for(let y=-42;y<50;y+=4){ctx.moveTo(tx-3,y);ctx.lineTo(tx+3,y+4);ctx.moveTo(tx+3,y);ctx.lineTo(tx-3,y+4);} ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx+3,-30); ctx.lineTo(-5.5,-30); ctx.moveTo(tx+3,-5); ctx.lineTo(-5,-5); ctx.stroke();
+}
+
+// ---------- 火箭（侧面剖视），E = 拆开程度，D = 仪器舱开门程度 ----------
+function shadedBody(x,y,w,h,base,dark){
+  const g=ctx.createLinearGradient(x,0,x+w,0);
+  g.addColorStop(0,dark); g.addColorStop(0.35,base); g.addColorStop(0.6,base); g.addColorStop(1,dark);
+  ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
+}
+function drawFairingHalf(side, E){
+  // side=-1 左半，+1 右半；整流罩 + 箭头，y -50 到 -24
+  ctx.save();
+  const dx=side*E*6.5, dy=-E*10;
+  ctx.translate(dx, dy); ctx.translate(side*5.5,-24); ctx.rotate(side*E*0.35); ctx.translate(-side*5.5,24);
+  ctx.beginPath();
+  if(side<0){ ctx.moveTo(0,-50); ctx.quadraticCurveTo(-5.5,-44,-5.5,-36); ctx.lineTo(-5.5,-24); ctx.lineTo(0,-24); }
+  else      { ctx.moveTo(0,-50); ctx.quadraticCurveTo(5.5,-44,5.5,-36); ctx.lineTo(5.5,-24); ctx.lineTo(0,-24); }
+  ctx.closePath();
+  const g=ctx.createLinearGradient(-5.5,0,5.5,0); g.addColorStop(0,'#9aa3b5'); g.addColorStop(0.45,'#f2f4f8'); g.addColorStop(1,'#8b93a6');
+  ctx.fillStyle=g; ctx.fill();
+  ctx.strokeStyle='#5d6680'; ctx.lineWidth=px(1.5); ctx.stroke();
+  // 内衬（拆开时看得到）
+  if(E>0.02){ ctx.globalAlpha=E; ctx.beginPath(); ctx.moveTo(side*0.5,-47); ctx.lineTo(side*0.5,-24.5); ctx.strokeStyle='#c9a23a'; ctx.lineWidth=px(3); ctx.stroke(); ctx.globalAlpha=1; }
+  ctx.restore();
+}
+function drawPayload(E){
+  ctx.save(); ctx.translate(0,-E*5);
+  // 卫星：金色箱体 + 太阳能板
+  rect(-2.6,-40,5.2,8,'#b8892b'); rect(-2.6,-40,5.2,px(2),'#e6c56a');
+  ctx.strokeStyle='#7a5a1a'; ctx.lineWidth=px(1); ctx.strokeRect(-2.6,-40,5.2,8);
+  rect(-0.6,-43,1.2,3,'#cfd6e3');
+  rect(-4.6,-38,1.8,4,'#1d3f8a'); rect(2.8,-38,1.8,4,'#1d3f8a');
+  ctx.restore();
+}
+function drawLowerStages(E){
+  // 上面级贮箱 y -16 ~ 0
+  ctx.save(); ctx.translate(0,E*7);
+  shadedBody(-5,-16,10,16,'#eef1f6','#a4adbf');
+  rect(-5,-9,10,2,'#20263a');
+  screenText('上面级', 0,-12.5+E*7, 1.1, '#3a4258', 'center', 700);
+  ctx.restore();
+  // 级间段 + 一级 + 发动机
+  ctx.save(); ctx.translate(0,E*14);
+  shadedBody(-5,0,10,6,'#4a5163','#262b37');
+  shadedBody(-5,6,10,38,'#eef1f6','#a4adbf');
+  for(let y=10;y<42;y+=8){ rect(-5,y,5,4,'#20263a'); rect(0,y+4,5,4,'#20263a'); }
+  // 尾翼和喷管
+  ctx.fillStyle='#2a3044';
+  ctx.beginPath(); ctx.moveTo(-5,34); ctx.lineTo(-8,46); ctx.lineTo(-5,44); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(5,34); ctx.lineTo(8,46); ctx.lineTo(5,44); ctx.fill();
+  for(const x of [-3,0,3]){ ctx.beginPath(); ctx.moveTo(x-0.8,44); ctx.lineTo(x+0.8,44); ctx.lineTo(x+1.4,50); ctx.lineTo(x-1.4,50); ctx.closePath(); ctx.fillStyle='#3b3f4a'; ctx.fill(); }
+  ctx.restore();
+}
+
+// ---------- 仪器舱（不动，镜头一直对着它）y -24 ~ -16 ----------
+function drawBayInterior(){
+  // 舱内深色背板
+  shadedBody(-5,-24,10,8,'#22262f','#11141a');
+  ctx.strokeStyle='#3b4150'; ctx.lineWidth=px(1);
+  for(let x=-4.5;x<5;x+=1){ctx.beginPath();ctx.moveTo(x,-24);ctx.lineTo(x,-16);ctx.stroke();}
+  drawBoard();
+}
+function drawBaySkin(D){
+  // 舱壁两扇门：开门时向两边滑开、变淡
+  if(D>=0.999) return;
+  const a=1-D;
+  for(const side of [-1,1]){
+    ctx.save(); ctx.globalAlpha=a; ctx.translate(side*D*7,0);
+    const x0= side<0?-5:0;
+    shadedBody(x0,-24,5,8,'#5a6275','#2f3443');
+    ctx.strokeStyle='#8790a6'; ctx.lineWidth=px(1.2);
+    ctx.strokeRect(x0+0.6,-23.2,3.8,6.4);
+    for(const yy of [-22.6,-17.4]) for(const xx of [x0+1,x0+4]){ ctx.beginPath(); ctx.arc(xx,yy,0.12,0,6.283); ctx.fillStyle='#aab2c6'; ctx.fill(); }
+    ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  screenText('仪器舱', 0,-20, 1.0*(1-D), 'rgba(230,236,250,0.95)', 'center', 700);
+}
+
+// ---------- 飞控板：8 × 5.6，中心 (0,-20) ----------
+const board=(()=>{const r=rng(42),traces=[],parts=[];
+  for(let i=0;i<90;i++){
+    let x=-3.8+r()*7.6, y=-22.6+r()*5.2; const pts=[[x,y]];
+    for(let k=0;k<3;k++){ const len=0.3+r()*1.6, dir=Math.floor(r()*8)*Math.PI/4; x=clamp(x+Math.cos(dir)*len,-3.85,3.85); y=clamp(y+Math.sin(dir)*len,-22.7,-17.3); pts.push([x,y]); }
+    traces.push(pts);
+  }
+  for(let i=0;i<70;i++){ const w=0.12+r()*0.5, h=0.08+r()*0.3; let x=-3.8+r()*(7.6-w), y=-22.7+r()*(5.4-h);
+    if(Math.abs(x+w/2)<1.3 && Math.abs(y+h/2+20)<1.3) continue; parts.push([x,y,w,h,r()]); }
+  return {traces,parts};})();
+function drawBoard(){
+  if(S<35) return;
+  rect(-4,-22.8,8,5.6,'#0f5132');
+  ctx.strokeStyle='#c9a85a'; ctx.lineWidth=0.035; ctx.lineJoin='round';
+  for(const pts of board.traces){ ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(const p of pts) ctx.lineTo(p[0],p[1]); ctx.stroke();
+    ctx.fillStyle='#e8c870'; const e=pts[pts.length-1]; ctx.beginPath(); ctx.arc(e[0],e[1],0.06,0,6.283); ctx.fill(); }
+  // 主芯片四周的扇出走线
+  ctx.lineWidth=0.025;
+  for(let i=0;i<16;i++){ const o=-0.75+i*0.1;
+    for(const [ax,ay,bx,by] of [[o,-20.8,o*1.8,-22.5],[o,-19.2,o*1.8,-17.5],[-0.8,-20+o,-2.6,-20+o*1.8],[0.8,-20+o,2.6,-20+o*1.8]]){ ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke(); } }
+  for(const [x,y,w,h,k] of board.parts){
+    rect(x,y,w,h, k<0.5?'#1b1d22':(k<0.8?'#8a5a2b':'#c7ccd6'));
+    if(k<0.5){ rect(x+w*0.1,y-0.02,w*0.8,0.02,'#c0c4cc'); rect(x+w*0.1,y+h,w*0.8,0.02,'#c0c4cc'); }
+  }
+  // 安装孔和丝印
+  for(const [x,y] of [[-3.7,-22.5],[3.7,-22.5],[-3.7,-17.5],[3.7,-17.5]]){ ctx.beginPath(); ctx.arc(x,y,0.15,0,6.283); ctx.fillStyle='#c9ced8'; ctx.fill(); ctx.beginPath(); ctx.arc(x,y,0.08,0,6.283); ctx.fillStyle='#0a0c10'; ctx.fill(); }
+  screenText('飞控板 FC-3', -3.6,-17.6, 0.22, 'rgba(240,240,240,0.85)', 'left', 600);
+  drawChip();
+}
+
+// ---------- 主控芯片：封装 1.6，晶圆 0.9，中心 (0,-20) ----------
+function drawChip(){
+  const R=smooth(9.5,10.6,T);        // 封装揭开程度
+  // 晶圆（封装揭开后可见）
+  if(R>0.001) drawDie();
+  // 引脚
+  ctx.fillStyle='#c8ccd4';
+  for(let i=0;i<16;i++){ const o=-0.75+i*0.1;
+    ctx.fillRect(o-0.025,-20.88,0.05,0.1); ctx.fillRect(o-0.025,-19.22,0.05,0.1);
+    ctx.fillRect(-0.88,-20+o-0.025,0.1,0.05); ctx.fillRect(0.78,-20+o-0.025,0.1,0.05); }
+  // 封装外壳：揭开时变透明，只剩金色描边
+  ctx.globalAlpha=1-R*0.97;
+  const g=ctx.createLinearGradient(-0.8,-20.8,0.8,-19.2); g.addColorStop(0,'#2a2d33'); g.addColorStop(1,'#121317');
+  ctx.fillStyle=g; ctx.fillRect(-0.8,-20.8,1.6,1.6);
+  ctx.beginPath(); ctx.arc(-0.62,-20.62,0.06,0,6.283); ctx.fillStyle='#3d4048'; ctx.fill();
+  ctx.globalAlpha=1;
+  ctx.strokeStyle=`rgba(201,162,58,${0.3+0.7*R})`; ctx.lineWidth=px(2); ctx.strokeRect(-0.8,-20.8,1.6,1.6);
+  const TR=1-smooth(9.5,9.85,T);
+  screenText('XC-01', 0,-20.12, 0.2*TR, 'rgba(220,222,228,0.9)', 'center', 700);
+  screenText('飞控主芯片', 0,-19.85, 0.09*TR, 'rgba(180,184,194,0.9)', 'center', 500);
+}
+
+const dieParts=(()=>{const r=rng(99),a=[];for(let i=0;i<220;i++)a.push([r(),r(),r(),r()]);return a;})();
+function drawDie(){
+  const x0=-0.45, y0=-20.45, w=0.9;
+  rect(x0,y0,w,w,'#17123a');
+  // 外圈 IO 焊盘
+  ctx.fillStyle='#c9a23a';
+  for(let i=0;i<24;i++){ const o=x0+0.03+i*0.0365; ctx.fillRect(o,y0+0.01,0.022,0.022); ctx.fillRect(o,y0+w-0.032,0.022,0.022); ctx.fillRect(x0+0.01,y0+0.03+i*0.0365,0.022,0.022); ctx.fillRect(x0+w-0.032,y0+0.03+i*0.0365,0.022,0.022); }
+  // 周围的小核和缓存
+  const blocks=[[-0.4,-20.4,0.2,0.2,'#2f6fbf','小核'],[0.2,-20.4,0.2,0.2,'#2f6fbf','小核'],[-0.4,-19.8,0.2,0.2,'#2f6fbf','小核'],[0.2,-19.8,0.2,0.2,'#2f6fbf','小核'],
+                [-0.18,-20.4,0.36,0.2,'#7b3fa8','缓存'],[-0.18,-19.8,0.36,0.2,'#7b3fa8','缓存'],[-0.4,-20.18,0.2,0.36,'#2c8c7a','接口'],[0.2,-20.18,0.2,0.36,'#2c8c7a','电源']];
+  for(const [x,y,bw,bh,c,name] of blocks){
+    ctx.globalAlpha=0.85; rect(x,y,bw,bh,c); ctx.globalAlpha=1;
+    // 块内网格（放大到够大才淡入）
+    const a=smooth(250,600,bw*S);
+    if(a>0){ ctx.strokeStyle=`rgba(255,255,255,${0.25*a})`; ctx.lineWidth=px(1); ctx.beginPath();
+      for(let k=1;k<10;k++){ ctx.moveTo(x+bw*k/10,y); ctx.lineTo(x+bw*k/10,y+bh); ctx.moveTo(x,y+bh*k/10); ctx.lineTo(x+bw,y+bh*k/10);} ctx.stroke(); }
+    screenText(name, x+bw/2, y+bh/2, 0.035, 'rgba(255,255,255,0.8)', 'center', 600);
+  }
+  // 中间的主核：0.36 见方，8×8 个电路单元
+  const cx0=-0.18, cy0=-20.18, cw=0.36;
+  const g=ctx.createLinearGradient(cx0,cy0,cx0+cw,cy0+cw); g.addColorStop(0,'#d7a93c'); g.addColorStop(1,'#a8742a');
+  ctx.fillStyle=g; ctx.fillRect(cx0,cy0,cw,cw);
+  screenText('主核', 0,-20, 0.05*(1-smooth(600,1500,cw*S)), 'rgba(40,24,0,0.85)', 'center', 800);
+  drawCoreCells(cx0,cy0,cw);
+}
+function drawCoreCells(cx0,cy0,cw){
+  const n=8, c=cw/n;
+  const gridA=smooth(300,800,cw*S);
+  if(gridA<=0) return;
+  const v=view();
+  const i0=clamp(Math.floor((v.x0-cx0)/c),0,n-1), i1=clamp(Math.floor((v.x1-cx0)/c),0,n-1);
+  const j0=clamp(Math.floor((v.y0-cy0)/c),0,n-1), j1=clamp(Math.floor((v.y1-cy0)/c),0,n-1);
+  const detailA=smooth(120,350,c*S);
+  for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++){
+    const x=cx0+i*c, y=cy0+j*c, h=((i*7+j*13)%5);
+    ctx.globalAlpha=gridA*0.9; rect(x,y,c,c,['#c79a33','#b98a2c','#d4ad4a','#a97d27','#c39234'][h]);
+    ctx.globalAlpha=gridA; ctx.strokeStyle='rgba(60,35,0,0.7)'; ctx.lineWidth=px(1.5); ctx.strokeRect(x,y,c,c);
+    if(detailA>0) drawCellDetail(x,y,c,detailA,i*31+j);
+  }
+  ctx.globalAlpha=1;
+}
+function drawCellDetail(x,y,c,a,seed){
+  const r=rng(seed+5), m=10, sp=c/m;
+  ctx.globalAlpha=a;
+  // 底层：有源区
+  for(let k=0;k<3;k++){ rect(x+c*0.08,y+c*(0.1+k*0.3),c*0.84,c*0.16,'rgba(46,160,120,0.55)'); }
+  // 多晶硅栅极（竖线，红）
+  ctx.strokeStyle='rgba(214,64,64,0.95)'; ctx.lineWidth=sp*0.28; ctx.beginPath();
+  for(let k=1;k<m;k++){ ctx.moveTo(x+k*sp,y+c*0.05); ctx.lineTo(x+k*sp,y+c*0.95);} ctx.stroke();
+  // 金属层（横线，蓝，半透明）
+  ctx.strokeStyle='rgba(70,130,230,0.75)'; ctx.lineWidth=sp*0.35; ctx.beginPath();
+  for(let k=1;k<m;k++){ if(r()<0.65){ const a0=r()*0.4, a1=0.6+r()*0.4; ctx.moveTo(x+c*a0,y+k*sp); ctx.lineTo(x+c*a1,y+k*sp);} } ctx.stroke();
+  // 通孔
+  ctx.fillStyle='rgba(240,240,250,0.95)';
+  for(let k=0;k<26;k++){ const ix=1+Math.floor(r()*(m-1)), iy=1+Math.floor(r()*(m-1)); ctx.fillRect(x+ix*sp-sp*0.12,y+iy*sp-sp*0.12,sp*0.24,sp*0.24); }
+  ctx.globalAlpha=1;
+}
+
+// ---------- 拆解时的中轴虚线（爆炸图的标志） ----------
+function drawAxis(E){
+  const a=E*(1-smooth(6.5,7.5,T));
+  if(a<=0) return;
+  ctx.save(); ctx.globalAlpha=a*0.8; ctx.setLineDash([px(14),px(10)]);
+  ctx.strokeStyle='#7fd3ff'; ctx.lineWidth=px(2);
+  ctx.beginPath(); ctx.moveTo(0,-70); ctx.lineTo(0,70); ctx.stroke(); ctx.restore();
+}
+
+// ---------- 画面角上的说明 ----------
+const LABELS=[[0,3.1,'① 整枚火箭'],[3.1,5.7,'② 箭体拆开'],[5.7,7.8,'③ 仪器舱 · 飞控板'],[7.8,9.6,'④ 主控芯片'],[9.6,11.6,'⑤ 揭开封装 · 晶圆'],[11.6,99,'⑥ 核心电路']];
+function drawHud(){
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+  for(const [a,b,txt] of LABELS){
+    const al=smooth(a,a+0.35,T)*(1-smooth(b-0.25,b+0.1,T)); if(al<=0) continue;
+    ctx.globalAlpha=al; ctx.font='700 46px "Microsoft YaHei", sans-serif'; ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillStyle='rgba(0,0,0,0.45)'; const tw=ctx.measureText(txt).width; ctx.fillRect(56,90,tw+48,78);
+    ctx.fillStyle='#ffffff'; ctx.fillText(txt,80,104);
+  }
+  ctx.globalAlpha=1;
+  const mag=S/16;
+  const s= mag<10? mag.toFixed(1) : Math.round(mag).toString();
+  ctx.font='600 34px "Consolas", monospace'; ctx.textAlign='right'; ctx.textBaseline='bottom';
+  ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(W-330,H-150,280,64);
+  ctx.fillStyle='#9fe1ff'; ctx.fillText('放大 ×'+s, W-74, H-98);
+  // 进度条：说明全程一个镜头
+  ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fillRect(56,H-72,W-112,8);
+  ctx.fillStyle='#9fe1ff'; ctx.fillRect(56,H-72,(W-112)*clamp(T/DUR,0,1),8);
+  ctx.restore();
+}
+
+// ---------- 一帧 ----------
+let T=0;
+function render(t){
+  T=t; const cam=camAt(t);
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
+  setCam(cam); drawBackground();
+  setCam(cam);
+  const E=smooth(3.1,5.6,t);        // 拆开
+  const D=smooth(5.6,7.0,t);        // 开舱门
+  drawAxis(E);
+  if(S<900){
+    drawLowerStages(E);
+    drawPayload(E);
+    drawFairingHalf(-1,E); drawFairingHalf(1,E);
+  }
+  drawBayInterior();
+  drawBaySkin(D);
+  drawHud();
+}
+window.render=render; window.DUR=DUR;
+// 直接打开网页时自动播放
+if(!location.search.includes('capture')){
+  let t0=null; function loop(ts){ if(t0===null)t0=ts; const t=((ts-t0)/1000)%(DUR+1); render(Math.min(t,DUR)); requestAnimationFrame(loop);} requestAnimationFrame(loop);
+} else render(0);
+</script>
+</body>
+</html>

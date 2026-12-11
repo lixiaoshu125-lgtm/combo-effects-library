@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>变速冲击卡点 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 变速冲击卡点：用「真实时间 → 画面时间」的重映射做速度坡。
+// 冲过来(×1) → 加速到最高点(×1.5) → 突然慢到 ×0.15 并缓推 → 落地一刻恢复 ×1，重拍 + 震动 → 快速离开(×1.5)
+const {clamp,smooth,lerp,track,rng}=E;
+const W=E.W,H=E.H,ctx=E.ctx,TAU=Math.PI*2;
+const BEAT=4.5;
+const D={
+  title:'变速冲击卡点', dur:7,
+  segs:[
+    {t0:0,  t1:2,   label:'① 正常速度冲过来', parts:'运镜库 · 低位跟拍'},
+    {t0:2,  t1:2.3, label:'② 加速冲到最高点', parts:'转场库 · 变速（速度坡）'},
+    {t0:2.3,t1:4.5, label:'③ 空中突然慢下来', parts:'运镜库 · 慢动作（升格）· 缓慢数字推近'},
+    {t0:4.5,t1:5,   label:'④ 落地 · 重拍 + 震动', parts:'转场库 · 画面抖动 · 声音库 · 重击'},
+    {t0:5,  t1:7,   label:'⑤ 快速离开', parts:'运镜库 · 快动作（降格）'},
+  ],
+  beats:[BEAT],
+};
+// ---------- 速度曲线：真实时间 → 播放速度；积分得到画面时间 ----------
+const spd=track([[0,1],[2.0,1],[2.2,1.5],[2.3,1.5],[2.42,0.15],[4.38,0.15],[4.5,1],[4.9,1],[5.15,1.5],[7,1.5]]);
+const STEP=1/480,N=Math.round(7/STEP)+1,S=new Float32Array(N);
+for(let i=1;i<N;i++)S[i]=S[i-1]+(spd((i-1)*STEP)+spd(i*STEP))/2*STEP;
+const sOf=t=>{const f=clamp(t,0,7)/STEP,i=Math.min(N-2,Math.floor(f));return lerp(S[i],S[i+1],f-i);};
+// ---------- 画面时间里的动作：起跳点、最高点、落地点 ----------
+const vx=420, RAMPL=170, RAMPH=100, APEX=330;
+const sTO=sOf(1.95), sA=sOf(2.4), sL=sOf(4.5);
+const sRamp=sTO-RAMPL/vx;
+function hOf(s){
+  if(s<sRamp)return 0;
+  if(s<sTO)return RAMPH*(s-sRamp)/(sTO-sRamp);
+  if(s<sA){const q=(sA-s)/(sA-sTO);return APEX-(APEX-RAMPH)*q*q;}
+  if(s<sL){const q=(s-sA)/(sL-sA);return APEX*(1-q*q);}
+  return 0;
+}
+const zoom=track([[0,1],[2.3,1],[4.5,1.28],[5.0,1.0],[7,1.0]]);
+const crouchT=track([[0,0.2],[sTO-0.3,0.2],[sTO,0.85],[sA,0.35],[sL-0.05,0.5],[sL+0.06,1],[sL+0.35,0.2],[20,0.2]]);
+const armT=track([[0,0],[sTO-0.1,0],[sTO+0.1,1],[sA,1],[sL-0.1,0.7],[sL+0.1,0],[20,0]]);
+const hash=(i,s)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x);};
+const GY=900;
+
+function skyline(off,baseY,color,seed,bw,hmax,win){
+  ctx.fillStyle=color;const i0=Math.floor(off/bw)-1,cols=Math.ceil(W/bw)+3;
+  for(let i=i0;i<i0+cols;i++){const hh=hmax*(0.3+0.7*hash(i,seed)),x=i*bw-off;
+    ctx.fillStyle=color;ctx.fillRect(x,baseY-hh,bw-6,hh+500);
+    if(win){ctx.fillStyle='rgba(255,214,140,0.55)';for(let r=0;r<hh/34;r++)for(let c=0;c<3;c++)if(hash(i*9+r*3+c,seed+5)>0.55)ctx.fillRect(x+14+c*30,baseY-hh+14+r*34,14,18);}
+  }
+}
+function ik(a,b,L){const dx=b[0]-a[0],dy=b[1]-a[1];let d=Math.hypot(dx,dy);d=Math.min(d,2*L-0.5);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],hh=Math.sqrt(L*L-d*d/4);const nx=dy/Math.hypot(dx,dy),ny=-dx/Math.hypot(dx,dy);return[m[0]+nx*hh,m[1]+ny*hh];}
+function limb(p,q,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}
+// 侧面滑板小人（朝右）。ox,oy 是板面中心
+function skater(ox,oy,ang,crouch,armUp,flip){
+  ctx.save();ctx.translate(ox,oy);ctx.rotate(ang);ctx.scale(1.25,1.25);ctx.lineCap='round';ctx.lineJoin='round';
+  const cf=Math.cos(flip),bt=Math.max(3,Math.abs(cf)*9+3);
+  ctx.fillStyle='#222';for(const wx of[-36,36]){ctx.beginPath();ctx.arc(wx,12,6,0,7);ctx.fill();}
+  ctx.fillStyle=cf>=0?'#2fd4c4':'#ffd166';ctx.beginPath();ctx.roundRect(-60,4-bt/2+2,120,bt,6);ctx.fill();
+  const hipH=118-36*crouch,hip=[-4-6*crouch,-hipH],lean=0.12+0.4*crouch;
+  const sh=[hip[0]+Math.sin(lean)*78,hip[1]-Math.cos(lean)*78];
+  const ff=[30,0],bf=[-30,0];
+  const af=lerp(0.8,2.5,armUp),ab=lerp(-0.9,-2.3,armUp);
+  const armEnd=a=>[sh[0]+Math.sin(a)*68,sh[1]+Math.cos(a)*68];
+  limb(sh,armEnd(ab),14,'#d9a77f');
+  limb(hip,ik(hip,bf,61),17,'#141a38');limb(ik(hip,bf,61),bf,17,'#141a38');limb(bf,[bf[0]+14,bf[1]],12,'#eee');
+  limb(hip,sh,30,'#ff5470');
+  limb(hip,ik(hip,ff,61),17,'#1f2a52');limb(ik(hip,ff,61),ff,17,'#1f2a52');limb(ff,[ff[0]+14,ff[1]],12,'#fff');
+  const hc=[sh[0]+Math.sin(lean+0.1)*30,sh[1]-Math.cos(lean+0.1)*30];
+  ctx.fillStyle='#f2c29b';ctx.beginPath();ctx.arc(hc[0],hc[1],19,0,7);ctx.fill();
+  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(hc[0],hc[1]-2,20,Math.PI*1.05,Math.PI*2.05);ctx.fill();
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(hc[0]+9,hc[1]+1,2.6,0,7);ctx.fill();
+  limb(sh,armEnd(af),14,'#f2c29b');
+  ctx.restore();
+}
+
+D.draw=function(t){
+  const s=sOf(t),v=spd(t);
+  const punch=t>=BEAT?0.05*Math.exp(-(t-BEAT)*12):0;
+  const Z=zoom(t)+punch;
+  const x=vx*s,h=hOf(s),camX=x+90,camY=0.5*h;
+  const slow=clamp((1-v)/0.85,0,1);
+  const [sx,sy]=E.shake(t,BEAT,20,0.45);
+  ctx.save();ctx.translate(sx,sy);
+  // 天空：黄昏渐变 + 大太阳
+  const g=ctx.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#2f2663');g.addColorStop(0.55,'#c6527a');g.addColorStop(1,'#ffb26b');ctx.fillStyle=g;ctx.fillRect(-40,-40,W+80,H+80);
+  const zb=1+(Z-1)*0.5;
+  ctx.save();ctx.translate(W/2,GY);ctx.scale(zb,zb);ctx.translate(-W/2,-GY+camY*0.3);
+  const sg=ctx.createRadialGradient(470,GY-300,10,470,GY-300,190);sg.addColorStop(0,'#fff6c8');sg.addColorStop(0.4,'#ffd27a');sg.addColorStop(1,'rgba(255,150,90,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(470,GY-300,190,0,7);ctx.fill();
+  skyline(camX*0.12,GY,'#7a3f7f',1,110,330,false);
+  skyline(camX*0.3,GY,'#3d2455',2,130,250,true);
+  ctx.restore();
+  // 世界：地面、跳台、滑板小人
+  ctx.save();ctx.translate(W/2,GY);ctx.scale(Z,Z);ctx.translate(-camX,camY);
+  const gx0=camX-W,gx1=camX+W;
+  ctx.fillStyle='#2a2238';ctx.fillRect(gx0,0,gx1-gx0,900);
+  ctx.fillStyle='#ff9f6b';ctx.fillRect(gx0,0,gx1-gx0,8);
+  ctx.fillStyle='#e8d7b5';for(let xx=Math.floor(gx0/180)*180;xx<gx1;xx+=180)ctx.fillRect(xx,70,90,8);
+  // 路灯
+  for(let xx=Math.floor(gx0/560)*560;xx<gx1;xx+=560){ctx.fillStyle='#16102a';ctx.fillRect(xx-5,-380,10,380);ctx.fillRect(xx-5,-380,60,10);
+    const lg=ctx.createRadialGradient(xx+55,-366,2,xx+55,-366,70);lg.addColorStop(0,'rgba(255,230,160,0.9)');lg.addColorStop(1,'rgba(255,230,160,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(xx+55,-366,70,0,7);ctx.fill();}
+  // 落地点光带
+  const xl=vx*sL,pulse=t>=BEAT?1-clamp((t-BEAT)/0.5,0,1):0;
+  ctx.fillStyle=`rgba(255,209,102,${0.35+0.5*pulse})`;ctx.fillRect(xl-80,0,160,10);
+  // 跳台
+  const xe=vx*sTO;const rg=ctx.createLinearGradient(0,-RAMPH,0,0);rg.addColorStop(0,'#e0b878');rg.addColorStop(1,'#8f6a3c');
+  ctx.fillStyle=rg;ctx.beginPath();ctx.moveTo(xe-RAMPL,0);ctx.lineTo(xe,-RAMPH);ctx.lineTo(xe+6,-RAMPH);ctx.lineTo(xe+6,0);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#fff2c8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(xe-RAMPL,0);ctx.lineTo(xe,-RAMPH);ctx.stroke();
+  // 影子
+  ctx.fillStyle=`rgba(0,0,0,${0.35*(1-clamp(h/320,0,1))})`;ctx.beginPath();ctx.ellipse(x,4,70*(1-0.3*clamp(h/320,0,1)),9,0,0,7);ctx.fill();
+  // 小人
+  let ang=0;
+  if(s>=sRamp&&s<sTO)ang=-Math.atan(RAMPH/RAMPL);
+  else if(s>=sTO&&s<sL){const p=(s-sTO)/(sL-sTO);ang=lerp(-0.5,0.1,p);}
+  else if(s>=sL)ang=0.1*(1-smooth(sL,sL+0.2,s));
+  let flip=0;if(s>=sTO&&s<sL){const p=(s-sTO)/(sL-sTO);flip=TAU*smooth(0.12,0.85,p);}
+  const land=s>=sL&&s<sL+0.3?1:0;
+  skater(x,-h-18-(land?0:0),ang,crouchT(s),armT(s),flip);
+  // 落地冲击：尘土 + 冲击波
+  if(t>=BEAT){const age=t-BEAT;
+    if(age<0.6){const r=40+age*700;ctx.strokeStyle=`rgba(255,235,200,${0.8*(1-age/0.6)})`;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(xl,2,r,r*0.14,0,0,7);ctx.stroke();}
+    const rr=rng(5);for(let i=0;i<12;i++){const dir=i<6?-1:1,sp=120+rr()*260,a=age*(0.3+rr());const px=xl+dir*(20+sp*age),py=-10-a*160*(rr()+0.3)+age*age*200;
+      ctx.fillStyle=`rgba(255,220,190,${Math.max(0,0.7-age*1.3)})`;ctx.beginPath();ctx.arc(px,py,8+age*34*rr(),0,7);ctx.fill();}}
+  ctx.restore();
+  ctx.restore();
+  // 后期：快的时候方向模糊
+  const blur=clamp((v-0.9)*45,0,30);E.motionBlur(blur,0);
+  // 快的时候的速度线
+  const fast=clamp((v-1.15)/0.35,0,1);
+  if(fast>0){const rr=rng(Math.floor(t*24)+1);ctx.save();ctx.strokeStyle=`rgba(255,255,255,${0.35*fast})`;ctx.lineWidth=2;
+    for(let i=0;i<16;i++){const y=160+rr()*760,x0=rr()*W,len=160+rr()*240;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+len,y);ctx.stroke();}ctx.restore();}
+  // 慢动作：冷色罩 + 漂浮的尘粒（走画面时间，所以也跟着慢）
+  if(slow>0){ctx.fillStyle=`rgba(70,190,255,${0.12*slow})`;ctx.fillRect(0,0,W,H);
+    for(let i=0;i<26;i++){const px=((hash(i,3)*W*1.4-s*(40+30*hash(i,4))*(1+i%3)+W*3)%(W*1.2))-W*0.1,py=240+hash(i,5)*600+Math.sin(s*3+i)*14;
+      ctx.fillStyle=`rgba(255,255,255,${0.45*slow})`;ctx.beginPath();ctx.arc(px,py,1.5+hash(i,6)*2.5,0,7);ctx.fill();}}
+  E.vignette(0.45+0.35*slow);
+  E.flash(t>=BEAT?0.55*(1-clamp((t-BEAT)/0.14,0,1)):0,'#fff6dc');
+  // 右上角：当前速度
+  const vs=parseFloat(v.toFixed(2)),col=v<0.6?'#7fe3ff':(v>1.2?'#ffb454':'#ffffff');
+  ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(536,56,156,100);
+  E.text('播放速度',614,78,20,'#bbb',{weight:500});E.text('×'+vs,614,122,48,col,{shadow:col,blur:12});
+  // 速度曲线（真实时间）
+  const px0=44,pw=440,py0=1130,ph=100;
+  ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(28,992,472,166);
+  E.text('速度曲线（横轴=真实时间）',44,1010,18,'#ccc',{align:'left',weight:500});
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(px0,py0-ph/1.6);ctx.lineTo(px0+pw,py0-ph/1.6);ctx.stroke();ctx.setLineDash([]);
+  E.text('×1',px0+pw-10,py0-ph/1.6-10,16,'#aaa',{weight:500,align:'right'});
+  for(const pass of[0,1]){ctx.strokeStyle=pass?'#ffd166':'rgba(255,209,102,0.3)';ctx.lineWidth=pass?4:2;ctx.beginPath();
+    const tEnd=pass?t:7;for(let tt=0;tt<=tEnd+1e-6;tt+=0.04){const X=px0+tt/7*pw,Y=py0-spd(tt)/1.6*ph;tt===0?ctx.moveTo(X,Y):ctx.lineTo(X,Y);}ctx.stroke();}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px0+t/7*pw,py0-v/1.6*ph,7,0,7);ctx.fill();
+};
+E.start(D);
+</script>
+</body></html>
