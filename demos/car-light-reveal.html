@@ -3,10 +3,12 @@
 <body>
 <script src="engine.js"></script>
 <script>
-// 汽车暗处驶出 + 光带掠过：远处两点车灯 → 车驶入，头顶灯带一条条从车身滑过勾出线条
-// → 侧面跟拍，背景拉成光线 → 车停下，镜头绕到车头 3/4，亮名字。没有震动，没有闪白。
+// 汽车暗处驶出 + 光带掠过（2D 重做版）
+// ① 迎面两点车灯 → 一道光带横扫换场 → ② 侧面车驶入，头顶每盏灯在车身上扫出一条亮带（引擎盖、车窗、腰线依次勾亮）
+// → ③ 侧面跟拍，背景路灯拉成水平光线 → ④ 车停下，一道光带扫过换成车头 3/4，大灯亮起，名字。
+// 不震动，不黑场，不闪白。
 const {clamp,smooth,lerp,track}=E;
-const TAU=Math.PI*2, W=E.W, H=E.H;
+const TAU=Math.PI*2, W=E.W, H=E.H, ctx=E.ctx;
 const D={
   title:'汽车暗处驶出 + 光带掠过', dur:9,
   segs:[
@@ -17,223 +19,336 @@ const D={
   ],
   beats:[4.5,7.0],
 };
-// ---------- 时间轴 ----------
-const V=track([[0,9],[6.4,9],[8.2,0],[10,0]]);                   // 车速 m/s
-const ZC=[];{let z=3.1;const dt=0.005;for(let i=0;i<=2200;i++){ZC.push(z);z+=V(i*dt)*dt;}}
-const Zc=t=>ZC[Math.min(ZC.length-1,Math.max(0,Math.round(t/0.005)))];
-const Rel=t=>{if(t<=2)return -7.8;if(t>=4.6)return 0;const u=t-2;return -7.8+6*u-6/5.2*u*u;};   // 车相对镜头的位置，末速为 0
-const Zcam=t=>Zc(t)-Rel(t);
-const vcam=t=>(Zcam(t+0.02)-Zcam(t-0.02))/0.04;
-const alphaO=track([[0,0],[7.0,0],[9,0.95]]);                     // 绕拍角度（弧度，从侧面转向车头）
-const camR=track([[0,9.2],[4.6,9.2],[5.8,7.4],[7,7.4],[9,7.8]]);
-const camHt=track([[0,0.42],[7,0.42],[9,0.55]]);
-const LS=6.5;                                                     // 灯带间距
-// ---------- 车身：放样出一个通用流线型轿跑 ----------
-const NZ=72,NA=96;
-const topF=E.monotone([-2.3,-2.0,-1.4,-0.8,-0.2,0.4,0.9,1.5,2.0,2.3],[0.74,0.92,1.08,1.22,1.29,1.22,1.02,0.90,0.76,0.56]);
-const botF=z=>0.27+0.10*smooth(1.8,2.3,z)+0.09*smooth(-1.9,-2.3,z);
-const wF=z=>0.93+0.03*smooth(-1.6,-0.9,z)*(1-smooth(0.6,1.4,z))-0.30*smooth(1.2,2.3,z)-0.2*smooth(-1.4,-2.3,z);
-const QUADS=[],CAPS=[];
-(function build(){
-  const rows=[];
-  for(let i=0;i<NZ;i++){
-    const z=-2.3+4.6*i/(NZ-1),top=topF(z),bot=botF(z),yc=(top+bot)/2,h=(top-bot)/2,w=wF(z),row=[];
-    for(let j=0;j<NA;j++){const a=j/NA*TAU,c=Math.cos(a),s=Math.sin(a),e=2/2.8;
-      let x=w*Math.sign(c)*Math.pow(Math.abs(c),e),y=yc+h*Math.sign(s)*Math.pow(Math.abs(s),e);
-      const u=clamp((y-0.8)/Math.max(0.05,top-0.8),0,1);x*=1-0.34*Math.pow(u,1.25);row.push([x,y,z]);}
-    rows.push({row,yc,top});
-  }
-  for(let i=0;i<NZ-1;i++)for(let j=0;j<NA;j++){
-    const j2=(j+1)%NA,a=rows[i].row[j],b=rows[i+1].row[j],c=rows[i+1].row[j2],d=rows[i].row[j2];
-    const ctr=[(a[0]+b[0]+c[0]+d[0])/4,(a[1]+b[1]+c[1]+d[1])/4,(a[2]+b[2]+c[2]+d[2])/4];
-    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
-    let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const nl=Math.hypot(...n)||1;n=n.map(x=>x/nl);
-    const out=[ctr[0],ctr[1]-rows[i].yc,0];if(n[0]*out[0]+n[1]*out[1]+n[2]*out[2]<0)n=n.map(x=>-x);
-    const top=topF(ctr[2]);
-    const glass=ctr[2]>-1.3&&ctr[2]<1.08&&ctr[1]>0.86&&ctr[1]<top-0.03&&(n[1]<0.6||(ctr[2]>0.45&&ctr[2]<1.08)||(ctr[2]<-0.9&&ctr[2]>-1.5))&&!(n[1]>0.8&&ctr[2]>-0.8&&ctr[2]<0.4);
-    QUADS.push({p:[a,b,c,d],c:ctr,n,glass});
-  }
-  for(const [i,nz] of[[0,-1],[NZ-1,1]]){const pts=rows[i].row;const c=[0,rows[i].yc,pts[0][2]];CAPS.push({p:pts,c,n:[0,0,nz],glass:false,cap:true});}
-})();
-// ---------- 车身着色：暗漆 + 灯带反射 + 侧墙灯条反射 + 轮廓光 ----------
-function shadeQ(q,eL,Zcar,G){
-  const vx=eL[0]-q.c[0],vy=eL[1]-q.c[1],vz=eL[2]-q.c[2],vl=Math.hypot(vx,vy,vz)||1;
-  const v=[vx/vl,vy/vl,vz/vl],n=q.n,nv=n[0]*v[0]+n[1]*v[1]+n[2]*v[2];
-  if(nv<-0.02)return null;
-  const up=Math.max(0,n[1]);
-  const base=q.glass?[6,9,15]:[17,22,34];const k=0.6+0.5*up*G.dome;
-  let r=base[0]*k,g=base[1]*k,b=base[2]*k;
-  const zw=q.c[2]+Zcar,k0=Math.round(zw/LS);let gl=0;
-  for(let kk=k0-1;kk<=k0+1;kk++){const dz=zw-kk*LS;gl+=Math.exp(-dz*dz/0.09)+0.2*Math.exp(-dz*dz/1.2);}
-  const fres=0.45+0.55*Math.pow(1-Math.max(0,nv),1.5);
-  const lamp=G.lamp*gl*(0.18+0.82*up)*(q.glass?1.5:1)*(0.5+fres)*150;
-  r+=lamp*1.0;g+=lamp*0.93;b+=lamp*0.82;
-  const R=[2*nv*n[0]-v[0],2*nv*n[1]-v[1],2*nv*n[2]-v[2]];
-  if(R[0]<-0.05&&G.strip>0){const tt=(-7-q.c[0])/R[0];const yh=q.c[1]+R[1]*tt;const st=Math.exp(-Math.pow((yh-1.5)/0.3,2))*(q.glass?1.2:0.9)*G.strip*150;r+=st*0.6;g+=st*0.8;b+=st*1.0;}
-  const rim=Math.pow(1-clamp(nv,0,1),3)*G.rim*120;r+=rim*0.4;g+=rim*0.62;b+=rim*1.0;
-  const f=x=>Math.round(clamp(x,0,255));return `rgb(${f(r)},${f(g)},${f(b)})`;
-}
-function poly(cx,ps){cx.beginPath();ps.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.closePath();}
-function wheelAt(cx,wx,wy,wz,Zcar,mir,eL,spin,blur,depthList){}
-// 画整辆车到 cx；mir=true 时画倒影（几何翻到地面以下）
-function renderCar(cx,Zcar,mir,G,eyeW,spin,blur){
-  const eL=[eyeW[0],(mir?-1:1)*eyeW[1],eyeW[2]-Zcar];
-  const my=mir?-1:1;
-  const P=(l)=>E.P([l[0],my*l[1],l[2]+Zcar]);
-  const items=[];
-  for(const q of QUADS.concat(CAPS)){const pc=P(q.c);if(pc.z<0.1)continue;items.push({q,z:pc.z});}
-  // 车轮：近侧先于车身面画（深度略近），远侧压在车身后面
-  const wheels=[];
-  for(const sx of[-1,1])for(const zz of[-1.45,1.45]){
-    const wc=[sx*0.86,0.34,zz],pc=P(wc);if(pc.z<0.1)continue;
-    const vis=(eL[0]-wc[0])*sx>0;items.push({wheel:{wc,sx,vis},z:pc.z+(vis?-0.5:0.6)});
-  }
-  items.sort((a,b)=>b.z-a.z);
-  for(const it of items){
-    if(it.wheel){const {wc,sx,vis}=it.wheel;
-      const circ=(r,inX)=>{const a=[];for(let i=0;i<28;i++){const t=i/28*TAU;a.push(P([wc[0]+(inX||0),wc[1]+Math.cos(t)*r,wc[2]+Math.sin(t)*r]));}return a;};
-      cx.fillStyle='#020205';poly(cx,circ(0.43,0));cx.fill();                   // 轮拱的黑
-      cx.fillStyle='#0b0c10';poly(cx,circ(0.35,0));cx.fill();                    // 轮胎
-      if(vis){
-        cx.fillStyle='#262a33';poly(cx,circ(0.235,-sx*0.02));cx.fill();
-        cx.strokeStyle=`rgba(190,205,230,${0.55*(1-blur)})`;cx.lineWidth=2.2;
-        for(let s=0;s<5;s++){const t=spin+s/5*TAU;const a=P([wc[0]-sx*0.03,wc[1],wc[2]]),b=P([wc[0]-sx*0.03,wc[1]+Math.cos(t)*0.22,wc[2]+Math.sin(t)*0.22]);cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();}
-        cx.fillStyle=`rgba(120,135,160,${0.35*blur})`;poly(cx,circ(0.22,-sx*0.03));cx.fill();
-        const hb=P([wc[0]-sx*0.04,wc[1],wc[2]]);cx.fillStyle='#4a5160';cx.beginPath();cx.arc(hb.x,hb.y,Math.max(2,0.05*hb.k),0,7);cx.fill();}
-      continue;}
-    const q=it.q;const col=shadeQ(q,eL,Zcar,G);if(!col)continue;
-    poly(cx,q.p.map(P));cx.fillStyle=col;cx.fill();cx.strokeStyle=col;cx.lineWidth=0.9;cx.stroke();
-  }
-}
-// 车灯光晕（叠加）：光斑 + 横向蓝色拉丝
-function headlights(ctx,Zcar,eyeW,amt,streak){
-  const facing=smooth(0.5,5,eyeW[2]-Zcar);
-  for(const sx of[-1,1]){const p=E.P([sx*0.64,0.58,2.2+Zcar]);if(p.z<0.1)continue;
-    const k=amt*(0.4+0.6*facing),r0=Math.max(6,0.12*p.k),r1=Math.max(30,0.95*p.k)*(0.6+0.4*facing);
-    ctx.save();ctx.globalCompositeOperation='lighter';
-    let g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r1);g.addColorStop(0,`rgba(255,248,230,${0.55*k})`);g.addColorStop(0.2,`rgba(200,225,255,${0.22*k})`);g.addColorStop(1,'rgba(120,170,255,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r1,0,7);ctx.fill();
-    g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r0);g.addColorStop(0,`rgba(255,255,255,${0.95*k})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r0,0,7);ctx.fill();
-    if(streak>0){const L=380*streak;g=ctx.createLinearGradient(p.x-L,0,p.x+L,0);g.addColorStop(0,'rgba(120,170,255,0)');g.addColorStop(0.5,`rgba(170,205,255,${0.5*k*streak})`);g.addColorStop(1,'rgba(120,170,255,0)');ctx.fillStyle=g;ctx.fillRect(p.x-L,p.y-1.6,2*L,3.2);}
-    ctx.restore();}
-}
-function taillights(ctx,Zcar,amt){
-  const a=E.P([-0.0,0.8,-2.28+Zcar]);if(a.z<0.1)return;
-  for(const sx of[-1,1]){const p=E.P([sx*0.62,0.8,-2.26+Zcar]);const r=Math.max(10,0.5*p.k);ctx.save();ctx.globalCompositeOperation='lighter';
-    const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(255,60,50,${0.5*amt})`);g.addColorStop(1,'rgba(255,40,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();ctx.restore();}
-}
-// 倒影用的离屏画布
-const moff=document.createElement('canvas');moff.width=W;moff.height=H;const mctx=moff.getContext('2d');
-// ---------- 背景：天空 / 路面 / 灯 ----------
-function horizonY(eye,tgt){const f=[tgt[0]-eye[0],0,tgt[2]-eye[2]];const l=Math.hypot(f[0],f[2])||1;return E.P([eye[0]+f[0]/l*2000,eye[1],eye[2]+f[2]/l*2000]).y;}
-function drawSky(hy){const ctx=E.ctx;const g=ctx.createLinearGradient(0,0,0,H);
-  const hp=clamp(hy/H,0.2,0.8);g.addColorStop(0,'#010207');g.addColorStop(hp*0.8,'#050a16');g.addColorStop(hp,'#0c1830');g.addColorStop(Math.min(1,hp+0.04),'#060b16');g.addColorStop(1,'#020307');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
-function streak3(a,b,w,col,al,mir){const ctx=E.ctx,my=mir?-1:1;
-  const pa=E.P([a[0],my*a[1],a[2]]),pb=E.P([b[0],my*b[1],b[2]]);if(pa.z<0.1||pb.z<0.1)return;
-  ctx.strokeStyle=`rgba(${col},${al})`;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();}
-const bokeh=(()=>{const r=E.rng(11),a=[];for(let i=0;i<46;i++)a.push({x:28+r()*40,y:1+r()*11,z:r()*90,s:0.35+r()*0.9,c:r()<0.55?'255,200,140':(r()<0.5?'150,200,255':'255,120,100')});return a;})();
-const ROADLIGHTS=(()=>{const r=E.rng(5),a=[];for(let i=0;i<30;i++)a.push({x:8+r()*14,y:0.9+Math.floor(r()*3)*1.2,z:r()*60});return a;})();
-function drawWorldBg(t,eye,gain,vc){
-  const ctx=E.ctx,zc=eye[2];
-  // 远处城市灯：虚化的圆点，镜头动起来就拉成横线
-  ctx.save();ctx.filter='blur(5px)';ctx.globalCompositeOperation='lighter';
-  for(const b of bokeh){const zr=((b.z-zc+45)%90+90)%90-45;const L=Math.max(0.01,vc*0.16);
-    const pa=E.P([b.x,b.y,zr+zc-L]),pb=E.P([b.x,b.y,zr+zc+L]);if(pa.z<0.1)continue;
-    ctx.strokeStyle=`rgba(${b.c},${0.55*gain})`;ctx.lineWidth=Math.max(3,0.55*b.s*pa.k);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();}
-  ctx.restore();
-  // 近处路边的灯点（虚化小一点）
-  ctx.save();ctx.filter='blur(2px)';ctx.globalCompositeOperation='lighter';
-  for(const b of ROADLIGHTS){const zr=((b.z-zc+30)%60+60)%60-30;const L=Math.max(0.02,vc*0.12);
-    for(const mir of[false,true]){streak3([b.x,b.y,zr+zc-L],[b.x,b.y,zr+zc+L],mir?2.5:3,'255,226,190',(mir?0.1:0.45)*gain,mir);}}
-  ctx.restore();
-}
-function drawLamps(t,eye,vc,gain,Zc0){
-  const ctx=E.ctx,zc=eye[2];
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.filter='blur(1.5px)';
-  const L=0.55+vc*0.15;
-  for(let k=Math.floor((zc-30)/LS);k<=Math.floor((zc+30)/LS);k++){const z=k*LS;
-    for(const mir of[false,true]){streak3([0,3.4,z-L],[0,3.4,z+L],mir?6:7,'255,238,215',(mir?0.14:0.85)*gain,mir);
-      streak3([0,3.4,z-L],[0,3.4,z+L],mir?16:20,'255,230,200',(mir?0.04:0.12)*gain,mir);}}
-  // 路面车道线（虚线）：在镜头和车之间，跟着速度拉成线
-  ctx.filter='blur(1px)';
-  for(let z=Math.floor((zc-24)/4)*4;z<zc+24;z+=4){streak3([-3,0,z-0.8-vc*0.12],[-3,0,z+0.8+vc*0.12],4,'200,215,240',0.18*gain,false);}
-  ctx.restore();
-}
-function drawBeam(Zcar,eye,amt){ // 车头灯照在路面上的光
-  if(amt<=0)return;const ctx=E.ctx;
-  for(const sx of[-1,1]){
-    const a=E.P([sx*0.55,0.01,2.3+Zcar]),b=E.P([sx*0.2,0.01,Zcar+3]),c=E.P([sx*3.2,0.01,Zcar+15]),d=E.P([sx*-1.6,0.01,Zcar+15]);
-    if(a.z<0.1||c.z<0.1||d.z<0.1)continue;
-    ctx.save();ctx.globalCompositeOperation='lighter';
-    const g=ctx.createLinearGradient(a.x,a.y,(c.x+d.x)/2,(c.y+d.y)/2);g.addColorStop(0,`rgba(200,225,255,${0.2*amt})`);g.addColorStop(1,'rgba(120,170,255,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();ctx.restore();}
-}
-function contactShadow(Zcar){const ctx=E.ctx;const pts=[];for(let i=0;i<32;i++){const a=i/32*TAU;pts.push(E.P([Math.cos(a)*1.25,0,Zcar+Math.sin(a)*2.7]));}
-  if(pts.some(p=>p.z<0.1))return;ctx.fillStyle='rgba(0,0,0,0.9)';poly(ctx,pts);ctx.fill();}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+const ccv=mk(W,H),cc=ccv.getContext('2d');     // 车
+const lnv=mk(W,H),ln=lnv.getContext('2d');     // 车身线条（只在光带里显出来）
+const mkv=mk(W,H),mkc=mkv.getContext('2d');    // 光带遮罩
+const rgb=(c,a)=>`rgba(${c},${a})`;
 
-// ---------- ① 迎面远处两点车灯 ----------
-const zcA=track([[0,80],[2,6]]);
-function drawA(t){
-  const ctx=E.ctx;
-  const eye=[-0.9,0.5,0],tgt=[-0.4,0.85,-40];E.camera(eye,tgt,50);
-  const hy=horizonY(eye,tgt);drawSky(hy);
-  const zc=-zcA(t),near=smooth(0.8,1.9,t);
-  // 路面：两侧车道线 + 隐约的灯带（还没亮透）
-  ctx.save();ctx.filter='blur(1px)';
-  for(const x of[-1.8,1.8])for(let z=-2;z>-90;z-=5){const a=E.P([x,0,z]),b=E.P([x,0,z-2.4]);ctx.strokeStyle=`rgba(190,205,230,${0.12*smooth(0.3,1.5,t)})`;ctx.lineWidth=Math.max(1.5,0.05*a.k);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-  ctx.globalCompositeOperation='lighter';
-  for(let k=1;k<14;k++){const z=-k*LS;const a=E.P([-1,3.4,z]),b=E.P([1,3.4,z]);ctx.strokeStyle=`rgba(255,238,215,${0.10+0.05*smooth(1,2,t)})`;ctx.lineWidth=Math.max(1.5,0.1*a.k);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-  ctx.restore();
-  // 路面上的湿反光：两道竖向光柱，车越近越亮
-  for(const sx of[-1,1]){const p=E.P([sx*0.64,0.58,zc]);if(p.z<0.1)continue;const gx=E.P([sx*0.64,0,zc]);
-    ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,gx.y,0,H);g.addColorStop(0,`rgba(190,215,255,${0.22*near+0.04})`);g.addColorStop(1,'rgba(120,170,255,0)');
-    ctx.fillStyle=g;const w=Math.max(4,0.18*gx.k);ctx.fillRect(gx.x-w/2,gx.y,w,H-gx.y);ctx.restore();}
-  // 车身几乎看不见，只有一点轮廓
-  const G={dome:0.2,lamp:0,strip:0,rim:0.55*near};
-  renderCar(ctx,zc,false,G,eye,0,0);
-  headlights(ctx,zc,eye,smooth(0,0.5,t)*(0.8+0.2*near),0);
-  // 灯光渐强，整个画面被光晕充满前淡出
+// ============================================================ 时间轴（侧面段）
+const T0=2, DT=0.005, NS=Math.round((9-T0)/DT)+1;
+const vcar=track([[0,1500],[6.2,1500],[8.4,0],[10,0]]);                       // 车速 px/s
+const scx=track([[2,-300],[2.6,-60],[3.4,230],[4.5,360],[10,360]]);           // 车在画面里的横向位置
+const dscx=t=>(scx(t+0.01)-scx(t-0.01))/0.02;
+const XCAM=[],XCAR=[];{let a=0,b=0;for(let i=0;i<NS;i++){const t=T0+i*DT;XCAM.push(a);XCAR.push(b);a+=(vcar(t)-dscx(t))*DT;b+=vcar(t)*DT;}}
+const idx=t=>Math.max(0,Math.min(NS-1,Math.round((Math.max(t,T0)-T0)/DT)));
+const Xcam=t=>XCAM[idx(t)], Xcar=t=>XCAR[idx(t)];
+const vcam=t=>vcar(t)-dscx(t);
+
+// ============================================================ 车：侧面轮廓（车头朝右，局部坐标 0..570，地面 y=0，向上为负）
+const S=1.15, SY=0.74*S, GY=860;            // 缩放、地面线
+const BODY=new Path2D('M 20,-50 C 10,-66 10,-90 26,-103 C 62,-112 104,-118 142,-125 C 192,-166 250,-188 312,-186 C 366,-184 410,-152 442,-128 C 486,-122 532,-114 554,-97 C 570,-86 572,-64 562,-50 L 520,-34 L 40,-34 Z');
+const GLASS=new Path2D('M 166,-126 C 204,-160 254,-176 308,-175 C 352,-174 394,-150 424,-128 Z');
+const BELT=new Path2D('M 30,-98 C 150,-108 360,-110 556,-92');
+const HOODC=new Path2D('M 444,-129 C 488,-126 526,-118 550,-104');
+const CHAR=new Path2D('M 60,-62 C 180,-72 360,-72 520,-62');
+const ARCH=(x)=>{const p=new Path2D();p.arc(x,-42,50,0,TAU);return p;};
+const WHEELX=[128,446];
+function drawCarSide(c,spin,blurK,fast){
+  // 车身：连续竖向渐变，上亮下暗，表现曲面
+  let g=c.createLinearGradient(0,-190,0,-30);
+  g.addColorStop(0,'#6e84ad');g.addColorStop(0.18,'#42557a');g.addColorStop(0.5,'#1e2a42');g.addColorStop(1,'#070a12');
+  c.fillStyle=g;c.fill(BODY);
+  // 腰线下方压暗一点、上方肩部略亮（还是连续渐变，不是格子）
+  g=c.createLinearGradient(0,-130,0,-60);g.addColorStop(0,'rgba(120,150,200,0.16)');g.addColorStop(1,'rgba(0,0,0,0)');
+  c.save();c.clip(BODY);c.fillStyle=g;c.fillRect(0,-140,600,100);
+  // 车身前后端略暗（曲面收拢）
+  g=c.createLinearGradient(0,0,570,0);g.addColorStop(0,'rgba(0,0,0,0.45)');g.addColorStop(0.12,'rgba(0,0,0,0)');g.addColorStop(0.9,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.35)');
+  c.fillStyle=g;c.fillRect(0,-200,600,200);c.restore();
+  // 车窗
+  g=c.createLinearGradient(0,-178,0,-126);g.addColorStop(0,'#1b2740');g.addColorStop(1,'#04070d');
+  c.fillStyle=g;c.fill(GLASS);
+  // 车轮：轮拱黑洞 + 轮胎 + 轮毂
+  for(const wx of WHEELX){
+    c.fillStyle='#010204';c.fill(ARCH(wx));
+    c.fillStyle='#0a0c11';c.beginPath();c.arc(wx,-42,42,0,TAU);c.fill();
+    c.strokeStyle='rgba(120,140,175,0.35)';c.lineWidth=2;c.beginPath();c.arc(wx,-42,41,0,TAU);c.stroke();
+    g=c.createRadialGradient(wx-6,-48,3,wx,-42,29);g.addColorStop(0,'#59627a');g.addColorStop(1,'#1c212d');
+    c.fillStyle=g;c.beginPath();c.arc(wx,-42,29,0,TAU);c.fill();
+    c.strokeStyle=`rgba(205,220,245,${0.7*(1-blurK)})`;c.lineWidth=3.4;
+    for(let s=0;s<5;s++){const a=spin+s/5*TAU;c.beginPath();c.moveTo(wx,-42);c.lineTo(wx+Math.cos(a)*26,-42+Math.sin(a)*26);c.stroke();}
+    if(blurK>0){c.fillStyle=`rgba(150,165,195,${0.32*blurK})`;c.beginPath();c.arc(wx,-42,27,0,TAU);c.fill();}
+    c.fillStyle='#2a3040';c.beginPath();c.arc(wx,-42,6,0,TAU);c.fill();
+  }
+  // 前后灯
+  c.save();c.globalCompositeOperation='lighter';
+  g=c.createLinearGradient(536,0,566,0);g.addColorStop(0,'rgba(210,230,255,0.0)');g.addColorStop(1,'rgba(255,255,255,0.95)');
+  c.fillStyle=g;c.beginPath();c.moveTo(520,-100);c.quadraticCurveTo(552,-100,566,-90);c.quadraticCurveTo(548,-91,520,-94);c.fill();
+  c.fillStyle='rgba(255,50,40,0.9)';c.fillRect(14,-100,16,3);
+  c.restore();
 }
-// ---------- ② ③ ④ 侧面 / 绕拍 ----------
-function drawB(t){
-  const ctx=E.ctx,Zcar=Zc(t),zcam=Zcam(t),al=alphaO(t),R=camR(t);
-  const eye=[-R*Math.cos(al),camHt(t),zcam+R*Math.sin(al)];
-  const tgt=[0,0.66,zcam+0.25];
-  E.camera(eye,tgt,lerp(50,44,smooth(7,9,t)));
-  const hy=horizonY(eye,tgt);drawSky(hy);
-  const vc=Math.abs(vcam(t)),moving=clamp(vc/6,0,1);
-  const bgGain=smooth(2.0,3.2,t);
-  drawWorldBg(t,eye,bgGain,vc);
-  // 路面反光底色
-  {const g=ctx.createLinearGradient(0,hy,0,H);g.addColorStop(0,'rgba(30,50,90,0.10)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,hy,W,H-hy);}
-  drawLamps(t,eye,vc,smooth(2.0,3.0,t),Zcar);
-  const beam=smooth(2.2,3.2,t);drawBeam(Zcar,eye,beam*0.9);
-  contactShadow(Zcar);
+// 车身线条（白色，描出要被光带勾亮的边）
+function drawLinesSide(c){
+  c.lineCap='round';c.lineJoin='round';c.strokeStyle='#fff';
+  c.lineWidth=3;c.stroke(BODY);
+  c.lineWidth=2.4;c.stroke(GLASS);c.stroke(HOODC);
+  c.lineWidth=2.8;c.stroke(BELT);
+  c.lineWidth=1.8;c.stroke(CHAR);
+  for(const wx of WHEELX){c.lineWidth=2.4;c.beginPath();c.arc(wx,-42,50,Math.PI*1.04,Math.PI*1.96);c.stroke();}
+}
+// 光带：白色、边缘柔、斜着，中心 bx（屏幕坐标），y 范围覆盖整车
+function bandPath(c,bx,y0,y1,w,skew,strength){
+  c.save();c.translate(bx,GY);c.transform(1,0,skew,1,0,0);
+  const g=c.createLinearGradient(-w,0,w,0);
+  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.35,`rgba(255,255,255,${0.55*strength})`);g.addColorStop(0.5,`rgba(255,255,255,${strength})`);g.addColorStop(0.65,`rgba(255,255,255,${0.55*strength})`);g.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=g;c.fillRect(-w,y0-GY,2*w,y1-y0);c.restore();
+}
+// ============================================================ 背景光点（拉成线）
+const LAYERS=[0.18,0.42,1.0].map((p,li)=>{const r=E.rng(31+li*7),a=[];const n=[16,14,9][li];
+  for(let i=0;i<n;i++)a.push({x:r()*1000,y:(li==2?560+r()*170:420+r()*310),s:(0.5+r()*0.9)*(0.6+li*0.5),
+    c:['255,196,130','150,198,255','255,226,190','255,120,100','190,160,255'][Math.floor(r()*5)],a:0.35+r()*0.4});
+  return {p,a};});
+function bgStreaks(t,xcam,vc,gain,horizon){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  LAYERS.forEach((L,li)=>{
+    ctx.filter=`blur(${[5,3.5,2.5][li]}px)`;
+    for(const b of L.a){
+      const sx=(((b.x-xcam*L.p)%1000)+1000)%1000-140;
+      const len=4+Math.abs(vc*L.p)*0.085;
+      for(const mir of[false,true]){
+        const y=mir?2*horizon-b.y:b.y;
+        ctx.strokeStyle=rgb(b.c,b.a*gain*(mir?0.28:1));ctx.lineWidth=(mir?1.2:1)*(4+b.s*7);ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(sx-len/2,y);ctx.lineTo(sx+len/2,y);ctx.stroke();}
+    }
+  });
+  ctx.restore();
+}
+// ============================================================ ① 迎面两点车灯
+function sky(top,mid,bot,hy){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(clamp(hy/H,0.1,0.9),mid);g.addColorStop(1,bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function drawA(t){
+  const VY=640;
+  sky('#010206','#0a1428','#020308',VY);
+  const fade=smooth(0,0.7,t);
+  // 路面中线、两侧线：往消失点收拢
+  ctx.save();ctx.globalAlpha=fade;ctx.filter='blur(1px)';
+  for(const x of[-1,1]){ctx.strokeStyle='rgba(170,195,235,0.16)';ctx.lineWidth=3;
+    for(let i=0;i<9;i++){const z0=1/(0.5+i*0.55),z1=1/(0.5+i*0.55+0.28);
+      ctx.beginPath();ctx.moveTo(360+x*620*z0,VY+360*z0);ctx.lineTo(360+x*620*z1,VY+360*z1);ctx.stroke();}}
+  // 头顶一排灯（远处还没亮透）
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<8;i++){const z=1/(0.7+i*0.7);const y=VY-300*z,hw=150*z;ctx.strokeStyle=`rgba(255,236,210,${0.10+0.2*z*0.6})`;ctx.lineWidth=Math.max(1.5,5*z);
+    ctx.beginPath();ctx.moveTo(360-hw,y);ctx.lineTo(360+hw,y);ctx.stroke();}
+  ctx.restore();
+  // 车灯：两点，越来越近、光晕越来越大
+  const u=clamp((t-0.3)/1.8,0,1),sep=lerp(8,210,u*u*u*0.85+u*0.15*u),ly=VY-sep*0.2,br=smooth(0.2,1.2,t);
+  for(const sx of[-1,1]){
+    const x=360+sx*sep/2;
+    // 湿路面上的竖向反光
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    let g=ctx.createLinearGradient(0,VY,0,H);g.addColorStop(0,`rgba(190,215,255,${0.30*br})`);g.addColorStop(1,'rgba(120,170,255,0)');
+    ctx.fillStyle=g;const w=Math.max(5,sep*0.14);ctx.fillRect(x-w/2,VY,w,H-VY);
+    // 光晕
+    const r1=14+sep*0.8;g=ctx.createRadialGradient(x,ly,0,x,ly,r1);g.addColorStop(0,`rgba(255,248,232,${0.5*br})`);g.addColorStop(0.15,`rgba(205,225,255,${0.2*br})`);g.addColorStop(1,'rgba(120,170,255,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,ly,r1,0,TAU);ctx.fill();
+    const r0=3+sep*0.1;g=ctx.createRadialGradient(x,ly,0,x,ly,r0);g.addColorStop(0,`rgba(255,255,255,${br})`);g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,ly,r0,0,TAU);ctx.fill();
+    ctx.restore();}
+  // 横向蓝色拉丝
+  ctx.save();ctx.globalCompositeOperation='lighter';const L=60+sep*2.2;
+  const g=ctx.createLinearGradient(360-L,0,360+L,0);g.addColorStop(0,'rgba(120,170,255,0)');g.addColorStop(0.5,`rgba(170,205,255,${0.5*br})`);g.addColorStop(1,'rgba(120,170,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(360-L,ly-1.5,2*L,3);ctx.restore();
+}
+// ============================================================ ②③ 侧面
+function drawSide(t){
+  const tt=Math.max(t,T0);
+  const xc=Xcam(tt),vc=vcam(tt),vr=vcar(tt);
+  const HY=745;
+  sky('#010207','#07101f','#020308',HY);
+  // 地平线光
+  let g=ctx.createLinearGradient(0,HY-90,0,HY+10);g.addColorStop(0,'rgba(40,80,150,0)');g.addColorStop(1,'rgba(40,80,150,0.22)');ctx.fillStyle=g;ctx.fillRect(0,HY-90,W,100);
+  // 路面
+  g=ctx.createLinearGradient(0,HY,0,H);g.addColorStop(0,'#0b1426');g.addColorStop(0.35,'#050a14');g.addColorStop(1,'#020307');ctx.fillStyle=g;ctx.fillRect(0,HY,W,H-HY);
+  const gain=smooth(2.0,3.0,t);
+  bgStreaks(tt,xc,vc,gain,HY);
+  // 头顶灯：水平光线 + 路面光斑
+  const LS=720, lamps=[];
+  for(let k=Math.floor((xc-400)/LS);k<=Math.ceil((xc+1100)/LS);k++){lamps.push(k*LS-xc+360);}
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const lx of lamps){
+    const L=40+Math.abs(vc)*0.11;
+    // 路面光斑
+    let g2=ctx.createRadialGradient(lx,GY+14,0,lx,GY+14,300);g2.addColorStop(0,'rgba(190,210,255,0.16)');g2.addColorStop(1,'rgba(120,160,255,0)');
+    ctx.save();ctx.translate(0,GY+14);ctx.scale(1,0.16);ctx.translate(0,-(GY+14));ctx.fillStyle=g2;ctx.beginPath();ctx.arc(lx,GY+14,300,0,TAU);ctx.fill();ctx.restore();
+    ctx.filter='blur(2px)';ctx.lineCap='round';
+    ctx.strokeStyle=`rgba(255,238,215,${0.9*gain})`;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(lx-L,190);ctx.lineTo(lx+L,190);ctx.stroke();
+    ctx.filter='blur(14px)';ctx.strokeStyle=`rgba(255,226,190,${0.22*gain})`;ctx.lineWidth=26;ctx.beginPath();ctx.moveTo(lx-L,190);ctx.lineTo(lx+L,190);ctx.stroke();
+    ctx.filter='none';
+  }
+  ctx.restore();
+  // 车位置
+  const cx=scx(tt),ox=cx-285*S;
+  const spin=Xcar(tt)/42,blurK=smooth(300,1100,vr);
+  // 车灯前方的光
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const nx=ox+566*S,ny=GY-92*SY;
+  g=ctx.createLinearGradient(nx,0,nx+520,0);g.addColorStop(0,'rgba(200,225,255,0.22)');g.addColorStop(1,'rgba(120,170,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(nx-10,GY+2);ctx.lineTo(nx+560,GY+2);ctx.lineTo(nx+520,GY+30);ctx.lineTo(nx-10,GY+30);ctx.fill();
+  ctx.restore();
+  // 接地阴影
+  ctx.fillStyle='rgba(0,0,0,0.85)';ctx.beginPath();ctx.ellipse(cx,GY+2,320*S*0.95,12,0,0,TAU);ctx.fill();
+  // 画车到离屏
+  cc.setTransform(1,0,0,1,0,0);cc.clearRect(0,0,W,H);cc.setTransform(S,0,0,SY,ox,GY);
+  drawCarSide(cc,spin,blurK,vr);
+  // 光带：每盏灯一条，固定在灯的屏幕位置；车相对灯移动，所以光带从车头扫到车尾
+  mkc.setTransform(1,0,0,1,0,0);mkc.clearRect(0,0,W,H);mkc.globalCompositeOperation='lighter';
+  const sweepK=smooth(2.1,2.5,t);
+  for(const lx of lamps)bandPath(mkc,lx,GY-260,GY+10,100,0.7,sweepK);
+  // 线条层：弱轮廓光 + 被光带勾亮的线
+  ln.setTransform(1,0,0,1,0,0);ln.clearRect(0,0,W,H);ln.setTransform(S,0,0,SY,ox,GY);drawLinesSide(ln);
+  ln.setTransform(1,0,0,1,0,0);ln.globalCompositeOperation='destination-in';ln.drawImage(mkv,0,0);ln.globalCompositeOperation='source-over';
+  cc.setTransform(1,0,0,1,0,0);
+  // 光带照亮车身面（只在车身像素上）
+  cc.globalCompositeOperation='source-atop';cc.globalAlpha=1;cc.drawImage(mkv,0,0);cc.globalAlpha=1;cc.globalCompositeOperation='lighter';cc.drawImage(lnv,0,0);cc.drawImage(lnv,0,0);cc.drawImage(lnv,0,0);
+  // 车身一圈很弱的轮廓光（全程都在，让黑车和背景分开）
+  cc.globalCompositeOperation='source-over';
+  cc.setTransform(S,0,0,SY,ox,GY);cc.strokeStyle='rgba(170,200,250,0.5)';cc.lineWidth=2;cc.stroke(BODY);cc.setTransform(1,0,0,1,0,0);
   // 倒影
-  const G={dome:0.3,lamp:1.0*(1-0.45*smooth(4.6,5.6,t))*(1-0.8*smooth(7.4,8.4,t)),strip:0.12+0.65*smooth(4.4,6.0,t),rim:0.35+0.3*smooth(4,6,t)};
-  const spin=Zc(t)/0.34,blur=smooth(2,7,V(t));
-  mctx.clearRect(0,0,W,H);mctx.save();renderCar(mctx,Zcar,true,G,eye,spin,blur);mctx.globalCompositeOperation='destination-in';
-  const mg=mctx.createLinearGradient(0,hy+20,0,hy+300);mg.addColorStop(0,'rgba(0,0,0,0.9)');mg.addColorStop(1,'rgba(0,0,0,0)');mctx.fillStyle=mg;mctx.fillRect(0,0,W,H);mctx.restore();
-  ctx.save();ctx.globalAlpha=0.35;ctx.drawImage(moff,0,0);ctx.restore();
-  renderCar(ctx,Zcar,false,G,eye,spin,blur);
-  taillights(ctx,Zcar,0.7);
-  headlights(ctx,Zcar,eye,1,smooth(6.8,8.0,t));
+  ctx.save();ctx.globalAlpha=0.3;ctx.translate(0,2*GY);ctx.scale(1,-1);ctx.drawImage(ccv,0,0);ctx.restore();
+  g=ctx.createLinearGradient(0,GY,0,GY+240);g.addColorStop(0,'rgba(3,6,12,0.15)');g.addColorStop(1,'rgba(3,6,12,0.98)');ctx.fillStyle=g;ctx.fillRect(0,GY+1,W,H-GY);
+  ctx.drawImage(ccv,0,0);
+  // 车灯光晕、尾灯
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  g=ctx.createRadialGradient(nx,ny,0,nx,ny,110);g.addColorStop(0,'rgba(255,248,235,0.6)');g.addColorStop(0.2,'rgba(190,215,255,0.25)');g.addColorStop(1,'rgba(120,170,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(nx,ny,110,0,TAU);ctx.fill();
+  const tx=ox+22*S,ty=GY-98*SY;g=ctx.createRadialGradient(tx,ty,0,tx,ty,60);g.addColorStop(0,'rgba(255,60,50,0.5)');g.addColorStop(1,'rgba(255,40,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(tx,ty,60,0,TAU);ctx.fill();
+  ctx.restore();
+  // 近景：几条很虚的前景光线从镜头前掠过（跟着车速）
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.filter='blur(7px)';ctx.lineCap='round';
+  for(let i=0;i<4;i++){const sx=(((i*313-xc*1.9)%1300)+1300)%1300-290;const len=20+Math.abs(vc)*0.22;const y=[930,1010,880,1090][i];
+    ctx.strokeStyle=`rgba(${i%2?'255,214,170':'160,200,255'},${0.2*gain*clamp(Math.abs(vc)/600,0,1)})`;ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(sx+len,y);ctx.stroke();}
+  ctx.restore();
+}
+// ============================================================ ④ 车头 3/4
+const FRONT_BODY=new Path2D('M 330,918 C 380,930 520,924 606,900 C 612,870 612,830 606,798 C 520,788 420,790 336,798 C 322,830 322,880 330,918 Z');
+const FRONT_HOOD=new Path2D('M 336,798 C 420,790 520,788 606,798 L 584,748 C 520,742 430,742 374,746 Z');
+const FRONT_WS=new Path2D('M 380,744 C 450,741 520,741 582,747 L 540,672 C 510,668 460,668 432,670 Z');
+const FLANK=new Path2D('M 374,746 C 300,748 210,758 120,776 C 90,782 76,800 74,822 C 73,842 76,856 82,866 C 150,890 240,908 330,918 C 322,880 322,830 336,798 Z');
+const SIDEGLASS=new Path2D('M 380,744 L 432,670 C 340,668 230,700 150,756 C 230,746 310,743 380,744 Z');
+const LAMP_N=new Path2D('M 338,806 C 382,800 436,806 476,820 C 440,822 386,826 340,840 C 334,830 334,816 338,806 Z');
+const LAMP_F=new Path2D('M 604,806 C 572,800 530,803 498,812 C 528,816 566,820 600,832 C 604,824 606,814 604,806 Z');
+const INTAKE=new Path2D('M 388,848 C 440,842 520,840 570,846 L 560,888 C 510,894 440,896 396,892 Z');
+const FW_C=[236,830],FW_RX=44,FW_RY=68;
+function drawCarFront(c){
+  // 侧面（车身侧壁）
+  let g=c.createLinearGradient(0,740,0,920);g.addColorStop(0,'#5a6e94');g.addColorStop(0.3,'#2a3a58');g.addColorStop(1,'#080c14');
+  c.fillStyle=g;c.fill(FLANK);
+  c.save();c.clip(FLANK);g=c.createLinearGradient(30,0,380,0);g.addColorStop(0,'rgba(0,0,0,0.5)');g.addColorStop(0.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.1)');c.fillStyle=g;c.fillRect(0,700,420,240);c.restore();
+  // 车窗
+  g=c.createLinearGradient(0,664,0,748);g.addColorStop(0,'#1b2842');g.addColorStop(1,'#04070d');c.fillStyle=g;c.fill(SIDEGLASS);
+  // 前轮（露出一部分）：轮拱 + 轮胎 + 轮毂
+  c.save();c.clip(FLANK);
+  c.fillStyle='#010204';c.beginPath();c.ellipse(FW_C[0],FW_C[1],FW_RX+9,FW_RY+9,0,0,TAU);c.fill();
+  c.fillStyle='#07090d';c.beginPath();c.ellipse(FW_C[0]+2,FW_C[1]+3,FW_RX,FW_RY,0,0,TAU);c.fill();c.strokeStyle='rgba(190,210,245,0.65)';c.lineWidth=2.5;c.stroke();
+  g=c.createRadialGradient(FW_C[0]-4,FW_C[1]-8,3,FW_C[0],FW_C[1],42);g.addColorStop(0,'#9aa6c4');g.addColorStop(1,'#3a4358');c.fillStyle=g;c.beginPath();c.ellipse(FW_C[0]+2,FW_C[1]+3,FW_RX*0.64,FW_RY*0.64,0,0,TAU);c.fill();
+  c.strokeStyle='rgba(205,220,245,0.55)';c.lineWidth=3;for(let s=0;s<5;s++){const a=0.5+s/5*TAU;c.beginPath();c.moveTo(FW_C[0]+2,FW_C[1]+3);c.lineTo(FW_C[0]+2+Math.cos(a)*FW_RX*0.6,FW_C[1]+3+Math.sin(a)*FW_RY*0.6);c.stroke();}
+  c.restore();
+  // 后轮（很小，部分在车后）
+  c.save();c.clip(FLANK);c.fillStyle='#010204';c.beginPath();c.ellipse(112,850,28,46,0,0,TAU);c.fill();c.fillStyle='#090b10';c.beginPath();c.ellipse(114,853,23,39,0,0,TAU);c.fill();c.restore();
+  // 前脸
+  g=c.createLinearGradient(0,790,0,925);g.addColorStop(0,'#52668c');g.addColorStop(0.35,'#2a3a58');g.addColorStop(1,'#0a0f1a');c.fillStyle=g;c.fill(FRONT_BODY);
+  c.save();c.clip(FRONT_BODY);g=c.createLinearGradient(330,0,610,0);g.addColorStop(0,'rgba(120,150,210,0.0)');g.addColorStop(0.5,'rgba(0,0,0,0.0)');g.addColorStop(1,'rgba(0,0,0,0.4)');c.fillStyle=g;c.fillRect(320,780,300,160);c.restore();
+  // 进气口
+  g=c.createLinearGradient(0,846,0,894);g.addColorStop(0,'#000000');g.addColorStop(1,'#03050a');c.fillStyle=g;c.fill(INTAKE);c.strokeStyle='rgba(200,220,255,0.7)';c.lineWidth=2.5;c.stroke(INTAKE);
+  c.strokeStyle='rgba(150,175,220,0.6)';c.lineWidth=2;for(let i=1;i<4;i++){const f=i/4;c.beginPath();c.moveTo(lerp(388,396,f),lerp(848,892,f));c.lineTo(lerp(570,560,f),lerp(846,888,f));c.stroke();}
+  // 引擎盖
+  g=c.createLinearGradient(0,742,0,800);g.addColorStop(0,'#33425f');g.addColorStop(1,'#0e1522');c.fillStyle=g;c.fill(FRONT_HOOD);
+  // 风挡
+  g=c.createLinearGradient(0,668,0,748);g.addColorStop(0,'#1e2c48');g.addColorStop(1,'#04070d');c.fillStyle=g;c.fill(FRONT_WS);
+  // 车顶一条细边
+  c.strokeStyle='rgba(120,150,200,0.25)';c.lineWidth=2;c.beginPath();c.moveTo(432,670);c.bezierCurveTo(470,664,510,664,540,672);c.stroke();
+}
+function drawLinesFront(c){
+  c.lineCap='round';c.lineJoin='round';c.strokeStyle='#fff';
+  c.lineWidth=3;c.stroke(FRONT_BODY);c.stroke(FLANK);c.stroke(FRONT_HOOD);c.stroke(FRONT_WS);c.stroke(SIDEGLASS);
+  c.lineWidth=2.4;c.stroke(INTAKE);
+  c.lineWidth=2.6;c.beginPath();c.moveTo(374,748);c.bezierCurveTo(300,746,200,752,92,766);c.stroke();                 // 腰线
+  c.lineWidth=2;c.beginPath();c.moveTo(340,850);c.bezierCurveTo(260,846,140,832,50,822);c.stroke();                    // 侧面特征线
+  c.beginPath();c.moveTo(396,790);c.bezierCurveTo(410,775,418,760,422,746);c.moveTo(572,792);c.bezierCurveTo(566,776,562,762,562,748);c.stroke(); // 引擎盖鼓包
+}
+function drawFront(t){
+  const u=t-7;
+  const spd=1-smooth(0,1.4,u);                       // 背景光点继续漂，逐渐停住
+  sky('#010207','#08111f','#020308',770);
+  // 背景：圆形焦外光斑（大、虚）
+  const r=E.rng(77);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<34;i++){
+    const x0=r()*900-90,y=330+r()*430,s=10+r()*26,col=['255,196,130','150,198,255','255,226,190','255,120,100','190,160,255'][Math.floor(r()*5)],a=0.16+r()*0.32,p=0.3+r()*0.7;
+    const x=x0-u*(18+60*spd)*p*0.5-(1-spd)*0;
+    ctx.filter=`blur(${3+s*0.18}px)`;ctx.fillStyle=rgb(col,a*smooth(0,0.5,u));ctx.beginPath();ctx.arc(x,y,s,0,TAU);ctx.fill();
+    // 地面倒影
+    ctx.fillStyle=rgb(col,a*0.25*smooth(0,0.5,u));ctx.beginPath();ctx.ellipse(x,2*770-y,s,s*0.9,0,0,TAU);ctx.fill();
+  }
+  ctx.restore();
+  // 路面
+  let g=ctx.createLinearGradient(0,770,0,H);g.addColorStop(0,'#0b1426');g.addColorStop(0.4,'#050a14');g.addColorStop(1,'#020307');ctx.fillStyle=g;ctx.fillRect(0,770,W,H-770);
+  // 镜头缓慢绕：缩放 + 小位移（绕拍的示意）
+  const k=smooth(0,2,u), zoom=lerp(1.0,1.08,k), drift=lerp(18,-14,k), cxp=470,cyp=830;
+  const ex=smooth(0.2,1.2,u);       // 车灯亮起
+  // 头灯照出去的光（路面上）
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  g=ctx.createLinearGradient(0,900,0,1160);g.addColorStop(0,`rgba(190,215,255,${0.30*ex})`);g.addColorStop(1,'rgba(120,170,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(300,912);ctx.lineTo(640,900);ctx.lineTo(760,1200);ctx.lineTo(120,1200);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.save();ctx.translate(cxp+drift,cyp);ctx.scale(zoom,zoom);ctx.translate(-cxp,-cyp);
+  // 接地阴影
+  ctx.fillStyle='rgba(0,0,0,0.85)';ctx.beginPath();ctx.ellipse(330,905,320,20,0,0,TAU);ctx.fill();
+  // 车
+  cc.setTransform(1,0,0,1,0,0);cc.clearRect(0,0,W,H);drawCarFront(cc);
+  // 光带：从近侧到远侧慢慢扫过引擎盖、前脸、风挡
+  const bx=lerp(60,700,smooth(0.45,2.0,u));
+  mkc.setTransform(1,0,0,1,0,0);mkc.clearRect(0,0,W,H);mkc.globalCompositeOperation='lighter';
+  bandPath(mkc,bx,420,960,60,0.5,smooth(0.4,0.7,u)*(1-smooth(1.8,2.0,u)));
+  ln.setTransform(1,0,0,1,0,0);ln.clearRect(0,0,W,H);drawLinesFront(ln);ln.globalCompositeOperation='destination-in';ln.drawImage(mkv,0,0);ln.globalCompositeOperation='source-over';
+  cc.globalCompositeOperation='source-atop';cc.globalAlpha=0.3;cc.drawImage(mkv,0,0);cc.globalAlpha=1;cc.globalCompositeOperation='lighter';cc.drawImage(lnv,0,0);cc.drawImage(lnv,0,0);
+  cc.globalCompositeOperation='source-over';
+  cc.strokeStyle='rgba(150,185,240,0.25)';cc.lineWidth=1.6;cc.stroke(FRONT_BODY);cc.stroke(FLANK);cc.stroke(FRONT_HOOD);
+  // 倒影
+  ctx.save();ctx.globalAlpha=0.34;ctx.translate(0,2*912);ctx.scale(1,-1);ctx.drawImage(ccv,0,0);ctx.restore();
+  g=ctx.createLinearGradient(0,912,0,1130);g.addColorStop(0,'rgba(3,6,12,0.1)');g.addColorStop(1,'rgba(3,6,12,0.98)');ctx.fillStyle=g;ctx.fillRect(0,913,W,H-913);
+  ctx.drawImage(ccv,0,0);
+  // 两只大灯：亮
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const [lp,gx,gy,gw] of[[LAMP_N,360,818,130],[LAMP_F,555,814,80]]){
+    const lg=ctx.createLinearGradient(gx-gw*0.5,0,gx+gw*0.5,0);lg.addColorStop(0,`rgba(255,255,255,${ex})`);lg.addColorStop(1,`rgba(190,215,255,${0.85*ex})`);
+    ctx.fillStyle=lg;ctx.fill(lp);
+    const bg=ctx.createRadialGradient(gx,gy,0,gx,gy,gw*1.7);bg.addColorStop(0,`rgba(215,230,255,${0.42*ex})`);bg.addColorStop(1,'rgba(120,170,255,0)');ctx.fillStyle=bg;ctx.beginPath();ctx.arc(gx,gy,gw*1.7,0,TAU);ctx.fill();}
+  ctx.restore();
+  ctx.restore();
+}
+// ============================================================ 主循环
+function wipe(t,t0,t1,drawL,drawR){
+  const u=(t-t0)/(t1-t0);
+  if(u<=0){drawL(t);return;} if(u>=1){drawR(t);return;}
+  const bx=lerp(-170,W+170,smooth(0,1,u));
+  drawL(t);
+  ctx.save();ctx.beginPath();ctx.rect(bx,0,W-bx,H);ctx.clip();drawR(t);ctx.restore();
+  // 光带：白色，边缘柔，斜着掠过整幅画面
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(bx,H/2);ctx.transform(1,0,0.42,1,0,0);
+  const g=ctx.createLinearGradient(-130,0,130,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.42,'rgba(215,230,255,0.38)');g.addColorStop(0.5,'rgba(255,255,255,0.85)');g.addColorStop(0.58,'rgba(215,230,255,0.38)');g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(-130,-H,260,2*H);ctx.restore();
+}
+// 换场用的是"后画的在光带右边"：A 在右、B 在左…这里反过来写：光带从左往右扫，扫过的地方变成新画面
+function sweepTo(t,t0,t1,oldF,newF){
+  const u=(t-t0)/(t1-t0);
+  if(u<=0){oldF(t);return;} if(u>=1){newF(t);return;}
+  const bx=lerp(-170,W+170,smooth(0,1,u));
+  oldF(t);
+  ctx.save();ctx.beginPath();ctx.rect(0,0,bx,H);ctx.clip();newF(t);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(bx,H/2);ctx.transform(1,0,0.42,1,0,0);
+  const g=ctx.createLinearGradient(-60,0,60,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(235,242,255,0.4)');g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(-60,-H,120,2*H);ctx.restore();
 }
 D.draw=function(t){
-  const ctx=E.ctx;
-  if(t<2.05)drawA(t);else drawB(t);
-  // 黑场换场：1.7–2.0 压黑，2.0–2.5 亮起（不闪白）
-  const dip=smooth(1.65,1.95,t)*(1-smooth(2.05,2.6,t));
-  if(dip>0){ctx.fillStyle=`rgba(0,0,0,${dip})`;ctx.fillRect(0,0,W,H);}
-  // 开头黑场淡入
+  if(t<6.8)sweepTo(t,1.82,2.2,drawA,drawSide);
+  else sweepTo(t,6.82,7.18,drawSide,drawFront);
+  // 开头淡入
   ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.6,t)})`;ctx.fillRect(0,0,W,H);
-  // 光晕收拢：整体轻柔发光
-  E.vignette(0.65);
-  // 名字：细字、字距大
+  E.vignette(0.6);
+  // 名字
   const nt=smooth(7.9,8.7,t);
-  if(nt>0){E.text('A U R A',W/2,1010,64,'#eaf2ff',{alpha:nt,weight:300,shadow:'rgba(150,190,255,0.6)',blur:24});
-    E.text('G T   C O U P É',W/2,1070,22,'#9fb4d6',{alpha:nt*0.8,weight:300});
-    ctx.fillStyle=`rgba(190,210,255,${0.5*nt})`;ctx.fillRect(W/2-60*nt,1042,120*nt,1);}
+  if(nt>0){E.text('A U R A',W/2,1100,64,'#eaf2ff',{alpha:nt,weight:300,shadow:'rgba(150,190,255,0.6)',blur:24});
+    E.text('G T   C O U P É',W/2,1160,22,'#9fb4d6',{alpha:nt*0.8,weight:300});
+    ctx.fillStyle=`rgba(190,210,255,${0.5*nt})`;ctx.fillRect(W/2-60*nt,1132,120*nt,1);}
 };
 E.start(D);
 </script>

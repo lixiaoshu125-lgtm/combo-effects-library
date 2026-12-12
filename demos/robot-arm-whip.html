@@ -3,10 +3,10 @@
 <body>
 <script src="engine.js"></script>
 <script>
-// 高速机械臂甩拍（Glambot 风格）：远处站定 → 极快甩近并绕半圈 → 到位即超慢动作（衣摆、彩纸飘开）→ 极快甩离 → 速度恢复
-// 没有画面震动、没有闪白：冲击感全靠「快—极慢—快」的速度对比和方向模糊。
+// 高速机械臂甩拍（Glambot 风格）：远处站定 → 极快甩近并绕半圈 → 到位即超慢动作（衣摆、长发像布一样展开、金色碎片翻转）→ 极快甩离 → 速度恢复，停在中景
+// 全部 2D 手绘：人物是平滑的贝塞尔剪影 + 逆光勾边；「绕半圈」靠背景光斑横向平移和肩宽变化表现。没有震动、没有闪白。
 const {clamp,smooth,lerp,track,rng}=E;
-const TAU=Math.PI*2, W=E.W, H=E.H;
+const TAU=Math.PI*2, W=E.W, H=E.H, CX=W/2;
 const D={
   title:'高速机械臂甩拍', dur:7,
   segs:[
@@ -18,78 +18,161 @@ const D={
   ],
   beats:[1.6,4.8],
 };
-// ---------- 镜头：绕台子的角度 θ、距离 R、高度 ----------
-const th=track([[0,-0.55],[1.2,-0.55],[1.6,2.33],[1.95,2.42],[4.8,2.82],[5.3,5.55],[7,5.75]]);
-const Rr=track([[0,9.2],[1.2,9.2],[1.6,3.6],[4.8,3.35],[5.3,8.4],[7,9.4]]);
-const Hh=track([[0,1.25],[1.2,1.25],[1.6,1.15],[4.8,1.0],[5.3,1.5],[7,1.75]]);
-const Fv=track([[0,46],[1.2,46],[1.6,50],[4.8,52],[5.3,46],[7,44]]);
-// ---------- 世界时间：超慢动作时只走 12% ----------
+// ---------- 镜头 ----------
+// 甩近进度 pIn、甩离进度 pOut（速度连续：快起、到位前明显减速）
+const pIn =track([[1.2,0],[1.27,0.16],[1.40,0.78],[1.50,0.965],[1.60,1]]);
+const pOut=track([[4.8,0],[4.9,0.05],[5.05,0.52],[5.2,0.95],[5.3,1]]);
+const th=t=>{ // 绕台子的角度（决定背景平移、肩宽）
+  if(t<1.2) return -0.55;
+  if(t<1.6) return lerp(-0.55,2.33,pIn(t));
+  if(t<4.8) return 2.33+0.5*(t-1.6)/3.2;          // 超慢动作里镜头仍在极慢地绕
+  if(t<5.3) return lerp(2.83,5.55,pOut(t));
+  return 5.55+0.18*(t-5.3)/1.7;
+};
+const SC=track([[0,0.42],[1.2,0.42],[1.27,0.5],[1.50,1.02],[1.6,1.0],[4.8,1.08],[4.9,1.07],[5.2,0.56],[5.3,0.55],[7,0.58]]);   // 人物屏幕高度 = SC*900
+const FY=track([[0,880],[1.2,880],[1.5,1175],[1.6,1175],[4.8,1185],[5.3,1030],[7,1035]]);                                         // 脚的屏幕 y
+// ---------- 世界时间：超慢动作只走 12% ----------
 const RATE=track([[0,1],[1.56,1],[1.66,0.12],[4.72,0.12],[4.86,1],[7,1]]);
 const ST=[];{let s=0;const dt=0.005;for(let i=0;i<=1600;i++){ST.push(s);s+=RATE(i*dt)*dt;}}
 const S=t=>ST[Math.min(ST.length-1,Math.max(0,Math.round(t/0.005)))];
-const S0=1.5;                                               // 彩纸迸开的世界时刻（镜头到位的一瞬前）
-// ---------- 彩纸 / 光点 ----------
+const S0=S(1.5);                                            // 碎片迸开的世界时刻
+// ---------- 焦外光斑（环绕在台子四周，镜头绕起来它们横向平移）----------
+const BOKEH=(()=>{const r=rng(8),a=[];for(let i=0;i<54;i++){const dp=r();
+  a.push({ang:r()*TAU,y:90+r()*620,rad:10+r()*46*(0.4+dp),dp,
+    c:r()<0.55?'255,196,120':(r()<0.55?'120,190,230':'255,120,150'),al:0.18+r()*0.4});}return a;})();
+// ---------- 金色碎片 ----------
 const R0=rng(21);
-const CONF=[];for(let i=0;i<110;i++){const a=R0()*TAU,el=(R0()-0.2)*1.3,sp=3.5+R0()*7;
-  CONF.push({p0:[Math.cos(a)*0.35,0.9+R0()*1.2,Math.sin(a)*0.35],v:[Math.cos(a)*Math.cos(el)*sp,Math.sin(el)*sp*0.8+1.2,Math.sin(a)*Math.cos(el)*sp],
-    sz:0.04+R0()*0.08,rot:R0()*TAU,spin:(R0()-0.5)*14,ph:R0()*TAU,c:['#f3d38a','#fff4e0','#e8b4ff','#9fd4ff','#f6c1a0'][Math.floor(R0()*5)],dot:R0()<0.35});}
-const BOKEH=(()=>{const r=rng(8),a=[];for(let i=0;i<46;i++){const ang=r()*TAU;a.push({x:Math.sin(ang)*13,z:Math.cos(ang)*13,y:0.4+r()*5,s:0.3+r()*0.8,c:r()<0.6?'255,205,150':(r()<0.5?'150,190,255':'255,130,170')});}return a;})();
-function conePoly(cx,L,Rf,col,a){ // 从灯到台面的光柱
-  const pts=[];for(let i=0;i<=1;i+=1){}
-  const l=E.P(L);if(l.z<0.1)return;const c=[];
-  for(let i=0;i<20;i++){const t=i/20*TAU;c.push(E.P([cx[0]+Math.cos(t)*Rf,0.1,cx[2]+Math.sin(t)*Rf]));}
-  if(c.some(p=>p.z<0.1))return;
-  // 取屏幕上最左右的两点作为光柱边
-  let lo=c[0],hi=c[0];for(const p of c){if(p.x<lo.x)lo=p;if(p.x>hi.x)hi=p;}
-  const ctx=E.ctx;ctx.save();ctx.globalCompositeOperation='lighter';
-  const g=ctx.createLinearGradient(l.x,l.y,(lo.x+hi.x)/2,(lo.y+hi.y)/2);g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(0.35,`rgba(${col},${a*0.6})`);g.addColorStop(1,`rgba(${col},${a})`);
-  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(l.x-6,l.y);ctx.lineTo(l.x+6,l.y);ctx.lineTo(hi.x,hi.y);ctx.lineTo(lo.x,lo.y);ctx.closePath();ctx.fill();ctx.restore();
+const SH=[];for(let i=0;i<40;i++){const a=R0()*TAU,el=(R0()-0.25)*1.2,sp=0.7+R0()*1.9,big=i<3;
+  SH.push({p0:[Math.cos(a)*0.12,0.35+R0()*0.6,Math.sin(a)*0.12],v:[Math.cos(a)*Math.cos(el)*sp,Math.sin(el)*sp*0.8+0.25,Math.sin(a)*Math.cos(el)*sp],
+    sz:big?0.022+R0()*0.018:0.008+R0()*0.018,rot:R0()*TAU,rs:(R0()-0.5)*2.5,fl:R0()*TAU,fs:(3+R0()*5)*(R0()<0.5?-1:1),dot:R0()<0.18});}
+// ---------- 人物剪影（身高=1，脚在 y=0，x 向右）----------
+const BODY_G=(ctx)=>{const g=ctx.createLinearGradient(0,0.95,0,0.05);g.addColorStop(0,'#2b3046');g.addColorStop(0.35,'#14172a');g.addColorStop(1,'#07080e');return g;};
+function smoothPoly(ctx,pts,close){ // 经过各点的平滑曲线（中点二次曲线）
+  ctx.moveTo((pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2);
+  for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];ctx.quadraticCurveTo(pts[i][0],pts[i][1],m[0],m[1]);}
 }
+function coat(ctx,o){ // 外套：肩 → 腰 → 向外张开的下摆（下摆是一排随时间平滑起伏的点）
+  const {wf,flare,ph,sw,hemY,spread}=o;
+  const hs=0.118*wf+0.016, wh=0.062*wf+0.02, hh=(0.095+0.2*flare*spread)*(0.62+0.38*wf);
+  const N=7,hem=[];
+  for(let i=0;i<N;i++){const u=i/(N-1);const x=lerp(-hh,hh,u)+sw*(0.6+0.8*u);
+    const y=hemY+0.035*flare*Math.sin(i*1.25+ph)+0.018*flare*Math.sin(i*2.6-ph*1.4)+0.04*flare*Math.sin(u*Math.PI)*Math.sin(ph*0.7);
+    hem.push([x,y]);}
+  ctx.beginPath();
+  ctx.moveTo(-0.022,0.838);
+  ctx.bezierCurveTo(-0.05,0.828,-hs*0.78,0.818,-hs,0.776);
+  ctx.bezierCurveTo(-hs-0.012,0.72,-wh-0.022,0.64,-wh,0.57);
+  ctx.bezierCurveTo(-wh-0.012,0.44,hem[0][0]*0.95+sw*0.2,0.3,hem[0][0],hem[0][1]);
+  smoothPoly(ctx,hem,false);
+  ctx.lineTo(hem[N-1][0],hem[N-1][1]);
+  ctx.bezierCurveTo(hem[N-1][0]*0.95+sw*0.2,0.3,wh+0.012,0.44,wh,0.57);
+  ctx.bezierCurveTo(wh+0.022,0.64,hs+0.012,0.72,hs,0.776);
+  ctx.bezierCurveTo(hs*0.78,0.818,0.05,0.828,0.022,0.838);
+  ctx.closePath();
+}
+function strand(ctx,root,ctl1,ctl2,tip,w0){ // 锥形发丝：根粗尖细的填充形
+  const L=[],Rr=[],n=26;
+  const bz=(t,k)=>{const u=1-t;return u*u*u*root[k]+3*u*u*t*ctl1[k]+3*u*t*t*ctl2[k]+t*t*t*tip[k];};
+  for(let i=0;i<=n;i++){const t=i/n,x=bz(t,0),y=bz(t,1),dx=bz(Math.min(1,t+0.02),0)-bz(Math.max(0,t-0.02),0),dy=bz(Math.min(1,t+0.02),1)-bz(Math.max(0,t-0.02),1);
+    const l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=w0*Math.pow(1-t,0.85)+0.0012;L.push([x+nx*w,y+ny*w]);Rr.push([x-nx*w,y-ny*w]);}
+  ctx.beginPath();L.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));for(let i=n;i>=0;i--)ctx.lineTo(Rr[i][0],Rr[i][1]);ctx.closePath();
+}
+function drawPerson(ctx,x,fy,sc,th_,cl,rimK){
+  const h=sc*900;
+  const wf=0.52+0.48*Math.abs(Math.cos(th_));                       // 绕到侧面时肩变窄
+  const flare=0.12+0.88*(1-Math.exp(-cl*1.1));                      // 衣摆张开程度（随布料时间平滑展开）
+  const settle=1-0.45*smooth(3.0,6.0,cl);                           // 展开后慢慢回落一点
+  const fl=flare*settle;
+  const sw=0.05*Math.sin(cl*0.9+0.4)*flare+0.035*flare;             // 整体被气流带向一侧
+  const ph=cl*1.9;
+  ctx.save();ctx.translate(x,fy);ctx.scale(h,-h);
+  const lw=1/h;                                                     // 1 屏幕像素
+  const rimGrad=ctx.createLinearGradient(0,0.95,0,0.1);rimGrad.addColorStop(0,`rgba(255,240,215,${0.95*rimK})`);rimGrad.addColorStop(0.5,`rgba(255,206,150,${0.6*rimK})`);rimGrad.addColorStop(1,`rgba(255,170,110,${0.18*rimK})`);
+  const rim=(w,glow)=>{ctx.save();ctx.strokeStyle=rimGrad;ctx.lineWidth=w*lw;ctx.lineJoin='round';if(glow){ctx.shadowColor='rgba(255,214,160,0.9)';ctx.shadowBlur=glow;}ctx.stroke();ctx.restore();};
+  // 腿（长外套下露一点）
+  ctx.fillStyle='#07080e';ctx.fillRect(-0.046,0,0.028,0.15);ctx.fillRect(0.018,0,0.028,0.15);
+  // 后层大衣（更宽、延迟半拍，看起来是两层布料）
+  ctx.fillStyle='#10131f';coat(ctx,{wf,flare:fl*1.1,ph:ph-0.9,sw:sw*1.5+0.02*fl,hemY:0.055+0.09*fl,spread:1.3});ctx.fill();rim(1.4,0);
+  // 长发：几条锥形发丝，随时间平滑飘开
+  {const side=Math.sin(cl*0.9+0.4);
+   for(let i=0;i<7;i++){const k=i/6,dir=i%2?1:-1,len=0.2+0.12*(1-Math.abs(k-0.5)*1.5);
+     const root=[dir*(0.01+0.012*(i>>1)),0.94-0.004*i];
+     const tipx=dir*(0.035+0.07*fl*(0.6+0.8*k))+0.1*fl*(0.4+0.6*k)*side+0.02*Math.sin(ph*1.3+i);
+     const tipy=0.935-len-0.05*fl*Math.cos(ph+i)+0.04*fl;
+     const tip=[tipx,tipy];
+     const c1=[dir*0.065+0.02*Math.sin(ph+i),0.92-len*0.2],c2=[tipx*0.6+dir*0.035*fl,tipy+0.09+0.03*Math.sin(ph*1.2+i*1.7)*fl];
+     ctx.fillStyle='#07080d';strand(ctx,root,c1,c2,tip,0.016+0.006*(i%3));ctx.fill();
+     ctx.save();ctx.globalAlpha=0.55*rimK;ctx.strokeStyle='rgba(255,226,180,0.8)';ctx.lineWidth=0.9*lw;ctx.stroke();ctx.restore();}}
+  // 前层大衣
+  ctx.fillStyle=BODY_G(ctx);coat(ctx,{wf,flare:fl,ph,sw,hemY:0.08+0.07*fl,spread:1});ctx.fill();
+  rim(2.2,12);
+  // 衣襟中线（极淡，给布料一点结构）
+  ctx.save();ctx.strokeStyle='rgba(255,220,170,0.10)';ctx.lineWidth=1.2*lw;ctx.beginPath();ctx.moveTo(0.004,0.80);ctx.bezierCurveTo(-0.01,0.55,0.014+sw*0.4,0.3,0.01+sw*0.9,0.1+0.07*fl);ctx.stroke();ctx.restore();
+  // 颈 + 头（无五官）
+  ctx.fillStyle='#10131f';ctx.beginPath();ctx.moveTo(-0.02,0.80);ctx.lineTo(-0.017,0.86);ctx.lineTo(0.017,0.86);ctx.lineTo(0.02,0.80);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#090a11';ctx.beginPath();ctx.ellipse(0,0.905,0.046,0.058,0,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(0,0.918,0.05,0.056,0,Math.PI*0.05,Math.PI*0.95,true);ctx.fill();ctx.beginPath();ctx.ellipse(0,0.905,0.046,0.058,0,-0.2*Math.PI,0.45*Math.PI);ctx.strokeStyle=`rgba(255,236,205,${0.9*rimK})`;ctx.lineWidth=2.2*lw;ctx.save();ctx.shadowColor='rgba(255,214,160,0.9)';ctx.shadowBlur=10;ctx.stroke();ctx.restore();
+  ctx.restore();
+}
+// ---------- 画面 ----------
 D.draw=function(t){
   const ctx=E.ctx,s=S(t),age=Math.max(0,s-S0);
-  const a=th(t),R=Rr(t),eye=[Math.sin(a)*R,Hh(t),Math.cos(a)*R],tgt=[0,1.0+0.1*smooth(1.2,1.6,t),0];
-  E.camera(eye,tgt,Fv(t));
-  // 背景：深色渐变 + 一圈虚化的灯（镜头绕起来，背景跟着转，才有「绕半圈」的感觉）
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05060c');g.addColorStop(0.55,'#0d1020');g.addColorStop(1,'#04050a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.filter='blur(7px)';ctx.globalCompositeOperation='lighter';
-  for(const b of BOKEH){const p=E.P([b.x,b.y,b.z]);if(p.z<0.1)continue;ctx.fillStyle=`rgba(${b.c},0.55)`;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(3,0.5*b.s*p.k*0.5),0,7);ctx.fill();}
+  const sc=SC(t),fy=FY(t),a=th(t),cl=age*3.4;
+  // 背景：深色 + 人身后一点冷色雾光
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#04050b');g.addColorStop(0.6,'#0b0e1c');g.addColorStop(1,'#030409');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  {const hy=fy-0.5*sc*900;const hg=ctx.createRadialGradient(CX,hy,0,CX,hy,520*sc+120);hg.addColorStop(0,'rgba(90,120,190,0.20)');hg.addColorStop(1,'rgba(90,120,190,0)');ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);}
+  // 焦外光斑：按景深分三层，近的更虚更大、平移更快
+  for(const [lo,hi,bl,par] of [[0,0.34,16,0.7],[0.34,0.7,8,0.88],[0.7,1.01,3,1.05]]){
+    ctx.save();ctx.filter=`blur(${bl}px)`;ctx.globalCompositeOperation='lighter';
+    for(const b of BOKEH){if(b.dp<lo||b.dp>=hi)continue;
+      let d=((b.ang-a*par)%TAU+TAU)%TAU;if(d>Math.PI)d-=TAU;
+      const x=CX+d*480,y=fy-(b.y*(0.55+0.45*sc)*1.1)+(b.dp-0.5)*40;if(x<-90||x>W+90)continue;
+      const r=b.rad*(0.8+0.5*sc)*(0.7+0.6*b.dp);
+      const rg=ctx.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,`rgba(${b.c},${b.al*0.8})`);rg.addColorStop(0.8,`rgba(${b.c},${b.al*0.6})`);rg.addColorStop(1,`rgba(${b.c},0)`);
+      ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+    ctx.restore();}
+  // 地面：略亮的深蓝反光 + 一圈很淡的金边
+  {const hy=fy-170*sc;const g2=ctx.createLinearGradient(0,hy,0,H);g2.addColorStop(0,'rgba(30,40,76,0.55)');g2.addColorStop(1,'rgba(4,5,10,0.9)');ctx.fillStyle=g2;ctx.fillRect(0,hy,W,H-hy);
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,214,160,0.22)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(CX,fy,330*sc*1.05,52*sc*1.05,0,0,TAU);ctx.stroke();ctx.restore();}
+  // 顶光：从画面上方压下来的一束光锥 + 地面光斑
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  {const w1=30,w2=200*sc+70;const cg=ctx.createLinearGradient(0,-40,0,fy);cg.addColorStop(0,'rgba(255,238,210,0.30)');cg.addColorStop(0.6,'rgba(255,230,196,0.13)');cg.addColorStop(1,'rgba(255,224,185,0.10)');
+    ctx.filter='blur(9px)';ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(CX-w1,-40);ctx.lineTo(CX+w1,-40);ctx.lineTo(CX+w2,fy);ctx.lineTo(CX-w2,fy);ctx.closePath();ctx.fill();ctx.filter='none';
+    ctx.save();ctx.translate(CX,fy);ctx.scale(1,0.2);const sp=ctx.createRadialGradient(0,0,0,0,0,330*sc+40);sp.addColorStop(0,'rgba(255,232,196,0.55)');sp.addColorStop(0.5,'rgba(255,214,165,0.2)');sp.addColorStop(1,'rgba(255,214,165,0)');ctx.fillStyle=sp;ctx.beginPath();ctx.arc(0,0,330*sc+40,0,TAU);ctx.fill();ctx.restore();}
   ctx.restore();
-  // 地面反光
-  {const hp=E.P([0,0,-40]);const g2=ctx.createLinearGradient(0,hp.y,0,H);g2.addColorStop(0,'rgba(40,60,110,0.16)');g2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g2;ctx.fillRect(0,hp.y,W,H-hp.y);}
-  // 三盏顶灯的光柱
-  for(let i=0;i<3;i++){const aa=i/3*TAU+0.5;conePoly([0,0,0],[Math.cos(aa)*3.2,6.5,Math.sin(aa)*3.2],0.9,'255,236,205',0.075);}
-  // 圆台：发光的边
-  {const ring=[];for(let i=0;i<=48;i++){const q=i/48*TAU;ring.push(E.P([Math.cos(q)*1.7,0.12,Math.sin(q)*1.7]));}
-    if(!ring.some(p=>p.z<0.1)){ctx.save();ctx.globalCompositeOperation='lighter';for(const [w,al] of[[14,0.07],[6,0.16],[2,0.6]]){ctx.strokeStyle=`rgba(255,226,180,${al})`;ctx.lineWidth=w;ctx.beginPath();ring.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}ctx.restore();}}
-  E.cylinder([0,0,0],1.7,0.12,'#20232d',{seg:40});
-  // 人：转身 + 衣摆
-  const om=12*Math.exp(-age/0.3),face=age>0?3.6*(1-Math.exp(-age/0.3)):0;
-  const flare=age>0?clamp(om/12,0,1)*0.55+0.04:0.04, lift=age>0?clamp(om/12,0,1):0;
-  const body='#24283a';
-  E.person([0,0.12,0],face,body,{legColor:'#12141c',skin:'#e8c4a0',armL:-2.0*lift-0.0,armR:-2.4*lift,stride:0});
-  // 外套下摆：绕腰一圈张开的裙摆
-  {const N=10,cy=1.0;for(let i=0;i<N;i++){const a0=i/N*TAU+face,a1=(i+1)/N*TAU+face;
-    const rt=0.26,rb=0.28+flare,wave=Math.sin(i*1.7+age*10)*0.08*flare;
-    E.addFace([[Math.cos(a0)*rt,cy+0.12,Math.sin(a0)*rt],[Math.cos(a1)*rt,cy+0.12,Math.sin(a1)*rt],[Math.cos(a1)*rb,cy-0.42+wave+0.3*flare,Math.sin(a1)*rb],[Math.cos(a0)*rb,cy-0.42+wave+0.3*flare,Math.sin(a0)*rb]].map(p=>[p[0],p[1]+0.12,p[2]]),i%2?'#8a1c3a':'#a82448',{twoSided:true});}}
-  // 彩纸（世界时间推进，超慢动作里几乎悬停）
-  if(t>=1.5){for(const c of CONF){const k=1.8,u=(1-Math.exp(-k*age))/k;
-    const fl=Math.sin(age*4+c.ph)*0.12;
-    const p=[c.p0[0]+c.v[0]*u+fl,c.p0[1]+c.v[1]*u-0.5*1.6*age*age,c.p0[2]+c.v[2]*u];
-    if(c.dot){E.sphere(p,c.sz*0.45,c.c,{});continue;}
-    const rr=c.rot+c.spin*age,cs=Math.cos(rr)*c.sz,sn=Math.sin(rr)*c.sz;
-    E.addFace([[p[0]-cs,p[1]-sn,p[2]],[p[0]+cs,p[1]-sn,p[2]-sn*0.3],[p[0]+cs,p[1]+sn,p[2]],[p[0]-cs,p[1]+sn,p[2]+sn*0.3]],c.c,{twoSided:true,flat:true});}}
-  E.flush();
-  // 身上的轮廓光（人在聚光里）
-  {const p=E.P([0,1.0,0]);if(p.z>0.1){ctx.save();ctx.globalCompositeOperation='lighter';const r=Math.max(40,0.8*p.k);const gg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);gg.addColorStop(0,'rgba(255,225,190,0.12)');gg.addColorStop(1,'rgba(255,225,190,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();ctx.restore();}}
-  // 方向模糊：甩的时候糊，慢动作里一点不糊
-  const om1=Math.abs(th(t+0.012)-th(t-0.012))/0.024,om2=Math.abs(Rr(t+0.012)-Rr(t-0.012))/0.024;
-  const amt=clamp(om1*52+om2*10,0,340);
-  if(amt>2){E.motionBlur(amt*0.55,0);E.motionBlur(amt*0.55,0);}
-  E.vignette(0.62);
-  // 慢动作时画面略偏冷、提一点对比（示意）
+  // 人
+  drawPerson(ctx,CX,fy,sc,a,cl,1);
+  // 金色碎片（世界时间推进：超慢动作里几乎悬停、缓慢翻转）
+  if(t>=1.5){const bk=[[],[],[]];
+    for(const c of SH){const k=1.8,u=(1-Math.exp(-k*age))/k;
+      const x=c.p0[0]+c.v[0]*u,y=c.p0[1]+c.v[1]*u-0.5*0.18*age*age,z=c.p0[2]+c.v[2]*u;
+      const xr=x*Math.cos(a)+z*Math.sin(a),d=-x*Math.sin(a)+z*Math.cos(a);
+      const pr=clamp(1/(1-0.32*d),0.6,1.7);
+      const px=CX+sc*900*xr*pr,py=fy-sc*900*y*pr,sz=c.sz*sc*900*pr;
+      (pr>1.25?bk[0]:(pr<0.85?bk[2]:bk[1])).push({c,px,py,sz,fl:c.fl+c.fs*age*0.5,rot:c.rot+c.rs*age,pr});}
+    const alpha=smooth(0,0.04,age);
+    [[bk[2],1.4],[bk[1],0],[bk[0],6]].forEach(([arr,bl])=>{ctx.save();ctx.globalAlpha=alpha;if(bl)ctx.filter=`blur(${bl}px)`;
+      for(const q of arr){const inB=Math.abs(q.px-CX)<0.2*sc*900&&q.py>fy-0.95*sc*900&&q.py<fy-0.1*sc*900;if(inB&&q.pr>0.95&&bl<4)continue;const cf=Math.cos(q.fl),af=Math.abs(cf);const lum=0.4+0.6*af;const glint=Math.pow(1-af,6);
+        ctx.save();ctx.translate(q.px,q.py);ctx.rotate(q.rot);
+        if(q.c.dot){const r=q.sz*0.5;const rg=ctx.createRadialGradient(-r*0.3,-r*0.3,0,0,0,r);rg.addColorStop(0,'#fff3c8');rg.addColorStop(1,'#b8801f');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();}
+        else{const w=q.sz,hh=Math.max(0.6,q.sz*0.62*af);const gg=ctx.createLinearGradient(-w,-hh,w,hh);
+          gg.addColorStop(0,`rgb(${Math.round(255*lum)},${Math.round(214*lum)},${Math.round(120*lum)})`);gg.addColorStop(1,`rgb(${Math.round(196*lum)},${Math.round(132*lum)},${Math.round(40*lum)})`);
+          ctx.fillStyle=gg;ctx.beginPath();ctx.moveTo(-w,-hh*0.4);ctx.lineTo(-w*0.2,-hh);ctx.lineTo(w,-hh*0.5);ctx.lineTo(w*0.6,hh);ctx.lineTo(-w*0.7,hh*0.8);ctx.closePath();ctx.fill();
+          if(glint>0.05){ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,244,214,${0.7*glint})`;ctx.fill();}}
+        ctx.restore();}
+      ctx.restore();});}
+  // 前景大虚焦光斑（近处飘过，增加景深）
+  ctx.save();ctx.filter='blur(22px)';ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<4;i++){let d=((i*1.7+0.4-a*1.5)%TAU+TAU)%TAU;if(d>Math.PI)d-=TAU;const x=CX+d*620,y=H*(0.2+0.16*i)+60*Math.sin(i*2.3);if(x<-160||x>W+160)continue;
+    const r=70+i*22;const rg=ctx.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,'rgba(255,205,140,0.16)');rg.addColorStop(1,'rgba(255,205,140,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+  ctx.restore();
+  // 方向模糊：只在甩的时候糊；到位前最后几帧速度已降下来，人物清楚
+  const om=Math.abs(th(t+0.012)-th(t-0.012))/0.024;
+  const amt=clamp(om*15,0,300);
+  if(amt>2){E.motionBlur(amt*0.6,0);E.motionBlur(amt*0.6,0);}
+  E.vignette(0.6);
+  // 慢动作时画面略偏冷（示意）
   const slow=1-clamp((RATE(t)-0.12)/0.88,0,1);
   if(slow>0){ctx.fillStyle=`rgba(40,70,140,${0.07*slow})`;ctx.fillRect(0,0,W,H);}
-  // 开头黑场淡入
   ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.5,t)})`;ctx.fillRect(0,0,W,H);
   // 速度读数：右上角
   {const pct=Math.round(RATE(t)*100);ctx.save();ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(W-170,52,142,86);

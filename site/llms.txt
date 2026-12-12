@@ -28,8 +28,8 @@
 - macro-to-reveal：微距局部到全貌（Macro detail montage to reveal）[广告大片] — 先给三个极近的微距细节（刻度、表冠、缝线），每个约 2 秒、焦外虚得很厉害，用光掠过衔接；最后一镜不切，平滑拉出到整只表，景深从浅变深。
 - liquid-splash-freeze：液体飞溅定格（High-speed liquid splash freeze）[广告大片] — 液体落下砸进液面，溅起皇冠形水花；在最高点放慢到几乎定格，镜头绕着凝固的皇冠转约 60 度，逆光勾亮每颗水珠；速度恢复，瓶子从液面升起，名字淡入。
 - ingredients-converge：原料悬浮汇聚（Floating ingredients converge into product）[广告大片] — 柠檬片、叶子、水珠、花瓣在空中分三层缓慢漂浮，镜头横移穿过出视差；然后原料螺旋汇聚，越转越紧，一团柔光收拢，瓶子在光里成形，几片原料绕着落下。
-- car-light-reveal：汽车暗处驶出 + 光带掠过（Car emerging from darkness with light sweeps）[广告大片] — 夜里只有远处两点车灯，车驶近，头顶一排灯一条条从车身上滑过，每过一条就勾出一次线条；然后镜头侧面跟着车走，背景拉成光线，车身清晰；最后车停下，镜头绕到车头 3/4，亮名字。
-- robot-arm-whip：高速机械臂甩拍（High-speed robotic arm whip (Glambot style)）[广告大片] — 镜头先在远处，机械臂极快地甩近并绕半圈，到位那一瞬进入超慢动作：人转身、衣摆和彩纸慢慢飘；停留两三秒后，镜头再极快地甩离，速度恢复。
+- car-light-reveal：汽车暗处驶出 + 光带掠过（Car emerging from darkness with light sweeps）[广告大片] — 夜里只有远处两点车灯，车驶近，头顶一排灯一条条从车身上滑过，每过一条就勾出一次线条；然后镜头侧面跟着车走，背景拉成光线，车身清晰；最后车停下，一道光带扫过换成车头 3/4，大灯亮起、名字出现。
+- robot-arm-whip：高速机械臂甩拍（High-speed robotic arm whip (Glambot style)）[广告大片] — 镜头先在远处，机械臂极快地甩近并绕半圈，到位那一瞬进入超慢动作：人转身、长外套和头发像布料一样慢慢展开，金色碎片在身边翻转；停留两三秒后，镜头再极快地甩离，速度恢复。
 - particle-burst-slowmo：慢动作粒子迸发（Slow-motion particle burst (sports hero)）[广告大片] — 深色背景、有薄雾，一盏强逆光在人物身后；运动员先是剪影在蓄力，发力一瞬进入超慢动作，汗珠和粉尘在逆光里迸开，镜头极慢推近；速度恢复、动作完成，定格在剪影加一行细字。
 - dolly-zoom-realize：希区柯克变焦（Dolly zoom (Vertigo effect)）[电影手法] — 人站在长走廊中间；镜头往后退，同时把视场角缩小（变焦推近），人在画面里大小不变，背景走廊被拉长压扁；停住，人不动。
 - day-to-night-lights：定机位日转夜亮灯（Day-to-night timelapse with lights on）[广告大片] — 机位不动，白天云影飞掠，天色从蓝变橙再变深蓝，天黑的那一刻窗灯一格格自下而上亮起，镜头这时才开始极慢地推近，最后落名字。

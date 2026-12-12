@@ -3,3 +3,5 @@ __pycache__/
 .claude/
 # 自查用的关键帧拼图只留本机
 research/sheets/
+research/old/
+research/compare/
