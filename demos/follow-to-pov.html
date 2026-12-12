@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>跟拍转第一人称 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+const {clamp:_c}=E;
+// ---------- 共用小工具（每个示意片自带一份）----------
+const hash=(i,s)=>{const v=Math.sin(i*127.1+(s||0)*311.7)*43758.5453;return v-Math.floor(v);};
+function limb(c,pts,w){c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.stroke();}
+// 平滑侧面行走剪影：脚在 (x,fy)，高 h 像素，朝右（dir=-1 朝左）。
+// o:{ph 步态相位, st 步幅0..1, coat, pants, skin, hem 外套下摆高度, hat, flow 衣摆飘动, rim 逆光边颜色, rimA, rimDx, rimDy, glow, ht 头转向正面0..1, headLit 头侧暖光0..1}
+function figure(c,x,fy,h,o){
+  o=o||{};const dir=o.dir||1,ph=o.ph||0,st=o.st==null?1:o.st,flow=o.flow||0,hem=o.hem==null?0.36:o.hem;
+  const body=(cc,cp,cs,pass)=>{
+    c.save();c.scale(h*dir,-h);
+    if(pass===1&&o.coatG){const gg=c.createLinearGradient(-0.12,0,0.12,0);gg.addColorStop(0,o.coatG[0]);gg.addColorStop(1,o.coatG[1]);cc=gg;}
+    const hipY=0.5-0.035*st,hip=[0,hipY],sh=[0.0,0.82];
+    const leg=(i)=>{const f=2*Math.PI*(ph+i*0.5),t1=0.42*st*Math.sin(f),bend=0.6*st*Math.max(0,Math.cos(f)),t2=t1-bend;
+      const k=[hip[0]+Math.sin(t1)*0.25,hip[1]-Math.cos(t1)*0.25],a=[k[0]+Math.sin(t2)*0.25,k[1]-Math.cos(t2)*0.25];
+      c.strokeStyle=cp;limb(c,[hip,k],0.082);limb(c,[k,a],0.064);limb(c,[a,[a[0]+0.075,a[1]+0.004]],0.04);};
+    const arm=(i)=>{const f=2*Math.PI*(ph+i*0.5+0.5),t1=0.42*st*Math.sin(f),bend=0.25+0.35*st*Math.max(0,Math.cos(f)+0.3);
+      const e=[sh[0]+Math.sin(t1)*0.17,sh[1]-0.02-Math.cos(t1)*0.17],t2=t1+bend,hd=[e[0]+Math.sin(t2)*0.16,e[1]-Math.cos(t2)*0.16];
+      c.strokeStyle=cc;limb(c,[[sh[0],sh[1]-0.02],e],0.056);limb(c,[e,hd],0.048);c.fillStyle=cs;c.beginPath();c.arc(hd[0],hd[1],0.026,0,7);c.fill();};
+    leg(1);arm(1);
+    // 躯干 + 外套
+    c.fillStyle=cc;c.beginPath();
+    const fw=flow*0.05;
+    c.moveTo(-0.045,0.845);
+    c.bezierCurveTo(-0.09,0.82,-0.105,0.72,-0.095,0.62);
+    c.bezierCurveTo(-0.09,0.52,-0.1-fw,hem+0.1,-0.115-fw,hem);
+    c.quadraticCurveTo(-0.0-fw*0.4,hem-0.025+flow*0.01,0.105,hem+0.005);
+    c.bezierCurveTo(0.098,hem+0.14,0.09,0.55,0.085,0.64);
+    c.bezierCurveTo(0.08,0.74,0.07,0.8,0.035,0.845);
+    c.closePath();c.fill();
+    leg(0);arm(0);
+    // 颈 + 头
+    c.fillStyle=cs;c.beginPath();c.moveTo(-0.018,0.83);c.lineTo(-0.016,0.88);c.lineTo(0.02,0.88);c.lineTo(0.022,0.83);c.fill();
+    const ht=o.ht||0,hx=0.012*(1-ht);
+    c.beginPath();c.ellipse(hx,0.915,0.043,0.052,0,0,7);c.fill();
+    if(ht<0.9){c.beginPath();c.moveTo(hx+0.04,0.918);c.lineTo(hx+0.058*(1-ht),0.9);c.lineTo(hx+0.038,0.893);c.closePath();c.fill();}
+    if(o.hat){c.fillStyle=o.hatC||cc;c.beginPath();c.ellipse(hx,0.955,0.088,0.013,0,0,7);c.fill();c.beginPath();c.moveTo(hx-0.05,0.955);c.bezierCurveTo(hx-0.05,1.0,hx+0.05,1.0,hx+0.05,0.955);c.closePath();c.fill();}
+    if(pass===1&&o.headLit>0){ // 头侧被暖光扫亮（只画在头部，朝光那一侧）
+      c.save();c.beginPath();c.ellipse(hx,0.915,0.043,0.052,0,0,7);c.clip();
+      const g=c.createLinearGradient(hx-0.045,0,hx+0.02,0);g.addColorStop(0,`rgba(255,206,150,${0.95*o.headLit})`);g.addColorStop(1,'rgba(255,190,120,0)');c.fillStyle=g;c.fillRect(hx-0.06,0.85,0.12,0.12);c.restore();}
+    c.restore();
+  };
+  c.save();c.translate(x,fy);
+  if(o.rimA>0){c.save();c.globalAlpha*=o.rimA;c.translate((o.rimDx==null?-3:o.rimDx),(o.rimDy||0));
+    if(o.glow){c.shadowColor=o.rim||'rgba(255,214,160,1)';c.shadowBlur=o.glow;}
+    const r=o.rim||'rgba(255,222,170,1)';body(r,r,r,0);c.restore();}
+  body(o.coat||'#16110e',o.pants||'#120e0c',o.skin||'#1a1210',1);
+  c.restore();
+}
+// 噪点（胶片颗粒）
+const GRAIN=(()=>{const k=document.createElement('canvas');k.width=k.height=256;const g=k.getContext('2d');const d=g.createImageData(256,256);const r=E.rng(77);for(let i=0;i<d.data.length;i+=4){const v=r()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}g.putImageData(d,0,0);return k;})();
+function grain(c,t,a){c.save();c.globalAlpha=a*0.6;c.globalCompositeOperation='overlay';const ox=(t*5)%256,oy=(t*3)%256;for(let y=-oy;y<1280;y+=256)for(let x=-ox;x<720;x+=256)c.drawImage(GRAIN,x,y);c.restore();}
+function thin(str,x,y,size,col,a,sp){E.text(str,x,y,size,col,{alpha:a,weight:300,spacing:sp||10});}
+// 跟拍转第一人称：身后偏高跟拍滑雪者 → 镜头一路贴近、穿过头盔（画面一瞬压暗）→ 第一人称冲旗门（手套、雪杖、雪板尖，视角随身体压弯）→ 过最后一道旗门、抬头减速、落日山谷 + 名字
+// 同一条赛道、同一个速度曲线：跟拍和第一人称看到的是同一批旗门；没有震动、没有闪白。
+const {clamp,smooth,lerp,track,rng}=E;
+const W=E.W,H=E.H,CX=W/2,TAU=Math.PI*2,FOC=(H/2)/Math.tan(Math.PI/6);
+const D={
+  title:'跟拍转第一人称', dur:8,
+  segs:[
+    {t0:0,t1:3,label:'① 身后跟拍 · 看到人和赛道',parts:'运镜库 · 背影 · 跟拍 · 声音库 · 风声'},
+    {t0:3,t1:4,label:'② 贴近穿过头盔 · 变第一人称',parts:'运镜库 · 穿过物体推进 · 声音库 · 甩镜嗖声'},
+    {t0:4,t1:6.5,label:'③ 第一人称冲刺 · 压弯过旗门',parts:'运镜库 · 第一人称行走 · 声音库 · 风声 + 嗖声'},
+    {t0:6.5,t1:8,label:'④ 抬头减速 · 远景 + 名字',parts:'运镜库 · 拉升 · 声音库 · 风声渐弱'},
+  ],
+  beats:[3.6,6.5],
+};
+// ---- 速度与里程（米）----
+const SPD=track([[0,12],[3,13.5],[3.7,17],[6.5,20],[6.9,18],[7.5,9],[8,5]]);
+const ZT=[];{let s=0;for(let i=0;i<=1700;i++){ZT.push(s);s+=SPD(i*0.005)*0.005;}}
+const zs=t=>ZT[clamp(Math.round(t/0.005),0,1700)];
+const ZL=zs(6.45);                                   // 最后一道旗门的位置
+const A=3.0;
+const amp=z=>A*(1-smooth(ZL+2,ZL+11,z));
+const Lp=z=>amp(z)*Math.cos(Math.PI*(ZL-z)/14);       // 赛道横向位置（右为正）
+const dLp=z=>(Lp(z+0.2)-Lp(z-0.2))/0.4;
+const leanOf=z=>-0.34*Lp(z)/A;
+// ---- 镜头 ----
+const BK=track([[0,6.0],[2.6,5.4],[3.0,4.3],[3.3,2.3],[3.55,0.45],[3.72,0]]);
+const UP=track([[0,1.5],[3.0,1.0],[3.5],[3.72,0]].map(k=>k.length<2?[3.5,0.25]:k));
+const KX=track([[0,0.8],[3.72,0.8]]);
+const KY=track([[0,0.8],[3.0,0.82],[3.72,0.95]]);
+const HZ=track([[0,470],[3.3,480],[3.8,545],[6.3,545],[6.8,620],[7.6,880],[8,900]]);
+const ROLL=track([[0,0],[3.4,0],[3.9,0.8],[6.4,0.8],[7.2,0.15],[8,0]]);
+function setCam(L,y,z,yaw,pitch,roll){const eye=[-L,y,z];const f=[-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];E.camera(eye,[eye[0]+f[0]*10,eye[1]+f[1]*10,eye[2]+f[2]*10],60,roll);return eye;}
+const P3=(L,y,z)=>E.P([-L,y,z]);
+const SUNAZ=0.12;
+// ---- 山脊（屏幕上随转向平移）----
+function ridge(c,off,base,amp2,seed,col,w){c.fillStyle=col;c.beginPath();c.moveTo(-1500,0);for(let x=-1500;x<=1500;x+=12){const u=(x+off)/w;const y=-(base+amp2*(0.55*Math.sin(u*1.7+seed)+0.3*Math.sin(u*4.1+seed*2)+0.15*Math.sin(u*9.3+seed*3)));c.lineTo(x,y);}c.lineTo(1500,0);c.closePath();c.fill();}
+function skierBack(c,fx,fy,h,lean,t,o){
+  const bob=0.012*Math.sin(t*8);
+  const body=(jk,pt,hm,sk,pass)=>{c.save();c.scale(h,-h);
+    // 雪板（朝远处，透视压扁）
+    c.fillStyle=sk;c.fillRect(-0.085,-0.03,0.04,0.14);c.fillRect(0.045,-0.03,0.04,0.14);
+    // 腿（微屈）
+    c.strokeStyle=pt;limb(c,[[-0.06,0.02],[-0.1,0.24],[-0.07,0.46+bob]],0.085);limb(c,[[0.06,0.02],[0.1,0.24],[0.07,0.46+bob]],0.085);
+    // 手臂 + 雪杖
+    c.strokeStyle=jk;limb(c,[[-0.16,0.76],[-0.26,0.6],[-0.2,0.5]],0.055);limb(c,[[0.16,0.76],[0.26,0.6],[0.2,0.5]],0.055);
+    c.strokeStyle=pt;c.lineWidth=0.014;c.beginPath();c.moveTo(-0.2,0.5);c.lineTo(-0.36,-0.01);c.moveTo(0.2,0.5);c.lineTo(0.36,-0.01);c.stroke();
+    // 躯干（前倾，从后面看是个圆背）
+    c.fillStyle=jk;c.beginPath();c.moveTo(-0.075,0.44+bob);c.bezierCurveTo(-0.12,0.55,-0.19,0.68,-0.17,0.78);c.bezierCurveTo(-0.1,0.84,0.1,0.84,0.17,0.78);c.bezierCurveTo(0.19,0.68,0.12,0.55,0.075,0.44+bob);c.closePath();c.fill();
+    // 头盔 + 护目镜带
+    c.fillStyle=hm;c.beginPath();c.arc(0,0.885,0.068,0,7);c.fill();
+    if(pass===1){c.fillStyle='#0b0f1c';c.fillRect(-0.07,0.875,0.14,0.022);}
+    c.restore();};
+  c.save();c.translate(fx,fy);c.rotate(lean);
+  // 逆光暖边（太阳在前方，边缘被勾亮）
+  c.save();c.translate(3,-2);c.shadowColor='rgba(255,190,130,0.9)';c.shadowBlur=10;body('rgba(255,200,140,0.9)','rgba(255,200,140,0.8)','rgba(255,205,150,0.9)','rgba(255,200,140,0.7)',0);c.restore();
+  body('#e8531f','#141829','#1b2338','#0e1220',1);
+  c.restore();
+}
+function povHands(c,t,a){
+  if(a<=0)return;
+  const lean=ROLL(t)>0.1?1:0,sway=Math.sin(t*5)*6,bank=Math.sin(zs(t)*Math.PI/14*0+0)*0;
+  c.save();c.globalAlpha=a;
+  // 雪板尖（画面下沿中间）
+  for(const s of[-1,1]){c.save();c.translate(CX+s*92,1296+Math.sin(t*9+s)*2);c.fillStyle='#0f1424';c.beginPath();c.moveTo(-24,0);c.bezierCurveTo(-26,-70,-18,-150,-6,-206);c.quadraticCurveTo(0,-222,6,-206);c.bezierCurveTo(18,-150,26,-70,24,0);c.closePath();c.fill();
+    c.fillStyle='#e8531f';c.beginPath();c.moveTo(-14,-120);c.bezierCurveTo(-10,-160,-6,-190,0,-208);c.bezierCurveTo(6,-190,10,-160,14,-120);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,200,140,0.55)';c.lineWidth=2.5;c.beginPath();c.moveTo(s*14+6*s,-20);c.bezierCurveTo(s*16+6*s,-90,s*10+4,-170,2,-212);c.stroke();c.restore();}
+  // 两只手 + 前臂 + 雪杖
+  for(const s of[-1,1]){const hx=CX+s*236+sway*s,hy=1136+Math.sin(t*5+s)*5;
+    // 雪杖：从手向前上方伸出
+    const tx=CX+s*120,ty=hy-560;const gg=c.createLinearGradient(hx,hy,tx,ty);gg.addColorStop(0,'#252b3d');gg.addColorStop(1,'rgba(37,43,61,0.5)');c.strokeStyle=gg;c.lineWidth=11;c.lineCap='round';c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();
+    c.strokeStyle='rgba(255,200,140,0.5)';c.lineWidth=2;c.beginPath();c.moveTo(hx+s*5,hy);c.lineTo(tx+s*3,ty);c.stroke();
+    // 前臂（袖子）
+    c.strokeStyle='#e8531f';c.lineWidth=70;c.beginPath();c.moveTo(CX+s*300+sway*s,1360);c.lineTo(hx+s*6,hy+34);c.stroke();
+    c.strokeStyle='rgba(255,205,150,0.6)';c.lineWidth=3;c.beginPath();c.moveTo(CX+s*(300-34)+sway*s,1360);c.lineTo(hx+s*(6-34),hy+34);c.stroke();
+    // 手套
+    c.fillStyle='#11151f';c.beginPath();c.ellipse(hx,hy,44,54,s*0.25,0,TAU);c.fill();c.strokeStyle='rgba(255,205,150,0.55)';c.lineWidth=3;c.beginPath();c.ellipse(hx,hy,44,54,s*0.25,Math.PI*1.15,Math.PI*1.75);c.stroke();}
+  c.restore();
+}
+D.draw=function(t){
+  const c=E.ctx,z0=zs(t),Ls=Lp(z0),b=BK(t),up=UP(t);
+  const camZ=z0-b,camL=Ls-dLp(z0)*b*KX(t),yaw=Math.atan(dLp(z0))*KY(t);
+  const hz=HZ(t),pitch=Math.atan((H/2-hz)/FOC);
+  const roll=t>=3.6?ROLL(t)*leanOf(z0)*1.0:0;
+  const eye=setCam(camL,1.65+up,camZ,yaw,pitch,roll);
+  // ---- 地平线（含滚转）----
+  const hd=[-Math.sin(yaw),0,Math.cos(yaw)],pp=[hd[2],0,-hd[0]];
+  const pa=E.P([eye[0]+hd[0]*1e5+pp[0]*3e4,eye[1],eye[2]+hd[2]*1e5+pp[2]*3e4]),pb=E.P([eye[0]+hd[0]*1e5-pp[0]*3e4,eye[1],eye[2]+hd[2]*1e5-pp[2]*3e4]);
+  const ang=Math.atan2(pb.y-pa.y,pb.x-pa.x),hy=pa.y+(pb.y-pa.y)*(CX-pa.x)/(pb.x-pa.x);
+  c.save();c.translate(CX,hy);c.rotate(ang);
+  // 天空
+  let g=c.createLinearGradient(0,-900,0,0);g.addColorStop(0,'#1b2a58');g.addColorStop(0.5,'#8a5c86');g.addColorStop(0.85,'#f09a78');g.addColorStop(1,'#ffc98a');c.fillStyle=g;c.fillRect(-1500,-1600,3000,1600);
+  const sx=FOC*Math.tan(SUNAZ-yaw),sy=-26;
+  let rg=c.createRadialGradient(sx,sy,0,sx,sy,520);rg.addColorStop(0,'rgba(255,236,190,0.95)');rg.addColorStop(0.12,'rgba(255,200,130,0.7)');rg.addColorStop(1,'rgba(255,160,110,0)');c.fillStyle=rg;c.fillRect(-1500,-1000,3000,1100);
+  c.fillStyle='#ffe9b8';c.beginPath();c.arc(sx,sy,30,0,TAU);c.fill();
+  // 山脊
+  const off=yaw*FOC;ridge(c,off*0.6,110,70,1,'#8a6488',380);ridge(c,off*0.8,60,60,2,'#4e3f72',300);ridge(c,off,12,40,3,'#2c2850',240);
+  // 雪面
+  g=c.createLinearGradient(0,0,0,900);g.addColorStop(0,'#f2b58f');g.addColorStop(0.08,'#c9a4b4');g.addColorStop(0.35,'#8d9bc8');g.addColorStop(1,'#6a789f');c.fillStyle=g;c.fillRect(-1500,0,3000,2200);
+  c.restore();
+  // 雪面波纹（按里程每 2.4 米一道，会随镜头滚转）
+  {const step=2.4,zc=Math.floor((eye[2]+2)/step)*step;for(let k=0;k<60;k++){const za=zc+k*step,zb=za+step*0.5;if(k%2)continue;
+    const q=[[-60,za],[60,za],[60,zb],[-60,zb]].map(p=>P3(p[0],0,p[1]));if(q.some(p=>p.z<0.2))continue;c.fillStyle='rgba(60,70,120,0.10)';c.beginPath();q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill();}}
+  // 已走过的滑痕（双线）
+  for(const s of[-0.22,0.22]){c.strokeStyle='rgba(50,60,110,0.38)';c.lineWidth=3;c.beginPath();let on=false;for(let z=Math.max(eye[2]+0.8,z0-60);z<=z0;z+=1.2){const p=P3(Lp(z)+s,0,z);if(p.z<0.3)continue;on?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);on=true;}c.stroke();}
+  // ---- 旗门 + 树 + 滑雪者，按远近排序 ----
+  const items=[];
+  for(let k=0;k*14<=ZL+2;k++){const z=ZL-14*k;if(z<eye[2]+0.6||z>eye[2]+170)continue;const s=(k%2===0)?1:-1;items.push({z,type:'gate',s,col:k%2?'#2b6fe0':'#e0343c'});}
+  for(let i=Math.floor((eye[2]+3)/7);i*7<eye[2]+170;i++){for(const s of[-1,1]){const z=i*7+hash(i*3+s,41)*3;if(z<eye[2]+1.5)continue;items.push({z,type:'tree',L:s*(13+hash(i*5+s,42)*8),h:4+hash(i+s*9,43)*2.5});}}
+  if(b>0.45)items.push({z:z0,type:'skier'});
+  items.sort((a,b2)=>b2.z-a.z);
+  const fog=z=>clamp(1.25-z/200,0.15,1);
+  for(const it of items){const rz=it.z-eye[2];
+    if(it.type==='tree'){const p0=P3(it.L,0,it.z),p1=P3(it.L,it.h,it.z);if(p0.z<0.3)continue;const w=it.h*0.34*p0.k;c.save();c.globalAlpha=fog(rz);
+      c.fillStyle='#14283a';for(let l=0;l<3;l++){const yb=p0.y+(p1.y-p0.y)*(l*0.28),yt=p0.y+(p1.y-p0.y)*(0.5+l*0.25+0.12),ww=w*(1-l*0.22);c.beginPath();c.moveTo(p0.x-ww,yb);c.lineTo(p0.x+ww,yb);c.lineTo(p0.x+(p1.x-p0.x)*(l*0.3),yt);c.closePath();c.fill();}
+      c.strokeStyle='rgba(255,190,140,0.5)';c.lineWidth=2;c.beginPath();c.moveTo(p0.x+w,p0.y);c.lineTo(p1.x,p1.y);c.stroke();c.restore();}
+    else if(it.type==='gate'){const xo=it.s*(A+2.0),xi=it.s*(A-1.8);const a0=P3(xo,0,it.z),a1=P3(xo,2.0,it.z),b0=P3(xi,0,it.z),b1=P3(xi,2.0,it.z);if(a0.z<0.3)continue;
+      c.save();c.globalAlpha=fog(rz);
+      const xm=xo+(xi-xo)*0.28;const bn=[P3(xo,1.45,it.z),P3(xm,1.45,it.z),P3(xm,1.95,it.z),P3(xo,1.95,it.z)];c.fillStyle=it.col;c.beginPath();bn.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill();
+      c.strokeStyle='rgba(255,236,210,0.85)';c.lineWidth=Math.max(1.5,0.07*a0.k);c.lineCap='round';c.beginPath();c.moveTo(a0.x,a0.y);c.lineTo(a1.x,a1.y);c.moveTo(b0.x,b0.y);c.lineTo(b1.x,b1.y);c.stroke();
+      c.fillStyle='rgba(60,70,120,0.18)';c.beginPath();c.ellipse((a0.x+b0.x)/2+a0.k*0.5,a0.y+2,Math.abs(a0.x-b0.x)/2,Math.max(2,0.25*a0.k*0.2),0,0,TAU);c.fill();c.restore();}
+    else{const p=P3(Lp(z0),0,z0);const k=p.k;skierBack(c,p.x,p.y,1.75*k,leanOf(z0),t,{});}
+  }
+  // ---- 第一人称手部 ----
+  c.save();c.translate(0,smooth(6.7,7.6,t)*420);povHands(c,t,smooth(3.62,3.9,t));c.restore();
+  // ---- 贴近穿头盔那一下压暗（不闪白）----
+  const dk=smooth(3.4,3.5,t)*(1-smooth(3.55,3.66,t));if(dk>0){c.fillStyle=`rgba(4,6,14,${0.92*dk})`;c.fillRect(0,0,W,H);}
+  // 护目镜边缘暗角 + 光晕
+  E.vignette(0.35+0.3*smooth(3.6,3.9,t)*(1-smooth(6.5,7.2,t)));
+  {const k=smooth(6.9,7.8,t);if(k>0){c.save();c.globalCompositeOperation='lighter';const rg2=c.createRadialGradient(CX+120,hy,0,CX+120,hy,380);rg2.addColorStop(0,`rgba(255,196,130,${0.22*k})`);rg2.addColorStop(1,'rgba(255,160,100,0)');c.fillStyle=rg2;c.fillRect(0,0,W,H);c.restore();}}
+  grain(c,t,0.07);
+  const nt=smooth(7.1,7.8,t);if(nt>0){c.fillStyle=`rgba(255,236,206,${0.55*nt})`;c.fillRect(CX-30,286,60,1.5);thin('NORDVIK',CX+7,330,44,'#fff1da',nt,16);}
+  c.fillStyle=`rgba(0,0,0,${1-smooth(0,0.5,t)})`;c.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

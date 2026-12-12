@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>丝绸飘落揭示 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 丝绸飘落揭示：深红丝绸盖着一瓶香水（只见轮廓）→ 一角被风掀起，布料像网格一样逐点离开、在空中翻卷 → 丝绸飘出画面，露出香水，一道扫光 → 缓推，名字淡入。
+// 布料是 34×34 的网格曲面：每个点在「盖着」和「飞起」两种形状之间过渡（离掀起角越远越晚），再按法线算明暗和沿褶皱流动的高光。
+const {clamp,smooth,lerp,track,ease,easeOut}=E;
+const W=E.W,H=E.H,CX=360,TAU=Math.PI*2;
+const D={
+  title:'丝绸飘落揭示', dur:8,
+  segs:[
+    {t0:0,t1:2,label:'① 丝绸盖着 · 只见轮廓', parts:'运镜库 · 固定镜头 · 包装 · 丝绸光泽流动'},
+    {t0:2,t1:5,label:'② 慢动作掀起 · 布在空中舒展', parts:'转场库 · 变速（升格）· 声音库 · 布料滑动声'},
+    {t0:5,t1:6.5,label:'③ 露出产品 · 扫光', parts:'转场库 · 扫光 · 声音库 · 亮相音'},
+    {t0:6.5,t1:8,label:'④ 缓推 · 名字', parts:'运镜库 · 极慢推近 · 包装 · 细字标题'},
+  ],
+  beats:[2.0,5.2],
+};
+const BASE=790;              // 地面（屏幕 y）
+const N=64, SX=240;           // 网格数、布半宽
+const TH=0.36, CT=Math.cos(TH), ST=Math.sin(TH);
+const LIFT0=2.0, LIFT_SPREAD=1.75, LIFT_DUR=1.5;
+// ---------- 慢动作：布在 2–5 秒里世界时间只走一半 ----------
+const RATE=track([[0,1],[2,1],[2.4,0.55],[4.6,0.55],[5.2,1],[8,1]]);
+const WT=[];{let s=0;const dt=0.005;for(let i=0;i<=1700;i++){WT.push(s);s+=RATE(i*dt)*dt;}}
+const WORLD=t=>WT[Math.min(WT.length-1,Math.max(0,Math.round(t/0.005)))];
+// ---------- 布：盖着的形状 ----------
+const HC=420;
+function disc(a,b){const m=0.8;return [lerp(a,a*Math.sqrt(1-b*b/2),m),lerp(b,b*Math.sqrt(1-a*a/2),m)];}
+function drape(a,b,tw){ // a,b ∈ [-1,1]
+  [a,b]=disc(a,b);const x=a*SX,z=b*SX*0.9;const r=Math.hypot(x/1.0,z/0.9)/SX;
+  const pl=0.5;const hq=smooth(0.3,1.02,r);const h=HC*Math.pow(1-hq,1.25)*(1-0.04*smooth(0,0.5,r));
+  // 放射状褶皱
+  const th=Math.atan2(z,x);const q2=clamp((r-0.46)/0.54,0,1);
+  const fold=Math.sin(th*7+0.5*Math.sin(th*3)+tw*0.5)*46*q2*(1-q2*0.45)+Math.sin(th*4+2.1+tw*0.3)*18*q2+Math.sin(th*11+1.7)*5*q2;
+  const rr=r+ (fold/SX)*0.5;
+  // 底部拖在地上并向外铺开
+  const spread=1+0.14*clamp((r-0.6)/0.4,0,1)+0.07*Math.sin(th*5+0.8)*clamp((r-0.7)/0.3,0,1);
+  return [x*spread+Math.cos(th)*fold*0.35, Math.max(2,h*(1+0.05*a)+fold*0.25*(1-q2)+16*Math.max(0,Math.sin(th*9+1))*clamp((r-0.78)/0.22,0,1)*1), z*spread+Math.sin(th)*fold*0.35];
+}
+// ---------- 布：飞起的形状 ----------
+const cx=track([[0,20],[1.9,20],[3.0,-260],[4.4,-640],[5.6,-980]]);
+const cy=track([[0,300],[1.9,300],[2.6,700],[3.8,1050],[4.8,1180],[5.6,1280]]);
+const roll=track([[0,0],[1.9,0],[3.0,-0.7],[4.6,-1.25],[5.6,-1.5]]);
+function fly(a,b,tw){
+  [a,b]=disc(a,b);const x0=a*SX,z0=b*SX*0.9;const w=tw;
+  const amp=lerp(30,95,smooth(2,4.5,tw));
+  const wave=Math.sin(a*4.2+w*2.3+b*1.8)*amp+Math.sin(a*8.5-w*3.4+b*3)*amp*0.3;
+  const wave2=Math.sin(b*3.6+w*1.9-a*1.4)*amp*0.8;
+  const cr=Math.cos(roll(w)),sr=Math.sin(roll(w));
+  const X=cx(w)+x0*cr,Y=cy(w)+x0*sr+wave*0.6+Math.cos(a*3+w*2)*24;
+  const Z=z0*0.9+wave2+wave*0.4;
+  return [X,Y,Z];
+}
+function clothPos(i,j,tw){
+  const a=i/N*2-1,b=j/N*2-1;
+  const dly=1-(a+b+2)/4;                 // 右前角最先离开
+  const w=smooth(LIFT0+dly*LIFT_SPREAD,LIFT0+dly*LIFT_SPREAD+LIFT_DUR,tw);
+  const d=drape(a,b,tw),f=fly(a,b,tw);
+  const hump=Math.sin(Math.PI*w)*150;    // 离开时先向上、向前鼓一下
+  return [lerp(d[0],f[0],w),lerp(d[1],f[1],w)+hump*0.8,lerp(d[2],f[2],w)+hump*0.9,w];
+}
+function proj(p){const k=1/(1-p[2]*0.0006);return {x:CX+p[0]*k,y:BASE-(p[1]*CT-p[2]*ST)*k,d:p[2]*CT+p[1]*ST,k};}
+// ---------- 产品：一瓶香水 ----------
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function bottle(c,t){
+  c.save();c.translate(CX,BASE-8);
+  // 地面倒影
+  c.save();c.scale(1,-0.5);c.globalAlpha=0.16*smooth(3.6,5.2,t);drawBottle(c,t,true);c.restore();
+  drawBottle(c,t,false);
+  c.restore();
+}
+function drawBottle(c,t,refl){
+  // 瓶身 200×250，瓶盖 74×72（原点在瓶底中心）
+  const bw=200,bh=250;
+  // 瓶身玻璃
+  rr(c,-bw/2,-bh,bw,bh,22);
+  let g=c.createLinearGradient(-bw/2,0,bw/2,0);g.addColorStop(0,'rgba(90,60,30,0.95)');g.addColorStop(0.1,'rgba(255,225,170,0.8)');g.addColorStop(0.5,'rgba(255,200,110,0.55)');g.addColorStop(0.9,'rgba(230,170,90,0.7)');g.addColorStop(1,'rgba(90,55,20,0.95)');c.fillStyle=g;c.fill();
+  c.save();rr(c,-bw/2,-bh,bw,bh,22);c.clip();
+  // 香水液体（琥珀）
+  rr(c,-bw/2+12,-bh+60,bw-24,bh-72,14);let lg=c.createLinearGradient(-bw/2,0,bw/2,0);lg.addColorStop(0,'#a45a08');lg.addColorStop(0.4,'#ee9d1c');lg.addColorStop(0.6,'#ffc24a');lg.addColorStop(1,'#a65c0a');c.fillStyle=lg;c.fill();
+  c.fillStyle='rgba(255,235,170,0.5)';c.beginPath();c.ellipse(0,-bh+62,bw/2-14,5,0,0,TAU);c.fill();
+  // 标签
+  rr(c,-62,-150,124,92,4);c.fillStyle='rgba(255,248,232,0.95)';c.fill();c.strokeStyle='rgba(120,80,30,0.6)';c.lineWidth=1;c.stroke();
+  if(!refl){E.text('LUMEN',0,-118,26,'#5a3a12',{weight:300,spacing:9});E.text('EAU DE PARFUM',0,-84,9,'#8a6628',{weight:400,spacing:3});}
+  // 玻璃高光
+  c.fillStyle='rgba(255,255,255,0.75)';rr(c,-bw/2+10,-bh+16,12,bh-34,6);c.fill();
+  c.fillStyle='rgba(255,255,255,0.3)';rr(c,-bw/2+36,-bh+22,6,bh-60,3);c.fill();
+  c.fillStyle='rgba(255,230,190,0.3)';rr(c,bw/2-24,-bh+20,7,bh-50,3);c.fill();
+  c.restore();
+  c.strokeStyle='rgba(60,35,10,0.7)';c.lineWidth=2;rr(c,-bw/2,-bh,bw,bh,22);c.stroke();
+  // 瓶颈 + 金属盖
+  c.fillStyle='rgba(255,230,180,0.6)';c.fillRect(-26,-bh-14,52,16);
+  const cg=c.createLinearGradient(-38,0,38,0);cg.addColorStop(0,'#5a4318');cg.addColorStop(0.25,'#cfae5e');cg.addColorStop(0.5,'#fff0b8');cg.addColorStop(0.75,'#b58f3a');cg.addColorStop(1,'#4a3510');
+  rr(c,-38,-bh-84,76,74,8);c.fillStyle=cg;c.fill();c.strokeStyle='rgba(40,25,5,0.8)';c.lineWidth=2;c.stroke();
+  c.fillStyle='rgba(255,255,255,0.45)';c.fillRect(-30,-bh-78,6,62);
+}
+// ---------- 布：绘制 ----------
+function drawCloth(c,t,pass){
+  const tw=WORLD(t);
+  const P=[];for(let j=0;j<=N;j++){const row=[];for(let i=0;i<=N;i++)row.push(clothPos(i,j,tw));P.push(row);}
+  // 顶点法线（用中心差分，明暗更平滑）和顶点颜色
+  const V=[0,ST,CT];
+  const L=[-0.45,0.75,0.5];const Ln=Math.hypot(...L);const Lr=L.map(x=>x/Ln);
+  const R2=[0.7,0.35,-0.25];const R2n=Math.hypot(...R2);const Rm=R2.map(x=>x/R2n);
+  const Hh=[Lr[0],Lr[1]+ST,Lr[2]+CT];const hl=Math.hypot(...Hh);
+  const COL=[],SP=[];
+  for(let j=0;j<=N;j++){COL.push([]);for(let i=0;i<=N;i++){
+    const pa=P[j][Math.max(0,i-1)],pb=P[j][Math.min(N,i+1)],pc=P[Math.max(0,j-1)][i],pd=P[Math.min(N,j+1)][i];
+    const u=[pb[0]-pa[0],pb[1]-pa[1],pb[2]-pa[2]],v=[pd[0]-pc[0],pd[1]-pc[1],pd[2]-pc[2]];
+    let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const nl=Math.hypot(...n)||1;n=n.map(x=>x/nl);
+    let facing=n[0]*V[0]+n[1]*V[1]+n[2]*V[2];let back=false;if(facing<0){n=n.map(x=>-x);facing=-facing;back=true;}
+    const diff=Math.max(0,n[0]*Lr[0]+n[1]*Lr[1]+n[2]*Lr[2]);
+    const rim=Math.max(0,n[0]*Rm[0]+n[1]*Rm[1]+n[2]*Rm[2]);
+    const nh=Math.max(0,(n[0]*Hh[0]+n[1]*Hh[1]+n[2]*Hh[2])/hl);
+    const spec=Math.pow(nh,14)*0.7+Math.pow(nh,4)*0.18;
+    const fres=Math.pow(1-facing,2.2);
+    const flow=0.5+0.5*Math.sin(i*0.2-j*0.12+t*1.4);
+    let r=44+140*diff+100*rim,g=3+10*diff+22*rim,b=15+22*diff+20*rim;
+    r+=spec*(205+40*flow);g+=spec*(135+45*flow);b+=spec*(135+35*flow);
+    r+=fres*55;g+=fres*6;b+=fres*14;
+    if(back){r*=0.62;g*=0.5;b*=0.55;}
+    COL[j].push([r,g,b]);}}
+  const quads=[];
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const p00=P[j][i],p10=P[j][i+1],p11=P[j+1][i+1],p01=P[j+1][i];
+    const w=(p00[3]+p10[3]+p11[3]+p01[3])/4;
+    if(pass==='back'?w<0.5:w>=0.5)continue;
+    const s0=proj(p00),s1=proj(p10),s2=proj(p11),s3=proj(p01);
+    const cc=[0,1,2].map(k=>(COL[j][i][k]+COL[j][i+1][k]+COL[j+1][i+1][k]+COL[j+1][i][k])/4);
+    quads.push({s:[s0,s1,s2,s3],cc,d:(s0.d+s1.d+s2.d+s3.d)/4});
+  }
+  quads.sort((a,b)=>a.d-b.d);
+  c.save();c.lineJoin='round';
+  // 画在离屏层上再轻微模糊，边缘和色块都变柔
+  const oc=drawCloth.oc||(drawCloth.oc=document.createElement('canvas'));oc.width=W;oc.height=H;const o=oc.getContext('2d');o.lineJoin='round';
+  for(const q of quads){
+    const col=`rgb(${Math.min(255,q.cc[0]|0)},${Math.min(255,q.cc[1]|0)},${Math.min(255,q.cc[2]|0)})`;
+    o.beginPath();o.moveTo(q.s[0].x,q.s[0].y);o.lineTo(q.s[1].x,q.s[1].y);o.lineTo(q.s[2].x,q.s[2].y);o.lineTo(q.s[3].x,q.s[3].y);o.closePath();
+    o.fillStyle=col;o.fill();o.strokeStyle=col;o.lineWidth=1.3;o.stroke();
+  }
+  c.filter='blur(1.1px)';c.drawImage(oc,0,0);c.filter='none';
+  c.restore();
+}
+D.draw=function(t){
+  const c=E.ctx;
+  // 背景：暗，偏酒红的柔光 + 光泽地面
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0c0709');bg.addColorStop(0.62,'#190b0e');bg.addColorStop(0.63,'#120809');bg.addColorStop(1,'#070304');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  {const g=c.createRadialGradient(CX,560,20,CX,560,640);g.addColorStop(0,'rgba(150,40,50,0.35)');g.addColorStop(0.5,'rgba(80,20,30,0.15)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);}
+  // 焦外光斑
+  c.save();c.globalCompositeOperation='lighter';const r=E.rng(12);for(let i=0;i<10;i++){const x=r()*W,y=140+r()*520,rad=30+r()*44;const gg=c.createRadialGradient(x,y,0,x,y,rad);gg.addColorStop(0,'rgba(255,120,110,0.1)');gg.addColorStop(1,'rgba(255,120,110,0)');c.fillStyle=gg;c.beginPath();c.arc(x,y,rad,0,TAU);c.fill();}c.restore();
+  // 缓推：6.5 秒后产品极慢推近（整体缩放）
+  const zs=1.1+0.05*smooth(5.2,8,t);
+  c.save();c.translate(CX,BASE-170);c.scale(zs,zs);c.translate(-CX,-(BASE-170));
+  // 地面反光
+  {const g=c.createRadialGradient(CX,BASE+30,10,CX,BASE+30,330);g.addColorStop(0,'rgba(190,60,70,0.28)');g.addColorStop(1,'rgba(0,0,0,0)');c.save();c.translate(0,BASE+30);c.scale(1,0.2);c.translate(0,-(BASE+30));c.fillStyle=g;c.fillRect(0,BASE-200,W,600);c.restore();}
+  drawCloth(c,t,'back');   // 已飞起的布在产品后面，不压在露出的产品上
+  bottle(c,t);
+  drawCloth(c,t,'front');  // 还盖着 / 正在掀起的布在产品前面
+  c.restore();
+  // 扫光：丝绸离开后掠过产品
+  if(t>5.0&&t<6.6){
+    const u=smooth(5.05,6.3,t),a=Math.sin(Math.PI*clamp((t-5.05)/1.45,0,1));
+    c.save();c.translate(CX,BASE-8);c.beginPath();
+    // 只在瓶子的范围内亮
+    c.beginPath();c.roundRect(-100,-250,200,250,22);c.rect(-38,-334,76,84);c.clip();
+    c.translate(0,0);c.globalCompositeOperation='lighter';
+    const x=lerp(-190,190,u);const g=c.createLinearGradient(x-70,-300,x+70,-60);g.addColorStop(0,'rgba(255,240,200,0)');g.addColorStop(0.5,`rgba(255,244,215,${0.62*a})`);g.addColorStop(1,'rgba(255,240,200,0)');
+    c.fillStyle=g;c.fillRect(-120,-340,240,350);c.restore();
+    // 金属盖上的小星芒
+    const sx=CX,sy=BASE-8-250-52;const sa=Math.sin(Math.PI*clamp((t-5.5)/0.9,0,1));
+    if(sa>0){c.save();c.globalCompositeOperation='lighter';c.translate(sx+12,sy);const L=70*sa;const g2=c.createRadialGradient(0,0,0,0,0,40);g2.addColorStop(0,`rgba(255,245,210,${0.9*sa})`);g2.addColorStop(1,'rgba(255,230,160,0)');c.fillStyle=g2;c.beginPath();c.arc(0,0,40,0,TAU);c.fill();
+      c.strokeStyle=`rgba(255,245,215,${0.85*sa})`;c.lineWidth=1.6;c.beginPath();c.moveTo(-L,0);c.lineTo(L,0);c.moveTo(0,-L*0.7);c.lineTo(0,L*0.7);c.stroke();c.restore();}
+  }
+  E.vignette(0.55);
+  const k=smooth(6.8,7.5,t);
+  E.text('LUMEN',CX,1040,56,'#f3dcc8',{alpha:k,weight:200,spacing:24});
+  E.text('EAU  DE  PARFUM',CX,1102,17,'#c9906e',{alpha:k*0.9,weight:300,spacing:9});
+  c.fillStyle=`rgba(0,0,0,${1-smooth(0,0.5,t)})`;c.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

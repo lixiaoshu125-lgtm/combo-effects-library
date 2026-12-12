@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>移动延时城市 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 移动延时城市：镜头沿街匀速往前（机位在走、时间被压缩）：行人和车变成拖尾的残影和光流，云飞快地流，天色从傍晚走向夜晚、楼窗和路灯一片片亮起
+// → 镜头平滑减速到正常速度，停在路口一个静止站着的人身上，周围的人流仍是快速残影 → 停住，名字出现
+// 简单 3D：楼是两排立面，窗是投影出来的小方块；行人 = 同一个人在过去几个时刻的多重半透明叠影（叠影越长 = 时间压得越狠）。
+const {clamp,smooth,lerp,track,rng}=E;
+const TAU=Math.PI*2, W=E.W, H=E.H;
+const D={
+  title:'移动延时城市', dur:8,
+  segs:[
+    {t0:0,  t1:4.5, label:'① 移动延时 · 人车成光流 · 天色变暗', parts:'运镜库 · 移动延时 · 声音库 · 汽车驶过'},
+    {t0:4.5,t1:6,   label:'② 减速到正常 · 停在主角', parts:'转场库 · 变速（速度坡） · 运镜库 · 变速'},
+    {t0:6,  t1:8,   label:'③ 主角静、周围快 · 名字', parts:'运镜库 · 定格 · 转场库 · 淡入淡出 · 声音库 · 标题重击'},
+  ],
+  beats:[4.5],
+};
+// ---------- 镜头：沿街走，4.1 秒起平滑减速到停 ----------
+const V0=28;
+const vel=track([[0,V0],[4.1,V0],[4.7,V0*0.62],[5.2,V0*0.18],[5.7,V0*0.03],[6.0,0],[8,0]]);
+const ZT=[];{let z=0;const dt=0.004;for(let i=0;i<=2100;i++){ZT.push(z);z+=vel(i*dt)*dt;}}
+const camZ=t=>ZT[Math.min(ZT.length-1,Math.max(0,Math.round(t/0.004)))];
+const ZH=147;                    // 主角站的位置
+const night=t=>smooth(0,5.2,t)*0.78+smooth(5.2,8,t)*0.22;   // 天色：越来越暗，停下后也只再暗一点点
+const lit=t=>smooth(0.4,4.8,t);                                // 楼窗点亮比例
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const rgb=(c,al)=>al==null?`rgb(${c.map(Math.round).join(',')})`:`rgba(${c.map(Math.round).join(',')},${al})`;
+function skyCols(n){ // 傍晚 → 夜
+  const stops=[[[70,98,160],[255,176,116]],[[28,34,78],[226,112,108]],[[7,9,26],[34,30,74]]];
+  const k=n<0.5?n/0.5:(n-0.5)/0.5,a=stops[n<0.5?0:1],b=stops[n<0.5?1:2];return [mix(a[0],b[0],k),mix(a[1],b[1],k)];}
+// ---------- 街的数据 ----------
+const R1=rng(7);
+const BLD=[[],[]];                                      // 近排楼（两侧各一排）
+for(const side of[0,1]){let z=-30;while(z<460){const w=10+R1()*12,gap=R1()<0.35?3+R1()*3:0.5;BLD[side].push({z0:z,z1:z+w,h:10+R1()*26,c:Math.floor(R1()*5),s:R1()});z+=w+gap;}}
+const FAR=[[],[]];                                      // 后排更高的楼
+for(const side of[0,1]){let z=-30;while(z<520){const w=14+R1()*20;FAR[side].push({z0:z,z1:z+w,h:32+R1()*44,c:Math.floor(R1()*5),s:R1()});z+=w;}}
+const TONE=[[74,80,100],[100,86,92],[60,68,86],[112,100,104],[82,94,112]];
+const CARS=[];{for(let i=0;i<44;i++){const dir=i%2?1:-1;CARS.push({z0:R1()*560-100,lane:dir>0?2.2+R1()*1.5:-(2.2+R1()*1.5),v:dir*(26+R1()*30),len:9+R1()*16,y:0.5+R1()*0.4});}}
+const PED=[];{for(let i=0;i<46;i++){const side=i%2?1:-1;PED.push({z0:R1()*420-20,x:side*(6.3+R1()*2.0),dir:R1()<0.5?1:-1,v:16+R1()*13,col:['255,138,92','110,200,240','242,236,220','255,120,170','170,160,255','255,210,110'][Math.floor(R1()*6)],hh:1.62+R1()*0.25});}
+  for(let i=0;i<9;i++)PED.push({z0:147+R1()*3,x:-5+R1()*10,dir:0,cross:R1()<0.5?1:-1,v:15+R1()*12,col:['255,138,92','110,200,240','242,236,220','255,210,110'][i%4],hh:1.65+R1()*0.2,xo:R1()*14});}
+const CLOUD=(()=>{const r=rng(5),a=[];for(let i=0;i<9;i++)a.push({x:r()*1400,y:70+r()*380,w:180+r()*320,h:16+r()*26,sp:0.55+r()*0.7,l:i%3});return a;})();
+function fog(c,z,n){const sc=skyCols(n)[1];const f=Math.pow(clamp((z-10)/330,0,1),0.8);return mix(c,sc,f*0.85);}
+// ---------- 画一排楼立面（竖直面，x=常数）----------
+function facade(ctx,t,xs,list,n,cz,L,isFar){
+  const wd=isFar?4.2:3.4;
+  for(const b of list){
+    const z0=Math.max(b.z0,cz+0.9),z1=b.z1;if(z1<=z0||z0>cz+300)continue;
+    const dz=(z0+z1)/2-cz;let base=TONE[b.c].slice();const dn=1-n*0.62;
+    base=base.map(v=>v*dn*(isFar?0.82:1)+ (1-n)*14);
+    const col=fog(base,dz,n);
+    const p=[E.P([xs,0,z0]),E.P([xs,0,z1]),E.P([xs,b.h,z1]),E.P([xs,b.h,z0])];
+    if(p.some(q=>q.z<0.05))continue;
+    ctx.fillStyle=rgb(col);ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fill();
+    // 窗
+    const nearPx=p[0].k*3;if(nearPx<0.8)continue;
+    const rr=rng(Math.floor(b.z0*13)+(xs>0?5:9));
+    const pitch=wd,rows=Math.floor(b.h/3.7);
+    const ci0=Math.max(0,Math.floor((z0-b.z0)/pitch)),ci1=Math.floor((z1-b.z0)/pitch);
+    for(let ci=ci0;ci<ci1;ci++){const zw=b.z0+ci*pitch+0.7;if(zw<z0)continue;
+      for(let rj=0;rj<rows;rj++){const u=rr();const on=u<L*0.82;const yw=1.4+rj*3.7;
+        const a=E.P([xs,yw,zw]),bq=E.P([xs,yw,zw+pitch-1.5]),c=E.P([xs,yw+2.3,zw+pitch-1.5]),d=E.P([xs,yw+2.3,zw]);
+        if(a.z<0.05||bq.z<0.05)continue;
+        if(on){const w=0.5+0.4*u,cool=(u*7.3)%1<0.38;ctx.fillStyle=cool?`rgba(${205+Math.floor(u*40)},${226+Math.floor(u*20)},255,${w*(1-0.5*Math.min(1,dz/300))})`:`rgba(255,${190+Math.floor(u*50)},${112+Math.floor(u*50)},${w*(1-0.5*Math.min(1,dz/300))})`;}
+        else ctx.fillStyle=rgb(fog(base.map(v=>v*0.7),dz,n),0.9);
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(bq.x,bq.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();}}
+  }
+}
+// ---------- 地面：路 + 人行道 + 中线 + 斑马线 ----------
+function ground(ctx,t,n,cz){
+  const sc=skyCols(n)[1];
+  const q=(x0,x1,z0,z1,c)=>{const p=[E.P([x0,0,z0]),E.P([x1,0,z0]),E.P([x1,0,z1]),E.P([x0,0,z1])];if(p.some(a=>a.z<0.05))return;ctx.fillStyle=c;ctx.beginPath();p.forEach((a,i)=>i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y));ctx.closePath();ctx.fill();};
+  const z0=cz+0.9,z1=cz+420;
+  // 路面用分段，越远越接近雾色
+  for(let z=z0;z<z1;z+=20){const f=clamp((z+10-cz-10)/330,0,1)*0.85;
+    q(-6,6,z,z+20.5,rgb(mix(mix([62,64,72],[10,10,16],n*0.9),sc,f)));
+    q(6,9,z,z+20.5,rgb(mix(mix([120,118,122],[26,24,34],n*0.9),sc,f)));q(-9,-6,z,z+20.5,rgb(mix(mix([120,118,122],[26,24,34],n*0.9),sc,f)));}
+  // 中线（虚线）：随镜头往后流
+  const per=8;for(let z=Math.floor(z0/per)*per;z<cz+200;z+=per){if(z<z0)continue;const f=clamp((z-cz-10)/330,0,1)*0.85;q(-0.12,0.12,z,z+3.2,rgb(mix([226,200,120],sc,f),0.85));}
+  // 斑马线（主角站的路口）
+  for(let i=-5;i<=4;i++){const f=clamp((ZH-cz-10)/330,0,1)*0.85;q(i*1.15,i*1.15+0.7,ZH-3.2,ZH+4.6,rgb(mix([226*(1-0.62*n),226*(1-0.62*n),224*(1-0.55*n)],sc,f),0.7));}
+  // 路面上灯光的反光（夜里）
+  if(n>0.2){ctx.save();ctx.globalCompositeOperation='lighter';for(let z=Math.ceil((cz+4)/32)*32+8;z<cz+230;z+=32){const p=E.P([0,0,z]);if(p.z<0.05)continue;const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,260/p.z*40);g.addColorStop(0,`rgba(255,190,120,${0.16*n})`);g.addColorStop(1,'rgba(255,190,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(8,260/p.z*40),Math.max(3,40/p.z*40*0.2),0,0,TAU);ctx.fill();}ctx.restore();}
+}
+// ---------- 路灯 ----------
+function lamps(ctx,t,n,cz){
+  for(let z=Math.ceil((cz+2)/32)*32+8;z<cz+300;z+=32)for(const s of[-1,1]){
+    const a=E.P([s*8.2,0,z]),b=E.P([s*8.2,7.4,z]),c=E.P([s*7.0,7.6,z]);if(a.z<0.05)continue;
+    const dz=z-cz;ctx.strokeStyle=rgb(fog([30,32,40],dz,n));ctx.lineWidth=Math.max(0.6,0.16*a.k);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+    const on=smooth(0.8,3.8,t);if(on>0){ctx.save();ctx.globalCompositeOperation='lighter';const r=clamp(2.8*c.k,5,70);const g=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,r);g.addColorStop(0,`rgba(255,226,170,${0.95*on})`);g.addColorStop(0.25,`rgba(255,200,130,${0.45*on})`);g.addColorStop(1,'rgba(255,180,110,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,r,0,TAU);ctx.fill();ctx.restore();}}
+}
+// ---------- 车：不画车身，只有长长的灯光拖尾 ----------
+function cars(ctx,t,n,cz){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const c of CARS){let z=((c.z0+c.v*t)%560+560)%560-100;if(z<cz+14||z>cz+280)continue;
+    const head=c.v<0;                                       // 迎面来的：白灯；同向的：红灯
+    const tail=head?1:-1;const p0=E.P([c.lane,c.y,z]),p1=E.P([c.lane,c.y,z+tail*c.len]);if(p0.z<0.05||p1.z<0.05)continue;
+    const col=head?'255,236,200':'255,70,60';
+    for(const o of[-0.7,0.7]){const a=E.P([c.lane+o,c.y,z]),b=E.P([c.lane+o,c.y,z+tail*c.len]);
+      const g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,`rgba(${col},${0.85*(1-clamp((z-cz)/280,0,1)*0.6)})`);g.addColorStop(1,`rgba(${col},0)`);
+      ctx.strokeStyle=g;ctx.lineWidth=clamp(0.28*a.k,1,9);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      const r=clamp(0.9*a.k,2,38);const gg=ctx.createRadialGradient(a.x,a.y,0,a.x,a.y,r);gg.addColorStop(0,`rgba(${col},0.9)`);gg.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=gg;ctx.beginPath();ctx.arc(a.x,a.y,r,0,TAU);ctx.fill();}}
+  ctx.restore();
+}
+// ---------- 行人：多重半透明叠影 ----------
+function walker(ctx,p,x,z,trailDx,trailDz,n,t){
+  const a=E.P([x,0,z]);if(a.z<0.4)return;const h=p.hh*a.k;if(h<2.5)return;
+  const e=E.P([x-trailDx,0,z-trailDz]);if(e.z<0.3)return;
+  // 细长光流：头、肩、腰、膝四条细线，从当前位置往身后拖，渐隐
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  for(const [hf,al] of [[0.92,0.5],[0.72,0.38],[0.52,0.3],[0.22,0.26]]){
+    const y0=a.y-p.hh*a.k*hf,y1=e.y-p.hh*e.k*hf;const g=ctx.createLinearGradient(a.x,y0,e.x,y1);g.addColorStop(0,`rgba(${p.col},${al})`);g.addColorStop(1,`rgba(${p.col},0)`);
+    ctx.strokeStyle=g;ctx.lineWidth=Math.max(1,h*0.014);ctx.beginPath();ctx.moveTo(a.x,y0);ctx.lineTo(e.x,y1);ctx.stroke();}
+  ctx.restore();
+  // 领头那个人只留一个很淡的平滑剪影
+  const hh=h,al=0.28;
+  ctx.save();ctx.translate(a.x,a.y);ctx.scale(hh,-hh);ctx.fillStyle=`rgba(${p.col},${al})`;
+  ctx.beginPath();ctx.moveTo(-0.02,0.84);ctx.bezierCurveTo(-0.07,0.83,-0.105,0.81,-0.11,0.76);ctx.bezierCurveTo(-0.118,0.62,-0.09,0.5,-0.075,0.44);ctx.lineTo(0.075,0.44);ctx.bezierCurveTo(0.09,0.5,0.118,0.62,0.11,0.76);ctx.bezierCurveTo(0.105,0.81,0.07,0.83,0.02,0.84);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.ellipse(0,0.915,0.042,0.052,0,0,TAU);ctx.fill();
+  ctx.fillStyle=`rgba(24,24,36,${al})`;ctx.beginPath();ctx.moveTo(-0.07,0.45);ctx.quadraticCurveTo(-0.075,0.22,-0.05,0);ctx.lineTo(-0.012,0);ctx.quadraticCurveTo(-0.01,0.25,0,0.45);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(0.07,0.45);ctx.quadraticCurveTo(0.075,0.22,0.05,0);ctx.lineTo(0.012,0);ctx.quadraticCurveTo(0.01,0.25,0,0.45);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+// ---------- 主角：站着，暖色逆光边，只有一点点呼吸 ----------
+function hero(ctx,t,n){
+  const a=E.P([0.15,0,ZH]);if(a.z<0.5)return;const h=1.76*a.k;if(h<3)return;
+  const fy=a.y,x=a.x;ctx.save();ctx.translate(x,fy);ctx.scale(h,-h);const lw=1/h;
+  const br=Math.sin(t*1.9)*0.003,sw=Math.sin(t*1.2)*0.006;
+  // 脚下一圈暖光
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.scale(1,-0.18);const g=ctx.createRadialGradient(0,0,0,0,0,0.9);g.addColorStop(0,'rgba(255,196,130,0.28)');g.addColorStop(1,'rgba(255,196,130,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,0.9,0,TAU);ctx.fill();ctx.restore();
+  ctx.fillStyle='#0b0b12';ctx.beginPath();ctx.moveTo(-0.082,0.4);ctx.quadraticCurveTo(-0.088,0.2,-0.068,0);ctx.lineTo(-0.008,0);ctx.quadraticCurveTo(-0.01,0.2,0,0.4);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(0.082,0.4);ctx.quadraticCurveTo(0.088,0.2,0.068,0);ctx.lineTo(0.008,0);ctx.quadraticCurveTo(0.01,0.2,0,0.4);ctx.closePath();ctx.fill();ctx.fillStyle='#050508';ctx.fillRect(-0.075,0,0.07,0.012);ctx.fillRect(0.005,0,0.07,0.012);
+  const bg=ctx.createLinearGradient(0,0.85,0,0.25);bg.addColorStop(0,'#2a2e44');bg.addColorStop(1,'#0e1018');ctx.fillStyle=bg;
+  const coat=()=>{ctx.beginPath();ctx.moveTo(-0.022,0.84+br);ctx.bezierCurveTo(-0.07,0.832,-0.112,0.816,-0.12,0.77);ctx.bezierCurveTo(-0.128,0.62,-0.104,0.5,-0.1+sw,0.36);ctx.lineTo(0.1+sw,0.36);ctx.bezierCurveTo(0.104,0.5,0.128,0.62,0.12,0.77);ctx.bezierCurveTo(0.112,0.816,0.07,0.832,0.022,0.84+br);ctx.closePath();};
+  coat();ctx.fill();
+  // 暖色逆光边（左侧）+ 冷色轻边（右侧）
+  ctx.save();ctx.lineWidth=2.4*lw;ctx.lineCap='round';ctx.shadowColor='rgba(255,196,130,0.9)';ctx.shadowBlur=10;ctx.strokeStyle='rgba(255,214,160,0.9)';
+  ctx.beginPath();ctx.moveTo(-0.07,0.832);ctx.bezierCurveTo(-0.112,0.816,-0.12,0.8,-0.12,0.77);ctx.bezierCurveTo(-0.128,0.62,-0.104,0.5,-0.1+sw,0.36);ctx.stroke();
+  ctx.shadowBlur=0;ctx.strokeStyle='rgba(120,170,230,0.45)';ctx.lineWidth=1.6*lw;ctx.beginPath();ctx.moveTo(0.12,0.77);ctx.bezierCurveTo(0.128,0.62,0.104,0.5,0.1+sw,0.36);ctx.stroke();ctx.restore();
+  // 颈 + 头（无五官）
+  ctx.fillStyle='#0f1018';ctx.fillRect(-0.016,0.84+br,0.032,0.03);
+  ctx.fillStyle='#16151c';ctx.beginPath();ctx.ellipse(0,0.915+br,0.043,0.054,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#0a0a10';ctx.beginPath();ctx.ellipse(0,0.93+br,0.047,0.05,0,Math.PI*0.05,Math.PI*0.95,true);ctx.fill();
+  ctx.save();ctx.strokeStyle='rgba(255,226,180,0.95)';ctx.lineWidth=2*lw;ctx.shadowColor='rgba(255,200,140,0.9)';ctx.shadowBlur=8;ctx.beginPath();ctx.ellipse(0,0.915+br,0.043,0.054,0,Math.PI*0.62,Math.PI*1.15);ctx.stroke();ctx.restore();
+  ctx.restore();
+}
+// ---------- 画面 ----------
+D.draw=function(t){
+  const ctx=E.ctx,cz=camZ(t),n=night(t),L=lit(t);
+  const bob=Math.sin(t*3.1)*0.03*(vel(t)/V0);
+  E.camera([0,1.62+bob,cz],[0,2.15,cz+12],46);
+  const [top,hor]=skyCols(n);
+  const hy=E.P([0,0,cz+400]).y;
+  const sg=ctx.createLinearGradient(0,0,0,Math.max(hy+30,200));sg.addColorStop(0,rgb(top));sg.addColorStop(1,rgb(hor));ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
+  // 云：飞快地流（时间压缩），停下后只剩缓慢的漂移
+  const cs=track([[0,0],[4.8,1],[8,1.12]]);  // 云累计位移，速度前快后慢
+  const cloudX=(t)=>{let s=0;const T=t;const f=(x)=>x;return t<4.8?t*300:4.8*300+(t-4.8)*(300-(300-24)*smooth(4.8,5.6,t));};
+  ctx.save();for(const c of CLOUD){const x=((c.x-cloudX(t)*c.sp)%1700+1700)%1700-300,y=c.y*(0.7+0.3*(1-n));
+    ctx.filter=`blur(${10+c.l*5}px)`;ctx.fillStyle=rgb(mix(mix([255,255,255],[255,170,140],0.6*(1-n*0.8)),top,0.2+0.7*n),0.5*(1-0.55*n));ctx.beginPath();ctx.ellipse(x,y,c.w,c.h,0,0,TAU);ctx.fill();}ctx.restore();
+  // 夕阳余晖：贴着街尽头的地平线
+  ctx.save();ctx.globalCompositeOperation='lighter';const sx=W/2+60,sgl=ctx.createRadialGradient(sx,hy,0,sx,hy,420);sgl.addColorStop(0,`rgba(255,160,100,${0.55*(1-n)})`);sgl.addColorStop(1,'rgba(255,120,80,0)');ctx.fillStyle=sgl;ctx.fillRect(0,0,W,H);ctx.restore();
+  // 后排楼、近排楼
+  facade(ctx,t,-15.5,FAR[0],n,cz,L,true);facade(ctx,t,15.5,FAR[1],n,cz,L,true);
+  facade(ctx,t,-8.6,BLD[0],n,cz,L,false);facade(ctx,t,8.6,BLD[1],n,cz,L,false);
+  ground(ctx,t,n,cz);
+  lamps(ctx,t,n,cz);
+  // 车流光
+  cars(ctx,t,n,cz);
+  // 行人叠影：先远后近
+  const crowd=PED.map(p=>{let z,x,tx=0,tz=0;
+    if(p.dir===0){z=p.z0;x=((p.xo+p.cross*p.v*t)%16+16)%16-8;tx=p.cross*p.v*0.075;tz=0;}
+    else{z=((p.z0+p.dir*p.v*t)%440+440)%440-20;x=p.x;tz=p.dir*p.v*0.075;}
+    return {p,z,x,tx,tz};}).filter(o=>o.z>cz+2&&o.z<cz+240).sort((a,b)=>b.z-a.z);
+  for(const o of crowd)walker(ctx,o.p,o.x,o.z,o.tx,o.tz,n,t);
+  hero(ctx,t,n);
+  // 前进时的径向拖影（只在镜头在走的时候）
+  const v=vel(t)/V0;if(v>0.05)E.zoomBlur(0.026*v);
+  // 夜里整体一层冷色，暗角
+  E.vignette(0.35+0.25*n);
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+  // 镜头速度读数
+  {const x=Math.round(vel(t)/V0*30);const sl=1-vel(t)/V0;ctx.save();ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(W-190,52,162,86);ctx.textAlign='right';ctx.textBaseline='top';
+    ctx.font='500 18px "Microsoft YaHei",sans-serif';ctx.fillStyle='#9fb4d6';ctx.fillText('镜头速度',W-44,62);ctx.font='700 40px "Microsoft YaHei",sans-serif';ctx.fillStyle=sl>0.5?'#ffd166':'#ffffff';ctx.fillText('×'+Math.max(1,x),W-44,86);
+    ctx.fillStyle='rgba(255,255,255,0.2)';ctx.fillRect(W-178,128,138,4);ctx.fillStyle=sl>0.5?'#ffd166':'#9fe1ff';ctx.fillRect(W-178,128,138*vel(t)/V0,4);ctx.restore();}
+  // 名字
+  const nt=smooth(6.5,7.3,t);
+  if(nt>0){E.text('M E T R O',W/2,300,60,'#fff4e4',{alpha:nt,weight:300,shadow:'rgba(0,0,0,0.7)',blur:22});
+    ctx.fillStyle=`rgba(255,214,160,${0.85*nt})`;ctx.fillRect(W/2-64*nt,344,128*nt,1.5);
+    E.text('CITY  ·  AFTER  ·  DARK',W/2,378,21,'#ffe6c4',{alpha:0.9*nt,weight:300,spacing:6,shadow:'rgba(0,0,0,0.7)',blur:10});}
+};
+E.start(D);
+</script>
+</body></html>
