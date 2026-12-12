@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>变形接龙产品线 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 变形接龙产品线：一瓶慢转 → 扫光掠过的瞬间，轮廓平滑插值成第二款（颜色跟着换）→ 再变第三款 → 三款并排成全家福，镜头缓拉，落名字
+const {clamp,smooth,lerp,track,rng,ease}=E;
+const D={
+  title:'变形接龙产品线', dur:9,
+  segs:[
+    {t0:0,  t1:2.5, label:'① 第一款 · 慢转', parts:'运镜库 · 转台展示（主体自转）· 包装 · 倒影'},
+    {t0:2.5,t1:3.2, label:'② 侧面 / 扫光遮住 · 变成第二款', parts:'转场库 · 变形叠化 · 特效 · 扫光'},
+    {t0:3.2,t1:5.2, label:'③ 第二款 · 慢转', parts:'运镜库 · 转台展示（主体自转）'},
+    {t0:5.2,t1:5.9, label:'④ 再变 · 第三款', parts:'转场库 · 变形叠化 · 声音库 · 轻重击'},
+    {t0:5.9,t1:9,   label:'⑤ 全家福一字排开 · 名字', parts:'运镜库 · 拉镜头 · 包装 · 细字名字'},
+  ],
+  beats:[2.85,5.55],
+};
+const BASE=930;
+const N=44;                       // 轮廓采样点数（从瓶口到瓶底）
+// 每一款的轮廓：控制点 (s: 0 瓶口 → 1 瓶底, r: 半径)，再采样成 N 个点，变形就是逐点插值
+function prof(ctrl){const out=[];for(let i=0;i<N;i++){const s=i/(N-1);let k=0;while(k<ctrl.length-2&&s>ctrl[k+1][0])k++;
+  const a=ctrl[k],b=ctrl[k+1],u=clamp((s-a[0])/(b[0]-a[0]),0,1);out.push(lerp(a[1],b[1],u*u*(3-2*u)));}return out;}
+const FORMS=[
+  {H:560,capF:0.17,col:[24,120,128],acc:[90,230,230],r:prof([[0,30],[0.15,32],[0.17,26],[0.28,30],[0.38,60],[0.5,66],[0.94,64],[0.985,54],[1,38]])},     // 细高精华瓶
+  {H:420,capF:0.22,col:[170,100,30],acc:[255,190,90],r:prof([[0,46],[0.2,48],[0.22,40],[0.3,46],[0.4,86],[0.5,92],[0.92,90],[0.985,76],[1,52]])},       // 中号圆肩瓶
+  {H:300,capF:0.30,col:[150,50,110],acc:[255,120,200],r:prof([[0,108],[0.28,110],[0.3,104],[0.34,108],[0.45,118],[0.9,120],[0.985,106],[1,78]])},       // 宽矮面霜罐
+];
+function mixForm(a,b,k){return{H:lerp(a.H,b.H,k),capF:lerp(a.capF,b.capF,k),col:a.col.map((v,i)=>lerp(v,b.col[i],k)),acc:a.acc.map((v,i)=>lerp(v,b.acc[i],k)),r:a.r.map((v,i)=>lerp(v,b.r[i],k))};}
+function formAt(t){
+  if(t<2.5)return FORMS[0];
+  if(t<3.2)return mixForm(FORMS[0],FORMS[1],smooth(2.55,3.15,t));
+  if(t<5.2)return FORMS[1];
+  if(t<5.9)return mixForm(FORMS[1],FORMS[2],smooth(5.25,5.85,t));
+  return FORMS[2];
+}
+const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const sh=(c,k)=>c.map(v=>clamp(v*k,0,255));
+function silhouette(ctx,cx,base,sc,F){
+  ctx.beginPath();
+  for(let i=0;i<N;i++){const y=base-F.H*sc*(1-i/(N-1));const x=cx-F.r[i]*sc;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  for(let i=N-1;i>=0;i--){const y=base-F.H*sc*(1-i/(N-1));ctx.lineTo(cx+F.r[i]*sc,y);}
+  ctx.closePath();
+}
+// 画一个产品：瓶身（渐变 + 随转动移动的高光）+ 金属盖 + 转动时会跟着走的环线
+function product(ctx,cx,base,sc,F,rot,alpha,sweep){
+  const R=Math.max(...F.r)*sc, top=base-F.H*sc;
+  ctx.save();ctx.globalAlpha=alpha;
+  silhouette(ctx,cx,base,sc,F);ctx.save();ctx.clip();
+  // 瓶身底色：横向渐变，高光位置随转动左右游走
+  const hl=0.5+0.26*Math.sin(rot);
+  const g=ctx.createLinearGradient(cx-R,0,cx+R,0);
+  g.addColorStop(0,rgba(sh(F.col,0.25),1));g.addColorStop(Math.max(0.05,hl-0.22),rgba(sh(F.col,0.8),1));g.addColorStop(hl,rgba(sh(F.col,1.5),1));g.addColorStop(Math.min(0.95,hl+0.2),rgba(sh(F.col,0.7),1));g.addColorStop(1,rgba(sh(F.col,0.18),1));
+  ctx.fillStyle=g;ctx.fillRect(cx-R-4,top-4,R*2+8,F.H*sc+8);
+  // 金属盖
+  const capY=top+F.H*sc*F.capF;
+  const cg=ctx.createLinearGradient(cx-R,0,cx+R,0);cg.addColorStop(0,'#3a3d44');cg.addColorStop(Math.max(0.05,hl-0.12),'#a9adb6');cg.addColorStop(hl,'#f2f3f6');cg.addColorStop(Math.min(0.95,hl+0.15),'#8b8f99');cg.addColorStop(1,'#26282e');
+  ctx.fillStyle=cg;ctx.fillRect(cx-R-4,top-4,R*2+8,capY-top+4);
+  // 盖与瓶身交界的细亮线
+  ctx.fillStyle=rgba(F.acc,0.9);ctx.fillRect(cx-R-4,capY-1.5,R*2+8,3);
+  // 环线：随转动在圆柱面上移动的几条弧（有转动的透视感）
+  ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.lineWidth=1.5;
+  for(const s of[0.55,0.62,0.9]){const i=Math.round(s*(N-1)),r=F.r[i]*sc,y=base-F.H*sc*(1-s);ctx.beginPath();ctx.ellipse(cx,y,r,r*0.11,0,0.05,Math.PI-0.05);ctx.stroke();}
+  // 一条会转到前面来的竖标线（像标签边）
+  for(let j=0;j<2;j++){const ph=rot*1.0+j*Math.PI*0.9,xx=Math.sin(ph);if(Math.cos(ph)>0.1){ctx.strokeStyle=rgba(F.acc,0.5*Math.cos(ph));ctx.lineWidth=2;
+    ctx.beginPath();for(let i=Math.ceil(F.capF*N)+2;i<N-2;i++){const y=base-F.H*sc*(1-i/(N-1)),x=cx+xx*F.r[i]*sc;i===Math.ceil(F.capF*N)+2?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}}
+  // 扫光（只落在产品上）
+  if(sweep){const g2=ctx.createLinearGradient(sweep.x-110,0,sweep.x+110,0);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(0.5,`rgba(255,255,255,${sweep.a})`);g2.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g2;ctx.fillRect(cx-R-10,top-10,R*2+20,F.H*sc+20);}
+  ctx.restore();
+  // 边缘光
+  ctx.save();ctx.globalCompositeOperation='lighter';silhouette(ctx,cx,base,sc,F);ctx.strokeStyle=rgba(F.acc,0.55);ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=7;ctx.strokeStyle=rgba(F.acc,0.12);ctx.stroke();ctx.restore();
+  ctx.restore();
+}
+function item(ctx,cx,base,sc,F,rot,alpha,sweep,blur){
+  if(alpha<=0)return;
+  // 倒影：上下翻转，淡淡的
+  ctx.save();ctx.translate(0,base*2);ctx.scale(1,-1);if(blur)ctx.filter=`blur(${blur+1.5}px)`;else ctx.filter='blur(1.5px)';product(ctx,cx,base,sc,F,rot,alpha*0.22,null);ctx.filter='none';ctx.restore();
+  ctx.save();if(blur)ctx.filter=`blur(${blur}px)`;product(ctx,cx,base,sc,F,rot,alpha,sweep);ctx.filter='none';ctx.restore();
+}
+const dust=(()=>{const r=rng(5),a=[];for(let i=0;i<60;i++)a.push([r()*720,r()*1000+80,r()*1.8+0.5,r()*6,r()*20+6]);return a;})();
+const camS=track([[0,1.15],[5.9,1.15],[9,0.98]]);          // 镜头缓拉
+const slot=[170,360,550];
+
+D.draw=function(t){
+  const ctx=E.ctx,F=formAt(t),s=camS(t);
+  // 背景：暗色 + 跟着当前款式换色的光
+  ctx.fillStyle='#05070c';ctx.fillRect(0,0,E.W,E.H);
+  const acc=t<5.9?F.acc:null;
+  const bgc=(t<5.9?F.acc:[160,170,200]);
+  {ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(360,640,0,360,640,620);g.addColorStop(0,rgba(bgc,0.2));g.addColorStop(1,rgba(bgc,0));ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}
+  // 地面反光带
+  {const g=ctx.createLinearGradient(0,BASE-4,0,E.H);g.addColorStop(0,'rgba(255,255,255,0.07)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,BASE,E.W,E.H-BASE);
+    ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillRect(0,BASE-1,E.W,1.5);}
+  ctx.save();ctx.translate(360,BASE);ctx.scale(s,s);ctx.translate(-360,-BASE);
+  // 灰尘光点
+  ctx.save();ctx.globalCompositeOperation='lighter';for(const [x,y,r,ph,sp] of dust){ctx.fillStyle=`rgba(200,220,255,${0.18+0.12*Math.sin(t*1.5+ph)})`;ctx.beginPath();ctx.arc(x,(y-t*sp+1000)%1000+80,r,0,7);ctx.fill();}ctx.restore();
+  // 扫光位置
+  let sw=null,mb=0;
+  if(t>=2.5&&t<=3.2){const u=(t-2.5)/0.7;sw={x:lerp(130,590,ease(u)),a:0.7*Math.sin(u*Math.PI)};mb=4*Math.sin(u*Math.PI);}
+  if(t>=5.2&&t<=5.9){const u=(t-5.2)/0.7;sw={x:lerp(590,130,ease(u)),a:0.7*Math.sin(u*Math.PI)};mb=4*Math.sin(u*Math.PI);}
+  const rot=t*0.9;
+  if(t<5.9){
+    item(ctx,360,BASE,1,F,rot,1,sw?{x:sw.x,a:sw.a}:null,mb);
+    // 扫光时，整个场景有一道很淡的光带（不是闪白）
+    if(sw){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(sw.x-160,0,sw.x+160,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,`rgba(255,255,255,${sw.a*0.12})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}
+  } else {
+    // 全家福：第三款滑到右边，前两款从中间分开、站到位
+    const u=smooth(5.9,7.1,t), sc=lerp(1,0.62,u);
+    const ua=smooth(6.1,6.9,t), ub=smooth(6.3,7.2,t);
+    item(ctx,lerp(360,slot[0],ua),BASE,lerp(0.75,0.62,ua),FORMS[0],rot*0.8+1,ua,null,(1-ua)*6);
+    item(ctx,slot[1],BASE,lerp(0.9,0.62,ub),FORMS[1],rot*0.8+2.5,ub,null,(1-ub)*6);
+    item(ctx,lerp(360,slot[2],u),BASE,sc,FORMS[2],rot,1,null,0);
+  }
+  ctx.restore();
+  {const g=ctx.createLinearGradient(0,BASE,0,E.H);g.addColorStop(0,'rgba(5,7,12,0)');g.addColorStop(0.55,'rgba(5,7,12,0.88)');g.addColorStop(1,'rgba(5,7,12,1)');ctx.fillStyle=g;ctx.fillRect(0,BASE,E.W,E.H-BASE);}
+  E.vignette(0.55);
+  // 名字 + 罗马数字
+  const na=smooth(7.3,8.2,t);
+  if(na>0){E.text('A U R A',E.W/2+8,1085,62,'#f2f0ea',{alpha:na,weight:300,shadow:'rgba(255,255,255,0.35)',blur:18});
+    E.text('S E R I E S   O N E',E.W/2+4,1138,20,'#b9bfcf',{alpha:na*0.85,weight:300});
+    const rn=['I','II','III'];for(let i=0;i<3;i++)E.text(rn[i],slot[i]*(1)+(i-1)*0,BASE+36,20,'#9aa3b8',{alpha:na*0.8,weight:300});}
+  // 开场淡入
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.6,t)})`;ctx.fillRect(0,0,E.W,E.H);
+};
+E.start(D);
+</script>
+</body></html>

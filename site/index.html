@@ -89,10 +89,10 @@ footer{color:var(--dim);font-size:12px;margin-top:30px}
 const L=window.LIB, $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LIBN={camera:'运镜',fx:'转场',sound:'声音',scale:'尺度',pack:'包装'};
-let sel={genres:null,mood:null,level:null};
+let sel={origin:null,genres:null,mood:null,level:null};
 function facet(key){const c={};L.forEach(e=>[].concat(e[key]).forEach(v=>c[v]=(c[v]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]);}
 function drawFilters(){
-  const F=[['level','难度'],['genres','片种'],['mood','情绪']];
+  const F=[['origin','出处'],['level','难度'],['genres','片种'],['mood','情绪']];
   $('#filters').innerHTML=F.map(([k,n])=>`<div class="f"><b>${n}</b>${facet(k).map(([v,c])=>`<span data-k="${k}" data-v="${esc(v)}" class="${sel[k]===v?'on':''}">${esc(v)} ${c}</span>`).join('')}</div>`).join('');
   document.querySelectorAll('.f span').forEach(s=>s.onclick=()=>{const k=s.dataset.k,v=s.dataset.v;sel[k]=sel[k]===v?null:v;drawFilters();drawGrid();});
 }
@@ -101,7 +101,7 @@ function match(e){const q=$('#q').value.trim().toLowerCase();
   if(!q)return true;const s=JSON.stringify(e).toLowerCase();return q.split(/\s+/).every(w=>s.includes(w));}
 function mini(e){const d=e.timeline[e.timeline.length-1].t[1];return `<div class="mini">${e.timeline.map(s=>`<i style="flex:${s.t[1]-s.t[0]}"></i>`).join('')}</div>`;}
 function drawGrid(){const list=L.filter(match);$('#count').textContent=`${list.length} / ${L.length} 条`;
-  $('#grid').innerHTML=list.map(e=>`<div class="card" data-id="${e.id}"><div class="pv"><img src="${e.demo.poster}" alt="" loading="lazy"><span class="lv">${esc(e.level)} · ${esc(e.duration)}</span></div>
+  $('#grid').innerHTML=list.map(e=>`<div class="card" data-id="${e.id}"><div class="pv"><img src="${e.demo.poster}" alt="" loading="lazy"><span class="lv">${esc([].concat(e.origin||[]).join(' / '))} · ${esc(e.level)} · ${esc(e.duration)}</span></div>
    <div class="b"><div class="t">${esc(e.name_cn)}</div><div class="e">${esc(e.name_en)}</div><div class="s">${esc(e.oneliner)}</div>${mini(e)}</div></div>`).join('');
   document.querySelectorAll('.card').forEach(c=>{const e=L.find(x=>x.id===c.dataset.id);c.onclick=()=>open(e.id);
     c.onmouseenter=()=>{if(c.querySelector('video'))return;const v=document.createElement('video');v.src=e.demo.video;v.muted=true;v.loop=true;v.playsInline=true;c.querySelector('.pv').appendChild(v);v.play().catch(()=>{});};
@@ -113,7 +113,7 @@ function open(id){const e=L.find(x=>x.id===id);if(!e)return;
   if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
   const a=e.ai;
   $('#box').innerHTML=`<button class="x" onclick="closeD()">关闭</button>
-  <h2>${esc(e.name_cn)}</h2><div class="en">${esc(e.name_en)} · ${esc(e.level)} · ${esc(e.duration)} · 也叫：${e.aliases.map(esc).join('、')}</div>
+  <h2>${esc(e.name_cn)}</h2><div class="en">${esc(e.name_en)} · 出处：${esc([].concat(e.origin||[]).join(' / '))} · ${esc(e.level)} · ${esc(e.duration)} · 也叫：${e.aliases.map(esc).join('、')}</div>
   <div class="cols"><div><div class="vid"><video id="dv" src="${e.demo.video}" controls muted loop playsinline autoplay></video><div class="note">${esc(e.demo.note)}。点右边时间轴的某一段，视频跳到那一段。</div></div></div>
   <div>
    <div class="lead">${esc(e.oneliner)}</div>

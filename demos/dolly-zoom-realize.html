@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>希区柯克变焦 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 希区柯克变焦（Dolly zoom）：人站在长走廊中间 → 镜头往后退，同时把视场角缩小（变焦推近），
+// 人在画面里的大小不变，背景走廊被「拉长、压缩」→ 停住，人不动。
+// 左下角实时显示「机位距离」和「视场角 / 焦段」：一个在往后，一个在往长。
+const {clamp,smooth,lerp,track}=E;
+const TAU=Math.PI*2, W=E.W, H=E.H;
+const D={
+  title:'希区柯克变焦', dur:7,
+  segs:[
+    {t0:0,  t1:2,   label:'① 正常中景', parts:'运镜库 · 推到特写 · 包装 · 实时读数'},
+    {t0:2,  t1:5.5, label:'② 后退 + 变焦推近 · 人不变、背景变', parts:'运镜库 · 滑动变焦（希区柯克变焦）'},
+    {t0:5.5,t1:7,   label:'③ 停住', parts:'声音库 · 低频氛围 · 包装 · 细字'},
+  ],
+  beats:[2.0],
+};
+const D0=4.2,D1=9.6,FOV0=62;
+const K=D0*Math.tan(FOV0*Math.PI/360);               // 人的大小 ∝ 1/(距离·tan(半视场角))，让它恒等于起点值
+const dist=track([[0,D0],[2,D0],[5.5,D1],[7,D1]]);
+const fovOf=d=>2*Math.atan(K/d)*180/Math.PI;
+const mmOf=f=>18/Math.tan(f*Math.PI/360);              // 按 36mm 画幅长边折算的等效焦段
+const mix=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
+const FOG=[8,13,24];
+const rgb=(c)=>`rgb(${c.map(v=>Math.round(clamp(v,0,255))).join(',')})`;
+const WX=3.2,CH=3.6;
+let CAMD=0;
+const fg=(z)=>1-Math.exp(-Math.max(0,CAMD-z)/30);
+function quad(ctx,pts,col){const ps=pts.map(E.P);if(ps.some(p=>p.z<0.08))return;ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=0.8;ctx.stroke();}
+D.draw=function(t){
+  const ctx=E.ctx,d=dist(t),fov=fovOf(d);CAMD=d;
+  E.camera([0,1.45,d],[0,1.05,0],fov);
+  ctx.fillStyle='#070b14';ctx.fillRect(0,0,W,H);
+  const zNear=d-0.5,zFar=-48;
+  // 走廊：从远到近画墙、天花、地面
+  for(let z=zFar;z<zNear;z+=3){
+    const z1=Math.min(z+3,zNear),zm=(z+z1)/2,f=fg(zm);
+    const wallLo=rgb(mix([26,38,52],FOG,f)),wallHi=rgb(mix([40,58,76],FOG,f)),ceil=rgb(mix([18,26,38],FOG,f)),floor=rgb(mix([14,20,30],FOG,f)),runner=rgb(mix([24,34,48],FOG,f));
+    for(const sx of[-1,1]){quad(ctx,[[sx*WX,0,z],[sx*WX,0,z1],[sx*WX,1.1,z1],[sx*WX,1.1,z]],wallLo);quad(ctx,[[sx*WX,1.1,z],[sx*WX,1.1,z1],[sx*WX,CH,z1],[sx*WX,CH,z]],wallHi);}
+    quad(ctx,[[-WX,CH,z],[WX,CH,z],[WX,CH,z1],[-WX,CH,z1]],ceil);
+    quad(ctx,[[-WX,0,z],[WX,0,z],[WX,0,z1],[-WX,0,z1]],floor);
+    quad(ctx,[[-1.1,0,z],[1.1,0,z],[1.1,0,z1],[-1.1,0,z1]],runner);
+  }
+  // 走廊尽头的门：亮着
+  {const f=fg(-48);quad(ctx,[[-WX,0,-48],[WX,0,-48],[WX,CH,-48],[-WX,CH,-48]],rgb(mix([30,44,60],FOG,f)));
+   const open=0.6+0.3*smooth(5.0,6.5,t);quad(ctx,[[-1.0,0,-47.9],[1.0,0,-47.9],[1.0,2.7,-47.9],[-1.0,2.7,-47.9]],rgb([255*open,236*open,205*open]));
+   const p=E.P([0,1.4,-47.9]);if(p.z>0.1){ctx.save();ctx.globalCompositeOperation='lighter';const r=Math.max(30,2.0*p.k);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(255,226,180,${0.3*open})`);g.addColorStop(1,'rgba(255,226,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();ctx.restore();}}
+  // 墙上的门（每 9 米一对）、踢脚的亮线
+  for(let z=-45;z<zNear-1;z+=9){const f=fg(z);for(const sx of[-1,1]){const x=sx*(WX-0.01);
+    quad(ctx,[[x,0,z-0.7],[x,0,z+0.7],[x,2.4,z+0.7],[x,2.4,z-0.7]],rgb(mix([12,18,28],FOG,f)));
+    ctx.save();ctx.strokeStyle=rgb(mix([120,150,190],FOG,f));ctx.lineWidth=1.5;ctx.globalAlpha=0.6;E.line3([x,0,z-0.7],[x,2.4,z-0.7]);E.line3([x,2.4,z-0.7],[x,2.4,z+0.7]);E.line3([x,2.4,z+0.7],[x,0,z+0.7]);ctx.restore();}}
+  // 柱子（每 3 米一对，被人挡住的地方由排序处理）
+  for(let z=-45;z<zNear-0.8;z+=3){const f=fg(z);const c=rgb(mix([46,64,84],FOG,f)).replace('rgb(','#').length?null:null;
+    for(const sx of[-1,1])E.box([sx*2.75,CH/2,z],[0.5,CH,0.5],'#34465c');}
+  // 地板上的光斑（天花灯在地面的反光）
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let z=-46;z<zNear-0.8;z+=3){const f=fg(z),a=0.07*(1-f);quad(ctx,[[-0.7,0.005,z+0.4],[0.7,0.005,z+0.4],[0.7,0.005,z+2.0],[-0.7,0.005,z+2.0]],`rgba(255,226,180,${a})`);}
+  ctx.restore();
+  // 人：站在正中，朝向镜头
+  {const p=E.P([0,0,0]);if(p.z>0.1){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,0.2);const r=1.6*p.k;const g=ctx.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(255,226,180,0.30)');g.addColorStop(1,'rgba(255,226,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore();}}
+  E.person([0,0,0],0,'#cfd5e2',{legColor:'#1d2433',skin:'#e8c4a0',stride:0});
+  E.flush();
+  // 天花灯条（发光）：画在最后，叠加
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let z=-46;z<zNear-0.8;z+=3){const f=fg(z);
+    quad(ctx,[[-0.45,CH-0.02,z+0.4],[0.45,CH-0.02,z+0.4],[0.45,CH-0.02,z+2.0],[-0.45,CH-0.02,z+2.0]],`rgba(255,238,210,${0.95*(1-f*0.7)})`);
+    const p=E.P([0,CH-0.05,z+1.2]);if(p.z>0.3){const r=Math.max(10,1.4*p.k);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(255,226,180,${0.22*(1-f)})`);g.addColorStop(1,'rgba(255,226,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();}}
+  ctx.restore();
+  // 雾：越远越蓝，空间有纵深
+  E.vignette(0.55+0.2*smooth(2,5.5,t));
+  // 变焦时画面略冷、压一点暗（「意识到」的心理感）
+  const k=smooth(2,5.5,t);ctx.fillStyle=`rgba(20,40,70,${0.14*k})`;ctx.fillRect(0,0,W,H);
+  // 左下角实时读数
+  {const bx=28,by=1020,bw=372,bh=170;ctx.save();ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(bx,by,bw,bh);
+    const moving=Math.abs(dist(t+0.01)-dist(t-0.01))/0.02>0.05;
+    ctx.textBaseline='top';ctx.textAlign='left';
+    ctx.font='500 22px "Microsoft YaHei",sans-serif';ctx.fillStyle='#9fb4d6';ctx.fillText('机位距离',bx+18,by+14);
+    ctx.font='700 38px "Microsoft YaHei",sans-serif';ctx.fillStyle='#ffffff';ctx.fillText(d.toFixed(1)+' m',bx+18,by+40);
+    ctx.font='700 22px "Microsoft YaHei",sans-serif';ctx.fillStyle=moving?'#ffd166':'#7f8aa0';ctx.fillText(moving?'▲ 在往后退':'不动',bx+190,by+52);
+    ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillRect(bx+18,by+88,bw-36,4);ctx.fillStyle=moving?'#ffd166':'#9fe1ff';ctx.fillRect(bx+18,by+88,(bw-36)*clamp((d-D0)/(D1-D0),0,1),4);
+    ctx.font='500 22px "Microsoft YaHei",sans-serif';ctx.fillStyle='#9fb4d6';ctx.fillText('视场角 / 焦段',bx+18,by+100);
+    ctx.font='700 30px "Microsoft YaHei",sans-serif';ctx.fillStyle='#ffffff';ctx.fillText(Math.round(fov)+'°  ·  '+Math.round(mmOf(fov))+' mm',bx+18,by+126);
+    ctx.font='700 22px "Microsoft YaHei",sans-serif';ctx.fillStyle=moving?'#ffd166':'#7f8aa0';ctx.fillText(moving?'▼ 在拉长':'',bx+268,by+130);
+    ctx.restore();}
+  // 结尾细字
+  const nt=smooth(5.6,6.4,t);
+  if(nt>0){E.text('原 来 如 此',W/2,330,46,'#e9eef8',{alpha:nt,weight:300,shadow:'rgba(150,190,255,0.5)',blur:20});}
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

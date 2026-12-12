@@ -64,7 +64,9 @@ for e in entries:
     v = e.get("demo", {}).get("video")
     if v and not (ROOT / "site" / v).exists():
         problems.append(f"{e['id']}：示意片还没有 site/{v}")
-    for k in ("id", "name_cn", "oneliner", "why", "timeline", "ai", "refs"):
+    if any(p.get("id") == "fx-shake" for seg in e["timeline"] for p in seg["parts"]):
+        problems.append(f"{e['id']}：用了画面抖动 fx-shake（用户说俗套，换成光 / 粒子 / 声音）")
+    for k in ("id", "name_cn", "oneliner", "why", "timeline", "ai", "refs", "origin"):
         if not e.get(k):
             problems.append(f"{e['id']}：缺字段 {k}")
 
@@ -84,12 +86,14 @@ lines = [
     f"- 看板（人看）：{SITE} ，单条：{SITE}#<卡号>",
     "- 每条的 timeline[].parts 里的零件带 url，点过去是运镜库 / 转场特效库 / 声音库里的那一条，具体提示词、各模型写法、ffmpeg 配方在那边。",
     "- ai.prompts 里的提示词都没有在视频模型上试过；ai.pitfalls 是按通行经验和我们遇到过的情况写的。",
+    "- origin（出处）：广告大片 / 电影手法 / 短视频爆款。用户要「高级」「大片感」时优先挑广告大片、电影手法。",
+    "- 口味：画面震动、重闪白这类十几年前流行的做法，在宣传广告里显俗套，冲击感优先交给光、粒子、节奏和声音（用户 2026-12-11）。",
     "- 生成任何视频之前，先说出哪几段、怎么做、多少钱，等用户同意。",
     "",
     "## 条目",
 ]
 for e in entries:
-    lines.append(f"- {e['id']}：{e['name_cn']}（{e['name_en']}）— {e['oneliner']}")
+    lines.append(f"- {e['id']}：{e['name_cn']}（{e['name_en']}）[{' / '.join(e.get('origin', []))}] — {e['oneliner']}")
 (ROOT / "site" / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 print(f"条目 {len(entries)} 条；问题 {len(problems)} 条")

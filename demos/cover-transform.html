@@ -108,8 +108,7 @@ const handRot=track([[1.95,-0.35],[2.2,0],[2.45,0],[2.78,0.25]]);
 const dark=t=>smooth(2.12,2.28,t)*(1-smooth(2.45,2.66,t));
 D.draw=function(t){
   const thi=themeAt(t),th=themes[thi],o=th.outfit;
-  const [sx,sy]=E.shake(t,2.5,12,0.35),[sx2,sy2]=E.shake(t,5.0,18,0.45);
-  ctx.save();ctx.translate(sx+sx2+Math.sin(t*3.1)*3,sy+sy2+Math.cos(t*4.3)*4);
+  ctx.save();ctx.translate(Math.sin(t*3.1)*3,Math.cos(t*4.3)*4); // 只留手持的轻微晃，变身那下不震
   sceneBg(th,t);
   const d=walkD(t),h=640/d,fy=HZ+620/d;
   // 起跳：4.5→5.0 抛物线，5.0 落地
@@ -126,9 +125,7 @@ D.draw=function(t){
   ctx.fillStyle=`rgba(0,0,0,${dark(t)})`;ctx.fillRect(0,0,W,H);
   // 揭开：手移走时的高光边
   // 落地重拍：闪白 + 冲击
-  E.flash(t>=5.0?0.7*(1-clamp((t-5.0)/0.12,0,1)):0,'#ffffff');
-  E.flash(t>=2.5&&t<3?0.3*(1-clamp((t-2.5)/0.1,0,1)):0,'#ffffff');
-  if(t>=5.0&&t<5.25)E.zoomBlur(0.1*(1-(t-5.0)/0.25));
+  if(t>=5.0&&t<5.25)E.zoomBlur(0.14*(1-(t-5.0)/0.25));
   E.vignette(0.4);
   // 换装提示条
   const tag=['普通装 · 灰卫衣','变装 1 · 黄夹克 + 紫色场景','变装 2 · 红衣 + 绿色场景'][thi];

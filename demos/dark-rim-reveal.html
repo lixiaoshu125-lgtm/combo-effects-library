@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>暗场光勾轮廓揭示 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 暗场光勾轮廓揭示：全黑 → 第一道光勾上缘 → 第二道光勾下缘和细节 → 缓推 + 小环绕、光铺开 → 全貌 + 名字
+const {clamp,smooth,lerp,track,ease,easeOut}=E;
+const W=720,H=1280,CX=360,CY=700;
+const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};
+const LB=mk(),LR=mk(),LT=mk(),LM=mk();
+const bx=LB.getContext('2d'),rx=LR.getContext('2d'),tx=LT.getContext('2d'),mx=LM.getContext('2d');
+const D={
+  title:'暗场光勾轮廓揭示', dur:8,
+  segs:[
+    {t0:0,  t1:2.5, label:'① 黑场 · 第一道光勾出上缘', parts:'运镜库 · 固定镜头 · 声音库 · 长上升音'},
+    {t0:2.5,t1:4.5, label:'② 第二道光 · 让人猜', parts:'转场库 · 发光（柔光）· 包装 · 轮廓光'},
+    {t0:4.5,t1:7,   label:'③ 缓推 + 小环绕 · 光铺开', parts:'运镜库 · 缓慢数字推近 · 环绕'},
+    {t0:7,  t1:8,   label:'④ 全貌 · 名字淡入', parts:'转场库 · 淡入 · 包装 · 细字标题'},
+  ],
+  beats:[7.0],
+};
+const R=235,BASE=130,TOP=330,CUPH=250,CUPT=80;
+const push=track([[0,1.0],[4.5,1.03],[7,1.1],[8,1.12]]);
+const yaw=track([[0,0.16],[4.5,0.18],[7,0.5],[8,0.52]]);
+function Pj(x,y,z,ps,S){const c=Math.cos(ps),s=Math.sin(ps);const xr=x*c+z*s,zr=-x*s+z*c;const k=1/(1-zr/2200);return [CX+xr*k*S,CY-y*k*S,k];}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function band(ps,S,off){const out=[];for(let i=0;i<=40;i++){const th=i/40*Math.PI;out.push(Pj(Math.cos(th)*(R+off),BASE+Math.sin(th)*(TOP-BASE)+off*0.9,0,ps,S));}return out;}
+function path(c,pts,close){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(close)c.closePath();}
+// 把产品画到一个层上。mode='body' 画实体，mode='rim' 画轮廓光线
+function shapes(c,mode,ps,S){
+  c.clearRect(0,0,W,H);c.lineJoin='round';c.lineCap='round';
+  const o=band(ps,S,16),inn=band(ps,S,-16);
+  if(mode==='body'){
+    const g=c.createLinearGradient(0,CY-TOP*S,0,CY-BASE*S);g.addColorStop(0,'#3a3f48');g.addColorStop(1,'#1a1c21');
+    path(c,o.concat(inn.slice().reverse()),true);c.fillStyle=g;c.fill();
+  }else{
+    c.shadowColor='rgba(190,225,255,0.9)';c.shadowBlur=14;c.strokeStyle='rgba(235,245,255,0.95)';c.lineWidth=3;path(c,o,false);c.stroke();
+    c.lineWidth=1.6;c.strokeStyle='rgba(200,225,255,0.5)';path(c,inn,false);c.stroke();c.shadowBlur=0;
+  }
+  for(const sg of[-1,1]){
+    const m=Pj(sg*R,0,0,ps,S),k=m[2];
+    const w=(CUPT*Math.cos(ps)+CUPH*Math.sin(ps))*k*S,h=CUPH*k*S;
+    // 耳罩外壳
+    if(mode==='body'){const g=c.createLinearGradient(m[0]-w/2,0,m[0]+w/2,0);g.addColorStop(0,'#17191d');g.addColorStop(0.45,'#2a2e35');g.addColorStop(1,'#15171a');
+      rr(c,m[0]-w/2,m[1]-h/2,w,h,Math.min(w/2,44*S));c.fillStyle=g;c.fill();
+      // 内侧软垫（略暗）
+      const pw=26*k*S;c.fillStyle='rgba(8,9,11,0.7)';rr(c,sg>0?m[0]-w/2-pw*0.3:m[0]+w/2-pw*0.7,m[1]-h*0.4,pw,h*0.8,10);c.fill();
+    }else{
+      c.shadowColor='rgba(190,225,255,0.9)';c.shadowBlur=14;c.strokeStyle='rgba(240,248,255,0.95)';c.lineWidth=3;
+      rr(c,m[0]-w/2,m[1]-h/2,w,h,Math.min(w/2,44*S));c.stroke();c.shadowBlur=0;
+    }
+    // 外侧圆面（转到一定角度才看得见）
+    const vis=sg<0?Math.sin(ps):-Math.sin(ps);
+    if(vis>0.02){const fc=Pj(sg*(R+CUPT/2),0,0,ps,S);const frx=125*vis*fc[2]*S,fry=CUPH*0.49*fc[2]*S;
+      if(mode==='body'){const g=c.createRadialGradient(fc[0],fc[1]-fry*0.3,2,fc[0],fc[1],fry);g.addColorStop(0,'#454b55');g.addColorStop(1,'#1c1e23');
+        c.beginPath();c.ellipse(fc[0],fc[1],frx,fry,0,0,7);c.fillStyle=g;c.fill();
+        c.beginPath();c.ellipse(fc[0],fc[1],frx*0.55,fry*0.55,0,0,7);c.strokeStyle='#c9a45a';c.lineWidth=3;c.stroke();
+      }else{c.beginPath();c.ellipse(fc[0],fc[1],frx,fry,0,0,7);c.strokeStyle='rgba(235,245,255,0.7)';c.lineWidth=2;c.stroke();}}
+    // 细节：铰链上的金色小环
+    const hp=Pj(sg*R,BASE,0,ps,S);
+    c.beginPath();c.arc(hp[0],hp[1]+4*S,17*k*S,0,7);
+    if(mode==='body'){c.fillStyle='#1a1c21';c.fill();c.strokeStyle='#d8b062';c.lineWidth=4;c.stroke();}
+    else{c.shadowColor='rgba(255,210,130,0.95)';c.shadowBlur=18;c.strokeStyle='rgba(255,225,160,0.98)';c.lineWidth=4;c.stroke();c.shadowBlur=0;}
+  }
+}
+const rnd=E.rng(7);const SP=[];for(let i=0;i<26;i++)SP.push({x:rnd()*W,y:260+rnd()*700,r:3+rnd()*9,s:0.15+rnd()*0.35,p:rnd()*6.3,a:0.15+rnd()*0.35});
+
+D.draw=function(t){
+  const ctx=E.ctx,S=push(t),ps=yaw(t);
+  E.bg('#010203','#05070a');
+  const reveal=smooth(4.3,6.8,t);
+  const bloom=smooth(4.5,7.0,t)*(1-0.15*smooth(7.0,7.8,t));
+  // 背后一团很淡的冷光（光越铺越开）
+  {const g=ctx.createRadialGradient(CX+40,CY-40,10,CX+40,CY-40,520);g.addColorStop(0,`rgba(90,120,150,${0.34*bloom})`);g.addColorStop(0.5,`rgba(40,60,85,${0.18*bloom})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  // 地面反光
+  {ctx.save();ctx.translate(CX,CY+190*S);ctx.scale(1,0.12);const g=ctx.createRadialGradient(0,0,0,0,0,330*S);g.addColorStop(0,`rgba(150,185,220,${0.35*bloom})`);g.addColorStop(1,'rgba(150,185,220,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,330*S,0,7);ctx.fill();ctx.restore();}
+  // 尘粒（只在有光的地方看得见，虚化）
+  for(const s of SP){const x=s.x+Math.sin(t*s.s+s.p)*18,y=s.y-t*6*s.s+Math.cos(t*s.s*0.8+s.p)*10;const yy=((y-260)%700+700)%700+260;
+    const a=s.a*(0.15+bloom*0.85)*0.5;const g=ctx.createRadialGradient(x,yy,0,x,yy,s.r*2.2);g.addColorStop(0,`rgba(200,225,255,${a})`);g.addColorStop(1,'rgba(200,225,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,yy,s.r*2.2,0,7);ctx.fill();}
+  shapes(rx,'rim',ps,S);shapes(bx,'body',ps,S);
+  // —— 第一道光：沿上缘从左滑到右（只勾上缘，之后留一点淡淡的余辉）
+  const u1=smooth(0.15,2.4,t),head=lerp(-120,860,u1);
+  if(t<7.6){
+    mx.globalCompositeOperation='source-over';mx.clearRect(0,0,W,H);
+    const g=mx.createLinearGradient(head-520,0,head+70,0);g.addColorStop(0,'rgba(0,0,0,0.28)');g.addColorStop(0.86,'rgba(0,0,0,0.55)');g.addColorStop(0.92,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
+    mx.fillStyle=g;mx.fillRect(0,0,W,H);
+    mx.globalCompositeOperation='destination-in';const gv=mx.createLinearGradient(0,CY-170*S,0,CY-90*S);gv.addColorStop(0,'#000');gv.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=gv;mx.fillRect(0,0,W,H);
+    tx.globalCompositeOperation='source-over';tx.clearRect(0,0,W,H);tx.drawImage(LR,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(LM,0,0);
+    ctx.save();ctx.globalAlpha=smooth(0.1,0.6,t);ctx.globalCompositeOperation='lighter';ctx.drawImage(LT,0,0);ctx.restore();
+  }
+  // —— 第二道光：从右往左掠过下缘，点亮金色小环（让人猜）
+  if(t>2.3&&t<7.6){
+    const u2=smooth(2.6,4.3,t),bxp=lerp(700,250,u2),byp=lerp(CY+10*S,CY+170*S,u2);
+    mx.globalCompositeOperation='source-over';mx.clearRect(0,0,W,H);
+    const pers=0.32*smooth(3.0,4.0,t);
+    mx.fillStyle=`rgba(0,0,0,${pers})`;mx.fillRect(0,CY-150*S,W,H);
+    const g=mx.createRadialGradient(bxp,byp,0,bxp,byp,300);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(0.5,'rgba(0,0,0,0.6)');g.addColorStop(1,'rgba(0,0,0,0)');
+    mx.fillStyle=g;mx.fillRect(0,0,W,H);
+    // 金色小环那一下被光照到
+    for(const sg of[-1,1]){const hp=Pj(sg*R,BASE,0,ps,S);const kk=smooth(3.4,3.9,t);const g2=mx.createRadialGradient(hp[0],hp[1],0,hp[0],hp[1],110);g2.addColorStop(0,`rgba(0,0,0,${kk})`);g2.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=g2;mx.fillRect(0,0,W,H);}
+    tx.globalCompositeOperation='source-over';tx.clearRect(0,0,W,H);tx.drawImage(LR,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(LM,0,0);
+    ctx.save();ctx.globalAlpha=smooth(2.4,3.0,t);ctx.globalCompositeOperation='lighter';ctx.drawImage(LT,0,0);ctx.restore();
+  }
+  // —— 光铺开：实体慢慢显出来，表面反光流动
+  if(reveal>0){
+    tx.globalCompositeOperation='source-over';tx.clearRect(0,0,W,H);tx.drawImage(LB,0,0);
+    tx.globalCompositeOperation='source-atop';
+    const sx=lerp(-160,880,smooth(4.8,7.0,t));const sg=tx.createLinearGradient(sx-90,CY-260,sx+90,CY+260);
+    sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(220,235,255,0.26)');sg.addColorStop(1,'rgba(255,255,255,0)');tx.fillStyle=sg;tx.fillRect(0,0,W,H);
+    const sx2=lerp(900,-100,smooth(5.6,7.6,t));const sg2=tx.createLinearGradient(sx2-50,CY-260,sx2+50,CY+260);
+    sg2.addColorStop(0,'rgba(255,230,180,0)');sg2.addColorStop(0.5,'rgba(255,230,180,0.1)');sg2.addColorStop(1,'rgba(255,230,180,0)');tx.fillStyle=sg2;tx.fillRect(0,0,W,H);
+    mx.globalCompositeOperation='source-over';mx.clearRect(0,0,W,H);
+    const r=lerp(10,1050,reveal);const g=mx.createRadialGradient(CX-90,CY-120,r*0.15,CX-90,CY-120,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(0.55,'rgba(0,0,0,0.85)');g.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=g;mx.fillRect(0,0,W,H);
+    tx.globalCompositeOperation='destination-in';tx.drawImage(LM,0,0);
+    ctx.save();ctx.globalAlpha=0.95;ctx.drawImage(LT,0,0);ctx.restore();
+    // 全貌时轮廓光全部点亮
+    ctx.save();ctx.globalAlpha=0.45*smooth(5.2,7,t);ctx.globalCompositeOperation='lighter';ctx.drawImage(LR,0,0);ctx.restore();
+  }
+  E.vignette(0.7);
+  // 名字：细字、字距大、淡入
+  const k=smooth(7.1,7.8,t);
+  E.text('AURA  ONE',CX,1030,52,'#e9eef5',{alpha:k,weight:300,spacing:16});
+  E.text('WIRELESS  HEADPHONES',CX,1090,19,'#9fb1c4',{alpha:k*0.7,weight:300,spacing:9});
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.6,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

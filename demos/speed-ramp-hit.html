@@ -14,7 +14,7 @@ const D={
     {t0:0,  t1:2,   label:'① 正常速度冲过来', parts:'运镜库 · 低位跟拍'},
     {t0:2,  t1:2.3, label:'② 加速冲到最高点', parts:'转场库 · 变速（速度坡）'},
     {t0:2.3,t1:4.5, label:'③ 空中突然慢下来', parts:'运镜库 · 慢动作（升格）· 缓慢数字推近'},
-    {t0:4.5,t1:5,   label:'④ 落地 · 重拍 + 震动', parts:'转场库 · 画面抖动 · 声音库 · 重击'},
+    {t0:4.5,t1:5,   label:'④ 落地 · 重拍 + 尘土冲击波', parts:'声音库 · 重击 · 画面不抖'},
     {t0:5,  t1:7,   label:'⑤ 快速离开', parts:'运镜库 · 快动作（降格）'},
   ],
   beats:[BEAT],
@@ -79,8 +79,7 @@ D.draw=function(t){
   const Z=zoom(t)+punch;
   const x=vx*s,h=hOf(s),camX=x+90,camY=0.5*h;
   const slow=clamp((1-v)/0.85,0,1);
-  const [sx,sy]=E.shake(t,BEAT,20,0.45);
-  ctx.save();ctx.translate(sx,sy);
+  ctx.save();
   // 天空：黄昏渐变 + 大太阳
   const g=ctx.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#2f2663');g.addColorStop(0.55,'#c6527a');g.addColorStop(1,'#ffb26b');ctx.fillStyle=g;ctx.fillRect(-40,-40,W+80,H+80);
   const zb=1+(Z-1)*0.5;
@@ -133,7 +132,6 @@ D.draw=function(t){
     for(let i=0;i<26;i++){const px=((hash(i,3)*W*1.4-s*(40+30*hash(i,4))*(1+i%3)+W*3)%(W*1.2))-W*0.1,py=240+hash(i,5)*600+Math.sin(s*3+i)*14;
       ctx.fillStyle=`rgba(255,255,255,${0.45*slow})`;ctx.beginPath();ctx.arc(px,py,1.5+hash(i,6)*2.5,0,7);ctx.fill();}}
   E.vignette(0.45+0.35*slow);
-  E.flash(t>=BEAT?0.55*(1-clamp((t-BEAT)/0.14,0,1)):0,'#fff6dc');
   // 右上角：当前速度
   const vs=parseFloat(v.toFixed(2)),col=v<0.6?'#7fe3ff':(v>1.2?'#ffb454':'#ffffff');
   ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(536,56,156,100);

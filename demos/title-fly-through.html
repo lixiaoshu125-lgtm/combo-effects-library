@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>大字穿越片头 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 大字穿越片头：雾中远处立着巨大的立体字 → 镜头从低处平稳飞近，看见字的厚度 → 对准字母 O 的中空处穿过去，用光过渡 → 穿过后是第一个场景（发光的城市）
+const {clamp,smooth,lerp,track,rng}=E;
+const D={
+  title:'大字穿越片头', dur:7,
+  segs:[
+    {t0:0,  t1:2.5, label:'① 远处巨大立体字', parts:'运镜库 · 缓慢数字推近 · 包装 · 立体字 + 边缘光'},
+    {t0:2.5,t1:4.5, label:'② 飞近 · 看见字的厚度', parts:'运镜库 · 文字穿越 · 低角度前推'},
+    {t0:4.5,t1:5.3, label:'③ 从字母中空处穿过', parts:'运镜库 · 穿过物体推进 · 转场库 · 漏光转场'},
+    {t0:5.3,t1:7,   label:'④ 进入第一个场景', parts:'运镜库 · 航拍 · 声音库 · 低频上升音'},
+  ],
+  beats:[4.9],
+};
+const BEAT=4.9;
+const LH=3.2, BB=0.62, DP=0.7;      // 字高、笔画粗细、半厚度
+// ---- 立体字：把每一笔做成一块有厚度的多边形 ----
+function area(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];}return s;}
+function extrude(poly,ox,color,o){
+  let p=poly.map(q=>[q[0]+ox,q[1]]); if(area(p)<0)p=p.reverse();
+  E.addFace(p.map(q=>[q[0],q[1],DP]),color,o);
+  E.addFace(p.map(q=>[q[0],q[1],-DP]).reverse(),color,o);
+  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];
+    E.addFace([[a[0],a[1],-DP],[b[0],b[1],-DP],[b[0],b[1],DP],[a[0],a[1],DP]],color,o);}
+}
+const R=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+const LET={
+  N:{w:2.2,parts:w=>[R(0,0,BB,LH),R(w-BB,0,w,LH),[[0,LH],[BB*1.1,LH],[w,0],[w-BB*1.1,0]]]},
+  O:{w:2.4,parts:w=>[R(0,0,w,BB),R(0,LH-BB,w,LH),R(0,BB,BB,LH-BB),R(w-BB,BB,w,LH-BB)]},
+  V:{w:2.4,parts:w=>[[[0,LH],[BB*1.15,LH],[w/2+BB*0.575,0],[w/2-BB*0.575,0]],[[w,LH],[w-BB*1.15,LH],[w/2-BB*0.575,0],[w/2+BB*0.575,0]]]},
+  A:{w:2.5,parts:w=>[[[w/2-BB*0.575,LH],[w/2+BB*0.575,LH],[BB*1.15,0],[0,0]],[[w/2-BB*0.575,LH],[w/2+BB*0.575,LH],[w,0],[w-BB*1.15,0]],R(w*0.28,LH*0.2,w*0.72,LH*0.2+BB*0.7)]},
+};
+const WORD='NOVA', GAP=0.5;
+const total=[...WORD].reduce((s,c)=>s+LET[c].w,0)+GAP*3;
+const X0=-total/2;
+const LAY=(()=>{let x=X0;const a=[];for(const c of WORD){a.push({c,x,w:LET[c].w});x+=LET[c].w+GAP;}return a;})();
+const HOLE=[LAY[1].x+LAY[1].w/2, LH/2];      // O 的中空处中心
+// ---- 镜头 ----
+const ex=track([[0,0],[2.5,0.6],[3.4,4.2],[4.2,2.2],[4.9,HOLE[0]],[5.3,HOLE[0]],[7,HOLE[0]]]);
+const ey=track([[0,1.0],[2.5,1.1],[3.4,1.4],[4.9,HOLE[1]],[5.3,HOLE[1]],[7,2.6]]);
+const ez=track([[0,27],[2.5,22],[3.6,15],[4.5,6],[4.9,0],[5.3,-4],[7,-18]]);
+const tx=track([[0,0],[2.5,0],[3.4,-0.6],[4.5,HOLE[0]],[7,HOLE[0]]]);
+const ty=track([[0,2.0],[4.5,1.7],[5.3,HOLE[1]],[7,2.4]]);
+const tz=track([[0,0],[4.5,0],[4.9,-8],[5.3,-12],[7,-30]]);
+const fov=track([[0,42],[4.5,46],[5.3,54],[7,48]]);
+// ---- 第一个场景：发光的城市（只在穿过后显现）----
+const CITY=(()=>{const r=rng(7),a=[];const cols=['#4fd8ff','#ff5ad0','#ffc46b','#7a8cff'];
+  for(const s of[-1,1]){let z=-12;while(z>-110){const w=3+r()*3.2,d=4+r()*3,h=6+r()*r()*34;a.push({c:[s*(6.5+w/2+r()*2.5),h/2,z-d/2],s:[w,h,d],col:cols[Math.floor(r()*4)]});z-=d+r()*4;}}
+  return a;})();
+const dust=(()=>{const r=rng(3),a=[];for(let i=0;i<150;i++)a.push([(r()-0.5)*26,r()*9,r()*80-45,r()]);return a;})();
+
+D.draw=function(t){
+  const ctx=E.ctx;
+  const eye=[ex(t),ey(t),ez(t)];
+  E.camera(eye,[tx(t),ty(t),tz(t)],fov(t));
+  const ca=smooth(4.55,5.4,t);                 // 城市渐显
+  // 天空 + 远处地平线上的光
+  E.bg('#04050c','#0d1226');
+  const hz=E.P([0,0,-400]);
+  {ctx.save();ctx.globalCompositeOperation='lighter';
+    const c0=[60,110,200],c1=[255,120,170];
+    const col=c0.map((v,i)=>v+(c1[i]-v)*ca);
+    const g=ctx.createRadialGradient(360,hz.y,0,360,hz.y,520);g.addColorStop(0,`rgba(${col[0]|0},${col[1]|0},${col[2]|0},${0.32+0.2*ca})`);g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.save();ctx.translate(0,hz.y);ctx.scale(1,0.45);ctx.translate(0,-hz.y);ctx.fillRect(-200,hz.y-520,1120,1040);ctx.restore();ctx.restore();}
+  // 地面：薄雾里的细网格（穿过后变成发光的路面）
+  ctx.save();
+  for(let x=-60;x<=60;x+=3){ctx.strokeStyle=`rgba(${70+ca*150|0},${110-ca*20|0},${200-ca*40|0},${0.22+0.25*ca})`;ctx.lineWidth=1;E.line3([x,0,-130],[x,0,45]);}
+  for(let z=-130;z<=45;z+=3){ctx.strokeStyle=`rgba(${70+ca*150|0},${110-ca*20|0},${200-ca*40|0},${0.2+0.25*ca})`;E.line3([-60,0,z],[60,0,z]);}
+  ctx.restore();
+  // 字背后的逆光
+  {const p=E.P([0,1.7,-1.5]);if(p.z>0.1){const a=0.5*(1-smooth(4.3,4.9,t));ctx.save();ctx.globalCompositeOperation='lighter';
+    const r=Math.min(1400,p.k*7.5);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(255,190,130,${a})`);g.addColorStop(0.5,`rgba(255,140,110,${a*0.3})`);g.addColorStop(1,'rgba(255,140,110,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}}
+  // 城市
+  if(ca>0)for(const b of CITY)E.box(b.c,b.s,'#101a3a',{alpha:ca,stroke:b.col,lw:1.4});
+  // 立体字
+  for(const L of LAY)for(const poly of LET[L.c].parts(L.w))extrude(poly,L.x,'#33415f',{stroke:'rgba(200,230,255,0.9)',lw:1.6});
+  E.flush();
+  // 空中的尘埃：飞过时才看得出在动
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const [x,y,z,r] of dust){const p=E.P([x,y,z]);if(p.z<0.4||p.x<-20||p.x>740||p.y<-20||p.y>1300)continue;
+    const rad=clamp(p.k*0.035,0.6,4),a=clamp(1.4-p.z/38,0.08,0.7)*(0.5+0.5*r);ctx.fillStyle=`rgba(${190+ca*60|0},${210-ca*50|0},255,${a*0.7})`;ctx.beginPath();ctx.arc(p.x,p.y,rad,0,7);ctx.fill();}
+  ctx.restore();
+  // 穿过字母中空处：一团暖光从洞里涌出来再收拢，不闪白
+  {const u=(t-4.45)/1.1;if(u>0&&u<1){const a=0.42*Math.sin(u*Math.PI)**1.2,r=120+Math.sin(u*Math.PI/1.0*0.5+0.0)*0+ (u<0.5?lerp(120,900,u*2):900);
+    ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(360,640,0,360,640,r);g.addColorStop(0,`rgba(255,210,150,${a})`);g.addColorStop(0.55,`rgba(255,120,150,${a*0.35})`);g.addColorStop(1,'rgba(255,120,150,0)');ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}}
+  // 前进速度越快，边缘越暗，聚焦在中间
+  const sp=Math.abs(ez(t+0.02)-ez(t-0.02))/0.04;
+  E.vignette(0.45+clamp(sp/40,0,0.25));
+  // 开场淡入、结尾小字
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.8,t)})`;ctx.fillRect(0,0,E.W,E.H);
+  E.text('W E L C O M E   T O   T H E   N E X T   L I G H T',E.W/2,1040,22,'#ffe2c8',{alpha:smooth(6.0,6.6,t),weight:300});
+};
+E.start(D);
+</script>
+</body></html>

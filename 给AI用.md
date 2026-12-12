@@ -12,6 +12,8 @@
 ## 怎么查
 - 命令行：`python -I -X utf8 tools/search.py 环绕 慢动作`；`--get <卡号>` 取全文；`--part <零件卡号>` 查哪些组合用到了某个零件。
 - 直接读 `library.json`。字段：`timeline[].t`（起止秒）、`timeline[].what`（画面）、`timeline[].parts`（零件，`lib` 是 camera / fx / sound / scale / pack）、`key`（让它成立的关键）、`ai.method / steps / prompts / pitfalls / code_alt`、`refs`、`user_notes`（用户原话，和别的内容冲突时以它为准）。
+- `origin`（出处）：广告大片 / 电影手法 / 短视频爆款。用户要「高级」「大片感」时优先挑前两类；短视频爆款（比如遮挡变身，剪映变装模板那一路）适合短视频，放进宣传广告容易显得廉价。
+- 口味：画面震动、重闪白是十几年前流行的做法，用户说放在宣传广告里落入俗套。帮人设计片子时，冲击感交给光、粒子、节奏和声音。
 - 看板：`python -I -X utf8 tools/serve.py`，开 `http://127.0.0.1:8787/site/index.html#<卡号>`。给用户挑时发看板链接，让他看示意动画，不要只给文字。
 
 ## 用的时候

@@ -12,7 +12,7 @@ const D={
   segs:[
     {t0:0,  t1:3,   label:'① 低机位倒退跟拍', parts:'运镜库 · 稳定器倒拍迎面 + 低角度仰拍'},
     {t0:3,  t1:6.6, label:'② 转成环绕 + 慢动作', parts:'运镜库 · 跟拍转环绕 · 慢动作（升格）'},
-    {t0:6.6,t1:8,   label:'③ 停步 · 重拍落下', parts:'声音库 · 史诗重击 · 转场库 · 闪白 + 画面抖动'},
+    {t0:6.6,t1:8,   label:'③ 停步 · 重拍落下', parts:'声音库 · 史诗重击 · 身后逆光炸开 · 画面不抖'},
     {t0:8,  t1:10,  label:'④ 推近 · 亮名字', parts:'运镜库 · 推到特写 · 包装 · 名字条'},
   ],
   beats:[BEAT],
@@ -31,8 +31,7 @@ D.draw=function(t){
   const th=theta(t), R=radius(t);
   const eye=[Math.sin(th)*R, camH(t), z0+Math.cos(th)*R];
   E.camera(eye,[0,lookH(t),z0],52);
-  const [sx,sy]=E.shake(t,BEAT,14,0.45);
-  const ctx=E.ctx; ctx.save(); ctx.translate(sx,sy);
+  const ctx=E.ctx; ctx.save();
   // 场馆背景：暗紫渐变 + 顶灯光柱
   E.bg('#120a1e','#2a1430');
   for(let i=0;i<5;i++){const x=E.W*(0.1+i*0.2)+Math.sin(th+i)*60;const g=ctx.createLinearGradient(x,0,x,E.H*0.7);g.addColorStop(0,'rgba(255,220,170,0.22)');g.addColorStop(1,'rgba(255,220,170,0)');
@@ -59,11 +58,15 @@ D.draw=function(t){
     if(k>0||(dense&&((ci*7+Math.floor(t*20))%9===0))){const c=crowd[ci];const p=E.P([c[0],c[2]*2,c[1]]);if(p.z<0.1)continue;
       const r=Math.max(18,60*p.k/200)*Math.max(k,0.6);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,'rgba(255,255,255,0.95)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();}}
   ctx.restore();
+  // 重拍：不抖不闪白，改成人物身后一团暖色逆光涨起来再慢慢收
+  const bl=smooth(BEAT,BEAT+0.25,t)*(1-0.55*smooth(BEAT+0.4,BEAT+1.6,t));
+  if(bl>0){const p=E.P([0,1.4,dist(t)-0.6]);ctx.save();ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,520);g.addColorStop(0,`rgba(255,214,150,${0.55*bl})`);g.addColorStop(0.35,`rgba(255,170,90,${0.22*bl})`);g.addColorStop(1,'rgba(255,150,80,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}
   // 慢动作那段：画面加一点拖影感（帧混合的示意）
   E.vignette(0.6);
   // 电影黑边：环绕开始时压下来
   const lb=smooth(2.8,3.6,t)*120; ctx.fillStyle='#000'; ctx.fillRect(0,0,E.W,lb); ctx.fillRect(0,E.H-lb,E.W,lb);
-  E.flash(0.85*(1-smooth(BEAT,BEAT+0.35,t))*(t>=BEAT?1:0));
   // 名字条
   const nt=smooth(8,8.6,t);
   if(nt>0){E.text('主 角 登 场',E.W/2,E.H*0.8,58,'#fff',{alpha:nt,shadow:'rgba(255,200,120,0.8)',blur:30});

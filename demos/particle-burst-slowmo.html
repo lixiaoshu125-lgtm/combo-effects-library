@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>慢动作粒子迸发 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 慢动作粒子迸发（运动品牌大片）：逆光剪影蓄力 → 发力瞬间超慢动作、汗珠粉尘在逆光里迸开、镜头极慢推近
+// → 速度恢复、动作完成 → 定格剪影 + 一行细字。画面不抖、不闪白，冲击感全靠粒子和光。
+const {clamp,smooth,lerp,track,rng}=E;
+const TAU=Math.PI*2, W=E.W, H=E.H, D2R=Math.PI/180;
+const D={
+  title:'慢动作粒子迸发', dur:9,
+  segs:[
+    {t0:0,  t1:2.5, label:'① 逆光剪影 · 蓄力', parts:'转场库 · 发光（柔光） · 运镜库 · 低角度仰拍'},
+    {t0:2.5,t1:6,   label:'② 发力瞬间 · 超慢动作粒子迸开', parts:'运镜库 · 慢动作（升格） · 缓慢数字推近'},
+    {t0:6,  t1:7.5, label:'③ 速度恢复 · 动作完成', parts:'转场库 · 变速（速度坡） · 声音库 · 次低音重击'},
+    {t0:7.5,t1:9,   label:'④ 剪影定格 · 一行字', parts:'运镜库 · 定格 · 包装 · 细字'},
+  ],
+  beats:[2.5,6.0],
+};
+// ---------- 世界时间：发力段只走 10% ----------
+const RATE=track([[0,1],[2.44,1],[2.56,0.10],[5.9,0.10],[6.1,1],[9,1]]);
+const ST=[];{let s=0;const dt=0.005;for(let i=0;i<=1900;i++){ST.push(s);s+=RATE(i*dt)*dt;}}
+const S=t=>ST[Math.min(ST.length-1,Math.max(0,Math.round(t/0.005)))];
+const S0=S(2.5);                                  // 发力开始
+// ---------- 动作关键帧（按世界时间 s；角度单位度，从「竖直向下」顺时针到「向前」）----------
+const ks=(a)=>E.track(a.map(([s,v])=>[s,v*(Array.isArray(v)?1:1)]));
+const P={
+  tors:ks([[0,8],[2.3,8],[2.5,2],[2.85,28],[3.3,9],[5,8],[9,8]]),
+  hx:ks([[0,0],[2.3,0],[2.5,-14],[2.85,34],[3.3,2],[5,0],[9,0]]),
+  fA1:ks([[0,30],[2.3,30],[2.5,20],[2.85,90],[3.3,32],[5,30],[9,30]]),
+  fA2:ks([[0,152],[2.3,152],[2.5,168],[2.85,94],[3.3,152],[5,152],[9,152]]),
+  rA1:ks([[0,18],[2.3,18],[2.5,10],[2.85,2],[3.3,18],[5,18],[9,18]]),
+  rA2:ks([[0,148],[2.3,148],[2.5,160],[2.85,168],[3.3,148],[5,148],[9,148]]),
+  fT:ks([[0,14],[2.3,14],[2.5,8],[2.85,40],[3.3,16],[5,14],[9,14]]),
+  fS:ks([[0,-6],[2.3,-6],[2.5,-8],[2.85,6],[3.3,-4],[5,-6],[9,-6]]),
+  rT:ks([[0,-22],[2.3,-22],[2.5,-20],[2.85,-40],[3.3,-22],[5,-22],[9,-22]]),
+  rS:ks([[0,-6],[2.3,-6],[2.5,-8],[2.85,-28],[3.3,-8],[5,-6],[9,-6]]),
+};
+const FLOOR=1010,LTORSO=150,LUA=95,LFA=92,LTH=135,LSH=135;
+const pt=(o,a,L)=>[o[0]+Math.sin(a*D2R)*L,o[1]+Math.cos(a*D2R)*L];
+function pose(s){
+  const g={};for(const k in P)g[k]=P[k](s);
+  const hipDrop=Math.max(LTH*Math.cos(g.fT*D2R)+LSH*Math.cos(g.fS*D2R),LTH*Math.cos(g.rT*D2R)+LSH*Math.cos(g.rS*D2R));
+  const bob=s<2.4?Math.sin(s*4.2)*5:0;
+  const hip=[350+g.hx,FLOOR-hipDrop+bob];
+  const tr=g.tors*D2R;
+  const sh=[hip[0]+Math.sin(tr)*LTORSO,hip[1]-Math.cos(tr)*LTORSO];
+  const neck=[sh[0]+Math.sin(tr+0.05)*24,sh[1]-Math.cos(tr+0.05)*24];
+  const head=[neck[0]+Math.sin(tr+0.12)*42,neck[1]-Math.cos(tr+0.12)*42];
+  const fE=pt(sh,g.fA1,LUA),fF=pt(fE,g.fA2,LFA);
+  const rE=pt(sh,g.rA1,LUA),rF=pt(rE,g.rA2,LFA);
+  const fK=pt(hip,g.fT,LTH),fFt=pt(fK,g.fS,LSH);
+  const rK=pt(hip,g.rT,LTH),rFt=pt(rK,g.rS,LSH);
+  return {hip,sh,neck,head,fE,fF,rE,rF,fK,fFt,rK,rFt,g};
+}
+function limb(ctx,a,b,w){ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+const fo=document.createElement('canvas');fo.width=W;fo.height=H;const foc=fo.getContext('2d');
+function drawFigure(ctx0,p,glow){
+  const ctx=foc;ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#020203';ctx.fillStyle='#020203';
+  // 后腿、后臂先画（略淡一点，离光更远）
+  limb(ctx,p.hip,p.rK,50);limb(ctx,p.rK,p.rFt,38);
+  ctx.beginPath();ctx.ellipse(p.rFt[0]+18,p.rFt[1]+6,40,15,0,0,TAU);ctx.fill();
+  limb(ctx,p.sh,p.rE,30);limb(ctx,p.rE,p.rF,26);ctx.beginPath();ctx.arc(p.rF[0],p.rF[1],25,0,TAU);ctx.fill();
+  // 躯干 + 短裤
+  limb(ctx,p.hip,p.sh,74);limb(ctx,[p.hip[0],p.hip[1]-6],[p.hip[0]+(p.hip[0]-p.sh[0])*0.0,p.hip[1]+40],78);
+  // 头、脖子
+  limb(ctx,p.sh,p.neck,32);ctx.beginPath();ctx.arc(p.head[0],p.head[1],38,0,TAU);ctx.fill();
+  // 前腿
+  limb(ctx,p.hip,p.fK,52);limb(ctx,p.fK,p.fFt,40);ctx.beginPath();ctx.ellipse(p.fFt[0]+20,p.fFt[1]+6,42,16,0,0,TAU);ctx.fill();
+  // 前臂（出拳的那只）最后画，压在最上面
+  limb(ctx,p.sh,p.fE,32);limb(ctx,p.fE,p.fF,27);ctx.beginPath();ctx.arc(p.fF[0],p.fF[1],29,0,TAU);ctx.fill();
+  ctx.restore();
+  // 整体只投一次光晕，关节处不会出现亮缝
+  ctx0.save();ctx0.shadowColor=`rgba(255,220,170,${glow})`;ctx0.shadowBlur=22;ctx0.drawImage(fo,0,0);ctx0.restore();
+}
+// ---------- 粒子：汗珠 / 粉尘 / 水花（世界时间推进）----------
+const R1=rng(77);
+const PART=[];
+for(let i=0;i<460;i++){
+  const z=R1(),ang=R1()*TAU,sp=(260+R1()*1500)*(0.6+0.7*z),kind=R1()<0.45?'drop':'dust';
+  const ox=300+R1()*260,oy=560+R1()*340;
+  PART.push({z,kind,x0:ox,y0:oy,vx:Math.cos(ang)*sp*0.9+520*(0.4+R1()),vy:Math.sin(ang)*sp*0.7-120,life:1.6+R1()*1.8,
+    r:kind==='drop'?(1.4+R1()*2.6):(1.0+R1()*2.2),ph:R1()*TAU,tw:R1()});
+}
+const LX=392,LY=560;   // 逆光光源在画面上的位置
+function drawBg(ctx,t){
+  ctx.fillStyle='#050408';ctx.fillRect(0,0,W,H);
+  // 逆光：大光盘 + 柔和的光晕
+  const pulse=1+0.04*Math.sin(t*1.3);
+  let g=ctx.createRadialGradient(LX,LY,0,LX,LY,620*pulse);g.addColorStop(0,'rgba(255,246,228,1)');g.addColorStop(0.1,'rgba(255,226,180,0.85)');g.addColorStop(0.35,'rgba(255,170,100,0.30)');g.addColorStop(0.7,'rgba(110,70,90,0.10)');g.addColorStop(1,'rgba(5,4,8,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // 光束
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<14;i++){const a=-Math.PI/2+(i-6.5)*0.2+Math.sin(t*0.25+i)*0.02,w=0.045;const L=1500;
+    const gr=ctx.createLinearGradient(LX,LY,LX+Math.cos(a)*L,LY+Math.sin(a)*L);gr.addColorStop(0,`rgba(255,225,185,${0.07*(0.6+0.4*Math.sin(t*0.6+i*1.3))})`);gr.addColorStop(1,'rgba(255,225,185,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(LX,LY);ctx.lineTo(LX+Math.cos(a-w)*L,LY+Math.sin(a-w)*L);ctx.lineTo(LX+Math.cos(a+w)*L,LY+Math.sin(a+w)*L);ctx.closePath();ctx.fill();}
+  ctx.restore();
+  // 地面：暗，脚下有一滩被逆光拉长的反光
+  const fg=ctx.createLinearGradient(0,FLOOR-30,0,H);fg.addColorStop(0,'rgba(0,0,0,0.0)');fg.addColorStop(0.08,'rgba(6,5,10,0.92)');fg.addColorStop(1,'rgba(2,2,4,1)');ctx.fillStyle=fg;ctx.fillRect(0,FLOOR-30,W,H-FLOOR+30);
+  const rg=ctx.createRadialGradient(LX,FLOOR+22,0,LX,FLOOR+22,360);rg.addColorStop(0,'rgba(255,215,160,0.28)');rg.addColorStop(1,'rgba(255,215,160,0)');
+  ctx.save();ctx.translate(0,FLOOR+22);ctx.scale(1,0.16);ctx.translate(0,-(FLOOR+22));ctx.fillStyle=rg;ctx.fillRect(0,0,W,H*8);ctx.restore();
+}
+function drawMist(ctx,t,k){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<7;i++){const x=(i*173+t*(8+i*3))%1100-190,y=700+Math.sin(i*2.1+t*0.2)*220+i*30,r=260+i*40;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,215,170,${0.055*k})`);g.addColorStop(1,'rgba(255,215,170,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r,r*0.5,0,0,TAU);ctx.fill();}
+  ctx.restore();
+}
+function drawParticles(ctx,t,age,camS,front){
+  if(age<=0)return;
+  const groups=[[0,0.5,0],[0.5,0.78,1.5],[0.78,1.01,7]];
+  for(const [z0,z1,bl] of groups){
+    if((z0>=0.78)!==front)continue;
+    ctx.save();ctx.globalCompositeOperation='lighter';if(bl)ctx.filter=`blur(${bl}px)`;
+    for(const p of PART){if(p.z<z0||p.z>=z1)continue;
+      const k=2.0,u=(1-Math.exp(-k*age))/k;
+      let x=p.x0+p.vx*u,y=p.y0+p.vy*u+(p.kind==='drop'?0.5*520*age*age:-30*age+Math.sin(age*2+p.ph)*14);
+      // 视差：近的粒子随镜头推近移动得更多
+      const ps=1+(camS-1)*(1+p.z*2.4);x=360+(x-360)*ps;y=700+(y-700)*ps;
+      const fade=(1-smooth(p.life*0.55,p.life,age))*smooth(0,0.04,age);if(fade<=0.01)continue;
+      const d=Math.hypot(x-LX,y-LY),back=0.28+0.72*Math.exp(-d*d/(2*340*340));   // 离光越近越亮（逆光）
+      const r=p.r*(0.7+1.9*p.z*p.z)*(bl>2?2.6:1)*ps;
+      // 速度拖尾：画面速度 = 真实速度 × 播放速度，慢动作里几乎是圆点
+      const vx=p.vx*Math.exp(-k*age)*RATE(t),vy=p.vy*Math.exp(-k*age)*RATE(t),sp=Math.hypot(vx,vy),Ls=Math.min(60,sp*0.02)*ps;
+      const a=fade*back*(0.5+0.5*p.tw)*(bl>2?0.55:1);
+      ctx.fillStyle=`rgba(255,${236-30*p.tw|0},${205-40*p.tw|0},${a})`;
+      if(Ls>r*1.6){const an=Math.atan2(vy,vx);ctx.beginPath();ctx.ellipse(x,y,Ls,r,an,0,TAU);ctx.fill();}else{ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+    }
+    ctx.restore();
+  }
+}
+D.draw=function(t){
+  const ctx=E.ctx,s=S(t),age=Math.max(0,s-S0);
+  const camS=1+0.13*smooth(2.4,6.4,t)+0.025*smooth(6.4,9,t);   // 极慢推近，到定格还在轻轻走
+  ctx.save();ctx.translate(360,700);ctx.scale(camS,camS);ctx.translate(-360,-700);
+  drawBg(ctx,t);
+  drawParticles(ctx,t,age,camS,false);
+  drawMist(ctx,t,1);
+  const pz=pose(s);
+  drawFigure(ctx,pz,0.55);
+  ctx.restore();
+  // 近景虚化的大光点（在人物前面）
+  ctx.save();ctx.translate(0,0);drawParticles(ctx,t,age,camS,true);ctx.restore();
+  // 逆光让画面边缘略暗，轮廓更突出
+  E.vignette(0.72);
+  // 定格：最后一段轻轻压暗，字出现
+  const nt=smooth(7.6,8.4,t);
+  if(nt>0){E.text('全 力 以 赴',W/2,1110,50,'#f4ecdf',{alpha:nt,weight:300,shadow:'rgba(255,200,140,0.5)',blur:22});
+    E.text('N O V A   A T H L E T I C S',W/2,1166,20,'#c9b8a0',{alpha:nt*0.8,weight:300});
+    ctx.fillStyle=`rgba(255,215,170,${0.5*nt})`;ctx.fillRect(W/2-50*nt,1138,100*nt,1);}
+  // 开头黑场淡入
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.6,t)})`;ctx.fillRect(0,0,W,H);
+  // 播放速度读数（右上）
+  {const slow=1-clamp((RATE(t)-0.1)/0.9,0,1);ctx.save();ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(W-170,52,142,86);
+    ctx.textAlign='right';ctx.textBaseline='top';ctx.font='500 18px "Microsoft YaHei",sans-serif';ctx.fillStyle='#9fb4d6';ctx.fillText('播放速度',W-44,62);
+    ctx.font='700 40px "Microsoft YaHei",sans-serif';ctx.fillStyle=slow>0.5?'#ffd166':'#ffffff';ctx.fillText(Math.round(RATE(t)*100)+'%',W-44,86);
+    ctx.fillStyle='rgba(255,255,255,0.2)';ctx.fillRect(W-158,128,118,4);ctx.fillStyle=slow>0.5?'#ffd166':'#9fe1ff';ctx.fillRect(W-158,128,118*RATE(t),4);ctx.restore();}
+};
+E.start(D);
+</script>
+</body></html>

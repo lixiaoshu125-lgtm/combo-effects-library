@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>液体飞溅定格 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 液体飞溅定格：液体砸进液面 → 最高点几乎定格、镜头绕转、逆光勾亮水珠 → 恢复速度、瓶子从液面升起 → 名字
+const {clamp,smooth,lerp,track,ease,easeOut}=E;
+const W=720,H=1280,CX=360,PY=900,TAU=Math.PI*2;
+const D={
+  title:'液体飞溅定格', dur:8,
+  segs:[
+    {t0:0,t1:2,label:'① 液体落下 · 砸进液面', parts:'运镜库 · 慢动作（升格）· 声音库 · 水花'},
+    {t0:2,t1:5,label:'② 最高点几乎定格 · 镜头绕转', parts:'运镜库 · 水花冻结环绕 · 定格'},
+    {t0:5,t1:7,label:'③ 恢复速度 · 瓶子显露', parts:'转场库 · 变速（速度坡）· 声音库 · 低音重击'},
+    {t0:7,t1:8,label:'④ 名字', parts:'包装 · 细字标题'},
+  ],
+  beats:[2.0,5.0],
+};
+// ---- 时间的快慢：撞上液面是 1.2 秒；1.65–2.2 慢下来，4.6–5.2 回到正常 ----
+const TI=1.2,spd=t=>1-0.95*smooth(1.65,2.2,t)+0.95*smooth(4.6,5.2,t);
+const PT=[];{let p=0;for(let i=0;i<=8*240;i++){const t=i/240;PT.push(p);if(t>=TI)p+=spd(t)/240;}}
+const PH=t=>PT[Math.min(PT.length-1,Math.max(0,Math.round(t*240)))];
+const LIFE=1.8,HM=300;
+const orbit=track([[0,0.0],[2.0,0.0],[5.0,1.05],[8,1.1]]);
+const rnd=E.rng(11);
+const DR=[];for(let i=0;i<54;i++)DR.push({a:rnd()*TAU,vy:500+rnd()*300,vr:130+rnd()*210,p0:0.02+rnd()*0.22,r:2.5+rnd()*5.5,rho:90+rnd()*50});
+const BK=[];for(let i=0;i<24;i++)BK.push({x:rnd()*W,y:300+rnd()*600,r:10+rnd()*26,a:0.05+rnd()*0.09});
+let TH=0;
+function Pj(x,y,z){const c=Math.cos(TH),s=Math.sin(TH);const xr=x*c-z*s,zr=x*s+z*c;const k=1+zr*0.0005;return[CX+xr*k,PY-y*k+zr*0.25*k,zr,k];}
+function crownH(P){return HM*Math.pow(Math.max(0,Math.sin(Math.PI*clamp(P/LIFE,0,1))),0.85);}
+function crownR(P){return 60+170*Math.sqrt(clamp(P/0.65,0,1))-80*smooth(1.2,1.8,P);}
+function drop(ctx,x,y,r,a,k){ // 逆光水珠：边缘很亮、里面透
+  const g=ctx.createRadialGradient(x,y,r*0.1,x,y,r);g.addColorStop(0,`rgba(255,170,60,${0.22*a})`);g.addColorStop(0.75,`rgba(255,190,80,${0.7*a})`);g.addColorStop(1,`rgba(255,240,190,${a})`);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,250,230,${0.8*a})`;ctx.beginPath();ctx.arc(x-r*0.35,y-r*0.4,Math.max(1,r*0.22),0,7);ctx.fill();ctx.restore();}
+function bottle(ctx,rise,a){
+  const bY=PY+30+(1-easeOut(rise))*340,bw=108,bh=290;
+  ctx.save();ctx.globalAlpha=a;
+  // 瓶身：玻璃 + 金色香水
+  const g=ctx.createLinearGradient(CX-bw,0,CX+bw,0);g.addColorStop(0,'#3b2a10');g.addColorStop(0.15,'#d99a35');g.addColorStop(0.5,'#8a5a16');g.addColorStop(0.85,'#e0a84a');g.addColorStop(1,'#3a290f');
+  ctx.beginPath();ctx.roundRect(CX-bw,bY-bh,bw*2,bh,22);ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(255,235,190,0.8)';ctx.lineWidth=3;ctx.stroke();
+  // 瓶颈 + 瓶盖
+  ctx.fillStyle='#caa157';ctx.fillRect(CX-30,bY-bh-30,60,32);
+  const g2=ctx.createLinearGradient(CX-44,0,CX+44,0);g2.addColorStop(0,'#14110c');g2.addColorStop(0.5,'#3d352a');g2.addColorStop(1,'#100d09');ctx.fillStyle=g2;ctx.beginPath();ctx.roundRect(CX-44,bY-bh-112,88,84,8);ctx.fill();
+  ctx.strokeStyle='rgba(255,235,190,0.55)';ctx.lineWidth=2;ctx.stroke();
+  // 标签
+  ctx.fillStyle='rgba(15,10,5,0.55)';ctx.fillRect(CX-66,bY-bh*0.68,132,90);
+  E.text('AURELLE',CX,bY-bh*0.68+36,24,'#f3dfb4',{weight:300,spacing:6});E.text('EAU DE PARFUM',CX,bY-bh*0.68+66,11,'#d9bf8a',{weight:300,spacing:3});
+  // 逆光边缘高光
+  ctx.globalCompositeOperation='lighter';const g3=ctx.createLinearGradient(CX+bw-18,0,CX+bw,0);g3.addColorStop(0,'rgba(255,230,170,0)');g3.addColorStop(1,'rgba(255,230,170,0.6)');ctx.fillStyle=g3;ctx.fillRect(CX+bw-18,bY-bh+10,18,bh-20);
+  ctx.restore();
+  // 挂在瓶身上的水珠（瓶子出水时一边冒出、一边往下滑）
+  const wet=smooth(0.1,0.7,rise);
+  for(let i=0;i<14;i++){const sx=CX-90+((i*37)%180),sy0=bY-bh+30+((i*61)%210),slide=(i%3===0)?(1-wet)*0:0;drop(ctx,sx,sy0+((i%4)*wet*14),2.5+(i%4)*1.2,0.8*a*wet,1);}
+}
+D.draw=function(t){
+  const ctx=E.ctx;TH=orbit(t);const P=PH(t);const frozen=smooth(1.7,2.3,t)*(1-smooth(4.6,5.2,t));
+  E.bg('#03060a','#12100d');
+  // 背后的逆光：一团暖金色的光
+  {const g=ctx.createRadialGradient(CX,640,10,CX,640,520);g.addColorStop(0,`rgba(255,170,70,${0.14+0.16*frozen})`);g.addColorStop(1,'rgba(255,170,70,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  for(const b of BK){const x=b.x+Math.sin(TH*1.2)*b.r*1.5,g=ctx.createRadialGradient(x,b.y,0,x,b.y,b.r);g.addColorStop(0,`rgba(255,190,100,${b.a*(0.4+0.6*frozen)})`);g.addColorStop(1,'rgba(255,190,100,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,b.y,b.r,0,7);ctx.fill();}
+  // 液面
+  {ctx.save();ctx.translate(CX,PY);ctx.scale(1,0.26);const g=ctx.createRadialGradient(0,-60,10,0,0,360);g.addColorStop(0,'#5a3a12');g.addColorStop(0.6,'#25160a');g.addColorStop(1,'#0b0703');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,350,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(255,210,130,0.5)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,350,Math.PI*1.05,Math.PI*1.75);ctx.stroke();ctx.restore();
+   // 涟漪
+   for(let i=0;i<3;i++){const q=P-0.12*i;if(q<=0)continue;const r=40+q*260,a=Math.max(0,1-q/1.9)*0.5;ctx.save();ctx.translate(CX,PY);ctx.scale(1,0.26);ctx.strokeStyle=`rgba(255,215,140,${a})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();ctx.restore();}}
+  const Hc=crownH(P),rc=crownR(P),N=56;
+  // 皇冠壁：按远近排序，后面的先画（玻璃感：中间透、边缘亮）
+  const strips=[];
+  for(let i=0;i<N;i++){const a0=i/N*TAU,a1=(i+1)/N*TAU,am=(a0+a1)/2;
+    const hs=(a)=>Hc*(0.5+0.5*Math.pow(Math.abs(Math.sin(a*7+0.8)),2.5))*(0.9+0.1*Math.sin(a*13));
+    const rt=rc*0.92;
+    const b0=Pj(rc*Math.cos(a0),0,rc*Math.sin(a0)),b1=Pj(rc*Math.cos(a1),0,rc*Math.sin(a1));
+    const t0=Pj(rt*Math.cos(a0),hs(a0),rt*Math.sin(a0)),t1=Pj(rt*Math.cos(a1),hs(a1),rt*Math.sin(a1));
+    const nx=Math.cos(am),nz=Math.sin(am);const c=Math.cos(TH),s=Math.sin(TH);const nzr=nx*s+nz*c;
+    strips.push({b0,b1,t0,t1,z:(b0[2]+b1[2])/2,rim:1-Math.abs(nzr),front:nzr});}
+  strips.sort((a,b)=>a.z-b.z);
+  function drawStrips(front){for(const s of strips){if((s.z>0)!==front)continue;if(Hc<1)continue;
+    const a=(0.14+0.62*Math.pow(s.rim,2))*clamp(Hc/60,0,1);
+    const g=ctx.createLinearGradient(0,s.b0[1],0,Math.min(s.t0[1],s.t1[1]));g.addColorStop(0,`rgba(255,150,40,${a*0.7})`);g.addColorStop(1,`rgba(255,215,120,${a})`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(s.b0[0],s.b0[1]);ctx.lineTo(s.b1[0],s.b1[1]);ctx.lineTo(s.t1[0],s.t1[1]);ctx.lineTo(s.t0[0],s.t0[1]);ctx.closePath();ctx.fill();}}
+  drawStrips(false);
+  // 落下的液柱（从上方砸下，砸中后尾巴被吸进液面）
+  {const tip=t<TI?lerp(-40,PY,Math.pow(smooth(0.2,TI,t),1.6)):PY;const top=t<TI?-40:lerp(-40,PY,Math.pow(clamp(P/0.5,0,1),1.5));
+   if(tip>top+2){const wob=Math.sin(t*9)*2;const g=ctx.createLinearGradient(CX-26,0,CX+26,0);g.addColorStop(0,'#c47a1c');g.addColorStop(0.35,'#ffd98a');g.addColorStop(1,'#a8620f');
+     ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(CX-18+wob,top);ctx.lineTo(CX+18+wob,top);ctx.lineTo(CX+14,tip-8);ctx.quadraticCurveTo(CX,tip+16,CX-14,tip-8);ctx.closePath();ctx.fill();
+     ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,245,220,0.5)';ctx.fillRect(CX-10,top,4,Math.max(0,tip-top-12));ctx.restore();}}
+  // 水珠
+  const dl=[];
+  for(const d of DR){const p=P-d.p0;if(p<=0)continue;const rho=d.rho+d.vr*p*(1+0.2*Math.sin(d.a*3));const y=60+d.vy*p-0.5*700*p*p;if(y<0)continue;
+    const q=Pj(rho*Math.cos(d.a),y,rho*Math.sin(d.a));dl.push({q,r:d.r*q[3]});}
+  dl.sort((a,b)=>a.q[2]-b.q[2]);
+  for(const d of dl)if(d.q[2]<0)drop(ctx,d.q[0],d.q[1],d.r,0.95,1);
+  drawStrips(true);
+  // 皇冠顶缘的亮线（逆光勾出）
+  if(Hc>6){ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
+    const pts=[];for(let i=0;i<=N;i++){const a=i/N*TAU;const hh=Hc*(0.5+0.5*Math.pow(Math.abs(Math.sin(a*7+0.8)),2.5))*(0.9+0.1*Math.sin(a*13));const rt=rc*0.92;pts.push(Pj(rt*Math.cos(a),hh,rt*Math.sin(a)));}
+    ctx.strokeStyle=`rgba(255,225,150,${0.5*clamp(Hc/80,0,1)})`;ctx.lineWidth=2.5;ctx.shadowColor='rgba(255,190,80,0.9)';ctx.shadowBlur=14;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.restore();
+    for(let i=0;i<N;i+=1){const a=i/N*TAU,hh=Hc*(0.5+0.5*Math.pow(Math.abs(Math.sin(a*7+0.8)),2.5))*(0.9+0.1*Math.sin(a*13));if(hh>Hc*0.92){const rt=rc*0.92,q=Pj(rt*Math.cos(a),hh+4,rt*Math.sin(a));drop(ctx,q[0],q[1],5*q[3],0.95,1);}}}
+  for(const d of dl)if(d.q[2]>=0)drop(ctx,d.q[0],d.q[1],d.r,0.95,1);
+  // 瓶子从液面里升起
+  const rise=smooth(5.3,6.9,t);
+  if(rise>0){ctx.save();ctx.beginPath();ctx.rect(0,0,W,PY);ctx.ellipse(CX,PY,350,350*0.26,0,0,Math.PI);ctx.clip();bottle(ctx,rise,1);ctx.restore();
+    // 液面前沿盖住瓶底，像是从液里冒出来
+    ctx.save();ctx.beginPath();ctx.ellipse(CX,PY,350,350*0.26,0,0,Math.PI);ctx.clip();const g=ctx.createLinearGradient(0,PY,0,PY+90);g.addColorStop(0,'rgba(60,38,12,0.9)');g.addColorStop(1,'rgba(10,7,3,0.97)');ctx.fillStyle=g;ctx.fillRect(0,PY-5,W,120);ctx.restore();
+    ctx.save();ctx.translate(CX,PY+4);ctx.scale(1,0.26);ctx.strokeStyle=`rgba(255,215,140,${0.5*(1-smooth(6.2,7.4,t))})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,110+90*smooth(5.3,6.8,t),0,7);ctx.stroke();ctx.restore();}
+  E.vignette(0.7);
+  // 右上角：当前速度
+  {const v=spd(t),txt=v>0.97?'×1':v<0.06?'×0.05':'×'+v.toFixed(2);
+   ctx.save();ctx.fillStyle='rgba(0,0,0,0.5)';ctx.beginPath();ctx.roundRect(W-212,60,184,56,10);ctx.fill();ctx.restore();
+   E.text('速度',W-204,88,20,'#9fb1c4',{weight:500,align:'left'});E.text(txt,W-42,88,30,v<0.5?'#ffd166':'#ffffff',{weight:700,align:'right'});}
+  const k=smooth(7.1,7.8,t);
+  E.text('AURELLE',CX,1040,54,'#f3e6cb',{alpha:k,weight:300,spacing:18});
+  E.text('EAU  DE  PARFUM',CX,1100,19,'#cdb68a',{alpha:k*0.75,weight:300,spacing:9});
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

@@ -100,7 +100,7 @@ D.draw=function(t){
   const T=[P+0.5,1.45,0];
   const th=theta(t),R=radius(t);
   E.camera([T[0]+Math.sin(th)*R,camH(t),T[2]+Math.cos(th)*R],T,50);
-  const [sx,sy]=E.shake(t,BEAT,10,0.35);
+  const sx=0,sy=0; // 第一批用过画面震动，用户说俗套，去掉
   const ctx=E.ctx;ctx.save();ctx.translate(sx,sy);
   E.bg('#0b1424','#2a3a58');
   // 地面棋盘格
@@ -137,8 +137,7 @@ D.draw=function(t){
   if(t>BEAT&&t<BEAT+0.8){const k=E.easeOut((t-BEAT)/0.8);const p=E.P([T[0],1.5,0]);ctx.strokeStyle=`rgba(255,210,140,${0.9*(1-k)})`;ctx.lineWidth=14*(1-k)+2;ctx.beginPath();ctx.arc(p.x,p.y,60+k*600,0,7);ctx.stroke();}
   ctx.restore();
   E.vignette(0.45+0.25*fz);
-  if(t>=BEAT)E.flash(0.5*(1-smooth(BEAT,BEAT+0.3,t)));
-  if(t>2.0&&t<2.12)E.flash(0.35*(1-(t-2.0)/0.12));
+  if(t>2.0&&t<2.12)E.flash(0.12*(1-(t-2.0)/0.12));
   E.zoomBlur(0.05*smooth(BEAT,BEAT+0.12,t)*(1-smooth(BEAT+0.12,BEAT+0.5,t)));
   // 速度读数
   const sp=clamp((ct(t+0.02)-ct(t-0.02))/0.04,0,2);

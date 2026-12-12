@@ -70,7 +70,7 @@ D.draw=function(t){
   const th=theta(t),R=radius(t),el=elev(t);
   E.camera([Math.sin(th)*Math.cos(el)*R,ty+Math.sin(el)*R,Math.cos(th)*Math.cos(el)*R],[0,ty,0],46);
   const ctx=E.ctx;
-  const [sx,sy_]=E.shake(t,SNAP,9,0.3);
+  const sx=0,sy_=0; // 合拢那下不震，靠声音和停顿
   E.bg('#0b0d12','#1c2029');
   // 背景柔光
   {const g=ctx.createRadialGradient(360,560,40,360,560,640);g.addColorStop(0,'rgba(90,120,170,0.28)');g.addColorStop(1,'rgba(90,120,170,0)');ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);}
@@ -100,7 +100,6 @@ D.draw=function(t){
       ctx.restore();}
   }
   E.vignette(0.5);
-  if(t>=SNAP)E.flash(0.3*(1-smooth(SNAP,SNAP+0.18,t)));
   // 「咔」
   if(t>=SNAP&&t<SNAP+0.7){const k=(t-SNAP)/0.7;const s=1+0.35*Math.max(0,1-k*6);E.ctx.save();E.ctx.translate(520,330);E.ctx.scale(s,s);E.text('咔',0,0,120,'#ffd166',{alpha:1-smooth(0.4,1,k),shadow:'rgba(255,200,80,0.8)',blur:24});E.ctx.restore();}
   // 标题落下

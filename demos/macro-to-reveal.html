@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>微距局部到全貌 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 微距局部到全貌：三个浅景深微距细节（光掠过衔接）→ 不切镜拉出到全貌（景深由浅变深）→ 名字
+const {clamp,smooth,lerp,track,ease,easeOut}=E;
+const W=720,H=1280;
+const D={
+  title:'微距局部到全貌', dur:9,
+  segs:[
+    {t0:0,t1:2,label:'① 微距细节一 · 缓移', parts:'运镜库 · 微距滑轨 · 浅景深'},
+    {t0:2,t1:4,label:'② 光掠过 · 细节二', parts:'转场库 · 漏光转场 · 声音库 · 闪光'},
+    {t0:4,t1:6,label:'③ 光掠过 · 细节三', parts:'转场库 · 漏光转场 · 运镜库 · 微距滑轨'},
+    {t0:6,t1:8,label:'④ 不切镜 · 拉出到全貌', parts:'运镜库 · 拉镜头 · 移焦（景深由浅变深）'},
+    {t0:8,t1:9,label:'⑤ 名字', parts:'包装 · 细字标题'},
+  ],
+  beats:[2.0,4.0,6.0],
+};
+const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};
+const CA=mk(),CB=mk(),CS=mk(),CF=mk();
+const cA=CA.getContext('2d'),cB=CB.getContext('2d'),cS=CS.getContext('2d'),cF=CF.getContext('2d');
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+// ---------- 表（世界坐标，表盘中心在原点，12 点朝上）----------
+function hand(c,ang,len,tail,w,fill){c.save();c.rotate(ang);c.beginPath();c.moveTo(-w*0.5,tail);c.lineTo(-w*0.5,-len*0.2);c.lineTo(0,-len);c.lineTo(w*0.5,-len*0.2);c.lineTo(w*0.5,tail);c.closePath();
+  const g=c.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'#8d949e');g.addColorStop(0.5,'#f2f5f9');g.addColorStop(1,'#7a818b');c.fillStyle=g;c.fill();c.restore();}
+function drawWatch(c){
+  // 皮表带
+  for(const sy of[-1,1]){
+    c.save();const g=c.createLinearGradient(-135,0,135,0);g.addColorStop(0,'#1d1510');g.addColorStop(0.5,'#3a2a1f');g.addColorStop(1,'#1a120d');
+    c.beginPath();c.moveTo(-120,sy*280);c.lineTo(-135,sy*620);c.quadraticCurveTo(-135,sy*700,0,sy*706);c.quadraticCurveTo(135,sy*700,135,sy*620);c.lineTo(120,sy*280);c.closePath();c.fillStyle=g;c.fill();
+    c.strokeStyle='#c9a36a';c.lineWidth=3.2;c.setLineDash([16,11]);
+    for(const sx of[-1,1]){c.beginPath();c.moveTo(sx*100,sy*300);c.lineTo(sx*112,sy*640);c.stroke();}
+    c.setLineDash([]);
+    if(sy>0){for(let i=0;i<5;i++){const y=420+i*52;c.beginPath();c.ellipse(0,y,13,15,0,0,7);c.fillStyle='#050403';c.fill();c.strokeStyle='rgba(255,230,190,0.25)';c.lineWidth=2;c.stroke();}}
+    c.restore();}
+  // 耳（表带连接处）
+  for(const sy of[-1,1]){const g=c.createLinearGradient(-150,0,150,0);g.addColorStop(0,'#6c727b');g.addColorStop(0.5,'#d9dde3');g.addColorStop(1,'#5f656e');c.fillStyle=g;rr(c,-150,sy>0?250:-330,300,80,18);c.fill();}
+  // 表冠
+  {const g=c.createLinearGradient(0,-52,0,52);g.addColorStop(0,'#6a7079');g.addColorStop(0.35,'#e6eaef');g.addColorStop(1,'#5b616a');rr(c,318,-52,78,104,16);c.fillStyle=g;c.fill();
+   c.strokeStyle='rgba(20,22,26,0.7)';c.lineWidth=3;for(let y=-44;y<=44;y+=8){c.beginPath();c.moveTo(330,y);c.lineTo(394,y);c.stroke();}
+   c.fillStyle='rgba(255,255,255,0.55)';c.fillRect(334,-48,3,96);}
+  // 表壳
+  {const g=c.createLinearGradient(-330,-330,330,330);g.addColorStop(0,'#e9edf2');g.addColorStop(0.3,'#7c828b');g.addColorStop(0.55,'#d5dae0');g.addColorStop(1,'#565c65');c.beginPath();c.arc(0,0,332,0,7);c.fillStyle=g;c.fill();
+   const g2=c.createLinearGradient(300,-300,-300,300);g2.addColorStop(0,'#f6f8fb');g2.addColorStop(0.5,'#80868f');g2.addColorStop(1,'#e2e6eb');c.beginPath();c.arc(0,0,300,0,7);c.fillStyle=g2;c.fill();}
+  // 表盘
+  {const g=c.createRadialGradient(-60,-80,10,0,0,262);g.addColorStop(0,'#1d3150');g.addColorStop(1,'#08101c');c.beginPath();c.arc(0,0,262,0,7);c.fillStyle=g;c.fill();
+   c.save();c.beginPath();c.arc(0,0,262,0,7);c.clip();c.strokeStyle='rgba(180,210,255,0.06)';c.lineWidth=1.5;for(let i=0;i<120;i++){const a=i/120*Math.PI*2;c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(a)*270,-Math.cos(a)*270);c.stroke();}c.restore();}
+  // 刻度
+  for(let i=0;i<60;i++){const a=i/60*Math.PI*2,big=i%5===0,quarter=i%15===0;c.save();c.rotate(a);
+    if(big){c.fillStyle=quarter?'#f3ecd8':'#d7dde6';c.fillRect(-(quarter?7:5),-243,quarter?14:10,quarter?50:36);}
+    else{c.fillStyle='rgba(215,225,240,0.7)';c.fillRect(-1.5,-245,3,13);}c.restore();}
+  E.__t=E.__t||0;
+  c.font='600 24px "Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e8edf4';c.letterSpacing='8px';c.fillText('MERIDIAN',0,-112);
+  c.font='500 13px "Microsoft YaHei",sans-serif';c.fillStyle='#9fb0c6';c.letterSpacing='4px';c.fillText('AUTOMATIC',0,128);c.letterSpacing='0px';
+  // 指针（10:09）
+  const deg=Math.PI/180;
+  hand(c,305*deg,150,28,26,0);hand(c,54*deg,222,34,18,0);
+  c.save();c.rotate(205*deg);c.strokeStyle='#d8503c';c.lineWidth=3;c.beginPath();c.moveTo(0,50);c.lineTo(0,-230);c.stroke();c.beginPath();c.arc(0,0,11,0,7);c.fillStyle='#d8503c';c.fill();c.restore();
+  c.beginPath();c.arc(0,0,7,0,7);c.fillStyle='#111';c.fill();
+  // 玻璃反光
+  {c.save();c.beginPath();c.arc(0,0,262,0,7);c.clip();const g=c.createLinearGradient(-260,-260,60,60);g.addColorStop(0,'rgba(255,255,255,0.16)');g.addColorStop(0.5,'rgba(255,255,255,0.03)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(-262,-80);c.lineTo(-80,-262);c.lineTo(80,-262);c.lineTo(-262,100);c.closePath();c.fill();c.restore();}
+}
+function scene(c,cx,cy,s){
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
+  const g=c.createRadialGradient(W/2,H*0.45,50,W/2,H/2,H*0.8);g.addColorStop(0,'#17181c');g.addColorStop(1,'#050506');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.translate(W/2,H/2);c.scale(s,s);c.translate(-cx,-cy);drawWatch(c);c.restore();
+}
+// 一个镜头：画场景 → 整体虚化 → 焦点附近叠回清晰（浅景深）
+function shot(out,cx,cy,s,fx,fy,blur,fr){
+  scene(cA,cx,cy,s);
+  out.setTransform(1,0,0,1,0,0);out.clearRect(0,0,W,H);
+  if(blur>0.3){out.filter=`blur(${blur}px)`;out.drawImage(CA,0,0);out.filter='none';
+    const sx=W/2+(fx-cx)*s,sy=H/2+(fy-cy)*s;
+    cS.globalCompositeOperation='source-over';cS.clearRect(0,0,W,H);cS.drawImage(CA,0,0);cS.globalCompositeOperation='destination-in';
+    const g=cS.createRadialGradient(sx,sy,fr*0.35,sx,sy,fr);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');cS.fillStyle=g;cS.fillRect(0,0,W,H);
+    out.drawImage(CS,0,0);
+  }else out.drawImage(CA,0,0);
+}
+const cam1=track([[0,[130,-150,Math.log(2.6)]],[2.4,[215,-70,Math.log(2.78)]]]);
+const cam2=track([[1.6,[350,-40,Math.log(3.0)]],[4.4,[352,40,Math.log(3.18)]]]);
+const cam3=track([[3.6,[-25,500,Math.log(2.6)]],[6.0,[30,560,Math.log(2.78)]],[7.7,[0,150,Math.log(0.6)]],[9,[0,150,Math.log(0.6)]]]);
+function sweep(ctx,tc,t){ // 一道光从左下掠到右上，不是闪白
+  const u=(t-(tc-0.35))/0.7;if(u<=0||u>=1)return;const p=lerp(-400,1120,u*u*(3-2*u)),a=Math.sin(u*Math.PI);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const g=ctx.createLinearGradient(p-170,H/2+(p-W/2)*0.0+170,p+170,H/2-170);g.addColorStop(0,'rgba(255,225,170,0)');g.addColorStop(0.5,`rgba(255,238,205,${0.42*a})`);g.addColorStop(1,'rgba(255,225,170,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();}
+D.draw=function(t){
+  const ctx=E.ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  const FOC1=[186,-107],FOC2=[362,0];
+  // 画面：三镜头，之间用光掠过 + 柔和叠化
+  const k12=smooth(1.8,2.2,t),k23=smooth(3.8,4.2,t);
+  if(t<4.4&&t<2.4){const c=cam1(t);shot(cF,c[0],c[1],Math.exp(c[2]),FOC1[0],FOC1[1],13,190);ctx.drawImage(CF,0,0);}
+  if(t>=1.6&&t<4.4){const c=cam2(t);shot(cF,c[0],c[1],Math.exp(c[2]),FOC2[0],FOC2[1],14,200);ctx.save();ctx.globalAlpha=t<4.0?k12:1-k23*0;ctx.drawImage(CF,0,0);ctx.restore();}
+  if(t>=3.6){const c=cam3(t);const dp=smooth(6.0,7.6,t);
+    const fx=lerp(10,0,dp),fy=lerp(560,-60,dp);
+    shot(cF,c[0],c[1],Math.exp(c[2]),fx,fy,lerp(12,0,dp),lerp(330,1700,dp*dp));
+    ctx.save();ctx.globalAlpha=t<4.4?k23:1;ctx.drawImage(CF,0,0);ctx.restore();}
+  sweep(ctx,2.0,t);sweep(ctx,4.0,t);
+  // 6 秒音乐重拍：只是一团很淡的暖光从下缘升起，不闪白
+  {const a=smooth(5.9,6.3,t)*(1-smooth(6.3,7.4,t));if(a>0){const g=ctx.createRadialGradient(W/2,H*0.8,10,W/2,H*0.8,520);g.addColorStop(0,`rgba(255,220,160,${0.2*a})`);g.addColorStop(1,'rgba(255,220,160,0)');ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();}}
+  E.vignette(0.65);
+  const k=smooth(8.15,8.8,t);
+  E.text('MERIDIAN',W/2,1040,54,'#eef1f6',{alpha:k,weight:300,spacing:18});
+  E.text('AUTOMATIC  CHRONOGRAPH',W/2,1100,19,'#a9b6c8',{alpha:k*0.75,weight:300,spacing:9});
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.5,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

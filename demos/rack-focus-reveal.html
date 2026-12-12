@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>转焦揭示 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 转焦揭示：镜头几乎不动，只有焦点在走。前景雨滴清楚、后面一片虚 → 焦点移到中景，香水瓶显形、雨滴虚成光斑 → 再移到远景，标题字清楚、瓶子虚掉 → 停住
+const {clamp,smooth,lerp,track,rng}=E;
+const D={
+  title:'转焦揭示', dur:7,
+  segs:[
+    {t0:0,  t1:2.2, label:'① 焦点在前景', parts:'运镜库 · 焦外入场揭示 · 极浅景深'},
+    {t0:2.2,t1:4.2, label:'② 转焦到中景 · 揭示主体', parts:'运镜库 · 移焦 · 声音库 · 闪光亮音'},
+    {t0:4.2,t1:5.8, label:'③ 再转焦到远景 / 标题', parts:'运镜库 · 移焦 · 包装 · 标题字'},
+    {t0:5.8,t1:7,   label:'④ 停住', parts:'包装 · 小字副标题'},
+  ],
+  beats:[3.2],
+};
+// 焦点位置 f：0 前景，1 中景，2 远景
+const foc=track([[0,0],[2.0,0],[3.2,1],[4.3,1],[5.6,2],[7,2]]);
+const blurOf=(f,i)=>{const d=Math.abs(f-i);return d<0.06?0:Math.min(30,26*smooth(0.04,1.15,d)+ (d>1?4*(d-1):0));};
+const ptsFar=(()=>{const r=rng(12),a=[];for(let i=0;i<170;i++){const warm=r()<0.62;a.push({x:r()*760-20,y:110+Math.pow(r(),0.8)*470,r:1.2+r()*r()*3.4,a:0.35+r()*0.6,col:warm?[255,200+r()*40|0,120+r()*50|0]:[150+r()*60|0,190+r()*40|0,255],ph:r()*6});}return a;})();
+const drops=(()=>{const r=rng(31),a=[];
+  const big=[[205,770,46,1.25],[560,520,38,1.2],[110,300,30,1.2],[610,890,34,1.2],[470,1010,26,1.2],[300,980,22,1.15],[150,1060,20,1.1]];
+  for(const b of big)a.push({x:b[0],y:b[1],r:b[2],el:b[3],v:0,warm:r()<0.5});
+  for(let i=0;i<30;i++)a.push({x:r()*720,y:100+r()*1000,r:6+r()*r()*20,el:1+r()*0.3,v:r()<0.2?12+r()*18:0,warm:r()<0.5});
+  return a;})();
+const FGPOS=[205,770], MIDPOS=[360,700], FARPOS=[360,330];
+
+function layerT(ctx,k,t){const s=1+k*t;ctx.translate(360,640);ctx.scale(s,s);ctx.translate(-360,-640);}
+function farLayer(ctx,t,b){
+  ctx.save();layerT(ctx,0.004,t);
+  // 点光：清楚时是小亮点，虚时变成圆形光斑（带亮边）
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const p of ptsFar){const tw=0.85+0.15*Math.sin(t*2+p.ph);
+    if(b<0.8){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);g.addColorStop(0,`rgba(${p.col[0]|0},${p.col[1]|0},${p.col[2]|0},${p.a*tw})`);g.addColorStop(1,`rgba(${p.col[0]|0},${p.col[1]|0},${p.col[2]|0},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r*3,0,7);ctx.fill();}
+    else{const R=p.r*1.2+b*0.95,a=p.a*tw*Math.min(1,(p.r*1.6/R)**1.4)*0.9;
+      ctx.fillStyle=`rgba(${p.col[0]|0},${p.col[1]|0},${p.col[2]|0},${a*0.55})`;ctx.beginPath();ctx.arc(p.x,p.y,R,0,7);ctx.fill();
+      ctx.strokeStyle=`rgba(${p.col[0]|0},${p.col[1]|0},${p.col[2]|0},${a*0.9})`;ctx.lineWidth=1.6;ctx.stroke();}}
+  ctx.restore();
+  // 标题字（也在远景里：焦点没到时只是一团光）
+  ctx.save();if(b>0.5)ctx.filter=`blur(${b}px)`;
+  E.text('NOCTURNE',360,330,78,'#fff1de',{weight:200,spacing:20,shadow:'rgba(255,190,120,0.7)',blur:26});
+  E.text('E A U   D E   P A R F U M',364,396,22,'#e8cfae',{weight:300,alpha:smooth(5.8,6.5,t)*(b>0.5?0.6:1)});
+  ctx.filter='none';ctx.restore();
+  ctx.restore();
+}
+function bottle(ctx,cx,base,pulse){
+  const x0=cx-100,w=200,top=base-260;
+  // 瓶身
+  const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();};
+  // 玻璃体
+  rr(x0,top,w,260,28);const gg=ctx.createLinearGradient(x0,0,x0+w,0);gg.addColorStop(0,'#2b1c10');gg.addColorStop(0.18,'#c9812a');gg.addColorStop(0.45,'#ffc56b');gg.addColorStop(0.8,'#a8601a');gg.addColorStop(1,'#33200f');ctx.fillStyle=gg;ctx.fill();
+  // 液面以上留一点空气：顶部玻璃
+  rr(x0,top,w,34,16);ctx.fillStyle='rgba(255,230,190,0.28)';ctx.fill();
+  // 玻璃厚边
+  rr(x0,top,w,260,28);ctx.strokeStyle='rgba(255,235,200,0.7)';ctx.lineWidth=3;ctx.stroke();
+  rr(x0+12,top+44,w-24,200,18);ctx.strokeStyle='rgba(255,255,255,0.14)';ctx.lineWidth=2;ctx.stroke();
+  // 标签
+  ctx.fillStyle='rgba(20,12,8,0.75)';ctx.fillRect(cx-62,base-150,124,86);ctx.strokeStyle='rgba(255,215,150,0.8)';ctx.lineWidth=1.5;ctx.strokeRect(cx-62,base-150,124,86);
+  E.text('N',cx,base-118,34,'#ffe3b0',{weight:300});E.text('NOCTURNE',cx,base-84,13,'#e8cfae',{weight:300,spacing:3});
+  // 高光竖条
+  ctx.fillStyle='rgba(255,255,255,0.4)';rr(x0+18,top+26,12,208,6);ctx.fill();
+  // 瓶颈 + 金属盖
+  ctx.fillStyle='#d8a870';ctx.fillRect(cx-26,top-16,52,20);
+  const cg=ctx.createLinearGradient(cx-44,0,cx+44,0);cg.addColorStop(0,'#5a4020');cg.addColorStop(0.3,'#f3d28a');cg.addColorStop(0.55,'#fff0c0');cg.addColorStop(1,'#6e4c22');
+  rr(cx-44,top-96,88,82,10);ctx.fillStyle=cg;ctx.fill();ctx.strokeStyle='rgba(255,240,200,0.8)';ctx.lineWidth=2;ctx.stroke();
+  // 右侧轮廓光
+  ctx.save();ctx.globalCompositeOperation='lighter';rr(x0,top,w,260,28);ctx.strokeStyle=`rgba(255,170,90,${0.35+0.5*pulse})`;ctx.lineWidth=4+6*pulse;ctx.stroke();ctx.restore();
+}
+function midLayer(ctx,t,pulse){
+  ctx.save();layerT(ctx,0.008,t);
+  const base=860;
+  // 台面
+  const tg=ctx.createLinearGradient(0,base,0,E.H);tg.addColorStop(0,'#1c1410');tg.addColorStop(1,'#07060a');ctx.fillStyle=tg;ctx.fillRect(0,base,E.W,E.H-base);
+  ctx.fillStyle='rgba(255,210,150,0.28)';ctx.fillRect(0,base-1,E.W,2);
+  // 瓶后的暖光
+  ctx.save();ctx.globalCompositeOperation='lighter';const rg=ctx.createRadialGradient(360,680,0,360,680,360);rg.addColorStop(0,`rgba(255,150,70,${0.28+0.2*pulse})`);rg.addColorStop(1,'rgba(255,150,70,0)');ctx.fillStyle=rg;ctx.fillRect(0,300,E.W,700);ctx.restore();
+  // 倒影
+  ctx.save();ctx.translate(0,base*2);ctx.scale(1,-1);ctx.globalAlpha=0.2;bottle(ctx,360,base,0);ctx.restore();
+  const fg=ctx.createLinearGradient(0,base,0,base+230);fg.addColorStop(0,'rgba(7,6,10,0)');fg.addColorStop(1,'rgba(7,6,10,0.95)');ctx.fillStyle=fg;ctx.fillRect(0,base+1,E.W,240);
+  bottle(ctx,360,base,pulse);
+  ctx.restore();
+}
+function fgLayer(ctx,t,b,bk){
+  ctx.save();layerT(ctx,0.02,t);
+  // 玻璃上的薄雾
+  ctx.fillStyle=`rgba(120,150,200,${0.05*(1-bk)})`;ctx.fillRect(0,0,E.W,E.H);
+  // 水滴本体（虚时变淡变散）
+  ctx.save();if(b>0.3)ctx.filter=`blur(${b}px)`;
+  for(const d of drops){const y=d.y+d.v*t,rx=d.r,ry=d.r*d.el;
+    if(d.v){ctx.strokeStyle=`rgba(190,210,240,${0.14*(1-bk*0.6)})`;ctx.lineWidth=d.r*0.5;ctx.beginPath();ctx.moveTo(d.x,y-ry-60-d.v*2);ctx.lineTo(d.x,y-ry);ctx.stroke();}
+    const g=ctx.createRadialGradient(d.x,y,rx*0.2,d.x,y,rx*1.05);g.addColorStop(0,'rgba(230,240,255,0.06)');g.addColorStop(0.75,'rgba(150,175,215,0.12)');g.addColorStop(1,'rgba(10,15,30,0.6)');
+    ctx.globalAlpha=1-0.45*bk;ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(d.x,y,rx,ry,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(200,220,255,0.35)';ctx.lineWidth=1.2;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.85)';ctx.beginPath();ctx.ellipse(d.x-rx*0.38,y-ry*0.42,rx*0.2,ry*0.13,-0.6,0,7);ctx.fill();
+    ctx.fillStyle=d.warm?'rgba(255,190,110,0.75)':'rgba(150,200,255,0.7)';ctx.beginPath();ctx.ellipse(d.x+rx*0.28,y+ry*0.38,rx*0.2,ry*0.16,0,0,7);ctx.fill();}
+  ctx.globalAlpha=1;ctx.filter='none';ctx.restore();
+  // 虚掉以后，水滴变成圆形光斑
+  if(bk>0){ctx.save();ctx.globalCompositeOperation='lighter';
+    for(const d of drops){const y=d.y+d.v*t,R=d.r*d.el*0.9+b*1.0,c=d.warm?[255,190,110]:[150,200,255],a=bk*Math.min(0.38,0.08+d.r/100);
+      ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${a*0.5})`;ctx.beginPath();ctx.arc(d.x,y,R,0,7);ctx.fill();
+      ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${a})`;ctx.lineWidth=2;ctx.stroke();}
+    ctx.restore();}
+  ctx.restore();
+}
+function reticle(ctx,f){
+  const fa=Math.min(1,f),fb=Math.max(0,f-1);
+  const cx=f<=1?lerp(FGPOS[0],MIDPOS[0],f):lerp(MIDPOS[0],FARPOS[0],fb), cy=f<=1?lerp(FGPOS[1],MIDPOS[1],f):lerp(MIDPOS[1],FARPOS[1],fb);
+  const w=f<=1?lerp(130,290,f):lerp(290,640,fb), h=f<=1?lerp(130,360,f):lerp(360,150,fb);
+  const lock=1-smooth(0,0.22,Math.abs(f-Math.round(f)));
+  const c=lock>0.5?'rgba(190,255,205,0.95)':'rgba(255,209,102,0.9)';
+  ctx.save();ctx.strokeStyle=c;ctx.lineWidth=3;const L=28;
+  for(const [sx,sy] of[[-1,-1],[1,-1],[1,1],[-1,1]]){const x=cx+sx*w/2,y=cy+sy*h/2;ctx.beginPath();ctx.moveTo(x-sx*L,y);ctx.lineTo(x,y);ctx.lineTo(x,y-sy*L);ctx.stroke();}
+  ctx.restore();
+}
+D.draw=function(t){
+  const ctx=E.ctx,f=foc(t);
+  const bF=blurOf(f,2), bM=blurOf(f,1), bN=blurOf(f,0);
+  const bk=smooth(0.25,1,Math.abs(f-0));                    // 前景虚的程度
+  const pulse=Math.exp(-Math.max(0,t-3.2)*2.2)*(t>=3.2?1:0);
+  const bgg=ctx.createLinearGradient(0,0,0,E.H);bgg.addColorStop(0,'#070a16');bgg.addColorStop(0.5,'#161024');bgg.addColorStop(1,'#0a0810');ctx.fillStyle=bgg;ctx.fillRect(0,0,E.W,E.H);
+  farLayer(ctx,t,bF);
+  if(bM>0.3)ctx.filter=`blur(${bM}px)`;
+  midLayer(ctx,t,pulse);ctx.filter='none';
+  fgLayer(ctx,t,bN,bk);
+  E.vignette(0.55);
+  // 对焦框 + 角落小字
+  reticle(ctx,f);
+  const names=['前景','中景','远景'],ni=Math.round(clamp(f,0,2));
+  ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(28,1112,230,50);
+  E.text('焦点：'+names[ni],46,1138,28,'#ffffff',{align:'left'});
+  ctx.fillStyle=Math.abs(f-ni)<0.1?'#baffc9':'#ffd166';ctx.beginPath();ctx.arc(236,1138,7,0,7);ctx.fill();
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.6,t)})`;ctx.fillRect(0,0,E.W,E.H);
+};
+E.start(D);
+</script>
+</body></html>

@@ -15,7 +15,7 @@
   ],
   "level": "高阶",
   "genres": [
-   "产品发布片",
+   "产品发布",
    "科普解说",
    "品牌片"
   ],
@@ -237,6 +237,10 @@
     "date": "2026-12-11",
     "text": "你的这个演示动画正是我想要的，也应该是我同事想要的，只是他做的那个可能需要的 blender 渲染时间更长一些，因为它那个特别特别精密，还有 4k 高清的。"
    }
+  ],
+  "origin": [
+   "电影手法",
+   "广告大片"
   ]
  },
  {
@@ -255,9 +259,9 @@
   "level": "进阶",
   "genres": [
    "品牌片",
-   "产品发布片",
-   "活动 / 晚会片",
-   "人物宣传片"
+   "产品发布",
+   "活动 / 片头",
+   "人物 / 明星"
   ],
   "mood": [
    "史诗",
@@ -272,7 +276,7 @@
   "key": [
    "低机位（腰以下）倒退拍，镜头和人同速，人在画面里位置不变、背景在动。",
    "环绕和慢动作同时开始；环绕最好在他停步时刚好转回正面。",
-   "停步、音乐重拍、闪光 / 轻微震动落在同一帧上。"
+   "停步、音乐重拍、身后逆光涨起来落在同一帧上；画面不抖、不闪白，力量交给光和声音。"
   ],
   "timeline": [
    {
@@ -333,7 +337,7 @@
      6.6,
      8
     ],
-    "what": "他停步的一刻：重拍落下，闪白一下，画面轻抖，身后一圈光。",
+    "what": "他停步的一刻：重拍落下，身后一团暖色逆光涨起来再慢慢收，光芒向外散开；画面稳住不动。",
     "parts": [
      {
       "lib": "sound",
@@ -345,16 +349,9 @@
      {
       "lib": "fx",
       "lib_name": "转场特效库",
-      "id": "tf-dip-to-white",
-      "name": "闪白",
-      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-dip-to-white"
-     },
-     {
-      "lib": "fx",
-      "lib_name": "转场特效库",
-      "id": "fx-shake",
-      "name": "画面抖动",
-      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-shake"
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      }
     ]
    },
@@ -388,7 +385,7 @@
    "steps": [
     "第一段：人物迎面走来，镜头低机位倒退跟拍。",
     "第二段：首帧用第一段的尾帧，写环绕；让人物在环绕结束时停步、正对镜头。",
-    "剪辑里把第二段放慢到 40–60%（生成时就写慢动作更好，后期放慢会卡），停步那一帧对上音乐重拍，叠一次闪白和 3–5 帧轻微抖动。",
+    "剪辑里把第二段放慢到 40–60%（生成时就写慢动作更好，后期放慢会卡），停步那一帧对上音乐重拍；生成时就写人物身后有强逆光，重拍处在后期把逆光提亮一档（光晕 / 发光），不加震动和闪白。",
     "最后推近和名字条用后期做（数字推近 + 字幕）。"
    ],
    "prompts": [
@@ -406,7 +403,8 @@
    "pitfalls": [
     "模型做环绕时人物的脸和衣服容易在转到背面后变掉，环绕段最好给参考图锁人物。",
     "整圈环绕在 4–5 秒里容易转不完或转过头，半圈（180°）更稳，再用剪辑接回正面。",
-    "后期硬放慢会卡顿，要么生成时写慢动作，要么用补帧。"
+    "后期硬放慢会卡顿，要么生成时写慢动作，要么用补帧。",
+    "老做法：这一下常叠画面震动和闪白，十几年前流行，放在广告里显俗套。这里改成身后逆光涨起来。"
    ],
    "code_alt": "实拍：稳定器倒退跟拍 + 绕圈，升格拍 60 或 120 帧。"
   },
@@ -447,7 +445,15 @@
    "product-hero-spin"
   ],
   "story": "用户记得大约半年前周润发在一个颁奖典礼上出场，镜头一边跟一边绕着他转，配上音乐很有史诗感。查到他是 2025 年 MAMA（11 月 29 日，香港启德）的颁奖嘉宾，但有没有这个环绕镜头没查实，所以没放进例子。",
-  "user_notes": []
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "广告大片"
+  ]
  },
  {
   "id": "bullet-time",
@@ -463,8 +469,8 @@
   "level": "高阶",
   "genres": [
    "品牌片",
-   "产品发布片",
-   "运动广告"
+   "产品发布",
+   "运动"
   ],
   "mood": [
    "炫技眩晕",
@@ -585,7 +591,8 @@
    ],
    "pitfalls": [
     "模型常让「静止」的东西继续慢慢动，看起来像慢动作而不是冻结；提示词里反复强调静止，或者用代码 / 3D 做这一段。",
-    "环绕到背面时人物会变形，转 180° 以内更稳。"
+    "环绕到背面时人物会变形，转 180° 以内更稳。",
+    "恢复那一下不要再叠震动和闪白（这一下常叠画面震动和闪白，十几年前流行，放在广告里显俗套。），变速本身就是节奏点。"
    ],
    "code_alt": "实拍要多机位阵列；3D 里最简单：冻结所有物体，只动相机。"
   },
@@ -624,7 +631,15 @@
    "speed-ramp-hit",
    "hero-entrance"
   ],
-  "user_notes": []
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "电影手法"
+  ]
  },
  {
   "id": "exploded-assembly",
@@ -640,8 +655,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布片",
-   "硬件广告",
+   "产品发布",
    "科普解说"
   ],
   "mood": [
@@ -657,7 +671,7 @@
   "key": [
    "零件沿同一根轴、按顺序散开，间距均匀；不要乱飞。",
    "散开时镜头同时环绕或推近，画面才有纵深。",
-   "合回去比拆开快，最后一下落在重拍上。"
+   "合回去比拆开快，最后一下落在重拍上；合拢那下画面不震，靠「咔」声和合拢后的一瞬停顿。"
   ],
   "timeline": [
    {
@@ -818,7 +832,15 @@
    "cosmic-zoom",
    "product-hero-spin"
   ],
-  "user_notes": []
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "广告大片"
+  ]
  },
  {
   "id": "fpv-oner",
@@ -834,8 +856,8 @@
   "level": "高阶",
   "genres": [
    "品牌片",
-   "空间 / 地产片",
-   "活动片"
+   "地产 / 城市",
+   "活动 / 片头"
   ],
   "mood": [
    "沉浸代入",
@@ -1004,7 +1026,11 @@
    "into-the-screen",
    "whip-chain"
   ],
-  "user_notes": []
+  "user_notes": [],
+  "origin": [
+   "短视频爆款",
+   "广告大片"
+  ]
  },
  {
   "id": "speed-ramp-hit",
@@ -1019,8 +1045,8 @@
   ],
   "level": "入门",
   "genres": [
-   "运动广告",
-   "汽车广告",
+   "运动",
+   "汽车",
    "品牌片",
    "短视频"
   ],
@@ -1030,14 +1056,14 @@
    "炫技"
   ],
   "duration": "3–8 秒",
-  "oneliner": "动作快速冲过来，到最高点突然慢下来让你看清，落地那一下恢复速度、音乐重拍、画面一震。",
-  "why": "快—慢—快的对比让「慢」的那一段显得格外有分量，重拍和震动把「落地」变成身体能感觉到的一下。",
+  "oneliner": "动作快速冲过来，到最高点突然慢下来让你看清，落地那一下恢复速度、音乐重拍、尘土炸开。",
+  "why": "快—慢—快的对比让「慢」的那一段显得格外有分量；落地那一下靠重拍、尘土和冲击声让人「感觉到」，画面本身稳住不抖，反而显得更有控制力。",
   "use_when": "有起跳、击打、甩尾、冲线这类有高点的动作；音乐有明显的重拍。",
   "avoid_when": "动作本身没有高点（慢下来也没东西看）；一条片子里每个镜头都变速（观众会累）。",
   "key": [
    "慢下来的那一刻要在动作的最高点或最好看的那一帧。",
    "速度变化要有坡度（几帧过渡），不是硬跳。",
-   "恢复速度的那一帧对准音乐重拍，再叠 3–6 帧震动。"
+   "恢复速度的那一帧对准音乐重拍，冲击感交给尘土 / 水花和低频重击声，画面不加震动。"
   ],
   "timeline": [
    {
@@ -1100,21 +1126,21 @@
      4.5,
      5
     ],
-    "what": "落地：恢复速度，重拍 + 画面震动。",
+    "what": "落地：恢复速度，重拍，地面一圈尘土冲击波散开；画面稳住。",
     "parts": [
-     {
-      "lib": "fx",
-      "lib_name": "转场特效库",
-      "id": "fx-shake",
-      "name": "画面抖动",
-      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-shake"
-     },
      {
       "lib": "sound",
       "lib_name": "声音库",
       "id": "own-6f4b4dbf",
       "name": "标题重击（低音鼓加金属）",
       "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "落地尘土冲击波",
+      "url": ""
      }
     ]
    },
@@ -1141,7 +1167,7 @@
    "steps": [
     "生成时就写「慢动作」，这样后期有足够的帧去放慢；正常速度的部分在后期加速。",
     "剪辑里用速度曲线（时间重映射）做快—慢—快，慢段放在最高点。",
-    "恢复速度的那帧对准音乐重拍，加震动和冲击声。"
+    "恢复速度的那帧对准音乐重拍，加冲击声；生成时写落地扬起尘土 / 水花，不在后期加震动。"
    ],
    "prompts": [
     {
@@ -1152,7 +1178,8 @@
    ],
    "pitfalls": [
     "普通速度生成的片段后期放慢会卡（帧不够），要补帧或生成时就写慢动作。",
-    "变速太多太密，片子显得廉价。"
+    "变速太多太密，片子显得廉价。",
+    "老做法：这一下常叠画面震动和闪白，十几年前流行，放在广告里显俗套。这里改成尘土冲击波 + 重击声。"
    ],
    "code_alt": "剪映、Premiere 的速度曲线就能做；ffmpeg 用 setpts 分段。"
   },
@@ -1191,7 +1218,15 @@
    "bullet-time",
    "hero-entrance"
   ],
-  "user_notes": []
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "短视频爆款"
+  ]
  },
  {
   "id": "whip-chain",
@@ -1206,9 +1241,8 @@
   "level": "入门",
   "genres": [
    "品牌片",
-   "旅行片",
    "短视频",
-   "产品发布片"
+   "产品发布"
   ],
   "mood": [
    "活力",
@@ -1385,7 +1419,10 @@
    "cover-transform",
    "fpv-oner"
   ],
-  "user_notes": []
+  "user_notes": [],
+  "origin": [
+   "短视频爆款"
+  ]
  },
  {
   "id": "match-cut-chain",
@@ -1401,8 +1438,8 @@
   "level": "进阶",
   "genres": [
    "品牌片",
-   "产品发布片",
-   "片头"
+   "产品发布",
+   "活动 / 片头"
   ],
   "mood": [
    "巧思",
@@ -1579,7 +1616,11 @@
    "whip-chain",
    "cover-transform"
   ],
-  "user_notes": []
+  "user_notes": [],
+  "origin": [
+   "短视频爆款",
+   "电影手法"
+  ]
  },
  {
   "id": "cover-transform",
@@ -1596,7 +1637,7 @@
   "level": "入门",
   "genres": [
    "短视频",
-   "服饰 / 美妆广告",
+   "时尚 / 服饰",
    "品牌片"
   ],
   "mood": [
@@ -1728,7 +1769,8 @@
    ],
    "pitfalls": [
     "换装后人脸变了，要用参考图锁人物。",
-    "两段的机位不一致会穿帮。"
+    "两段的机位不一致会穿帮。",
+    "剪映模板常在变身那一帧叠震动和闪白，十几年前流行，放在广告里显俗套。示意片里去掉了，只留落地那一下的推进模糊。"
    ],
    "code_alt": "实拍最简单：三脚架不动，换装后同一位置接着拍。"
   },
@@ -1767,7 +1809,20 @@
    "whip-chain",
    "match-cut-chain"
   ],
-  "user_notes": []
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "遮挡变身……它似乎是剪映里边的某种组合效果……我不确定它是不是宣传广告类别的。当然这个类别也可以保留，你不要删掉。"
+   },
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "短视频爆款"
+  ],
+  "story": "这是剪映这类剪辑 App 里常见的「变装」模板做法，短视频里很多，宣传广告里少见；按出处归在「短视频爆款」。"
  },
  {
   "id": "product-hero-spin",
@@ -1783,9 +1838,8 @@
   ],
   "level": "入门",
   "genres": [
-   "产品发布片",
-   "电商广告",
-   "硬件广告"
+   "产品发布",
+   "电商"
   ],
   "mood": [
    "高级",
@@ -1946,7 +2000,10 @@
    "exploded-assembly",
    "hero-entrance"
   ],
-  "user_notes": []
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
  },
  {
   "id": "into-the-screen",
@@ -1961,9 +2018,8 @@
   ],
   "level": "进阶",
   "genres": [
-   "AI 产品发布片",
-   "App 广告",
-   "软件演示"
+   "产品发布",
+   "App / 软件"
   ],
   "mood": [
    "沉浸代入",
@@ -2118,7 +2174,10 @@
    "cosmic-zoom",
    "fpv-oner"
   ],
-  "user_notes": []
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
  },
  {
   "id": "scale-pullback-reveal",
@@ -2134,9 +2193,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "品牌片",
-   "科幻 / 概念片",
-   "工业片"
+   "品牌片"
   ],
   "mood": [
    "震撼",
@@ -2277,6 +2334,2441 @@
    "cosmic-zoom",
    "fpv-oner"
   ],
-  "user_notes": []
+  "user_notes": [],
+  "origin": [
+   "电影手法",
+   "广告大片"
+  ]
+ },
+ {
+  "id": "dark-rim-reveal",
+  "name_cn": "暗场光勾轮廓揭示",
+  "name_en": "Rim-light silhouette reveal",
+  "aliases": [
+   "轮廓光揭示",
+   "黑场勾边",
+   "Rim light reveal",
+   "Edge-light reveal"
+  ],
+  "level": "入门",
+  "genres": [
+   "产品发布",
+   "汽车",
+   "奢侈品 / 手表"
+  ],
+  "mood": [
+   "高级",
+   "克制",
+   "悬念"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "全黑画面里，一道细光先勾出产品上缘，再来一道光勾出下缘和一处细节，镜头极慢推近，光慢慢铺开，全貌才显现，最后名字淡入。",
+  "why": "观众先看到线条、猜是什么，好奇心被吊住；没有快动作，靠「越看越多」撑住节奏，显得贵、稳。",
+  "use_when": "新品预告、发布会开场前的预热片、深色或金属材质的产品。",
+  "avoid_when": "产品是白色或浅色（黑场里没有反差）；需要快节奏、信息量大的片子。",
+  "key": [
+   "第一道光只勾一条线（0–2.5 秒），别一上来就亮全身。",
+   "第二道光从另一侧来，带出一个小细节（如金属环），让人开始猜。",
+   "推近和环绕都要极慢（总共不到 10% 的位移），光铺开的速度比镜头快一点，音乐渐强到顶再淡入名字。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "全黑，一道细白光沿上缘从左滑到右，只亮出一条弧线，留一点淡淡余辉。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-static",
+      "name": "固定镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-static"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-3f282511",
+      "name": "三秒上升音",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "第二道光从另一侧勾出下缘和一处金色细节。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "轮廓光（细白线 + 柔光）",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-441f6457",
+      "name": "蓄力紧张：glass buildup",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     7
+    ],
+    "what": "镜头缓慢推近并小幅环绕，光铺开，表面反光流动，全貌显现；音乐渐强到顶。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-digital-push",
+      "name": "缓慢数字推近",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-orbit",
+      "name": "环绕",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-orbit"
+     }
+    ]
+   },
+   {
+    "t": [
+     7,
+     8
+    ],
+    "what": "画面定住，名字用细字淡入。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "一段 8–10 秒生成：首帧用产品图（或全黑 + 轮廓线图），提示词写光的顺序；标题后期加。",
+   "segments": "1–2 段，每段 5 秒",
+   "steps": [
+    "用产品渲染图做首帧，并准备一张几乎全黑、只有上缘一条亮线的图当第一帧参考。",
+    "提示词按光的顺序写：先上缘一条光，再另一侧一道光，最后慢推 + 小环绕，光铺开。",
+    "挑最稳的一条，用后期给音乐渐强，最后加细字名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "第一道光",
+     "cn": "纯黑背景，一道极细的白色光线沿一副头戴耳机的上缘从左向右缓慢滑过，只勾出一条发光弧线，其余完全黑暗，镜头固定，高级广告质感。",
+     "en": "Pure black background; a razor-thin white light slowly slides left to right along the top edge of a pair of over-ear headphones, revealing only one glowing arc while everything else stays black, locked-off camera, premium commercial look."
+    },
+    {
+     "seg": "第二道光",
+     "cn": "另一侧出现第二道柔和的光，勾出耳罩的下缘和铰链上一个金色小环，产品仍然大部分在暗处，镜头不动。",
+     "en": "A second soft light enters from the opposite side, tracing the lower edge of the ear cup and a small gold ring on the hinge; most of the product stays in shadow; camera still."
+    },
+    {
+     "seg": "缓推环绕",
+     "cn": "镜头极慢地推近并小幅环绕，光慢慢铺开，金属和皮革表面的反光缓缓流动，产品全貌逐渐显现，没有任何快速动作。",
+     "en": "The camera pushes in extremely slowly with a slight orbit while the light gradually spreads, reflections gliding across metal and leather surfaces, the full product slowly emerging; no fast motion."
+    },
+    {
+     "seg": "全貌",
+     "cn": "产品完整显现，镜头几乎静止，背景保持深黑，轮廓光清晰。",
+     "en": "The full product is revealed, camera nearly still, background deep black, crisp rim light."
+    }
+   ],
+   "pitfalls": [
+    "模型常在中途「开灯」：整个产品突然全亮，要在提示词里写 only the edge is lit，并检查第 2 秒之前有没有提前亮全身。",
+    "暗场里产品外形容易漂（耳罩形状、铰链位置变），一定要用产品图做首帧，逐帧看轮廓。",
+    "容易自作主张加镜头切换或闪光，提示词写 single continuous shot, no flash。",
+    "黑场里噪点和色带明显，出片后要检查渐变区域有没有条纹。"
+   ],
+   "code_alt": "Blender / C4D：黑背景 + 两盏窄条形灯做轮廓光，灯在上缘和下缘间移动；后期加光晕。"
+  },
+  "demo": {
+   "video": "media/dark-rim-reveal.mp4",
+   "poster": "media/dark-rim-reveal.jpg",
+   "note": "代码示意（耳机是通用造型，非真实品牌）。源文件 demos/dark-rim-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "How to Shoot a Rim Light Product Photo with One Light（PetaPixel）",
+    "url": "https://petapixel.com/2020/05/23/how-to-shoot-a-rim-light-product-photo-with-one-light",
+    "note": "静态摄影的轮廓光做法；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Shoot an Apple-style Product Photo with Flashes and DIY Modifiers（PetaPixel）",
+    "url": "https://petapixel.com/2021/03/31/how-to-shoot-an-apple-style-product-photo-with-flashes-and-diy-modifiers",
+    "note": "黑底耳机轮廓光；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Black-on-Black Product Photography Using Two Lights（Visual Education）",
+    "url": "https://visualeducation.com/?p=50348",
+    "note": "黑底黑产品用两盏灯；付费课程，只看了搜索结果。"
+   }
+  ],
+  "related": [
+   "product-hero-spin",
+   "hero-entrance",
+   "car-light-reveal"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到具体的动态广告成片作参考，只有静态摄影的轮廓光教程。"
+ },
+ {
+  "id": "macro-to-reveal",
+  "name_cn": "微距局部到全貌",
+  "name_en": "Macro detail montage to reveal",
+  "aliases": [
+   "微距蒙太奇",
+   "细节到全貌",
+   "Macro to wide reveal",
+   "Detail-to-hero"
+  ],
+  "level": "进阶",
+  "genres": [
+   "奢侈品 / 手表",
+   "汽车",
+   "产品发布"
+  ],
+  "mood": [
+   "精致",
+   "工艺感",
+   "高级"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "先给三个极近的微距细节（刻度、表冠、缝线），每个约 2 秒、焦外虚得很厉害，用光掠过衔接；最后一镜不切，平滑拉出到整只表，景深从浅变深。",
+  "why": "微距让人看到工艺和质感，但看不出是什么；最后一镜拉出时观众「啊，原来是这个」，既有揭晓感又不需要任何冲击。",
+  "use_when": "手表、珠宝、汽车内饰、高端家电，工艺是卖点的产品。",
+  "avoid_when": "产品细节不精致（放大了反而露怯）；产品辨识度全靠整体形状。",
+  "key": [
+   "每个微距只有一个清晰焦点，其余虚掉；移动慢到几乎察觉不到。",
+   "细节之间用一道光掠过接（0.5 秒左右、很淡），不硬切、不闪白。",
+   "最后拉出那一镜不能切，边拉边把景深从浅变深，整体越来越清楚。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "微距一：表盘刻度和指针尖，浅景深，缓慢平移。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj13-macroslider",
+      "name": "微距滑轨",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj13-macroslider"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-ang08-extremecloseup",
+      "name": "大特写",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang08-extremecloseup"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4
+    ],
+    "what": "一道光掠过，切到表冠的细纹，缓移。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-light-leak-transition",
+      "name": "漏光转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-light-leak-transition"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-e07ffba3",
+      "name": "闪光：Shimmer",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4,
+     6
+    ],
+    "what": "一道光掠过，切到表带缝线和孔，缓移。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-light-leak-transition",
+      "name": "漏光转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-light-leak-transition"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-1a56b41d",
+      "name": "界面轻点（木质 tick）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "不切镜，从缝线平滑拉出到整只表，景深由浅变深。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj07-rackfocus",
+      "name": "移焦",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj07-rackfocus"
+     }
+    ]
+   },
+   {
+    "t": [
+     8,
+     9
+    ],
+    "what": "名字细字淡入。",
+    "parts": [
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "三个微距各生成一段，最后「拉出到全貌」单独生成一段；光掠过在后期叠。",
+   "segments": "4 段，每段 2–3 秒",
+   "steps": [
+    "先出整只表的正面图，再从图里裁三个局部当微距首帧，保证外形一致。",
+    "前三段各写一个局部 + 缓慢平移 + 浅景深；第四段用缝线局部做首帧，写 pull back to full product。",
+    "后期用淡淡的漏光（不用闪白）接三段，第四段的景深变化如果模型做不出，后期加虚化到清晰的渐变。"
+   ],
+   "prompts": [
+    {
+     "seg": "微距一",
+     "cn": "机械表表盘刻度和指针尖的极近微距，浅景深，焦点外明显虚化，镜头沿表盘缓慢平移，深色背景，暖色点光。",
+     "en": "Extreme macro of a mechanical watch dial, hour markers and the tip of the minute hand, very shallow depth of field, slow lateral slide, dark background, warm accent light."
+    },
+    {
+     "seg": "微距二",
+     "cn": "表冠上细密的滚花纹路微距，浅景深，缓慢上移，金属反光流动。",
+     "en": "Macro of the knurled crown of a watch, shallow depth of field, slow upward drift, metal reflections flowing."
+    },
+    {
+     "seg": "微距三",
+     "cn": "皮表带的缝线和孔洞微距，浅景深，缓慢平移，侧光勾出皮革纹理。",
+     "en": "Macro of leather strap stitching and holes, shallow depth of field, slow slide, raking side light revealing leather grain."
+    },
+    {
+     "seg": "拉出全貌",
+     "cn": "镜头从表带缝线平滑后拉，不切镜，逐渐露出整只手表，景深由浅变深，整只表清晰地立在深色背景里。",
+     "en": "One continuous pull-back from the strap stitching to reveal the entire watch, depth of field deepening from shallow to deep, the full watch sharp against a dark background."
+    }
+   ],
+   "pitfalls": [
+    "四段的表不是同一只：表盘字、指针形状、表冠位置会变，要用同一张产品图裁出首帧。",
+    "「拉出」那一段模型常在中途切镜头或突然换成整只表，提示词要写 one continuous shot, no cut。",
+    "微距的景深变化模型不一定做得出来，常常一直虚或一直清楚，后期补。",
+    "指针的数字和表盘文字容易乱码，尽量让字小、虚。"
+   ],
+   "code_alt": "Blender 里一只建好的表 + 摄像机景深（光圈、对焦距离）动画；或实拍用微距镜头加滑轨。"
+  },
+  "demo": {
+   "video": "media/macro-to-reveal.mp4",
+   "poster": "media/macro-to-reveal.jpg",
+   "note": "代码示意（手表是通用造型，非真实品牌）。源文件 demos/macro-to-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Beauty of blur: Ursa Mini 4K with Canon 60mm 2.8 macro（RedShark News）",
+    "url": "https://www.redsharknews.com/production/item/3121-beauty-of-blur-ursa-mini-4k-canon-60mm-2-8-macro",
+    "note": "手表类微距视频的拍摄说明；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Zenith Watch Product Shoot（Visual Education）",
+    "url": "https://visualeducation.com/?p=7719",
+    "note": "手表静态摄影课；只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "rack-focus-reveal",
+   "product-hero-spin",
+   "scale-pullback-reveal"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到一支明确用这套结构的手表广告成片，只有微距拍摄教程。"
+ },
+ {
+  "id": "liquid-splash-freeze",
+  "name_cn": "液体飞溅定格",
+  "name_en": "High-speed liquid splash freeze",
+  "aliases": [
+   "皇冠飞溅",
+   "水花冻结",
+   "Crown splash",
+   "Frozen splash orbit"
+  ],
+  "level": "进阶",
+  "genres": [
+   "美妆 / 香水 / 护肤",
+   "食品饮料"
+  ],
+  "mood": [
+   "高级",
+   "质感",
+   "凝固的瞬间"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "液体落下砸进液面，溅起皇冠形水花；在最高点放慢到几乎定格，镜头绕着凝固的皇冠转约 60 度，逆光勾亮每颗水珠；速度恢复，瓶子从液面升起，名字淡入。",
+  "why": "把一瞬间拉长，观众能看清平时看不见的形状；逆光让液体像金子，质感立刻上去；恢复速度的一下是整条片的「落地」。",
+  "use_when": "香水、饮料、护肤水、酒类，液体颜色好看、瓶子要出场的产品。",
+  "avoid_when": "产品不是液体相关（硬凑）；需要强调快、猛的片子。",
+  "key": [
+   "最高点前后速度变化要连续：约 0.5 秒内从 ×1 缓降到 ×0.05，再缓升回来，不要突变。",
+   "逆光（光在液体后面）才能把水珠和皇冠边缘勾亮；背景要暗。",
+   "绕转角度不大（约 60 度）；右上角显示速度，让观众知道在变速。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "一股金色液体落下，砸进液面，皇冠形水花升起。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-motion",
+      "name": "慢动作（升格）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-motion"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-1841267a",
+      "name": "水花",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     5
+    ],
+    "what": "在最高点几乎定格（×0.05），镜头绕着凝固的皇冠转约 60 度，逆光勾亮水珠。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-prd01-frozensplashorbit",
+      "name": "水花冻结环绕",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-prd01-frozensplashorbit"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-freeze-frame",
+      "name": "定格",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-freeze-frame"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     }
+    ]
+   },
+   {
+    "t": [
+     5,
+     7
+    ],
+    "what": "速度恢复，水花落回，瓶子从液面升起，瓶身挂着水珠。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-fbbb42b2",
+      "name": "慢镜低音重击带长尾",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     7,
+     8
+    ],
+    "what": "名字细字淡入。",
+    "parts": [
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "实拍或 AI 都难一次成：液体飞溅和瓶子分开生成，后期合成并做速度坡。",
+   "segments": "3 段：落下与飞溅、绕转定格、瓶子升起",
+   "steps": [
+    "第一段生成液体砸进液面、皇冠飞溅（模型擅长），要求高速摄影质感。",
+    "第二段用最高点那一帧做首帧，写镜头绕着凝固水花缓转。",
+    "第三段用瓶子图做首帧，写从液面升起、挂水珠；后期用速度坡把前后接顺，加速度显示和名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "落下飞溅",
+     "cn": "深色背景，一股金色液体从上方落下砸进液面，溅起皇冠形的水花和水珠，高速摄影，逆光，每颗水珠边缘发亮，慢动作。",
+     "en": "Dark background; a stream of golden liquid falls into a pool, forming a crown-shaped splash with droplets, high-speed photography, backlit so every droplet glows at its edge, slow motion."
+    },
+    {
+     "seg": "定格绕转",
+     "cn": "水花在最高点几乎静止，镜头绕着凝固的皇冠缓慢环绕约六十度，空中的水珠悬停，逆光勾亮，浅景深。",
+     "en": "The splash hangs almost motionless at its peak while the camera slowly orbits about sixty degrees around the frozen crown, suspended droplets rim-lit, shallow depth of field."
+    },
+    {
+     "seg": "瓶子升起",
+     "cn": "水花落回液面，一瓶香水从金色液面中缓缓升起，瓶身挂着水珠，逆光，深色背景。",
+     "en": "The splash settles and a perfume bottle rises slowly out of the golden liquid, beads of liquid on the glass, backlit, dark background."
+    }
+   ],
+   "pitfalls": [
+    "模型做的「皇冠」常是乱飞的水珠，没有整齐的壁，要多抽几次再选。",
+    "定格段容易变成视频直接停住（像静帧）而不是极慢运动，注意水珠要有微动。",
+    "瓶子常「穿模」：从液面升起时底部和液面粘在一起，或瓶形变。",
+    "中途可能切镜头或加闪光，提示词写 single continuous shot。"
+   ],
+   "code_alt": "Blender 流体模拟 / 粒子模拟出皇冠，摄像机环绕；或实拍高速摄影（几千帧每秒）。"
+  },
+  "demo": {
+   "video": "media/liquid-splash-freeze.mp4",
+   "poster": "media/liquid-splash-freeze.jpg",
+   "note": "代码示意（液体用代码模拟，瓶子是通用造型）。源文件 demos/liquid-splash-freeze.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "High speed product photography: splashes, pours and liquid that sells（MIOPS）",
+    "url": "https://www.miops.com/blogs/news/high-speed-product-photography-how-to-capture-splashes-pours-and-liquid-that-sells",
+    "note": "高速液体摄影；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "例子",
+    "title": "Highspeed Golden Liquid（Broncolor）",
+    "url": "https://broncolor.swiss/news/highspeed-golden-liquid",
+    "note": "金色液体高速摄影幕后；只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "speed-ramp-hit",
+   "bullet-time",
+   "particle-burst-slowmo"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
+ },
+ {
+  "id": "ingredients-converge",
+  "name_cn": "原料悬浮汇聚",
+  "name_en": "Floating ingredients converge into product",
+  "aliases": [
+   "原料汇聚成产品",
+   "食材飞入",
+   "Ingredients fly-in",
+   "Ingredient swirl"
+  ],
+  "level": "进阶",
+  "genres": [
+   "食品饮料",
+   "美妆 / 香水 / 护肤"
+  ],
+  "mood": [
+   "清新",
+   "天然",
+   "明亮"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "柠檬片、叶子、水珠、花瓣在空中分三层缓慢漂浮，镜头横移穿过出视差；然后原料螺旋汇聚，越转越紧，一团柔光收拢，瓶子在光里成形，几片原料绕着落下。",
+  "why": "把「原料天然」这句话演出来：产品是由这些东西聚成的。柔光收拢取代闪白，画面干净，适合明亮清新的品牌。",
+  "use_when": "食品饮料、护肤、保健品，卖点是原料和成分的产品。",
+  "avoid_when": "产品没有明确的原料故事；原料太多太杂会乱。",
+  "key": [
+   "原料分前中后三层：前景大且虚、后景小且虚，镜头横移时前景移得更多，才有视差。",
+   "汇聚用螺旋，越转越紧，到中心时原料缩小并淡出，不要直线飞入。",
+   "汇聚到中心用一团柔光（不是闪白），产品在光里「成形」，再让几片原料绕着慢慢落下收尾。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     3
+    ],
+    "what": "原料在空中缓慢漂浮自转，镜头横移穿过，三层视差。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-truck",
+      "name": "横移",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-truck"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-parallax-25d",
+      "name": "2.5D 视差分层",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-parallax-25d"
+     }
+    ]
+   },
+   {
+    "t": [
+     3,
+     5.5
+    ],
+    "what": "原料向中心螺旋汇聚，越转越紧。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-prd04-probeflythrough",
+      "name": "探针穿越原料",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-prd04-probeflythrough"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-57fa15cc",
+      "name": "星光闪烁：sparkle loop",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     6.5
+    ],
+    "what": "一团柔光收拢，产品瓶在光里成形。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-a66ac721",
+      "name": "产品亮相闪光",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "产品定住，几片原料绕着它慢慢落下，名字淡入。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-static",
+      "name": "固定镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-static"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "原料漂浮和汇聚各生成一段，产品成形用产品图做首帧；柔光收拢在后期做。",
+   "segments": "3 段：漂浮、汇聚、成形与余韵",
+   "steps": [
+    "第一段用原料漂浮提示词，镜头横移，要求前景虚、背景虚。",
+    "第二段写原料螺旋飞向画面中心；最后一帧留一团柔光。",
+    "第三段用产品图做首帧，写产品在柔光里清晰出现，周围原料缓缓飘落；后期把三段接顺。"
+   ],
+   "prompts": [
+    {
+     "seg": "悬浮穿行",
+     "cn": "明亮的清晨背景，柠檬片、绿叶、水珠和花瓣在空中缓慢漂浮旋转，分前中后三层，前景大且虚化，镜头缓慢横移穿过，有明显视差，柔和阳光。",
+     "en": "Bright morning background; lemon slices, green leaves, water drops and petals float and rotate slowly in mid-air in foreground, midground and background layers, foreground large and blurred, camera glides sideways creating strong parallax, soft sunlight."
+    },
+    {
+     "seg": "螺旋汇聚",
+     "cn": "所有原料向画面中心螺旋汇聚，越转越紧，逐渐缩小，中心出现一团柔和的暖光。",
+     "en": "All the ingredients spiral toward the center of the frame, tightening as they go and shrinking, a soft warm glow gathering in the center."
+    },
+    {
+     "seg": "成形余韵",
+     "cn": "柔光里一瓶柠檬饮料清晰成形并稳稳站住，几片花瓣和叶子绕着它缓缓飘落，明亮清新。",
+     "en": "A lemon drink bottle resolves sharply inside the soft glow and settles still, a few petals and leaves drifting down around it, bright and fresh."
+    }
+   ],
+   "pitfalls": [
+    "原料太多时模型会糊成一团，要限制数量和种类。",
+    "汇聚常变成「直线飞入」或乱飞，没有螺旋，提示词强调 spiral。",
+    "瓶子成形时容易换款、瓶标乱码，要用产品图做首帧。",
+    "柔光有时被模型做成闪白，写 soft glow, no flash。"
+   ],
+   "code_alt": "After Effects 粒子或 Blender 几何节点做螺旋汇聚，原料用实拍素材抠像。"
+  },
+  "demo": {
+   "video": "media/ingredients-converge.mp4",
+   "poster": "media/ingredients-converge.jpg",
+   "note": "代码示意（原料和瓶子是代码画的通用造型）。源文件 demos/ingredients-converge.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Floating ads effect（Morphic）",
+    "url": "https://morphic.com/resources/vfx/floating-ads-effect",
+    "note": "产品悬浮、原料漂浮的广告做法；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Create Floating Objects in After Effects（AEJuice）",
+    "url": "https://aejuice.com/blog/how-to-make-floating-objects-in-after-effects/",
+    "note": "漂浮物体做法，不专门讲汇聚；只看了搜索结果。"
+   }
+  ],
+  "related": [
+   "exploded-assembly",
+   "product-hero-spin",
+   "particle-burst-slowmo"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到专讲「原料汇聚成瓶子」的成片或教程，只有漂浮效果类参考。"
+ },
+ {
+  "id": "car-light-reveal",
+  "name_cn": "汽车暗处驶出 + 光带掠过",
+  "name_en": "Car emerging from darkness with light sweeps",
+  "aliases": [
+   "汽车大片",
+   "暗处驶出",
+   "光带扫车身",
+   "隧道灯带反射",
+   "Rolling shot",
+   "Car reveal",
+   "light sweep on car body"
+  ],
+  "level": "高阶",
+  "genres": [
+   "汽车",
+   "品牌片"
+  ],
+  "mood": [
+   "高级",
+   "克制",
+   "速度感",
+   "科技感"
+  ],
+  "duration": "8–12 秒",
+  "oneliner": "夜里只有远处两点车灯，车驶近，头顶一排灯一条条从车身上滑过，每过一条就勾出一次线条；然后镜头侧面跟着车走，背景拉成光线，车身清晰；最后车停下，镜头绕到车头 3/4，亮名字。",
+  "why": "整辆车一直藏在暗处，只靠光一点点「画」出来，观众是在自己拼出车的样子，比直接给一张全车照有力气。车身是镜子，光带划过的反射线就是造型本身；侧面跟拍让背景变速度，车身保持清晰，一快一稳的对比很高级。",
+  "use_when": "汽车、电动车发布片的开场或主视觉；任何表面光滑、线条好看的大件（摩托、游艇、概念机器人）。",
+  "avoid_when": "车漆或造型没什么亮点（光扫过去没有线条可勾）；要讲配置参数、价格的信息型片子；只有一两秒的口播插入。",
+  "key": [
+   "车身先暗后亮：前 2 秒几乎只有车灯，之后每条灯带只照亮一小段，光滑过去就暗回去，不要一次全亮。",
+   "灯带要有间隔、一条条来（约 0.7 秒一条），每一条扫过引擎盖、车窗、腰线时，亮的是线条而不是整块面。",
+   "侧面跟拍时车在画面里基本不动、背景才动：车身清晰，背景灯拉成横线；跟拍前先让镜头从静止加速到和车同速，别突然切到同速。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "黑暗里只有远处两点车灯，慢慢变大，路面有一点湿反光。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-low-angle-push",
+      "name": "低角度前推",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-low-angle-push"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "车从画面一侧驶入，头顶灯带一条条从车身上滑过，勾出引擎盖、车窗、腰线。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj05-trackingcarlow",
+      "name": "车辆低位跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj05-trackingcarlow"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-4bc0c731",
+      "name": "汽车近处驶过",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     7
+    ],
+    "what": "镜头加速到和车同速，侧面跟拍：车身清晰，背景灯被拉成光线。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam11-trackingside",
+      "name": "侧向跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-407e3491",
+      "name": "引擎启动：Car Engine Starting",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     7,
+     9
+    ],
+    "what": "车减速停下，镜头缓慢绕到车头 3/4，车灯亮着，细字名字淡入。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam24-shortarc",
+      "name": "短弧线",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam24-shortarc"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-lens-flare",
+      "name": "镜头光晕",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-lens-flare"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字名字（字距大、字号小）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 做首段（车灯 + 驶近）和跟拍段，灯带扫光、背景拉线、名字在后期叠；车身造型一定要用一张定好的车图当首帧。",
+   "segments": "4 段，每段 2–3 秒",
+   "steps": [
+    "先出一张车的定稿图（侧面和 3/4 各一张），之后每段都用它做首帧，锁住车身线条。",
+    "第 1 段：夜路、低机位，远处两点车灯慢慢变大，全黑背景。",
+    "第 2 段：首帧用侧面车图，提示词写顶灯一条条从车身上掠过；如果模型做不好，就让车静止、后期用扫光遮罩做灯带。",
+    "第 3 段：侧面跟拍，提示词强调车身不动、背景横向拉线。",
+    "第 4 段：首帧是侧面，尾帧是 3/4 车头，让模型做缓慢绕拍。名字最后用字幕工具叠。"
+   ],
+   "prompts": [
+    {
+     "seg": "① 暗处两点车灯",
+     "cn": "深夜的空旷隧道，低机位，远处只有两点明亮的车灯在黑暗中缓缓变大，路面有湿润的反光，镜头缓慢前推，全程不抖动。",
+     "en": "A pitch-dark empty tunnel at night, low camera, two distant headlights slowly growing in the blackness, wet road reflections, slow steady push-in, no camera shake."
+    },
+    {
+     "seg": "② 光带勾出车身",
+     "cn": "一辆流线型深色轿跑驶过，头顶一排灯带一条条从车身上掠过，每一条都在引擎盖、车窗和腰线上勾出一道亮线，其余部分保持暗，车身保持不变形。",
+     "en": "A sleek dark coupe drives through, overhead light strips sweeping across the body one after another, each tracing a bright line along the hood, windows and shoulder line while the rest stays dark; the car body stays rigid and unchanged."
+    },
+    {
+     "seg": "③ 侧面跟拍",
+     "cn": "侧面平行跟拍，车在画面中央保持清晰，背景的城市灯光被拉成长长的横向光线，车轮转动，镜头平稳，一镜到底。",
+     "en": "Side-on tracking shot, the car stays sharp in the center of frame while the city lights in the background streak into long horizontal lines, wheels turning, smooth continuous shot with no cuts."
+    },
+    {
+     "seg": "④ 停下 · 绕到车头",
+     "cn": "车缓缓停下，镜头慢慢绕到车头三分之四的角度，车头灯亮着，镜头光晕轻微，画面稳定，车身造型不变。",
+     "en": "The car slowly comes to a stop; the camera arcs slowly to a front three-quarter angle with the headlights glowing and a subtle lens flare, stable frame, the car design unchanged."
+    }
+   ],
+   "pitfalls": [
+    "车身是镜面，模型很容易在中途把车换成另一款、改变车头形状或轮子数量，所以每段都要用同一张定稿图当首帧，并逐帧检查。",
+    "「灯带一条条扫过」模型常画成整块一起亮或灯在闪，不稳；最稳的做法是让车相对静止，光带在后期叠。",
+    "侧面跟拍时模型会让背景也跟着车一起不动，看不出速度；提示词里要明确写「背景被拉成横线、车身清晰」，不行就后期用方向模糊做背景。",
+    "从侧面绕到车头 3/4 这一步，模型容易中途切镜头或让车身扭曲，建议单独成一段，首尾帧都给。"
+   ],
+   "code_alt": "Blender / Unreal：车模 + 一排发光的灯带做移动，相机用路径跟随；灯带反射靠材质自带，最准。示意片是 Canvas 里用放样做的通用轿跑，灯带的反光是算出来的。"
+  },
+  "demo": {
+   "video": "media/car-light-reveal.mp4",
+   "poster": "media/car-light-reveal.jpg",
+   "note": "代码示意：放样出的通用流线型轿跑，灯带反光和背景拉线都是按镜头速度算出来的，没有画面震动、没有闪白。源文件 demos/car-light-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Filmmaker Tips & Tricks: How To Shoot a Car Commercial（Soundstripe）",
+    "url": "https://www.soundstripe.com/blogs/how-to-shoot-a-car-commercial",
+    "note": "只看了搜索结果摘要、没打开核对；里面提到用一条移动的灯管让车身像是在暗隧道里前进。"
+   },
+   {
+    "type": "教程",
+    "title": "Car Cinematography: How Pro Car Shots Are Made",
+    "url": "https://jrjr.film/car-cinematography/",
+    "note": "只看了搜索结果摘要、没打开核对；讲车是镜子、要控制反射，以及 rolling shot（车和拍摄车同速）。"
+   }
+  ],
+  "refs_missing": "没找到一条具体的、公开可核对的知名汽车广告逐镜头拆解；上面两条是实拍做法的教程，不是某条广告的分析。",
+  "related": [
+   "dark-rim-reveal",
+   "product-hero-spin",
+   "day-to-night-lights"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
+ },
+ {
+  "id": "robot-arm-whip",
+  "name_cn": "高速机械臂甩拍",
+  "name_en": "High-speed robotic arm whip (Glambot style)",
+  "aliases": [
+   "Glambot",
+   "红毯机械臂",
+   "机械臂慢动作",
+   "Bolt 机械臂",
+   "motion control whip",
+   "红毯甩拍"
+  ],
+  "level": "高阶",
+  "genres": [
+   "人物 / 明星",
+   "时尚 / 服饰",
+   "食品饮料"
+  ],
+  "mood": [
+   "高级",
+   "时尚",
+   "炫技",
+   "干脆"
+  ],
+  "duration": "6–8 秒",
+  "oneliner": "镜头先在远处，机械臂极快地甩近并绕半圈，到位那一瞬进入超慢动作：人转身、衣摆和彩纸慢慢飘；停留两三秒后，镜头再极快地甩离，速度恢复。",
+  "why": "「快—极慢—快」的速度对比本身就是冲击：甩近的一下观众来不及看，到位后慢到能看清每一根头发，信息量一下子翻倍。机械臂的路线是电脑编好的，所以又快又准、到位一定在人身上。",
+  "use_when": "红毯、时装、明星代言、饮料或鞋子的桌面广告；任何想把「一个动作」拍成「一幅画」的时刻。",
+  "avoid_when": "主体不能提前站好位置、走位不固定的场景；预算只够普通手持拍摄（要用高帧率摄影机 + 机械臂）；动作本身没有可看的细节（慢下来也没东西可看）。",
+  "key": [
+   "甩近只有约 0.4 秒，到位要「刹得住」：速度从最快突然降到慢动作，中间没有缓冲，才有干脆感。",
+   "慢动作要超慢（常见 10% 左右），并且画面里要有东西在慢慢动：衣摆、头发、彩纸、水花。",
+   "整个过程镜头不抖：甩的时候靠方向模糊，不靠画面震动；慢动作时画面是稳的，甩离时同样干净利落。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.2
+    ],
+    "what": "镜头在远处，人物在打光的圆台上站定，背景有几盏灯。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-prd06-glambot",
+      "name": "红毯机械臂慢动作",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-prd06-glambot"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     }
+    ]
+   },
+   {
+    "t": [
+     1.2,
+     1.6
+    ],
+    "what": "机械臂极快地甩近，并绕人半圈，运动模糊很重。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-motion-control",
+      "name": "机械臂运镜",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-motion-control"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-whip-pan",
+      "name": "甩镜",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-whip-pan"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-2471ad58",
+      "name": "机器伺服：glitch_robot_2",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     1.6,
+     4.8
+    ],
+    "what": "到位的一瞬进入超慢动作：人转身，衣摆张开，彩纸、光点慢慢飘。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-motion",
+      "name": "慢动作（升格）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-motion"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-fbbb42b2",
+      "name": "慢镜低音重击带长尾",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.8,
+     5.3
+    ],
+    "what": "镜头再次极快地甩离到另一侧。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-whip-pan",
+      "name": "甩镜",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-whip-pan"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-52c08058",
+      "name": "甩镜嗖声 A（轻快空气声）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.3,
+     7
+    ],
+    "what": "速度恢复，镜头拉远，画面收尾。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "一段生成「甩近 + 慢动作」，甩离和速度恢复在后期用变速做；或者用真实高帧率素材加变速。",
+   "segments": "2–3 段，每段 3–4 秒",
+   "steps": [
+    "先出人物 + 圆台的定稿图，作为首帧。",
+    "第 1 段：从远景极快甩近到中近景，提示词强调速度很快、有方向模糊，到位后画面立刻稳定。",
+    "第 2 段：首帧用到位后的画面，生成超慢动作：转身、衣摆、彩纸。AI 生成的天然偏慢，直接要「极慢」就行。",
+    "后期：甩近和甩离的位置加方向模糊，把第 1 段末尾和第 2 段首尾对齐；速度读数用字幕叠。"
+   ],
+   "prompts": [
+    {
+     "seg": "②机械臂甩近",
+     "cn": "机械臂镜头从远处极快地甩向人物并绕到身侧，画面带强烈的方向运动模糊，镜头一到位就稳稳停住，没有抖动。",
+     "en": "A robotic-arm camera whips extremely fast from far away toward the subject and arcs around to the side, heavy directional motion blur, then locks into a stable frame the instant it arrives, no shake."
+    },
+    {
+     "seg": "③超慢动作",
+     "cn": "超慢动作，人物转身，外套下摆缓缓张开，金色彩纸和光点在空中慢慢飘散，背景虚化的灯光，画面稳定。",
+     "en": "Extreme slow motion, the subject turns as the coat hem slowly flares out, golden confetti and glints drift slowly through the air, blurred stage lights behind, stable frame."
+    },
+    {
+     "seg": "④极速甩离",
+     "cn": "镜头沿弧线极快地甩离人物，带明显方向模糊，速度很快，最后画面变虚。",
+     "en": "The camera whips away from the subject along an arc at high speed with strong directional blur, the frame dissolving into blur."
+    }
+   ],
+   "pitfalls": [
+    "模型对「到位后立刻稳住」很不擅长，常把甩的速度一直保持到底，画面一直糊；建议把甩近和到位后的慢动作拆成两段生成。",
+    "绕半圈时人物会被转成不同的样子、背景也变，容易穿帮；人物细节越简单越稳。",
+    "彩纸、衣摆这类细碎的东西，慢动作里容易凭空多出来或消失。",
+    "一段里同时写「极快」和「极慢」，模型会选一个；一段只要一种速度。"
+   ],
+   "code_alt": "真拍：高帧率摄影机（几百到上千帧每秒）+ 机械臂；后期做变速。示意片是 Canvas 里的三维小人，相机绕台子转，方向模糊由镜头速度算出，慢动作靠世界时间放慢。"
+  },
+  "demo": {
+   "video": "media/robot-arm-whip.mp4",
+   "poster": "media/robot-arm-whip.jpg",
+   "note": "代码示意：右上角的「播放速度」读数直接看得到快—慢—快；没有画面震动、没有闪白。源文件 demos/robot-arm-whip.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Glambot（维基百科）",
+    "url": "https://en.wikipedia.org/wiki/Glambot",
+    "note": "只看了搜索结果、没打开核对；搜索结果里提到页面带「需要引用」标记，内容不一定可靠。"
+   },
+   {
+    "type": "教程",
+    "title": "This Robot Shoots Stunning Slow-Mo Portraits on Red Carpets（PetaPixel）",
+    "url": "https://petapixel.com/2019/02/28/this-robot-shoots-stunning-slow-mo-portraits-on-red-carpets/",
+    "note": "只看了搜索结果摘要、没打开核对；讲机械臂用的是 Bolt、Phantom 高速摄影机。"
+   },
+   {
+    "type": "教程",
+    "title": "Glambot High-Speed Camera Robot（Camera Control）",
+    "url": "https://www.cameracontrol.com/glambot",
+    "note": "只看了搜索结果摘要、没打开核对；设备方官网，讲臂展和载重。"
+   }
+  ],
+  "related": [
+   "speed-ramp-hit",
+   "particle-burst-slowmo",
+   "bullet-time"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
+ },
+ {
+  "id": "particle-burst-slowmo",
+  "name_cn": "慢动作粒子迸发",
+  "name_en": "Slow-motion particle burst (sports hero)",
+  "aliases": [
+   "汗珠迸发",
+   "逆光慢动作",
+   "运动大片",
+   "运动员剪影",
+   "sports hero shot",
+   "backlit slow-mo",
+   "particle burst"
+  ],
+  "level": "进阶",
+  "genres": [
+   "运动"
+  ],
+  "mood": [
+   "力量",
+   "热血",
+   "高级",
+   "克制"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "深色背景、有薄雾，一盏强逆光在人物身后；运动员先是剪影在蓄力，发力一瞬进入超慢动作，汗珠和粉尘在逆光里迸开，镜头极慢推近；速度恢复、动作完成，定格在剪影加一行细字。",
+  "why": "力量感不是靠抖动，而是靠「时间被拉长」：一个本来 0.3 秒的动作，被放慢到 3 秒，观众能看清每一颗汗珠怎么飞出去。逆光让粒子发亮，剪影让动作的轮廓最干净，其他什么都不用画。",
+  "use_when": "运动品牌、运动饮料、球鞋的主视觉片；要把一个动作（出拳、起跳、投掷）拍成「英雄时刻」的时候。",
+  "avoid_when": "没有强动作的场景；用户要看清人脸或产品细节（逆光剪影看不见）；预算做不出真实粒子又没有后期。",
+  "key": [
+   "一定是逆光：强光源在人物身后，粒子被背后的光照亮，离光越近越亮；人本身保持剪影，不补光。",
+   "慢动作只放在发力那一瞬（约 3 秒，速度约 10%），前后用正常速度，速度坡要干脆。",
+   "粒子要分层：近的大而虚（浅景深）、远的小而清晰，镜头同时极慢推近，视差才有纵深；不要靠抖动或闪白加冲击。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "逆光剪影：人物在强光前做准备动作，薄雾里有光束，画面几乎不动。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam29-lowanglehero",
+      "name": "低角度仰拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam29-lowanglehero"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     6
+    ],
+    "what": "发力的瞬间，速度降到 10% 左右，汗珠、粉尘在逆光里迸开，镜头极慢推近。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-motion",
+      "name": "慢动作（升格）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-motion"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-digital-push",
+      "name": "缓慢数字推近",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-fbbb42b2",
+      "name": "慢镜低音重击带长尾",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     7.5
+    ],
+    "what": "速度恢复，动作做完，粒子随之散去。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-12c825d3",
+      "name": "次低音重击（长尾）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     7.5,
+     9
+    ],
+    "what": "定格在剪影上，一行细字淡入。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-freeze-frame",
+      "name": "定格",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-freeze-frame"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字（字距大、字号小）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "一段生成「逆光剪影 + 发力慢动作 + 粒子」，速度坡和字在后期做；粒子要是不够好，可以后期用粒子素材叠。",
+   "segments": "2–3 段，每段 3–5 秒",
+   "steps": [
+    "先出剪影定稿图：逆光、薄雾、人物姿势清楚。",
+    "第 1 段：剪影蓄力，镜头几乎不动。",
+    "第 2 段：发力、慢动作、粒子；提示词里写汗珠和粉尘在逆光里发亮，镜头极慢推近。AI 视频本来就偏慢，不需要再强调速度。",
+    "后期：第 1 段和第 2 段、第 3 段之间做速度坡，把「快—慢—快」接顺；粒子不够多时叠粒子素材（加亮混合）；最后叠细字。"
+   ],
+   "prompts": [
+    {
+     "seg": "① 逆光剪影蓄力",
+     "cn": "深色背景、薄雾，一盏强烈的逆光在运动员身后，运动员呈黑色剪影，保持拳击准备姿势，光束穿过雾气，镜头几乎静止。",
+     "en": "Dark background with light haze, one strong backlight behind an athlete in black silhouette holding a boxing stance, light shafts through the mist, camera nearly still."
+    },
+    {
+     "seg": "② 发力 · 粒子迸开",
+     "cn": "超慢动作，运动员发力出拳，几百颗汗珠和粉尘在逆光里向四周迸开并发亮，近处的颗粒大而虚化，远处的小而清晰，镜头极缓慢推近，画面稳定，没有抖动，没有闪光。",
+     "en": "Extreme slow motion, the athlete throws a punch and hundreds of sweat droplets and dust particles burst outward glowing in the backlight, near ones large and soft, far ones small and crisp, very slow push-in, stable frame, no shake, no flash."
+    },
+    {
+     "seg": "③ 速度恢复",
+     "cn": "动作以正常速度完成，粒子散开并逐渐消失，人物仍是逆光剪影，镜头稳定。",
+     "en": "The movement finishes at normal speed, particles disperse and fade, the athlete still a backlit silhouette, stable camera."
+    },
+    {
+     "seg": "④ 定格",
+     "cn": "画面定格在逆光剪影上，雾气里的光柱缓慢流动，保持稳定。",
+     "en": "The frame holds on the backlit silhouette, light shafts drifting slowly in the haze, stable."
+    }
+   ],
+   "pitfalls": [
+    "模型常把剪影「补亮」，人物变成有脸有衣服的普通画面；提示词要强调全黑剪影、不补光。",
+    "粒子数量和大小不稳定：常常只有几颗，或者像一团烟；多试几次，或者后期自己叠粒子。",
+    "发力动作容易做成慢速乱动，或者中途换了姿势（出拳变成挥手）；动作越简单越好，首尾帧都给。",
+    "一段里速度变化（快→慢→快）模型很难做，速度坡一定放到后期。"
+   ],
+   "code_alt": "真拍：高帧率摄影机 + 逆光 + 现场喷水或粉尘；后期做粒子增强。示意片是 Canvas 画的 2D 小人，粒子带视差、分三层虚化，靠世界时间放慢。"
+  },
+  "demo": {
+   "video": "media/particle-burst-slowmo.mp4",
+   "poster": "media/particle-burst-slowmo.jpg",
+   "note": "代码示意：关节处的光晕是整体只投一次的，剪影干净；右上角有播放速度读数；没有画面震动、没有闪白。源文件 demos/particle-burst-slowmo.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Nike Spec Commercial — Nicholson Ren",
+    "url": "https://www.nicholson-ren.com/nike-spec-commercial",
+    "note": "只看了搜索结果摘要、没打开核对；是一个花样滑冰的自制广告，讲用单一逆光做剪影，不是真正的耐克广告。"
+   }
+  ],
+  "refs_missing": "没找到一条可核对的、有粒子迸发的具体运动品牌广告；搜到的大多是 AI 提示词页，不算真实例子，没有收录。",
+  "related": [
+   "speed-ramp-hit",
+   "liquid-splash-freeze",
+   "robot-arm-whip"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
+ },
+ {
+  "id": "dolly-zoom-realize",
+  "name_cn": "希区柯克变焦",
+  "name_en": "Dolly zoom (Vertigo effect)",
+  "aliases": [
+   "滑动变焦",
+   "眩晕变焦",
+   "Vertigo effect",
+   "Jaws zoom",
+   "Contra-zoom",
+   "推拉变焦",
+   "意识到的一刻"
+  ],
+  "level": "进阶",
+  "genres": [
+   "剧情广告",
+   "科普解说"
+  ],
+  "mood": [
+   "心理冲击",
+   "不安",
+   "顿悟",
+   "眩晕"
+  ],
+  "duration": "4–8 秒",
+  "oneliner": "人站在长走廊中间；镜头往后退，同时把视场角缩小（变焦推近），人在画面里大小不变，背景走廊被拉长压扁；停住，人不动。",
+  "why": "人是不变的，世界变了：观众的眼睛认为人没动，但背景在扭曲，这种矛盾会产生「哪里不对」的心理感觉，正好用来表达一个人突然意识到了什么，或者一个观点「原来如此」。",
+  "use_when": "悬疑或剧情广告里的「意识到」一刻；科普片的「原来如此」；产品片里的转折点（「就在这时我发现……」）。",
+  "avoid_when": "想要画面稳定舒适的场景；背景没有纵深线条（空白墙、纯色底）——看不出背景在变；一个片子里反复用，会变成噱头。",
+  "key": [
+   "背景必须有透视纵深：走廊、柱列、街道，越多平行线越好，才看得出被拉长。",
+   "镜头后退和视场角缩小要严格配合：人在画面里的大小不变，所以距离和视场角是反比（距离变 2 倍，视场角正切值变一半）。",
+   "人保持不动，速度先慢后快再慢（约 3 秒），动完立刻停住，给观众留一拍。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "人站在走廊中间，正常中景，镜头不动。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-digital-push",
+      "name": "缓慢数字推近",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "实时读数（机位距离、视场角）",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     5.5
+    ],
+    "what": "镜头往后退，同时变焦推近，人不变，走廊被拉长、两侧柱子往中间挤。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-dolly-zoom",
+      "name": "滑动变焦（希区柯克变焦）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-dolly-zoom"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-act04-sprintdollyzoom",
+      "name": "冲刺滑动变焦",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-act04-sprintdollyzoom"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     7
+    ],
+    "what": "停住，人不动，一行细字落下。",
+    "parts": [
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-98693b31",
+      "name": "心跳：Human Heartbeat (60 BPM)",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字（字距大、字号小）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "提示词写明「滑动变焦」，AI 模型大多认得；要精确就在后期用关键帧模拟：给素材做缩放，同时对背景做相反的缩放（需要抠像或分层）。",
+   "segments": "1 段，5–7 秒",
+   "steps": [
+    "先出一张走廊 + 人的定稿图，人站在正中。",
+    "生成一段 5–7 秒的滑动变焦：提示词里写镜头后退同时变焦推近，人的大小保持不变，背景走廊被拉长。",
+    "检查人是否真的不变：如果人也在放大，说明模型做成了普通推镜头，重来。",
+    "后期叠上机位距离和视场角的读数，帮观众读懂。"
+   ],
+   "prompts": [
+    {
+     "seg": "② 后退 + 变焦推近",
+     "cn": "希区柯克式滑动变焦，一个人站在长长的走廊中间，镜头匀速向后退的同时变焦推近，人物在画面中的大小保持不变，背景里的走廊和两侧柱子被拉长、向中间挤压，人物不动，画面稳定。",
+     "en": "A Hitchcock-style dolly zoom: a person stands in the middle of a long corridor; the camera dollies backward while zooming in at the same rate so the person stays the same size in frame, the corridor and pillars behind stretching and compressing toward the center, the person motionless, stable frame."
+    },
+    {
+     "seg": "① 正常中景",
+     "cn": "一个人站在长走廊正中，正常中景，镜头不动，两侧有一排柱子和灯。",
+     "en": "A person stands in the middle of a long corridor, normal medium shot, camera still, a row of pillars and lights along both sides."
+    }
+   ],
+   "pitfalls": [
+    "模型常常只做一个普通的推镜头或后退镜头，人的大小会变，背景变化也不对；每次都要检查「人大小不变」。",
+    "走廊的透视在变焦时容易直接换成另一个走廊，或中途切镜头。",
+    "视场角变化范围太小，看不出背景在拉长；至少要有两倍的差别（比如 62° 到 30°）。",
+    "要「反向」（往前推 + 视场角变大）时，模型更容易搞反，要在提示词里单独写清楚。"
+   ],
+   "code_alt": "真拍：用推轨 + 变焦镜头同时反向移动。三维软件里：相机沿轴后退，同时按 视场角 = 2·atan(K / 距离) 算视场角（示意片就是这个公式）。"
+  },
+  "demo": {
+   "video": "media/dolly-zoom-realize.mp4",
+   "poster": "media/dolly-zoom-realize.jpg",
+   "note": "代码示意：左下角实时显示机位距离和视场角（4.2 米 62°，到 9.6 米 29°），人在画面里大小不变。源文件 demos/dolly-zoom-realize.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Dolly zoom supercut（Slate）",
+    "url": "https://slate.com/culture/2014/01/dolly-zoom-supercut-video-shows-the-vertigo-effect-in-jaws-goodfellas-raging-bull-hitchcock-and-more.html",
+    "note": "只看了搜索结果摘要、没打开核对；把《迷魂记》《大白鲨》《好家伙》等的滑动变焦剪在一起。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Do a Dolly Zoom (+ 12 Examples of the Vertigo Effect)（Shotkit）",
+    "url": "https://shotkit.com/dolly-zoom/",
+    "note": "只看了搜索结果摘要、没打开核对；有做法和例子。"
+   },
+   {
+    "type": "教程",
+    "title": "Dolly zoom（维基百科）",
+    "url": "https://en.wikipedia.org/wiki/Dolly_zoom",
+    "note": "只看了搜索结果、没打开核对；讲原理和历史（Irmin Roberts 在《迷魂记》里的发明）。"
+   }
+  ],
+  "related": [
+   "rack-focus-reveal",
+   "scale-pullback-reveal",
+   "cosmic-zoom"
+  ],
+  "user_notes": [],
+  "origin": [
+   "电影手法"
+  ]
+ },
+ {
+  "id": "day-to-night-lights",
+  "name_cn": "定机位日转夜亮灯",
+  "name_en": "Day-to-night timelapse with lights on",
+  "aliases": [
+   "日转夜延时",
+   "白天到夜晚亮灯",
+   "Day to night timelapse",
+   "Lights-on reveal"
+  ],
+  "level": "入门",
+  "genres": [
+   "地产 / 城市",
+   "品牌片"
+  ],
+  "mood": [
+   "大气",
+   "安静",
+   "高级"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "机位不动，白天云影飞掠，天色从蓝变橙再变深蓝，天黑的那一刻窗灯一格格自下而上亮起，镜头这时才开始极慢地推近，最后落名字。",
+  "why": "日转夜自带「时间流逝」的故事感；窗灯按顺序亮起像一次呼吸，比一下全亮高级得多；镜头等灯亮了才动，观众的注意力先被光抓住，再被带进去。",
+  "use_when": "楼盘、酒店、地标建筑、城市宣传片的收尾或开场。",
+  "avoid_when": "建筑外观很普通、窗户很少或是大面积幕墙（亮灯没东西可亮）；要求写实的施工进度片。",
+  "key": [
+   "机位全程不动，直到灯亮才开始推，推得极慢（8 秒里只放大 20% 左右）。",
+   "亮灯有顺序：自下而上一波，奇偶列错开像琴键，再留三成窗户不亮，不要一下全亮。",
+   "日落段颜色要连续：蓝 → 橙 → 深蓝，别用闪白或硬切，云和影子在日落前就该慢下来。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     3
+    ],
+    "what": "白天延时：云飞快飘过，影子在墙面上滑动。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-motion-timelapse",
+      "name": "运动延时",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-motion-timelapse"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "云影",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     3,
+     5
+    ],
+    "what": "太阳落下，天色从蓝到橙到深蓝，墙面扫过一抹暖光。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-cross-dissolve",
+      "name": "叠化",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-cross-dissolve"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     }
+    ]
+   },
+   {
+    "t": [
+     5,
+     6.8
+    ],
+    "what": "窗灯一格格亮起，镜头开始极慢推近。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-digital-push",
+      "name": "缓慢数字推近",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "窗灯依次亮起",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-2b826390",
+      "name": "上升紧张音（3 秒）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.8,
+     8
+    ],
+    "what": "夜景稳住，细字名字淡入。",
+    "parts": [
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字名字",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-a66ac721",
+      "name": "产品亮相闪光",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "白天到夜晚用首尾帧约束（首帧白天、尾帧夜景亮灯），中间让模型补；要保证建筑不变形就分成两段再叠化。",
+   "segments": "2 段，每段 4–5 秒",
+   "steps": [
+    "先出白天和夜景两张静图，建筑外形、窗格数量必须一致（同一张图改光，不要重新生成）。",
+    "用首帧 + 尾帧各生成一段，或一段生成日落、一段生成亮灯，中间用叠化接。",
+    "亮灯的先后顺序模型控制不好，做不好就把夜景图里的窗灯单独抠出来，后期按顺序做亮起。",
+    "镜头推近用数字推近在后期加，比让模型推更稳。"
+   ],
+   "prompts": [
+    {
+     "seg": "白天延时",
+     "cn": "固定机位，一栋玻璃幕墙高楼，白天，天空蓝色，云快速飘过，建筑表面有云影缓缓滑动，延时摄影，镜头不动，不切镜头。",
+     "en": "Locked-off camera, a tall glass tower in daytime under a blue sky, clouds racing past and cloud shadows sliding across the facade, timelapse look, no camera movement, no cuts."
+    },
+    {
+     "seg": "日落",
+     "cn": "同一机位，太阳落下，天空由蓝变橙再变深蓝，建筑墙面染上暖光，延时摄影，建筑外形保持不变。",
+     "en": "Same locked camera, the sun sets, sky shifts from blue to orange to deep blue, warm light on the facade, timelapse, the building's shape stays unchanged."
+    },
+    {
+     "seg": "窗灯亮起",
+     "cn": "夜晚，天空深蓝，建筑的窗灯从底层往上一格一格亮起，暖黄色，镜头极慢地向前推进，不切镜头。",
+     "en": "Night, deep blue sky, the tower's windows light up one by one from the bottom upward in warm yellow, the camera pushes in extremely slowly, no cuts."
+    },
+    {
+     "seg": "夜景",
+     "cn": "夜景定格，建筑满是灯光，镜头几乎静止，画面下方留空。",
+     "en": "Night scene holds, the tower full of lit windows, camera almost still, empty space at the bottom of the frame."
+    }
+   ],
+   "pitfalls": [
+    "模型常在日落时偷偷改建筑：楼层数变了、窗格变密、顶部造型变了，必须逐帧对比首尾帧。",
+    "亮灯很难按顺序，模型倾向于一下全亮或随机闪；要有顺序基本得靠后期。",
+    "「定机位」容易被模型加手持感或轻微漂移，提示词里要写 locked-off，并检查窗格线有没有抖动。"
+   ],
+   "code_alt": "Blender / Unreal 做日夜循环：天光随时间变，窗户材质的自发光用一个随时间的曲线按楼层打开。"
+  },
+  "demo": {
+   "video": "media/day-to-night-lights.mp4",
+   "poster": "media/day-to-night-lights.jpg",
+   "note": "代码示意。源文件 demos/day-to-night-lights.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Holy Grail Time-lapse Tutorial: Day-to-Night Time-lapses",
+    "url": "https://untamedscience.com/filmmaking/advanced-filmmaking/day-to-night-timelapse/",
+    "note": "实拍日转夜延时的教程；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Create A Day To Night Time-lapse Video",
+    "url": "https://www.wexphotovideo.com/blog/tips-and-technique/How-to-Create-A-Day-To-Night-Time-lapse-Video/",
+    "note": "实拍做法；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "related": [
+   "scale-pullback-reveal",
+   "cosmic-zoom"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到把「窗灯依次亮起」讲成一个固定套路的具体广告，只找到实拍日转夜教程，没有地产片的具体例子。"
+ },
+ {
+  "id": "title-fly-through",
+  "name_cn": "大字穿越片头",
+  "name_en": "Fly-through 3D title",
+  "aliases": [
+   "穿字片头",
+   "立体字穿越",
+   "3D title fly-through",
+   "Fly through text"
+  ],
+  "level": "进阶",
+  "genres": [
+   "活动 / 片头"
+  ],
+  "mood": [
+   "大气",
+   "震撼",
+   "科技感"
+  ],
+  "duration": "6–8 秒",
+  "oneliner": "雾里远远立着巨大的立体标题字，镜头从低处平稳飞近，看到字的厚度，然后从字母 O 的中空处穿过去，穿过时一团暖光涌出，后面就是片子的第一个场景。",
+  "why": "标题字不是「贴在画面上」而是一个有体积的场景物，穿过去等于带观众「走进」片子；用光过渡比闪白或震动更贵气，也不落俗套。",
+  "use_when": "发布会开场、活动片头、品牌片从标题进入正片的那一下。",
+  "avoid_when": "标题字很长（找不到可穿的空洞）；中文笔画太密，没有大空洞。",
+  "key": [
+   "选一个有空洞的字母（O、A、D、R）当门；镜头提前 1 秒就对准它，路线是一条平滑的弧线。",
+   "穿过前先飞到侧面，让观众看到字的厚度和边缘高光，立体感靠这个，不靠特效。",
+   "穿过那一下用暖光从洞里涌出再收拢，不用闪白；穿过后保持前进，让第一个场景接上。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "雾中远处立着巨大的立体字，边缘有细亮线，慢慢推近。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-digital-push",
+      "name": "缓慢数字推近",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "立体字 + 边缘光",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "镜头低位飞近，偏到侧面，看到字的厚度，再转回对准 O 的中空。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-text-fly-through",
+      "name": "文字穿越",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-text-fly-through"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-low-angle-push",
+      "name": "低角度前推",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-low-angle-push"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     5.3
+    ],
+    "what": "从 O 的中空处穿过，暖光从洞里涌出。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-hf-through-object-in",
+      "name": "穿过物体推进",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-through-object-in"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-light-leak-transition",
+      "name": "漏光转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-light-leak-transition"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-cd9d4ac5",
+      "name": "嗖声：Backwards Whoosh",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.3,
+     7
+    ],
+    "what": "进入第一个场景（发光的城市），保持前进，字留在身后。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-drone",
+      "name": "航拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-drone"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-2b826390",
+      "name": "上升紧张音（3 秒）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "字用 3D 软件（Blender / C4D）做好并渲染飞入镜头最稳；AI 视频模型负责穿过之后的场景，两段用光过渡接。",
+   "segments": "2 段：飞近到穿过（3D 渲染），穿过后的场景（AI 生成）",
+   "steps": [
+    "在 3D 软件里做字和镜头路径，输出一段飞近并穿过的视频，字的拼写和形状不会错。",
+    "用穿过后最后一帧的方向，给 AI 写第二段「从黑暗里出来，进入发光城市」。",
+    "两段交接处用暖光叠化，后期加尘埃粒子让两段看起来是一个空间。"
+   ],
+   "prompts": [
+    {
+     "seg": "远处立体字",
+     "cn": "暗色雾中的空间，远处立着巨大的立体金属字，边缘有细亮的轮廓光，镜头低位缓慢向前推进，不切镜头。",
+     "en": "A dark misty space; a huge 3D metallic title stands in the distance with thin rim light along its edges; the camera moves slowly forward from a low angle, no cuts."
+    },
+    {
+     "seg": "飞近",
+     "cn": "镜头从低处平稳飞近巨大的立体字，略偏向一侧，露出字的侧面厚度，然后对准字母 O 的中空。",
+     "en": "The camera glides in from low, slightly off to one side to reveal the thickness of the letters, then lines up with the hollow of the letter O."
+    },
+    {
+     "seg": "穿过",
+     "cn": "镜头从字母 O 的中空处穿过，暖色的光从洞里涌出，不要闪白。",
+     "en": "The camera passes through the hollow of the letter O, warm light spilling out of the opening, no white flash."
+    },
+    {
+     "seg": "新场景",
+     "cn": "穿过之后是一片发光的夜晚城市，镜头继续平稳向前，缓缓抬升。",
+     "en": "Beyond the letter, a glowing night city; the camera keeps gliding forward and rises slowly."
+    }
+   ],
+   "pitfalls": [
+    "模型生成的字常常拼错、笔画变形，字一定要用 3D 或图片锁定，不让模型自由画。",
+    "穿过洞口时模型容易中途切镜头或让字「融化」，洞口要大、路线要直。",
+    "穿过前后空间不连续（雾的颜色、光的方向变了），要在后期用尘埃和暖光把两段粘起来。"
+   ],
+   "code_alt": "Blender：文字对象挤出 + 倒角，摄像机沿曲线飞行，洞口处加一盏逆光；或 After Effects 的 3D 图层摄像机。"
+  },
+  "demo": {
+   "video": "media/title-fly-through.mp4",
+   "poster": "media/title-fly-through.jpg",
+   "note": "代码示意。源文件 demos/title-fly-through.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Cinema 4D tutorial: create animated title sequences（Greyscalegorilla，PremiumBeat 转载）",
+    "url": "https://www.premiumbeat.com/blog/cinema-4d-tutorial-create-animated-title-sequences",
+    "note": "做立体标题动画的教程；只看了搜索结果、没打开核对，不确定有没有「穿过字」的镜头。"
+   },
+   {
+    "type": "教程",
+    "title": "Animate 3D text, no plugins（Greyscalegorilla）",
+    "url": "https://greyscalegorilla.com/animate-3d-text-no-plugins/",
+    "note": "C4D 做立体字；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "related": [
+   "into-the-screen",
+   "cosmic-zoom",
+   "fpv-oner"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "电影手法"
+  ],
+  "refs_missing": "没找到明确是「从字母中空处穿过」的知名广告，只有立体标题的通用教程；具体例子需要用户补。"
+ },
+ {
+  "id": "morph-lineup",
+  "name_cn": "变形接龙产品线",
+  "name_en": "Morphing product lineup",
+  "aliases": [
+   "产品变形接龙",
+   "系列款依次变形",
+   "Product morph lineup",
+   "Morph transition"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "电商"
+  ],
+  "mood": [
+   "精致",
+   "高级",
+   "有节奏"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "深色背景里一瓶产品慢慢旋转，扫光掠过的瞬间轮廓平滑变成第二款（颜色也跟着换），再变第三款，最后三款并排成全家福，镜头缓缓拉开，落名字。",
+  "why": "一个镜头里连出一个系列，比三个镜头硬切更有「同一家人」的感觉；变形落在节拍上，节奏感很强；扫光把变形的瞬间遮住，观众看到的是顺滑而不是跳变。",
+  "use_when": "系列新品发布、同款不同尺寸 / 颜色的产品线、电商一条片展示多款。",
+  "avoid_when": "几款产品外形差别极大（变形会像事故）；产品细节很多要看清（变形会糊）。",
+  "key": [
+   "几款产品设计成同一家族（同样的盖、同样的材质），只变轮廓和颜色，变形才顺。",
+   "变形只发生在扫光最亮的那 0.5 秒里，落在音乐的一拍上；变形前后各留 2 秒慢转让人看清。",
+   "最后全家福：前两款从中间分开站位，名字最后才出，镜头缓拉。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "第一款产品悬浮慢转，有地面倒影。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-turntable",
+      "name": "转台展示（主体自转）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-turntable"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "地面倒影",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     3.2
+    ],
+    "what": "扫光从侧面掠过，轮廓平滑变成第二款，颜色换成暖色。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-morph-dissolve",
+      "name": "变形叠化",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-morph-dissolve"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-morph-motion",
+      "name": "变形转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-morph-motion"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "扫光",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-7dbee491",
+      "name": "传送：teleport space morph",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     3.2,
+     5.2
+    ],
+    "what": "第二款慢转。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-turntable",
+      "name": "转台展示（主体自转）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-turntable"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.2,
+     5.9
+    ],
+    "what": "再一次扫光，变成第三款。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-morph-dissolve",
+      "name": "变形叠化",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-morph-dissolve"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-6f4b4dbf",
+      "name": "标题重击（低音鼓加金属）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.9,
+     9
+    ],
+    "what": "三款一字排开，镜头缓缓拉开，细字名字落下。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字名字",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "每一款单独生成慢转，变形用后期的变形叠化或 AI 首尾帧过渡做；全家福用合成图。",
+   "segments": "3 段慢转（各 3–5 秒）+ 2 次变形 + 1 段全家福",
+   "steps": [
+    "先出三款产品的统一风格静图（同盖、同材质、同背景），并且保证大小比例正确。",
+    "每款用首帧生成慢转；变形用「第一款最后一帧 → 第二款第一帧」的首尾帧过渡，只要 0.5–0.8 秒。",
+    "后期在变形处叠一道扫光，遮住变形中间那几帧。",
+    "全家福用三张静图合成，再做缓慢拉远。"
+   ],
+   "prompts": [
+    {
+     "seg": "第一款慢转",
+     "cn": "纯暗背景，一瓶青绿色玻璃精华液悬浮在画面中央缓慢旋转，金属盖，边缘有轮廓光，地面有淡淡倒影，镜头不动。",
+     "en": "Dark background; a teal glass serum bottle with a metal cap floats in the center, rotating slowly, rim light on its edges, a faint reflection below, static camera."
+    },
+    {
+     "seg": "变形",
+     "cn": "一道白色光带从左向右扫过瓶子，瓶子的轮廓在光带里平滑变形，变成一个更矮更宽的琥珀色圆肩瓶，金属盖保持不变。",
+     "en": "A white light band sweeps across the bottle; inside the band the silhouette smoothly morphs into a shorter, wider amber round-shouldered bottle, the metal cap stays the same."
+    },
+    {
+     "seg": "第三款",
+     "cn": "再一道光带扫过，琥珀色瓶子变形成一个宽矮的玫红色面霜罐，同样的金属盖。",
+     "en": "Another light band sweeps through and the amber bottle morphs into a wide, short rose-pink cream jar with the same metal cap."
+    },
+    {
+     "seg": "全家福",
+     "cn": "三款产品并排站在同一条台面上，镜头缓缓向后拉开，背景是暗色，倒影清晰。",
+     "en": "The three products stand side by side on one surface, the camera slowly pulls back, dark background, clear reflections."
+    }
+   ],
+   "pitfalls": [
+    "模型做变形常常是「消失再出现」而不是真的插值，或者变形过程中出现怪物形状，必须用光带遮住中间帧。",
+    "变形后产品细节（盖子、标志、颜色）和原设计不一致，要逐款核对。",
+    "三款比例会被模型乱改，全家福最好用合成而不是一次生成。"
+   ],
+   "code_alt": "After Effects 的形状变形（路径点对齐）或 Blender 的 shape key；示意片用的是轮廓逐点插值。"
+  },
+  "demo": {
+   "video": "media/morph-lineup.mp4",
+   "poster": "media/morph-lineup.jpg",
+   "note": "代码示意。源文件 demos/morph-lineup.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Video Tutorial: How to Morph Graphics Using Adobe After Effects（PremiumBeat）",
+    "url": "https://www.premiumbeat.com/blog/tutorial-morph-graphics-after-effects",
+    "note": "AE 变形的做法；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Morphing in animation（Adobe）",
+    "url": "https://www.adobe.com/creativecloud/animation/discover/morphing-in-animation",
+    "note": "变形的基本讲解，里面有手机变靠垫的产品例子；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "related": [
+   "product-hero-spin",
+   "match-cut-chain",
+   "cover-transform"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "refs_missing": "没找到具体的知名广告，只有变形技术教程。"
+ },
+ {
+  "id": "rack-focus-reveal",
+  "name_cn": "转焦揭示",
+  "name_en": "Rack focus reveal",
+  "aliases": [
+   "移焦揭示",
+   "焦点转移",
+   "Rack focus",
+   "Focus pull reveal"
+  ],
+  "level": "入门",
+  "genres": [
+   "奢侈品 / 手表",
+   "美妆 / 香水 / 护肤",
+   "剧情广告",
+   "人物 / 明星"
+  ],
+  "mood": [
+   "高级",
+   "克制",
+   "氛围感"
+  ],
+  "duration": "6–8 秒",
+  "oneliner": "极浅景深，一开始只有前景的雨滴是清楚的，后面一片虚；焦点慢慢移到中景，香水瓶显形、雨滴虚成光斑；再移到远景，标题字清楚、瓶子变虚，停住。",
+  "why": "镜头几乎不动，只靠焦点走，观众的眼睛被「牵着」看三样东西，每一样都有被发现的感觉；虚掉的亮点变成圆形光斑，本身就是高级的画面。",
+  "use_when": "香水、珠宝、奢侈品、剧情广告里的人物或产品第一次出场。",
+  "avoid_when": "画面里没有层次（只有一层东西无处可转）；要快节奏、信息量大的片子。",
+  "key": [
+   "至少三层：前景（有亮点的东西，比如雨滴、花瓣）、中景（主体）、远景（有光点和标题）。",
+   "焦点移动要慢、要有起停（缓入缓出），在节拍上落在中景，主体清楚的那一下配一声轻亮音。",
+   "虚的层必须虚成圆形光斑（bokeh），不是单纯糊；镜头本身几乎不动。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.2
+    ],
+    "what": "焦点在前景的雨滴上，后面一片虚。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-pull-focus-reveal",
+      "name": "焦外入场揭示",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-focus-reveal"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "焦点框 + 小字标注",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     2.2,
+     4.2
+    ],
+    "what": "焦点慢慢移到中景，香水瓶显形，前景虚成光斑。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj07-rackfocus",
+      "name": "移焦",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj07-rackfocus"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-de9e5cb4",
+      "name": "宝箱闪烁亮音",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.2,
+     5.8
+    ],
+    "what": "焦点再移到远景，标题字清楚，瓶子变虚。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj07-rackfocus",
+      "name": "移焦",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj07-rackfocus"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "标题字",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     5.8,
+     7
+    ],
+    "what": "停住，小字副标题淡入。",
+    "parts": [
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "小字副标题",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 视频模型本身就擅长浅景深和移焦，一段生成即可；前景和标题最好后期加。",
+   "segments": "1 段，6–7 秒",
+   "steps": [
+    "先出一张静图：前景雨滴、中景产品、远景城市灯光，景深极浅。",
+    "提示词写清楚「焦点从前景移到产品，再移到远处灯光」和镜头不动。",
+    "标题字在后期加到远景那一刻，避免模型把字写错。",
+    "生成后检查焦点是否真的移动，而不是整体变糊再变清楚。"
+   ],
+   "prompts": [
+    {
+     "seg": "前景",
+     "cn": "极浅景深，雨滴挂在窗玻璃上，雨滴清晰，后面一片虚化的暖色光斑和模糊的香水瓶轮廓，镜头几乎不动。",
+     "en": "Extremely shallow depth of field; raindrops on a window pane in sharp focus, a blur of warm bokeh and the vague silhouette of a perfume bottle behind, camera almost static."
+    },
+    {
+     "seg": "移焦到中景",
+     "cn": "焦点缓缓移到中景的琥珀色香水瓶上，瓶子变清晰，前景的雨滴虚成圆形光斑，镜头不动。",
+     "en": "The focus slowly racks to the amber perfume bottle in the midground, the bottle becomes sharp while the raindrops dissolve into round bokeh, camera static."
+    },
+    {
+     "seg": "移焦到远景",
+     "cn": "焦点再缓缓移到远处的城市灯光和标题字上，字清楚，瓶子虚化，停住。",
+     "en": "The focus then racks to the distant city lights and the title text, the text is sharp, the bottle softens and the shot holds."
+    }
+   ],
+   "pitfalls": [
+    "模型常把「移焦」做成整个画面一起糊再一起清楚，要写明哪一层清楚、哪一层虚。",
+    "虚掉的灯可能变成不规则的糊，而不是圆形光斑；需要写 bokeh、circular。",
+    "标题字在模型里容易出错，要后期加。",
+    "容易偷偷加推拉镜头，需要强调镜头不动。"
+   ],
+   "code_alt": "Blender 的景深（焦距物体 + 光圈）动画，或 After Effects 的镜头模糊 + 分层。"
+  },
+  "demo": {
+   "video": "media/rack-focus-reveal.mp4",
+   "poster": "media/rack-focus-reveal.jpg",
+   "note": "代码示意。源文件 demos/rack-focus-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "What is the rack focus shot?（Videomaker）",
+    "url": "https://www.videomaker.com/shooting/visual-storytelling/what-is-the-rack-focus-shot/",
+    "note": "移焦的基本讲解；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Rack focus AI video reveal",
+    "url": "https://aivideobootcamp.com/blog/rack-focus-ai-video-reveal/",
+    "note": "AI 视频做移焦揭示；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "related": [
+   "dark-rim-reveal",
+   "macro-to-reveal",
+   "hero-entrance"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "电影手法"
+  ],
+  "refs_missing": "没找到明确用这个手法的具体香水广告，只有通用移焦讲解。"
  }
 ]

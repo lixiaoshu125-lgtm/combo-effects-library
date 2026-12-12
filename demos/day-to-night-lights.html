@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>定机位日转夜亮灯 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 定机位日转夜亮灯：机位不动，白天云影流动 → 日落天色渐变 → 天黑时窗灯自下而上一格格亮起，镜头才开始极慢推进 → 夜景落名字
+const {clamp,smooth,lerp,track,rng}=E;
+const D={
+  title:'定机位日转夜亮灯', dur:8,
+  segs:[
+    {t0:0,  t1:3,   label:'① 白天延时 · 云影流动', parts:'运镜库 · 运动延时（定机位）· 包装 · 云影'},
+    {t0:3,  t1:5,   label:'② 日落 · 天色渐变', parts:'转场库 · 叠化（天色渐变）· 发光（柔光）'},
+    {t0:5,  t1:6.8, label:'③ 窗灯一格格亮起 · 镜头开始推', parts:'运镜库 · 缓慢数字推近 · 包装 · 窗灯依次亮'},
+    {t0:6.8,t1:8,   label:'④ 夜景 · 名字', parts:'包装 · 细字名字 · 声音库 · 环境底噪'},
+  ],
+  beats:[5.0],
+};
+const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255];};
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const rgb=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a==null?1:a})`;
+function keyed(keys,t){
+  if(t<=keys[0][0])return hx(keys[0][1]);
+  for(let i=0;i<keys.length-1;i++)if(t<=keys[i+1][0])return mix(hx(keys[i][1]),hx(keys[i+1][1]),smooth(keys[i][0],keys[i+1][0],t));
+  return hx(keys[keys.length-1][1]);
+}
+const SKY_T=[[0,'#4f9fe6'],[3,'#4a8fdc'],[3.9,'#3b5ea8'],[4.6,'#1f2a66'],[5.4,'#0b1230'],[8,'#050818']];
+const SKY_B=[[0,'#cfe8f7'],[3,'#bfe0f4'],[3.6,'#f7c27a'],[4.3,'#f58a4f'],[5,'#7a3f6a'],[5.6,'#2b2a58'],[6.8,'#141a3a'],[8,'#10162f']];
+const FAR=[[0,'#a9c3da'],[3,'#a0bad2'],[4,'#7a5f78'],[4.8,'#3a3158'],[5.6,'#141a3c'],[8,'#0d1330']];
+const NEAR=[[0,'#7b93b0'],[3,'#738cab'],[4,'#4d3d5a'],[4.8,'#281f40'],[5.6,'#0d1230'],[8,'#080c22']];
+const FRONT_T=[[0,'#9cc0e0'],[3,'#94b8da'],[4,'#c38a80'],[4.8,'#4f3d63'],[5.6,'#121936'],[8,'#0c1230']];
+const FRONT_B=[[0,'#5f86ae'],[3,'#5a80a8'],[4,'#7a5670'],[4.8,'#2b2447'],[5.6,'#0a0f26'],[8,'#080c1e']];
+const SIDE_T=[[0,'#6a8cb0'],[3,'#5f83a8'],[4,'#7a5a74'],[4.8,'#2d2549'],[5.6,'#0d1330'],[8,'#0a0f26']];
+const SIDE_B=[[0,'#3d5878'],[3,'#38536f'],[4,'#4b3550'],[4.8,'#1b1733'],[5.6,'#080c1f'],[8,'#060919']];
+const GROUND=1110;
+const FR=[[140,260],[500,260],[140,GROUND],[500,GROUND]];   // 正面 tl,tr,bl,br
+const SD=[[500,260],[600,300],[500,GROUND],[600,1070]];     // 侧面
+function bil(F,u,v){const a=[lerp(F[0][0],F[1][0],u),lerp(F[0][1],F[1][1],u)],b=[lerp(F[2][0],F[3][0],u),lerp(F[2][1],F[3][1],u)];return[lerp(a[0],b[0],v),lerp(a[1],b[1],v)];}
+function quad(F,u0,u1,v0,v1){return[bil(F,u0,v0),bil(F,u1,v0),bil(F,u1,v1),bil(F,u0,v1)];}
+function path(c,ps){c.beginPath();ps.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();}
+// 窗户：每一格定下什么时候亮、什么颜色
+const WARM=[[255,217,138],[255,196,107],[255,240,200],[255,205,120],[190,222,255]];
+function makeWins(F,cols,rows,seed){const r=rng(seed),a=[];
+  for(let c=0;c<cols;c++)for(let w=0;w<rows;w++){
+    const rb=rows-1-w, h=r(), h2=r(), h3=r();
+    let on=5.0+rb/rows*1.15+(c%2)*0.08+h*0.4;      // 自下而上一波，奇偶列错开像琴键
+    if(h3<0.05)on=4.4+h*0.5;                          // 零星几盏先亮
+    a.push({q:quad(F,(c+0.15)/cols,(c+0.85)/cols,(w+0.2)/rows,(w+0.8)/rows),on:h2<0.27?99:on,col:WARM[Math.floor(r()*r()*5)]});}
+  return a;}
+const WF=makeWins(FR,8,22,11), WS=makeWins(SD,4,22,23);
+// 远近两层天际线
+function makeSky(seed,x0,hmin,hmax,wmin,wmax,wins){const r=rng(seed),a=[];let x=x0;while(x<780){const w=wmin+r()*(wmax-wmin),h=hmin+r()*(hmax-hmin);
+  const ws=[];if(wins)for(let i=0;i<Math.floor(w/14)*Math.floor(h/26);i++)ws.push({x:x+6+(i%Math.floor(w/14))*14,y:GROUND-h+8+Math.floor(i/Math.floor(w/14))*26,on:5.2+r()*1.6,s:r()<0.45});
+  a.push({x,w,h,ws});x+=w+r()*6;}return a;}
+const SKY_FAR=makeSky(5,-30,240,470,40,80,false), SKY_NEAR=makeSky(8,-60,120,330,50,95,true);
+const clouds=(()=>{const r=rng(4),a=[];for(let i=0;i<8;i++)a.push({x0:r()*1000-150,y:150+r()*420,sp:90+r()*90,s:0.8+r()*0.9,seed:i});return a;})();
+const stars=(()=>{const r=rng(2),a=[];for(let i=0;i<70;i++)a.push([r()*720,r()*600+60,r()*1.4+0.6,r()*6]);return a;})();
+const zoom=track([[0,1],[5.0,1],[6.2,1.06],[8,1.2]]);
+const FX=330,FY=800;
+function layerZoom(s,k){return 1+(s-1)*k;}
+function withZoom(ctx,s,k){ctx.translate(FX,FY);ctx.scale(layerZoom(s,k),layerZoom(s,k));ctx.translate(-FX,-FY);}
+function blob(ctx,x,y,s,col,al){ // 一朵云：几个圆叠在一起
+  const parts=[[0,0,60],[55,-14,48],[-52,-6,44],[100,6,38],[-92,10,34],[20,-34,40]];
+  ctx.fillStyle=rgb(col,al);for(const p of parts){ctx.beginPath();ctx.arc(x+p[0]*s,y+p[1]*s,p[2]*s,0,7);ctx.fill();}}
+
+D.draw=function(t){
+  const ctx=E.ctx,s=zoom(t);
+  // ---- 天空 ----
+  const g=ctx.createLinearGradient(0,0,0,GROUND);g.addColorStop(0,rgb(keyed(SKY_T,t)));g.addColorStop(1,rgb(keyed(SKY_B,t)));ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);
+  // 星
+  const sa=smooth(5.2,6.4,t);
+  if(sa>0){ctx.save();withZoom(ctx,s,0.2);for(const [x,y,r,ph] of stars){ctx.fillStyle=`rgba(255,255,255,${sa*(0.35+0.4*Math.sin(t*2+ph))*(0.4+0.6*(1-y/700))})`;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}ctx.restore();}
+  // 太阳：慢慢落到天际线后面
+  const sy=track([[0,330],[2.6,380],[3.4,520],[4.4,770],[5.2,880]])(t);
+  {const sc=mix(hx('#fff6d0'),hx('#ff7a3a'),smooth(2.6,4.4,t));const ga=0.55*(1-smooth(4.6,5.3,t));
+    ctx.save();withZoom(ctx,s,0.3);ctx.globalCompositeOperation='lighter';
+    const rg=ctx.createRadialGradient(170,sy,0,170,sy,380);rg.addColorStop(0,rgb(sc,ga));rg.addColorStop(1,rgb(sc,0));ctx.fillStyle=rg;ctx.fillRect(0,0,E.W,E.H);
+    ctx.restore();ctx.fillStyle=rgb(sc,1-smooth(4.8,5.3,t));ctx.beginPath();ctx.arc(170,sy,52,0,7);ctx.fill();}
+  // 云：快速飘过，颜色跟着天色走
+  {const ca=keyed([[0,'#ffffff'],[3,'#ffffff'],[3.7,'#ffc08a'],[4.5,'#c9707a'],[5.2,'#3a3a7a'],[8,'#1a2250']],t);
+    const al=0.92*(1-smooth(4.8,6.0,t)*0.7);
+    ctx.save();withZoom(ctx,s,0.4);ctx.filter='blur(6px)';
+    for(const c of clouds){const x=((c.x0+c.sp*t*(t<4?1:0.35))%1000)-170;blob(ctx,x,c.y,c.s,ca,al*0.85);}
+    ctx.filter='none';ctx.restore();}
+  // ---- 天际线（远、近两层，各自视差）----
+  ctx.save();withZoom(ctx,s,0.55);ctx.fillStyle=rgb(keyed(FAR,t));for(const b of SKY_FAR)ctx.fillRect(b.x,GROUND-b.h,b.w,b.h+200);ctx.restore();
+  ctx.save();withZoom(ctx,s,0.8);ctx.fillStyle=rgb(keyed(NEAR,t));
+  for(const b of SKY_NEAR){ctx.fillRect(b.x,GROUND-b.h,b.w,b.h+200);}
+  ctx.globalCompositeOperation='lighter';
+  for(const b of SKY_NEAR)for(const w of b.ws){const k=smooth(w.on,w.on+0.2,t);if(k<=0||!w.s)continue;ctx.fillStyle=`rgba(255,210,130,${0.75*k})`;ctx.fillRect(w.x,w.y,6,10);}
+  ctx.restore();
+  // ---- 主楼 ----
+  ctx.save();withZoom(ctx,s,1);
+  // 天线 + 航空灯
+  ctx.fillStyle=rgb(keyed(SIDE_B,t));ctx.fillRect(318,185,5,80);
+  // 侧面
+  let sg=ctx.createLinearGradient(0,260,0,GROUND);sg.addColorStop(0,rgb(keyed(SIDE_T,t)));sg.addColorStop(1,rgb(keyed(SIDE_B,t)));ctx.fillStyle=sg;path(ctx,[SD[0],SD[1],SD[3],SD[2]]);ctx.fill();
+  // 正面
+  let fg=ctx.createLinearGradient(0,260,0,GROUND);fg.addColorStop(0,rgb(keyed(FRONT_T,t)));fg.addColorStop(1,rgb(keyed(FRONT_B,t)));ctx.fillStyle=fg;path(ctx,[FR[0],FR[1],FR[3],FR[2]]);ctx.fill();
+  // 日间窗：略深的玻璃
+  const dayK=1-smooth(4.2,5.4,t);
+  for(const W of WF){const q=W.q;ctx.fillStyle=`rgba(20,50,90,${0.3*dayK+0.25})`;path(ctx,q);ctx.fill();}
+  for(const W of WS){ctx.fillStyle=`rgba(15,35,70,${0.3*dayK+0.25})`;path(ctx,W.q);ctx.fill();}
+  // 云影：软边的暗块从左向右滑过正面
+  {const sh=(1-smooth(3.2,4.4,t));
+    if(sh>0){ctx.save();path(ctx,[FR[0],FR[1],FR[3],FR[2]]);ctx.clip();ctx.filter='blur(28px)';
+      for(let i=0;i<3;i++){const x=-260+(t*210+i*330)%1100;ctx.fillStyle=`rgba(10,25,55,${0.3*sh})`;ctx.beginPath();ctx.ellipse(x,420+i*260,170,230,0.3,0,7);ctx.fill();}
+      ctx.filter='none';ctx.restore();}
+    // 日落时一抹暖光扫过正面
+    const wa=smooth(2.8,3.7,t)*(1-smooth(4.5,5.3,t))*0.38;
+    if(wa>0){ctx.save();path(ctx,[FR[0],FR[1],FR[3],FR[2]]);ctx.clip();const wg=ctx.createLinearGradient(140,0,500,0);wg.addColorStop(0,`rgba(255,150,70,${wa})`);wg.addColorStop(1,`rgba(255,150,70,0)`);ctx.fillStyle=wg;ctx.fillRect(100,240,440,900);ctx.restore();}}
+  // 亮灯
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const lamp=(W,sz)=>{const k=smooth(W.on,W.on+0.2,t);if(k<=0)return;const q=W.q,cx=(q[0][0]+q[2][0])/2,cy=(q[0][1]+q[2][1])/2;
+    ctx.fillStyle=rgb(W.col,0.88*k);path(ctx,q);ctx.fill();
+    const r=sz*(0.9+0.4*k),gr=ctx.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,rgb(W.col,0.22*k));gr.addColorStop(1,rgb(W.col,0));ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();};
+  for(const W of WF)lamp(W,32);for(const W of WS)lamp(W,24);
+  ctx.restore();
+  // 楼顶航空灯
+  {const b=smooth(5.6,6.2,t)*(0.55+0.45*Math.sin(t*4));if(b>0){ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(320,185,0,320,185,26);gr.addColorStop(0,`rgba(255,90,80,${0.9*b})`);gr.addColorStop(1,'rgba(255,90,80,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(320,185,26,0,7);ctx.fill();ctx.restore();}}
+  ctx.restore();
+  // ---- 地面 ----
+  const gg=ctx.createLinearGradient(0,GROUND-20,0,E.H);gg.addColorStop(0,rgb(keyed([[0,'#6e7f92'],[4,'#4a3a52'],[5.6,'#0a0e22'],[8,'#060818']],t)));gg.addColorStop(1,rgb(keyed([[0,'#3a4658'],[4,'#2a2038'],[5.6,'#05071a'],[8,'#03040e']],t)));
+  ctx.fillStyle=gg;ctx.fillRect(0,GROUND,E.W,E.H-GROUND);
+  {const la=smooth(5.4,7,t);if(la>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(0,0);const rg=ctx.createRadialGradient(330,GROUND,0,330,GROUND,420);rg.addColorStop(0,`rgba(255,200,120,${0.28*la})`);rg.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=rg;ctx.fillRect(0,GROUND-60,E.W,300);ctx.restore();}}
+  E.vignette(0.5);
+  // 名字
+  const na=smooth(6.8,7.5,t);
+  if(na>0){E.text('AURELIA',E.W/2,1166,52,'#f4ecd8',{alpha:na,weight:300,spacing:18,shadow:'rgba(255,200,120,0.6)',blur:24});
+    E.text('T O W E R   ·   2 0 2 7',E.W/2+4,1212,20,'#d8c9a8',{alpha:na*0.8,weight:300});}
+};
+E.start(D);
+</script>
+</body></html>

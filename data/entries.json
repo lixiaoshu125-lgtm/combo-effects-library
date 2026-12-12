@@ -1,632 +1,3562 @@
 [
-{
- "id": "cosmic-zoom",
- "name_cn": "宇宙缩放（连续尺度推进）",
- "name_en": "Cosmic zoom / Powers of Ten",
- "aliases": ["宇宙缩放", "十的次方式推进", "Powers of Ten", "无限缩放", "尺度穿越", "macro dive", "scale journey", "火箭推到芯片"],
- "level": "高阶",
- "genres": ["产品发布片", "科普解说", "品牌片"],
- "mood": ["沉浸代入", "炫技眩晕", "震撼"],
- "duration": "10–20 秒",
- "oneliner": "从很远处看清整个大东西，镜头一路往里推、不切镜头，外壳拆开、一层层钻进去，最后停在一个很小的细节上。",
- "why": "观众一直知道自己在哪：每一层都是从上一层里「长」出来的，所以小东西的重要性被大东西托着（这块芯片就是这枚火箭的大脑）。一刀切过去就只剩两张图，丢了「原来在这里面」的那一下。",
- "use_when": "要讲清一个小部件在大系统里的位置：芯片在火箭 / 汽车 / 手机里，细胞在人体里，一个按钮在整个产品里。适合片头或揭示核心技术那一段。",
- "avoid_when": "中间几层画不出来、或者观众不关心中间层时（直接匹配剪辑更省）；口播片里只占两三秒时（来不及看懂反而眩晕）。",
- "key": [
-  "全程只往一个方向推，速度在对数尺度上均匀：每秒放大的倍数差不多，不是每秒前进的距离差不多。",
-  "每一层的细节要在推到够近时才淡入，下一层是从上一层里「长」出来的，不是切进来的。",
-  "所有层尽量对准画面同一个中心，镜头少横移；要拆开外壳时，拆开的动作和推进同时发生，推进不要停。"
- ],
- "timeline": [
-  {"t": [0, 3.1], "what": "整枚火箭在发射塔边，镜头缓缓起推，对准仪器舱。", "parts": ["camera:seedcam-ang01-extremewide", "camera:adcam-push-in"]},
-  {"t": [3.1, 5.7], "what": "边推边拆：整流罩向两边掀开，上下几级分开，仪器舱留在中间。", "parts": ["camera:seedcam-prd03-explodedbuild", "camera:cm-hf-super-dolly-in"]},
-  {"t": [5.7, 7.8], "what": "仪器舱两扇门滑开，露出里面的飞控板。", "parts": ["camera:cm-hf-through-object-in"]},
-  {"t": [7.8, 9.6], "what": "飞控板占满画面，主控芯片在正中。", "parts": ["camera:seedcam-obj13-macroslider", "camera:seedcam-ang08-extremecloseup"]},
-  {"t": [9.6, 11.6], "what": "芯片封装变透明，露出晶圆上的几个功能区。", "parts": ["fx:tf-cross-dissolve", "camera:cm-infinite-zoom"]},
-  {"t": [11.6, 15], "what": "推进主核，电路单元和导线一层层浮出来，最后停住。", "parts": ["camera:cm-infinite-zoom", "sound:ov-fr-91dfbc9b"]}
- ],
- "ai": {
-  "method": "首尾帧接力（每段只推一层）+ 后期拼接；或全部用代码 / Blender 做。",
-  "segments": "5–6 段，每段 3–5 秒",
-  "steps": [
-   "先出一套分镜静图：每层一张（火箭远景、火箭近景、拆开、飞控板、芯片、晶圆、电路），检查每张的主体是不是都在画面中心、大小能不能接上。",
-   "相邻两张做首尾帧生视频：上一段的尾帧就是下一段的首帧，每段只放大 3–5 倍。",
-   "拆开那一段单独做：首帧是合着的火箭，尾帧是拆开的火箭，提示词里写镜头保持慢推。",
-   "剪辑里把几段首尾相接，接点处各裁掉 2–3 帧，速度曲线拉成一条（用变速把每段的起止速度对齐）。"
+ {
+  "id": "cosmic-zoom",
+  "name_cn": "宇宙缩放（连续尺度推进）",
+  "name_en": "Cosmic zoom / Powers of Ten",
+  "aliases": [
+   "宇宙缩放",
+   "十的次方式推进",
+   "Powers of Ten",
+   "无限缩放",
+   "尺度穿越",
+   "macro dive",
+   "scale journey",
+   "火箭推到芯片"
   ],
-  "prompts": [
-   {"seg": "任意一段推进", "cn": "镜头匀速向前推进，全程不切换镜头、不改变方向，【起始画面】逐渐放大，直到【结束画面】填满整个画面。", "en": "The camera pushes forward at a constant speed in one continuous shot, no cuts and no change of direction; [start] grows larger until [end] fills the entire frame."},
-   {"seg": "拆开", "cn": "镜头缓慢前推，火箭的外壳和各级沿中轴向上下和两侧分开、悬浮在空中，露出中间的仪器舱，镜头一直对准仪器舱。", "en": "The camera slowly pushes in while the rocket's outer shells and stages separate along the central axis and float apart, revealing the instrument bay in the middle; keep the bay centered."}
+  "level": "高阶",
+  "genres": [
+   "产品发布",
+   "科普解说",
+   "品牌片"
   ],
-  "pitfalls": [
-   "一段里跨的尺度太大（比如直接从整枚火箭到芯片），模型会在中间硬切一刀，这正是同事那次遇到的情况。",
-   "每段的首尾帧主体不在同一个中心，接起来会左右跳。",
-   "拆开那段模型容易把零件变形或变多，零件少、形状简单更稳。"
+  "mood": [
+   "沉浸代入",
+   "炫技眩晕",
+   "震撼"
   ],
-  "code_alt": "要求精密、4K 的，用 Blender 做一个嵌套模型，相机沿对数曲线推进，一条渲到底最稳，但渲染时间长。示意片是 Canvas 2D 画的：每层在推到够近时淡入细节。"
+  "duration": "10–20 秒",
+  "oneliner": "从很远处看清整个大东西，镜头一路往里推、不切镜头，外壳拆开、一层层钻进去，最后停在一个很小的细节上。",
+  "why": "观众一直知道自己在哪：每一层都是从上一层里「长」出来的，所以小东西的重要性被大东西托着（这块芯片就是这枚火箭的大脑）。一刀切过去就只剩两张图，丢了「原来在这里面」的那一下。",
+  "use_when": "要讲清一个小部件在大系统里的位置：芯片在火箭 / 汽车 / 手机里，细胞在人体里，一个按钮在整个产品里。适合片头或揭示核心技术那一段。",
+  "avoid_when": "中间几层画不出来、或者观众不关心中间层时（直接匹配剪辑更省）；口播片里只占两三秒时（来不及看懂反而眩晕）。",
+  "key": [
+   "全程只往一个方向推，速度在对数尺度上均匀：每秒放大的倍数差不多，不是每秒前进的距离差不多。",
+   "每一层的细节要在推到够近时才淡入，下一层是从上一层里「长」出来的，不是切进来的。",
+   "所有层尽量对准画面同一个中心，镜头少横移；要拆开外壳时，拆开的动作和推进同时发生，推进不要停。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     3.1
+    ],
+    "what": "整枚火箭在发射塔边，镜头缓缓起推，对准仪器舱。",
+    "parts": [
+     "camera:seedcam-ang01-extremewide",
+     "camera:adcam-push-in"
+    ]
+   },
+   {
+    "t": [
+     3.1,
+     5.7
+    ],
+    "what": "边推边拆：整流罩向两边掀开，上下几级分开，仪器舱留在中间。",
+    "parts": [
+     "camera:seedcam-prd03-explodedbuild",
+     "camera:cm-hf-super-dolly-in"
+    ]
+   },
+   {
+    "t": [
+     5.7,
+     7.8
+    ],
+    "what": "仪器舱两扇门滑开，露出里面的飞控板。",
+    "parts": [
+     "camera:cm-hf-through-object-in"
+    ]
+   },
+   {
+    "t": [
+     7.8,
+     9.6
+    ],
+    "what": "飞控板占满画面，主控芯片在正中。",
+    "parts": [
+     "camera:seedcam-obj13-macroslider",
+     "camera:seedcam-ang08-extremecloseup"
+    ]
+   },
+   {
+    "t": [
+     9.6,
+     11.6
+    ],
+    "what": "芯片封装变透明，露出晶圆上的几个功能区。",
+    "parts": [
+     "fx:tf-cross-dissolve",
+     "camera:cm-infinite-zoom"
+    ]
+   },
+   {
+    "t": [
+     11.6,
+     15
+    ],
+    "what": "推进主核，电路单元和导线一层层浮出来，最后停住。",
+    "parts": [
+     "camera:cm-infinite-zoom",
+     "sound:ov-fr-91dfbc9b"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "首尾帧接力（每段只推一层）+ 后期拼接；或全部用代码 / Blender 做。",
+   "segments": "5–6 段，每段 3–5 秒",
+   "steps": [
+    "先出一套分镜静图：每层一张（火箭远景、火箭近景、拆开、飞控板、芯片、晶圆、电路），检查每张的主体是不是都在画面中心、大小能不能接上。",
+    "相邻两张做首尾帧生视频：上一段的尾帧就是下一段的首帧，每段只放大 3–5 倍。",
+    "拆开那一段单独做：首帧是合着的火箭，尾帧是拆开的火箭，提示词里写镜头保持慢推。",
+    "剪辑里把几段首尾相接，接点处各裁掉 2–3 帧，速度曲线拉成一条（用变速把每段的起止速度对齐）。"
+   ],
+   "prompts": [
+    {
+     "seg": "任意一段推进",
+     "cn": "镜头匀速向前推进，全程不切换镜头、不改变方向，【起始画面】逐渐放大，直到【结束画面】填满整个画面。",
+     "en": "The camera pushes forward at a constant speed in one continuous shot, no cuts and no change of direction; [start] grows larger until [end] fills the entire frame."
+    },
+    {
+     "seg": "拆开",
+     "cn": "镜头缓慢前推，火箭的外壳和各级沿中轴向上下和两侧分开、悬浮在空中，露出中间的仪器舱，镜头一直对准仪器舱。",
+     "en": "The camera slowly pushes in while the rocket's outer shells and stages separate along the central axis and float apart, revealing the instrument bay in the middle; keep the bay centered."
+    }
+   ],
+   "pitfalls": [
+    "一段里跨的尺度太大（比如直接从整枚火箭到芯片），模型会在中间硬切一刀，这正是同事那次遇到的情况。",
+    "每段的首尾帧主体不在同一个中心，接起来会左右跳。",
+    "拆开那段模型容易把零件变形或变多，零件少、形状简单更稳。"
+   ],
+   "code_alt": "要求精密、4K 的，用 Blender 做一个嵌套模型，相机沿对数曲线推进，一条渲到底最稳，但渲染时间长。示意片是 Canvas 2D 画的：每层在推到够近时淡入细节。"
+  },
+  "demo": {
+   "video": "media/cosmic-zoom.mp4",
+   "poster": "media/cosmic-zoom.jpg",
+   "note": "代码示意：火箭 → 拆开 → 仪器舱 → 飞控板 → 芯片 → 晶圆 → 电路，15 秒一镜到底，放大约 1500 倍。源文件 demos/cosmic-zoom.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Powers of Ten（1977）",
+    "url": "https://www.youtube.com/watch?v=0fKBhvDjuy0",
+    "note": "这个效果的老祖宗，从野餐的人一路拉到宇宙再推进到原子。"
+   },
+   {
+    "type": "例子",
+    "title": "Cosmic Zoom（加拿大国家电影局，1968）",
+    "url": "https://nfb.ca/film/cosmic_zoom",
+    "note": "同一个思路的动画版；可能有地区限制。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Make INFINITE ZOOM EFFECT in After Effects",
+    "url": "https://www.youtube.com/watch?v=XPxLpU75l0U",
+    "note": "AE 用父子层缩放做无限推进。"
+   },
+   {
+    "type": "教程",
+    "title": "Create SUPER EASY Infinite Zoom",
+    "url": "https://www.youtube.com/watch?v=ck5eYHkUbqw",
+    "note": "新手版。"
+   }
+  ],
+  "related": [
+   "scale-pullback-reveal",
+   "exploded-assembly",
+   "into-the-screen"
+  ],
+  "story": "2026-12-11：同事做芯片科普片，想要「从远处看清火箭、一路推进、火箭拆开、再推到芯片占满屏」，让 AI 生成时模型在中途突然硬切到芯片。用户把这个需求讲给 Claude，才有了这个库。",
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "你的这个演示动画正是我想要的，也应该是我同事想要的，只是他做的那个可能需要的 blender 渲染时间更长一些，因为它那个特别特别精密，还有 4k 高清的。"
+   }
+  ],
+  "origin": [
+   "电影手法",
+   "广告大片"
+  ]
  },
- "demo": {"video": "media/cosmic-zoom.mp4", "poster": "media/cosmic-zoom.jpg", "note": "代码示意：火箭 → 拆开 → 仪器舱 → 飞控板 → 芯片 → 晶圆 → 电路，15 秒一镜到底，放大约 1500 倍。源文件 demos/cosmic-zoom.html"},
- "refs": [
-  {"type": "例子", "title": "Powers of Ten（1977）", "url": "https://www.youtube.com/watch?v=0fKBhvDjuy0", "note": "这个效果的老祖宗，从野餐的人一路拉到宇宙再推进到原子。"},
-  {"type": "例子", "title": "Cosmic Zoom（加拿大国家电影局，1968）", "url": "https://nfb.ca/film/cosmic_zoom", "note": "同一个思路的动画版；可能有地区限制。"},
-  {"type": "教程", "title": "How to Make INFINITE ZOOM EFFECT in After Effects", "url": "https://www.youtube.com/watch?v=XPxLpU75l0U", "note": "AE 用父子层缩放做无限推进。"},
-  {"type": "教程", "title": "Create SUPER EASY Infinite Zoom", "url": "https://www.youtube.com/watch?v=ck5eYHkUbqw", "note": "新手版。"}
- ],
- "related": ["scale-pullback-reveal", "exploded-assembly", "into-the-screen"],
- "story": "2026-12-11：同事做芯片科普片，想要「从远处看清火箭、一路推进、火箭拆开、再推到芯片占满屏」，让 AI 生成时模型在中途突然硬切到芯片。用户把这个需求讲给 Claude，才有了这个库。",
- "user_notes": [{"date": "2026-12-11", "text": "你的这个演示动画正是我想要的，也应该是我同事想要的，只是他做的那个可能需要的 blender 渲染时间更长一些，因为它那个特别特别精密，还有 4k 高清的。"}]
-},
-{
- "id": "hero-entrance",
- "name_cn": "主角登场环绕",
- "name_en": "Hero entrance orbit",
- "aliases": ["主角登场", "英雄镜头", "Hero Shot", "迈克尔·贝环绕", "Michael Bay shot", "360 环绕登场", "红毯出场"],
- "level": "进阶",
- "genres": ["品牌片", "产品发布片", "活动 / 晚会片", "人物宣传片"],
- "mood": ["史诗", "自信", "主角感"],
- "duration": "6–12 秒",
- "oneliner": "低机位倒退着拍主角走过来，接着镜头绕着他转一圈、画面变慢，他停步的那一下音乐重拍落下，最后推近亮名字。",
- "why": "「主角感」是三样东西同时到：低机位让人显得高大，环绕把全场都变成他的背景，慢动作加音乐重拍让他停步那一刻变成全片的重音。少了其中一样就只是「一个人走过来」。",
- "use_when": "人物、品牌代言人、创始人第一次出现；发布会主讲人上台；产品片里把产品当「主角」登场（人换成产品也成立）。",
- "avoid_when": "人物本身没什么气场或动作很随便时（镜头越隆重越尴尬）；一条片子里用两次以上。",
- "key": [
-  "低机位（腰以下）倒退拍，镜头和人同速，人在画面里位置不变、背景在动。",
-  "环绕和慢动作同时开始；环绕最好在他停步时刚好转回正面。",
-  "停步、音乐重拍、闪光 / 轻微震动落在同一帧上。"
- ],
- "timeline": [
-  {"t": [0, 3], "what": "低机位倒退跟拍：主角迎面走来，红毯和两边人群往后退。", "parts": ["camera:seedcam-cam10-steadicamlead", "camera:seedcam-cam29-lowanglehero"]},
-  {"t": [3, 6.6], "what": "转成环绕，同时画面变慢；电影黑边压下来，闪光灯此起彼伏。", "parts": ["camera:cm-follow-orbit", "camera:cm-slow-motion", "fx:fx-letterbox"]},
-  {"t": [6.6, 8], "what": "他停步的一刻：重拍落下，闪白一下，画面轻抖，身后一圈光。", "parts": ["sound:ov-fr-215b9801", "fx:tf-dip-to-white", "fx:fx-shake"]},
-  {"t": [8, 10], "what": "缓慢推近，名字条出现。", "parts": ["camera:seedcam-cam38-pushtocloseup", "pack:名字条入场"]}
- ],
- "ai": {
-  "method": "两段生成 + 后期变速：倒退跟拍一段，环绕一段（模型直接出环绕），慢动作和重拍在剪辑里做。",
-  "segments": "2–3 段，每段 4–5 秒",
-  "steps": [
-   "第一段：人物迎面走来，镜头低机位倒退跟拍。",
-   "第二段：首帧用第一段的尾帧，写环绕；让人物在环绕结束时停步、正对镜头。",
-   "剪辑里把第二段放慢到 40–60%（生成时就写慢动作更好，后期放慢会卡），停步那一帧对上音乐重拍，叠一次闪白和 3–5 帧轻微抖动。",
-   "最后推近和名字条用后期做（数字推近 + 字幕）。"
+ {
+  "id": "hero-entrance",
+  "name_cn": "主角登场环绕",
+  "name_en": "Hero entrance orbit",
+  "aliases": [
+   "主角登场",
+   "英雄镜头",
+   "Hero Shot",
+   "迈克尔·贝环绕",
+   "Michael Bay shot",
+   "360 环绕登场",
+   "红毯出场"
   ],
-  "prompts": [
-   {"seg": "倒退跟拍", "cn": "低机位，镜头在人物正前方与他同速后退，人物自信地迎面走来，背景是红毯和闪光灯，浅景深。", "en": "Low-angle shot; the camera moves backward in front of the subject at the same pace as he walks confidently toward it, red carpet and camera flashes behind, shallow depth of field."},
-   {"seg": "环绕 + 慢动作", "cn": "慢动作，镜头从人物正面开始低机位绕他转一整圈，他继续向前走，转回正面时他停下脚步直视镜头。", "en": "Slow motion; starting from the front at a low angle, the camera orbits a full circle around the subject as he keeps walking, and as it returns to the front he stops and looks straight into the lens."}
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "产品发布",
+   "活动 / 片头",
+   "人物 / 明星"
   ],
-  "pitfalls": [
-   "模型做环绕时人物的脸和衣服容易在转到背面后变掉，环绕段最好给参考图锁人物。",
-   "整圈环绕在 4–5 秒里容易转不完或转过头，半圈（180°）更稳，再用剪辑接回正面。",
-   "后期硬放慢会卡顿，要么生成时写慢动作，要么用补帧。"
+  "mood": [
+   "史诗",
+   "自信",
+   "主角感"
   ],
-  "code_alt": "实拍：稳定器倒退跟拍 + 绕圈，升格拍 60 或 120 帧。"
+  "duration": "6–12 秒",
+  "oneliner": "低机位倒退着拍主角走过来，接着镜头绕着他转一圈、画面变慢，他停步的那一下音乐重拍落下，最后推近亮名字。",
+  "why": "「主角感」是三样东西同时到：低机位让人显得高大，环绕把全场都变成他的背景，慢动作加音乐重拍让他停步那一刻变成全片的重音。少了其中一样就只是「一个人走过来」。",
+  "use_when": "人物、品牌代言人、创始人第一次出现；发布会主讲人上台；产品片里把产品当「主角」登场（人换成产品也成立）。",
+  "avoid_when": "人物本身没什么气场或动作很随便时（镜头越隆重越尴尬）；一条片子里用两次以上。",
+  "key": [
+   "低机位（腰以下）倒退拍，镜头和人同速，人在画面里位置不变、背景在动。",
+   "环绕和慢动作同时开始；环绕最好在他停步时刚好转回正面。",
+   "停步、音乐重拍、身后逆光涨起来落在同一帧上；画面不抖、不闪白，力量交给光和声音。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     3
+    ],
+    "what": "低机位倒退跟拍：主角迎面走来，红毯和两边人群往后退。",
+    "parts": [
+     "camera:seedcam-cam10-steadicamlead",
+     "camera:seedcam-cam29-lowanglehero"
+    ]
+   },
+   {
+    "t": [
+     3,
+     6.6
+    ],
+    "what": "转成环绕，同时画面变慢；电影黑边压下来，闪光灯此起彼伏。",
+    "parts": [
+     "camera:cm-follow-orbit",
+     "camera:cm-slow-motion",
+     "fx:fx-letterbox"
+    ]
+   },
+   {
+    "t": [
+     6.6,
+     8
+    ],
+    "what": "他停步的一刻：重拍落下，身后一团暖色逆光涨起来再慢慢收，光芒向外散开；画面稳住不动。",
+    "parts": [
+     "sound:ov-fr-215b9801",
+     "fx:fx-glow"
+    ]
+   },
+   {
+    "t": [
+     8,
+     10
+    ],
+    "what": "缓慢推近，名字条出现。",
+    "parts": [
+     "camera:seedcam-cam38-pushtocloseup",
+     "pack:名字条入场"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "两段生成 + 后期变速：倒退跟拍一段，环绕一段（模型直接出环绕），慢动作和重拍在剪辑里做。",
+   "segments": "2–3 段，每段 4–5 秒",
+   "steps": [
+    "第一段：人物迎面走来，镜头低机位倒退跟拍。",
+    "第二段：首帧用第一段的尾帧，写环绕；让人物在环绕结束时停步、正对镜头。",
+    "剪辑里把第二段放慢到 40–60%（生成时就写慢动作更好，后期放慢会卡），停步那一帧对上音乐重拍；生成时就写人物身后有强逆光，重拍处在后期把逆光提亮一档（光晕 / 发光），不加震动和闪白。",
+    "最后推近和名字条用后期做（数字推近 + 字幕）。"
+   ],
+   "prompts": [
+    {
+     "seg": "倒退跟拍",
+     "cn": "低机位，镜头在人物正前方与他同速后退，人物自信地迎面走来，背景是红毯和闪光灯，浅景深。",
+     "en": "Low-angle shot; the camera moves backward in front of the subject at the same pace as he walks confidently toward it, red carpet and camera flashes behind, shallow depth of field."
+    },
+    {
+     "seg": "环绕 + 慢动作",
+     "cn": "慢动作，镜头从人物正面开始低机位绕他转一整圈，他继续向前走，转回正面时他停下脚步直视镜头。",
+     "en": "Slow motion; starting from the front at a low angle, the camera orbits a full circle around the subject as he keeps walking, and as it returns to the front he stops and looks straight into the lens."
+    }
+   ],
+   "pitfalls": [
+    "模型做环绕时人物的脸和衣服容易在转到背面后变掉，环绕段最好给参考图锁人物。",
+    "整圈环绕在 4–5 秒里容易转不完或转过头，半圈（180°）更稳，再用剪辑接回正面。",
+    "后期硬放慢会卡顿，要么生成时写慢动作，要么用补帧。",
+    "老做法：这一下常叠画面震动和闪白，十几年前流行，放在广告里显俗套。这里改成身后逆光涨起来。"
+   ],
+   "code_alt": "实拍：稳定器倒退跟拍 + 绕圈，升格拍 60 或 120 帧。"
+  },
+  "demo": {
+   "video": "media/hero-entrance.mp4",
+   "poster": "media/hero-entrance.jpg",
+   "note": "代码示意：倒退跟拍 → 环绕 + 慢动作 → 停步重拍 → 推近亮名字。源文件 demos/hero-entrance.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Michael Bay Epic Spinning Shot Supercut",
+    "url": "https://www.youtube.com/watch?v=DPtHPgZmZdA",
+    "note": "低机位绕人转的经典合集。"
+   },
+   {
+    "type": "例子",
+    "title": "Armageddon Walk",
+    "url": "https://www.youtube.com/watch?v=PpMslZdpVoA",
+    "note": "慢动作英雄走位名场面；有没有环绕没核实。"
+   },
+   {
+    "type": "教程",
+    "title": "How to shoot a great CHARACTER ENTRANCE",
+    "url": "https://www.youtube.com/watch?v=5C05jf4VQTU",
+    "note": "讲「主角登场」怎么拍。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Shoot a Michael Bay 360 Hero Shot",
+    "url": "https://www.youtube.com/watch?v=GbKiMJRVyg4",
+    "note": "低机位 360 环绕的拍法。"
+   }
+  ],
+  "related": [
+   "bullet-time",
+   "speed-ramp-hit",
+   "product-hero-spin"
+  ],
+  "story": "用户记得大约半年前周润发在一个颁奖典礼上出场，镜头一边跟一边绕着他转，配上音乐很有史诗感。查到他是 2025 年 MAMA（11 月 29 日，香港启德）的颁奖嘉宾，但有没有这个环绕镜头没查实，所以没放进例子。",
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "广告大片"
+  ]
  },
- "demo": {"video": "media/hero-entrance.mp4", "poster": "media/hero-entrance.jpg", "note": "代码示意：倒退跟拍 → 环绕 + 慢动作 → 停步重拍 → 推近亮名字。源文件 demos/hero-entrance.html"},
- "refs": [
-  {"type": "例子", "title": "Michael Bay Epic Spinning Shot Supercut", "url": "https://www.youtube.com/watch?v=DPtHPgZmZdA", "note": "低机位绕人转的经典合集。"},
-  {"type": "例子", "title": "Armageddon Walk", "url": "https://www.youtube.com/watch?v=PpMslZdpVoA", "note": "慢动作英雄走位名场面；有没有环绕没核实。"},
-  {"type": "教程", "title": "How to shoot a great CHARACTER ENTRANCE", "url": "https://www.youtube.com/watch?v=5C05jf4VQTU", "note": "讲「主角登场」怎么拍。"},
-  {"type": "教程", "title": "How to Shoot a Michael Bay 360 Hero Shot", "url": "https://www.youtube.com/watch?v=GbKiMJRVyg4", "note": "低机位 360 环绕的拍法。"}
- ],
- "related": ["bullet-time", "speed-ramp-hit", "product-hero-spin"],
- "story": "用户记得大约半年前周润发在一个颁奖典礼上出场，镜头一边跟一边绕着他转，配上音乐很有史诗感。查到他是 2025 年 MAMA（11 月 29 日，香港启德）的颁奖嘉宾，但有没有这个环绕镜头没查实，所以没放进例子。",
- "user_notes": []
-},
-{
- "id": "bullet-time",
- "name_cn": "子弹时间",
- "name_en": "Bullet time",
- "aliases": ["子弹时间", "时间冻结环绕", "时间切片", "Time Slice", "Frozen moment orbit"],
- "level": "高阶",
- "genres": ["品牌片", "产品发布片", "运动广告"],
- "mood": ["炫技眩晕", "震撼"],
- "duration": "5–8 秒",
- "oneliner": "动作进行到最精彩的一瞬，时间突然冻结，镜头绕着凝固的画面转一大圈，然后时间恢复、动作接着完成。",
- "why": "把一个本来半秒就过去的瞬间撑成好几秒，观众有时间从各个角度看清它；冻结和恢复的两下「顿挫」本身就是节奏点。",
- "use_when": "有一个值得放大的瞬间：跳起、击打、水花、产品被抛起或碎裂、发布会的关键动作。",
- "avoid_when": "画面里没有在空中的东西（冻结了也看不出是冻结）；片子整体节奏很慢时。",
- "key": [
-  "冻结前要有明显的运动（碎片、水珠、头发），冻结后这些东西停在空中，观众才看得出时间停了。",
-  "环绕时被冻结的东西一动不动，只有镜头在动。",
-  "恢复时用变速：先慢慢起速，再回到正常速度，配一个冲击声。"
- ],
- "timeline": [
-  {"t": [0, 2], "what": "正常速度：人物跃起飞踢，碎片四散。", "parts": ["camera:seedcam-ang05-medium", "camera:seedcam-ang10-eyelevel"]},
-  {"t": [2, 2.5], "what": "时间冻结：画面一顿，所有东西停在空中。", "parts": ["fx:fx-freeze-frame", "sound:tpl-a6d599cd"]},
-  {"t": [2.5, 6], "what": "镜头绕着凝固的瞬间转 200° 左右。", "parts": ["camera:seedcam-act01-bullettimeorbit"]},
-  {"t": [6, 8], "what": "时间恢复，动作接着完成，碎片继续飞散。", "parts": ["fx:fx-speed-ramp", "sound:own-6f4b4dbf"]}
- ],
- "ai": {
-  "method": "三段：正常动作一段，冻结环绕一段（静止场景的环绕最好生成），恢复一段；接点用同一帧。",
-  "segments": "3 段，每段 2–5 秒",
-  "steps": [
-   "先出凝固瞬间的那张静图（人在空中、碎片悬停），它同时是第一段的尾帧、第二段的首帧和尾帧附近。",
-   "冻结环绕段：首帧是这张图，提示词写「所有东西静止不动，只有镜头绕着转」。",
-   "第一段和第三段用首尾帧分别接到这张图前后。",
-   "剪辑里在冻结处加一次轻微的倒吸声，恢复处加冲击声。"
+ {
+  "id": "bullet-time",
+  "name_cn": "子弹时间",
+  "name_en": "Bullet time",
+  "aliases": [
+   "子弹时间",
+   "时间冻结环绕",
+   "时间切片",
+   "Time Slice",
+   "Frozen moment orbit"
   ],
-  "prompts": [
-   {"seg": "冻结环绕", "cn": "时间完全静止，人物悬在空中，碎片和水珠凝固不动，只有镜头绕着他平稳地转半圈，子弹时间效果。", "en": "Time is completely frozen: the subject hangs in mid-air, debris and droplets are suspended and motionless, only the camera smoothly orbits halfway around him, bullet time effect."}
+  "level": "高阶",
+  "genres": [
+   "品牌片",
+   "产品发布",
+   "运动"
   ],
-  "pitfalls": [
-   "模型常让「静止」的东西继续慢慢动，看起来像慢动作而不是冻结；提示词里反复强调静止，或者用代码 / 3D 做这一段。",
-   "环绕到背面时人物会变形，转 180° 以内更稳。"
+  "mood": [
+   "炫技眩晕",
+   "震撼"
   ],
-  "code_alt": "实拍要多机位阵列；3D 里最简单：冻结所有物体，只动相机。"
+  "duration": "5–8 秒",
+  "oneliner": "动作进行到最精彩的一瞬，时间突然冻结，镜头绕着凝固的画面转一大圈，然后时间恢复、动作接着完成。",
+  "why": "把一个本来半秒就过去的瞬间撑成好几秒，观众有时间从各个角度看清它；冻结和恢复的两下「顿挫」本身就是节奏点。",
+  "use_when": "有一个值得放大的瞬间：跳起、击打、水花、产品被抛起或碎裂、发布会的关键动作。",
+  "avoid_when": "画面里没有在空中的东西（冻结了也看不出是冻结）；片子整体节奏很慢时。",
+  "key": [
+   "冻结前要有明显的运动（碎片、水珠、头发），冻结后这些东西停在空中，观众才看得出时间停了。",
+   "环绕时被冻结的东西一动不动，只有镜头在动。",
+   "恢复时用变速：先慢慢起速，再回到正常速度，配一个冲击声。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "正常速度：人物跃起飞踢，碎片四散。",
+    "parts": [
+     "camera:seedcam-ang05-medium",
+     "camera:seedcam-ang10-eyelevel"
+    ]
+   },
+   {
+    "t": [
+     2,
+     2.5
+    ],
+    "what": "时间冻结：画面一顿，所有东西停在空中。",
+    "parts": [
+     "fx:fx-freeze-frame",
+     "sound:tpl-a6d599cd"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     6
+    ],
+    "what": "镜头绕着凝固的瞬间转 200° 左右。",
+    "parts": [
+     "camera:seedcam-act01-bullettimeorbit"
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "时间恢复，动作接着完成，碎片继续飞散。",
+    "parts": [
+     "fx:fx-speed-ramp",
+     "sound:own-6f4b4dbf"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "三段：正常动作一段，冻结环绕一段（静止场景的环绕最好生成），恢复一段；接点用同一帧。",
+   "segments": "3 段，每段 2–5 秒",
+   "steps": [
+    "先出凝固瞬间的那张静图（人在空中、碎片悬停），它同时是第一段的尾帧、第二段的首帧和尾帧附近。",
+    "冻结环绕段：首帧是这张图，提示词写「所有东西静止不动，只有镜头绕着转」。",
+    "第一段和第三段用首尾帧分别接到这张图前后。",
+    "剪辑里在冻结处加一次轻微的倒吸声，恢复处加冲击声。"
+   ],
+   "prompts": [
+    {
+     "seg": "冻结环绕",
+     "cn": "时间完全静止，人物悬在空中，碎片和水珠凝固不动，只有镜头绕着他平稳地转半圈，子弹时间效果。",
+     "en": "Time is completely frozen: the subject hangs in mid-air, debris and droplets are suspended and motionless, only the camera smoothly orbits halfway around him, bullet time effect."
+    }
+   ],
+   "pitfalls": [
+    "模型常让「静止」的东西继续慢慢动，看起来像慢动作而不是冻结；提示词里反复强调静止，或者用代码 / 3D 做这一段。",
+    "环绕到背面时人物会变形，转 180° 以内更稳。",
+    "恢复那一下不要再叠震动和闪白（这一下常叠画面震动和闪白，十几年前流行，放在广告里显俗套。），变速本身就是节奏点。"
+   ],
+   "code_alt": "实拍要多机位阵列；3D 里最简单：冻结所有物体，只动相机。"
+  },
+  "demo": {
+   "video": "media/bullet-time.mp4",
+   "poster": "media/bullet-time.jpg",
+   "note": "代码示意。源文件 demos/bullet-time.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "The Matrix（1999）子弹时间场景",
+    "url": "https://www.youtube.com/watch?v=3c8Dl2c1whM",
+    "note": "这个效果的出处。"
+   },
+   {
+    "type": "例子",
+    "title": "Gap Khakis Swing（1998 广告）",
+    "url": "https://www.youtube.com/watch?v=Jk0VXO6LLX4",
+    "note": "只看到网友说用了冻结环绕，没核实。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Build a Bullet Time Rig",
+    "url": "https://www.youtube.com/watch?v=dpINhlVoP68",
+    "note": "用多台 GoPro 搭阵列。"
+   },
+   {
+    "type": "教程",
+    "title": "The Ultimate BULLET TIME Tutorial",
+    "url": "https://m.youtube.com/watch?v=Hr6QOxS2GNs",
+    "note": "内容没核。"
+   }
+  ],
+  "related": [
+   "speed-ramp-hit",
+   "hero-entrance"
+  ],
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "电影手法"
+  ]
  },
- "demo": {"video": "media/bullet-time.mp4", "poster": "media/bullet-time.jpg", "note": "代码示意。源文件 demos/bullet-time.html"},
- "refs": [
-  {"type": "例子", "title": "The Matrix（1999）子弹时间场景", "url": "https://www.youtube.com/watch?v=3c8Dl2c1whM", "note": "这个效果的出处。"},
-  {"type": "例子", "title": "Gap Khakis Swing（1998 广告）", "url": "https://www.youtube.com/watch?v=Jk0VXO6LLX4", "note": "只看到网友说用了冻结环绕，没核实。"},
-  {"type": "教程", "title": "How to Build a Bullet Time Rig", "url": "https://www.youtube.com/watch?v=dpINhlVoP68", "note": "用多台 GoPro 搭阵列。"},
-  {"type": "教程", "title": "The Ultimate BULLET TIME Tutorial", "url": "https://m.youtube.com/watch?v=Hr6QOxS2GNs", "note": "内容没核。"}
- ],
- "related": ["speed-ramp-hit", "hero-entrance"],
- "user_notes": []
-},
-{
- "id": "exploded-assembly",
- "name_cn": "爆炸拆解再组装",
- "name_en": "Exploded view & reassemble",
- "aliases": ["爆炸图", "拆解动画", "零件悬浮", "Exploded view", "Teardown", "Explode-assemble"],
- "level": "进阶",
- "genres": ["产品发布片", "硬件广告", "科普解说"],
- "mood": ["精密", "科技感", "信赖"],
- "duration": "6–10 秒",
- "oneliner": "产品慢转，接着零件沿一根轴散开悬浮，镜头绕着转、每层旁边出现标注，然后「咔」一声合回去。",
- "why": "让观众「看见」里面有多少东西，精密感就出来了；最后合回去那一下给了收束和满足感。",
- "use_when": "硬件、汽车、耳机、手表、芯片这类内部有结构的产品；要讲清「里面有什么、每层管什么」。",
- "avoid_when": "产品内部没什么可看的（拆开也只有一两层）；软件产品（用「穿屏进入界面」）。",
- "key": [
-  "零件沿同一根轴、按顺序散开，间距均匀；不要乱飞。",
-  "散开时镜头同时环绕或推近，画面才有纵深。",
-  "合回去比拆开快，最后一下落在重拍上。"
- ],
- "timeline": [
-  {"t": [0, 2], "what": "完整产品慢转。", "parts": ["camera:seedcam-obj16-productspin"]},
-  {"t": [2, 4.5], "what": "零件沿中轴依次散开，镜头螺旋推近。", "parts": ["camera:seedcam-prd03-explodedbuild", "camera:cm-orbit-push"]},
-  {"t": [4.5, 6.5], "what": "停在拆开状态，每层旁边出现引线标注。", "parts": ["fx:fx-zoom-callout", "pack:引线标注"]},
-  {"t": [6.5, 8], "what": "零件合回去，最后一下「咔」。", "parts": ["sound:ov-fr-90b2406f", "sound:own-6f4b4dbf"]},
-  {"t": [8, 9], "what": "完整产品 + 产品名。", "parts": ["pack:标题落下"]}
- ],
- "ai": {
-  "method": "最好用 3D / 代码做；用视频模型时，拆开和合回各一段首尾帧。",
-  "segments": "2–3 段，每段 3–5 秒",
-  "steps": [
-   "先出两张图：完整产品、拆开后零件悬浮（零件尽量少，5–7 层）。",
-   "首尾帧生成「拆开」一段；合回去那段可以直接把拆开那段倒放。",
-   "标注和标题用后期加。"
+ {
+  "id": "exploded-assembly",
+  "name_cn": "爆炸拆解再组装",
+  "name_en": "Exploded view & reassemble",
+  "aliases": [
+   "爆炸图",
+   "拆解动画",
+   "零件悬浮",
+   "Exploded view",
+   "Teardown",
+   "Explode-assemble"
   ],
-  "prompts": [
-   {"seg": "拆开", "cn": "黑色背景，产品缓慢旋转，零件沿垂直中轴依次分离、等距悬浮在空中，镜头缓慢环绕，干净的工作室灯光。", "en": "Black background; the product rotates slowly while its components separate one by one along the vertical axis and float evenly spaced, the camera slowly orbits, clean studio lighting."}
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "科普解说"
   ],
-  "pitfalls": [
-   "模型会编出不存在的零件或把零件变形；拿真实的拆解图做尾帧。",
-   "零件太多会糊成一团。"
+  "mood": [
+   "精密",
+   "科技感",
+   "信赖"
   ],
-  "code_alt": "Blender：每个零件一个物体，关键帧沿轴位移，相机绕转；或者用 Three.js。"
+  "duration": "6–10 秒",
+  "oneliner": "产品慢转，接着零件沿一根轴散开悬浮，镜头绕着转、每层旁边出现标注，然后「咔」一声合回去。",
+  "why": "让观众「看见」里面有多少东西，精密感就出来了；最后合回去那一下给了收束和满足感。",
+  "use_when": "硬件、汽车、耳机、手表、芯片这类内部有结构的产品；要讲清「里面有什么、每层管什么」。",
+  "avoid_when": "产品内部没什么可看的（拆开也只有一两层）；软件产品（用「穿屏进入界面」）。",
+  "key": [
+   "零件沿同一根轴、按顺序散开，间距均匀；不要乱飞。",
+   "散开时镜头同时环绕或推近，画面才有纵深。",
+   "合回去比拆开快，最后一下落在重拍上；合拢那下画面不震，靠「咔」声和合拢后的一瞬停顿。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "完整产品慢转。",
+    "parts": [
+     "camera:seedcam-obj16-productspin"
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "零件沿中轴依次散开，镜头螺旋推近。",
+    "parts": [
+     "camera:seedcam-prd03-explodedbuild",
+     "camera:cm-orbit-push"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "停在拆开状态，每层旁边出现引线标注。",
+    "parts": [
+     "fx:fx-zoom-callout",
+     "pack:引线标注"
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "零件合回去，最后一下「咔」。",
+    "parts": [
+     "sound:ov-fr-90b2406f",
+     "sound:own-6f4b4dbf"
+    ]
+   },
+   {
+    "t": [
+     8,
+     9
+    ],
+    "what": "完整产品 + 产品名。",
+    "parts": [
+     "pack:标题落下"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "最好用 3D / 代码做；用视频模型时，拆开和合回各一段首尾帧。",
+   "segments": "2–3 段，每段 3–5 秒",
+   "steps": [
+    "先出两张图：完整产品、拆开后零件悬浮（零件尽量少，5–7 层）。",
+    "首尾帧生成「拆开」一段；合回去那段可以直接把拆开那段倒放。",
+    "标注和标题用后期加。"
+   ],
+   "prompts": [
+    {
+     "seg": "拆开",
+     "cn": "黑色背景，产品缓慢旋转，零件沿垂直中轴依次分离、等距悬浮在空中，镜头缓慢环绕，干净的工作室灯光。",
+     "en": "Black background; the product rotates slowly while its components separate one by one along the vertical axis and float evenly spaced, the camera slowly orbits, clean studio lighting."
+    }
+   ],
+   "pitfalls": [
+    "模型会编出不存在的零件或把零件变形；拿真实的拆解图做尾帧。",
+    "零件太多会糊成一团。"
+   ],
+   "code_alt": "Blender：每个零件一个物体，关键帧沿轴位移，相机绕转；或者用 Three.js。"
+  },
+  "demo": {
+   "video": "media/exploded-assembly.mp4",
+   "poster": "media/exploded-assembly.jpg",
+   "note": "代码示意。源文件 demos/exploded-assembly.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Inside AirPods Pro! Complete Exploded View",
+    "url": "https://www.youtube.com/shorts/0v7QPnNcuZc",
+    "note": "第三方做的，不是官方。"
+   },
+   {
+    "type": "例子",
+    "title": "iPhone Exploded View Animation",
+    "url": "https://www.youtube.com/shorts/ZScR0l1rPCI",
+    "note": "第三方做的。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Create an EXPLODED VIEW ANIMATION in Blender!",
+    "url": "https://www.youtube.com/watch?v=_9GYrjhjtdo",
+    "note": "Blender 做法。"
+   },
+   {
+    "type": "教程",
+    "title": "Earbuds Product Animation Tutorial",
+    "url": "https://www.youtube.com/watch?v=npRyeUA2Kng",
+    "note": "耳机拆解整套流程。"
+   }
+  ],
+  "related": [
+   "cosmic-zoom",
+   "product-hero-spin"
+  ],
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "广告大片"
+  ]
  },
- "demo": {"video": "media/exploded-assembly.mp4", "poster": "media/exploded-assembly.jpg", "note": "代码示意。源文件 demos/exploded-assembly.html"},
- "refs": [
-  {"type": "例子", "title": "Inside AirPods Pro! Complete Exploded View", "url": "https://www.youtube.com/shorts/0v7QPnNcuZc", "note": "第三方做的，不是官方。"},
-  {"type": "例子", "title": "iPhone Exploded View Animation", "url": "https://www.youtube.com/shorts/ZScR0l1rPCI", "note": "第三方做的。"},
-  {"type": "教程", "title": "How to Create an EXPLODED VIEW ANIMATION in Blender!", "url": "https://www.youtube.com/watch?v=_9GYrjhjtdo", "note": "Blender 做法。"},
-  {"type": "教程", "title": "Earbuds Product Animation Tutorial", "url": "https://www.youtube.com/watch?v=npRyeUA2Kng", "note": "耳机拆解整套流程。"}
- ],
- "related": ["cosmic-zoom", "product-hero-spin"],
- "user_notes": []
-},
-{
- "id": "fpv-oner",
- "name_cn": "FPV 穿越一镜到底",
- "name_en": "FPV fly-through one-take",
- "aliases": ["穿越机一镜到底", "FPV 长镜头", "Cinewhoop 穿梭", "One-take fly-through", "穿楼一镜到底"],
- "level": "高阶",
- "genres": ["品牌片", "空间 / 地产片", "活动片"],
- "mood": ["沉浸代入", "炫技眩晕", "速度感"],
- "duration": "10–60 秒",
- "oneliner": "镜头像一只小飞行器，从高空俯冲下来，贴着楼飞、穿过窗户进屋、在人和桌子之间穿行，再从另一边穿出去，最后落到主角身上，全程不切。",
- "why": "观众像坐在镜头上，跟着穿过一个个空间，「下一秒会穿到哪」的好奇心一直被吊着；一镜到底本身就是「真的」的证明。",
- "use_when": "展示一个空间、一家店、一个园区、一场活动的全貌；需要把好几个地点串起来。",
- "avoid_when": "空间很小、没东西可穿；要讲细节的产品片（太快看不清）。",
- "key": [
-  "路线提前设计好：每一次「穿过」都要有一个洞（窗、门、拱）。",
-  "穿过时最快，穿过后减速让观众看清新空间。",
-  "最后减速、环绕落到一个主体上，给片子一个终点。"
- ],
- "timeline": [
-  {"t": [0, 2.5], "what": "从高空俯冲向城市。", "parts": ["camera:seedcam-cam42-dronedive"]},
-  {"t": [2.5, 4.5], "what": "贴着楼面飞，从一扇窗穿进去。", "parts": ["camera:seedcam-obj14-flythroughwindow"]},
-  {"t": [4.5, 7], "what": "室内穿行，桌子、柱子、人从身边掠过。", "parts": ["camera:adcam-fpv", "camera:cm-foreground-pass"]},
-  {"t": [7, 8.5], "what": "从另一侧窗户穿出。", "parts": ["camera:cm-hf-through-object-out"]},
-  {"t": [8.5, 10], "what": "减速，环绕落到主角身上，风声收住。", "parts": ["camera:cm-orbit-push", "sound:ov-fr-e2a919e7"]}
- ],
- "ai": {
-  "method": "分段生成 + 用遮挡点接（穿窗、穿门的那一下画面最暗最糊，正好藏接缝）。",
-  "segments": "3–5 段，每段 4–6 秒",
-  "steps": [
-   "画一张路线图：起点、每个穿过点、终点，每个穿过点就是一个接缝。",
-   "每段生成到「穿过洞口」那一刻结束，下一段从洞口另一边开始，首帧接尾帧。",
-   "剪辑里在穿过点加一点方向模糊和呼啸声，接缝就看不出来。"
+ {
+  "id": "fpv-oner",
+  "name_cn": "FPV 穿越一镜到底",
+  "name_en": "FPV fly-through one-take",
+  "aliases": [
+   "穿越机一镜到底",
+   "FPV 长镜头",
+   "Cinewhoop 穿梭",
+   "One-take fly-through",
+   "穿楼一镜到底"
   ],
-  "prompts": [
-   {"seg": "穿窗", "cn": "第一人称穿越机视角，镜头贴着大楼外墙高速飞行，对准一扇打开的窗户穿进室内，动作流畅不切镜头。", "en": "FPV drone POV flying fast along the building facade, lining up with an open window and flying straight through it into the room, smooth continuous motion with no cuts."}
+  "level": "高阶",
+  "genres": [
+   "品牌片",
+   "地产 / 城市",
+   "活动 / 片头"
   ],
-  "pitfalls": [
-   "模型常撞墙或穿不过洞（直接穿模），洞要大、写清从哪个洞穿。",
-   "一段里塞太多空间会切镜头。"
+  "mood": [
+   "沉浸代入",
+   "炫技眩晕",
+   "速度感"
   ],
-  "code_alt": "实拍用穿越机（cinewhoop）；3D 场景里沿样条线走相机最稳。"
+  "duration": "10–60 秒",
+  "oneliner": "镜头像一只小飞行器，从高空俯冲下来，贴着楼飞、穿过窗户进屋、在人和桌子之间穿行，再从另一边穿出去，最后落到主角身上，全程不切。",
+  "why": "观众像坐在镜头上，跟着穿过一个个空间，「下一秒会穿到哪」的好奇心一直被吊着；一镜到底本身就是「真的」的证明。",
+  "use_when": "展示一个空间、一家店、一个园区、一场活动的全貌；需要把好几个地点串起来。",
+  "avoid_when": "空间很小、没东西可穿；要讲细节的产品片（太快看不清）。",
+  "key": [
+   "路线提前设计好：每一次「穿过」都要有一个洞（窗、门、拱）。",
+   "穿过时最快，穿过后减速让观众看清新空间。",
+   "最后减速、环绕落到一个主体上，给片子一个终点。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "从高空俯冲向城市。",
+    "parts": [
+     "camera:seedcam-cam42-dronedive"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "贴着楼面飞，从一扇窗穿进去。",
+    "parts": [
+     "camera:seedcam-obj14-flythroughwindow"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     7
+    ],
+    "what": "室内穿行，桌子、柱子、人从身边掠过。",
+    "parts": [
+     "camera:adcam-fpv",
+     "camera:cm-foreground-pass"
+    ]
+   },
+   {
+    "t": [
+     7,
+     8.5
+    ],
+    "what": "从另一侧窗户穿出。",
+    "parts": [
+     "camera:cm-hf-through-object-out"
+    ]
+   },
+   {
+    "t": [
+     8.5,
+     10
+    ],
+    "what": "减速，环绕落到主角身上，风声收住。",
+    "parts": [
+     "camera:cm-orbit-push",
+     "sound:ov-fr-e2a919e7"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "分段生成 + 用遮挡点接（穿窗、穿门的那一下画面最暗最糊，正好藏接缝）。",
+   "segments": "3–5 段，每段 4–6 秒",
+   "steps": [
+    "画一张路线图：起点、每个穿过点、终点，每个穿过点就是一个接缝。",
+    "每段生成到「穿过洞口」那一刻结束，下一段从洞口另一边开始，首帧接尾帧。",
+    "剪辑里在穿过点加一点方向模糊和呼啸声，接缝就看不出来。"
+   ],
+   "prompts": [
+    {
+     "seg": "穿窗",
+     "cn": "第一人称穿越机视角，镜头贴着大楼外墙高速飞行，对准一扇打开的窗户穿进室内，动作流畅不切镜头。",
+     "en": "FPV drone POV flying fast along the building facade, lining up with an open window and flying straight through it into the room, smooth continuous motion with no cuts."
+    }
+   ],
+   "pitfalls": [
+    "模型常撞墙或穿不过洞（直接穿模），洞要大、写清从哪个洞穿。",
+    "一段里塞太多空间会切镜头。"
+   ],
+   "code_alt": "实拍用穿越机（cinewhoop）；3D 场景里沿样条线走相机最稳。"
+  },
+  "demo": {
+   "video": "media/fpv-oner.mp4",
+   "poster": "media/fpv-oner.jpg",
+   "note": "代码示意。源文件 demos/fpv-oner.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Right Up Our Alley - FPV Drone Fly Through",
+    "url": "https://www.youtube.com/watch?v=VgS54fqKxf0",
+    "note": "保龄球馆那条，2021 年走红的原片。"
+   },
+   {
+    "type": "例子",
+    "title": "Bryant Lake Bowl 原班人马穿越 Glensheen 庄园（新闻报道）",
+    "url": "https://www.youtube.com/watch?v=xg6kyKcc6r0",
+    "note": "同一组人的豪宅穿越。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Plan & Film a Cinematic FPV Drone ONE-SHOT",
+    "url": "https://www.youtube.com/watch?v=JQAmZeMrnjI",
+    "note": "一镜到底怎么规划路线。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Fly Cinematic Indoor FPV",
+    "url": "https://www.youtube.com/watch?v=2-c9e_OK-jM",
+    "note": "室内穿越。"
+   }
+  ],
+  "related": [
+   "into-the-screen",
+   "whip-chain"
+  ],
+  "user_notes": [],
+  "origin": [
+   "短视频爆款",
+   "广告大片"
+  ]
  },
- "demo": {"video": "media/fpv-oner.mp4", "poster": "media/fpv-oner.jpg", "note": "代码示意。源文件 demos/fpv-oner.html"},
- "refs": [
-  {"type": "例子", "title": "Right Up Our Alley - FPV Drone Fly Through", "url": "https://www.youtube.com/watch?v=VgS54fqKxf0", "note": "保龄球馆那条，2021 年走红的原片。"},
-  {"type": "例子", "title": "Bryant Lake Bowl 原班人马穿越 Glensheen 庄园（新闻报道）", "url": "https://www.youtube.com/watch?v=xg6kyKcc6r0", "note": "同一组人的豪宅穿越。"},
-  {"type": "教程", "title": "How to Plan & Film a Cinematic FPV Drone ONE-SHOT", "url": "https://www.youtube.com/watch?v=JQAmZeMrnjI", "note": "一镜到底怎么规划路线。"},
-  {"type": "教程", "title": "How to Fly Cinematic Indoor FPV", "url": "https://www.youtube.com/watch?v=2-c9e_OK-jM", "note": "室内穿越。"}
- ],
- "related": ["into-the-screen", "whip-chain"],
- "user_notes": []
-},
-{
- "id": "speed-ramp-hit",
- "name_cn": "变速冲击卡点",
- "name_en": "Speed ramp hit",
- "aliases": ["变速卡点", "速度坡", "Speed ramp", "时间重映射", "快慢快"],
- "level": "入门",
- "genres": ["运动广告", "汽车广告", "品牌片", "短视频"],
- "mood": ["力量", "爽快", "炫技"],
- "duration": "3–8 秒",
- "oneliner": "动作快速冲过来，到最高点突然慢下来让你看清，落地那一下恢复速度、音乐重拍、画面一震。",
- "why": "快—慢—快的对比让「慢」的那一段显得格外有分量，重拍和震动把「落地」变成身体能感觉到的一下。",
- "use_when": "有起跳、击打、甩尾、冲线这类有高点的动作；音乐有明显的重拍。",
- "avoid_when": "动作本身没有高点（慢下来也没东西看）；一条片子里每个镜头都变速（观众会累）。",
- "key": [
-  "慢下来的那一刻要在动作的最高点或最好看的那一帧。",
-  "速度变化要有坡度（几帧过渡），不是硬跳。",
-  "恢复速度的那一帧对准音乐重拍，再叠 3–6 帧震动。"
- ],
- "timeline": [
-  {"t": [0, 2], "what": "滑板手低位冲向跳台。", "parts": ["camera:seedcam-cam45-lowfollow"]},
-  {"t": [2, 2.3], "what": "加速冲到最高点。", "parts": ["fx:fx-speed-ramp"]},
-  {"t": [2.3, 4.5], "what": "空中突然慢到约 0.15 倍，镜头小幅推近。", "parts": ["camera:cm-slow-motion", "camera:cm-slow-digital-push"]},
-  {"t": [4.5, 5], "what": "落地：恢复速度，重拍 + 画面震动。", "parts": ["fx:fx-shake", "sound:own-6f4b4dbf"]},
-  {"t": [5, 7], "what": "快速离开画面。", "parts": ["camera:cm-fast-motion"]}
- ],
- "ai": {
-  "method": "生成一段完整动作（写慢动作或高帧率），速度曲线全部在剪辑里调。",
-  "segments": "1 段 5 秒左右",
-  "steps": [
-   "生成时就写「慢动作」，这样后期有足够的帧去放慢；正常速度的部分在后期加速。",
-   "剪辑里用速度曲线（时间重映射）做快—慢—快，慢段放在最高点。",
-   "恢复速度的那帧对准音乐重拍，加震动和冲击声。"
+ {
+  "id": "speed-ramp-hit",
+  "name_cn": "变速冲击卡点",
+  "name_en": "Speed ramp hit",
+  "aliases": [
+   "变速卡点",
+   "速度坡",
+   "Speed ramp",
+   "时间重映射",
+   "快慢快"
   ],
-  "prompts": [
-   {"seg": "整段", "cn": "慢动作，低机位跟拍滑板手冲上跳台、高高跃起、在空中做动作后落地，镜头流畅跟随。", "en": "Slow motion, low-angle tracking shot of a skateboarder racing up a ramp, launching high, performing a trick in mid-air and landing, the camera follows smoothly."}
+  "level": "入门",
+  "genres": [
+   "运动",
+   "汽车",
+   "品牌片",
+   "短视频"
   ],
-  "pitfalls": [
-   "普通速度生成的片段后期放慢会卡（帧不够），要补帧或生成时就写慢动作。",
-   "变速太多太密，片子显得廉价。"
+  "mood": [
+   "力量",
+   "爽快",
+   "炫技"
   ],
-  "code_alt": "剪映、Premiere 的速度曲线就能做；ffmpeg 用 setpts 分段。"
+  "duration": "3–8 秒",
+  "oneliner": "动作快速冲过来，到最高点突然慢下来让你看清，落地那一下恢复速度、音乐重拍、尘土炸开。",
+  "why": "快—慢—快的对比让「慢」的那一段显得格外有分量；落地那一下靠重拍、尘土和冲击声让人「感觉到」，画面本身稳住不抖，反而显得更有控制力。",
+  "use_when": "有起跳、击打、甩尾、冲线这类有高点的动作；音乐有明显的重拍。",
+  "avoid_when": "动作本身没有高点（慢下来也没东西看）；一条片子里每个镜头都变速（观众会累）。",
+  "key": [
+   "慢下来的那一刻要在动作的最高点或最好看的那一帧。",
+   "速度变化要有坡度（几帧过渡），不是硬跳。",
+   "恢复速度的那一帧对准音乐重拍，冲击感交给尘土 / 水花和低频重击声，画面不加震动。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "滑板手低位冲向跳台。",
+    "parts": [
+     "camera:seedcam-cam45-lowfollow"
+    ]
+   },
+   {
+    "t": [
+     2,
+     2.3
+    ],
+    "what": "加速冲到最高点。",
+    "parts": [
+     "fx:fx-speed-ramp"
+    ]
+   },
+   {
+    "t": [
+     2.3,
+     4.5
+    ],
+    "what": "空中突然慢到约 0.15 倍，镜头小幅推近。",
+    "parts": [
+     "camera:cm-slow-motion",
+     "camera:cm-slow-digital-push"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     5
+    ],
+    "what": "落地：恢复速度，重拍，地面一圈尘土冲击波散开；画面稳住。",
+    "parts": [
+     "sound:own-6f4b4dbf",
+     "pack:落地尘土冲击波"
+    ]
+   },
+   {
+    "t": [
+     5,
+     7
+    ],
+    "what": "快速离开画面。",
+    "parts": [
+     "camera:cm-fast-motion"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "生成一段完整动作（写慢动作或高帧率），速度曲线全部在剪辑里调。",
+   "segments": "1 段 5 秒左右",
+   "steps": [
+    "生成时就写「慢动作」，这样后期有足够的帧去放慢；正常速度的部分在后期加速。",
+    "剪辑里用速度曲线（时间重映射）做快—慢—快，慢段放在最高点。",
+    "恢复速度的那帧对准音乐重拍，加冲击声；生成时写落地扬起尘土 / 水花，不在后期加震动。"
+   ],
+   "prompts": [
+    {
+     "seg": "整段",
+     "cn": "慢动作，低机位跟拍滑板手冲上跳台、高高跃起、在空中做动作后落地，镜头流畅跟随。",
+     "en": "Slow motion, low-angle tracking shot of a skateboarder racing up a ramp, launching high, performing a trick in mid-air and landing, the camera follows smoothly."
+    }
+   ],
+   "pitfalls": [
+    "普通速度生成的片段后期放慢会卡（帧不够），要补帧或生成时就写慢动作。",
+    "变速太多太密，片子显得廉价。",
+    "老做法：这一下常叠画面震动和闪白，十几年前流行，放在广告里显俗套。这里改成尘土冲击波 + 重击声。"
+   ],
+   "code_alt": "剪映、Premiere 的速度曲线就能做；ffmpeg 用 setpts 分段。"
+  },
+  "demo": {
+   "video": "media/speed-ramp-hit.mp4",
+   "poster": "media/speed-ramp-hit.jpg",
+   "note": "代码示意。源文件 demos/speed-ramp-hit.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "300 First Battle Scene — Zack Snyder's Crazy Horse Shot, Morph Zooms, and Speed Ramps",
+    "url": "https://www.youtube.com/watch?v=IXL2Q8o91RI",
+    "note": "拆解《300》里的变速。"
+   },
+   {
+    "type": "例子",
+    "title": "300 - Slow Motion Fight Scene HD",
+    "url": "https://www.youtube.com/watch?v=lqU2nTcfPKE",
+    "note": "快慢切换的经典打斗。"
+   },
+   {
+    "type": "教程",
+    "title": "Beat-to-Beat Speed Ramping Tutorial In Premiere Pro",
+    "url": "https://www.youtube.com/watch?v=W-4kK8PvTJw",
+    "note": "带卡点。"
+   },
+   {
+    "type": "教程",
+    "title": "how to SPEED RAMP in Premiere Pro (Full Tutorial)",
+    "url": "https://www.youtube.com/watch?v=I0BjUzAlRXI",
+    "note": "完整变速教程。"
+   }
+  ],
+  "related": [
+   "bullet-time",
+   "hero-entrance"
+  ],
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "短视频爆款"
+  ]
  },
- "demo": {"video": "media/speed-ramp-hit.mp4", "poster": "media/speed-ramp-hit.jpg", "note": "代码示意。源文件 demos/speed-ramp-hit.html"},
- "refs": [
-  {"type": "例子", "title": "300 First Battle Scene — Zack Snyder's Crazy Horse Shot, Morph Zooms, and Speed Ramps", "url": "https://www.youtube.com/watch?v=IXL2Q8o91RI", "note": "拆解《300》里的变速。"},
-  {"type": "例子", "title": "300 - Slow Motion Fight Scene HD", "url": "https://www.youtube.com/watch?v=lqU2nTcfPKE", "note": "快慢切换的经典打斗。"},
-  {"type": "教程", "title": "Beat-to-Beat Speed Ramping Tutorial In Premiere Pro", "url": "https://www.youtube.com/watch?v=W-4kK8PvTJw", "note": "带卡点。"},
-  {"type": "教程", "title": "how to SPEED RAMP in Premiere Pro (Full Tutorial)", "url": "https://www.youtube.com/watch?v=I0BjUzAlRXI", "note": "完整变速教程。"}
- ],
- "related": ["bullet-time", "hero-entrance"],
- "user_notes": []
-},
-{
- "id": "whip-chain",
- "name_cn": "甩镜串场",
- "name_en": "Whip pan chain",
- "aliases": ["甩镜转场串场", "Whip pan transitions", "Swish pan", "甩摇转场"],
- "level": "入门",
- "genres": ["品牌片", "旅行片", "短视频", "产品发布片"],
- "mood": ["活力", "速度感", "俏皮"],
- "duration": "6–15 秒",
- "oneliner": "画面快速横甩糊掉，下一个场景从同一个方向甩进来，人的动作接着上一个场景继续，好几个地方像一个镜头连下来。",
- "why": "甩镜的那一下糊掉的画面藏住了剪辑点，动作方向一致让大脑把几段当成一段；节奏感来自每次甩镜都卡在拍子上。",
- "use_when": "要在很短时间里串起好几个地点、好几种用法；旅行、城市、产品多场景。",
- "avoid_when": "情绪安静的片子；画面里没有统一的运动方向。",
- "key": [
-  "所有甩镜往同一个方向，速度一样。",
-  "甩出和甩入各 4–6 帧，糊掉的那几帧里切。",
-  "人物的动作（走、转身、伸手）跨过剪辑点接上。"
- ],
- "timeline": [
-  {"t": [0, 2], "what": "场景一：城市，人物往前走。", "parts": ["camera:adcam-follow"]},
-  {"t": [2, 2.35], "what": "向右甩镜，画面糊掉。", "parts": ["camera:cm-whip-transition", "fx:tf-whip-post", "sound:own-52c08058"]},
-  {"t": [2.35, 4.5], "what": "场景二：海边，从同方向甩进来，人接着走。", "parts": ["camera:adcam-follow"]},
-  {"t": [4.5, 4.85], "what": "再甩。", "parts": ["camera:cm-whip-transition", "sound:own-bfc51698"]},
-  {"t": [4.85, 8], "what": "场景三：夜街，推到特写收住。", "parts": ["camera:seedcam-cam38-pushtocloseup"]}
- ],
- "ai": {
-  "method": "每个场景各生成一段（写清结尾向右甩、开头从左甩进），甩镜的糊在后期补。",
-  "segments": "场景数 × 3–4 秒",
-  "steps": [
-   "每段提示词里写好人物动作方向一致（都往画面右侧走）。",
-   "剪辑时每段结尾和下一段开头各加 4–6 帧方向模糊和位移，切点放在最糊的那一帧。",
-   "每个甩镜配一个呼啸声，卡在拍子上。"
+ {
+  "id": "whip-chain",
+  "name_cn": "甩镜串场",
+  "name_en": "Whip pan chain",
+  "aliases": [
+   "甩镜转场串场",
+   "Whip pan transitions",
+   "Swish pan",
+   "甩摇转场"
   ],
-  "prompts": [
-   {"seg": "单个场景", "cn": "人物在【场景】里向画面右侧走，镜头跟拍，结尾镜头快速向右甩出画面，产生强烈的运动模糊。", "en": "The subject walks toward screen right through [scene], tracking shot; at the end the camera whips quickly to the right with strong motion blur."}
+  "level": "入门",
+  "genres": [
+   "品牌片",
+   "短视频",
+   "产品发布"
   ],
-  "pitfalls": [
-   "模型生成的甩镜方向和速度不一致，接起来会跳；甩镜部分在后期统一做更稳。",
-   "甩得太慢会看清切点。"
+  "mood": [
+   "活力",
+   "速度感",
+   "俏皮"
   ],
-  "code_alt": "转场库的「甩镜转场（后期做）」有跑通的 ffmpeg 配方。"
+  "duration": "6–15 秒",
+  "oneliner": "画面快速横甩糊掉，下一个场景从同一个方向甩进来，人的动作接着上一个场景继续，好几个地方像一个镜头连下来。",
+  "why": "甩镜的那一下糊掉的画面藏住了剪辑点，动作方向一致让大脑把几段当成一段；节奏感来自每次甩镜都卡在拍子上。",
+  "use_when": "要在很短时间里串起好几个地点、好几种用法；旅行、城市、产品多场景。",
+  "avoid_when": "情绪安静的片子；画面里没有统一的运动方向。",
+  "key": [
+   "所有甩镜往同一个方向，速度一样。",
+   "甩出和甩入各 4–6 帧，糊掉的那几帧里切。",
+   "人物的动作（走、转身、伸手）跨过剪辑点接上。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "场景一：城市，人物往前走。",
+    "parts": [
+     "camera:adcam-follow"
+    ]
+   },
+   {
+    "t": [
+     2,
+     2.35
+    ],
+    "what": "向右甩镜，画面糊掉。",
+    "parts": [
+     "camera:cm-whip-transition",
+     "fx:tf-whip-post",
+     "sound:own-52c08058"
+    ]
+   },
+   {
+    "t": [
+     2.35,
+     4.5
+    ],
+    "what": "场景二：海边，从同方向甩进来，人接着走。",
+    "parts": [
+     "camera:adcam-follow"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     4.85
+    ],
+    "what": "再甩。",
+    "parts": [
+     "camera:cm-whip-transition",
+     "sound:own-bfc51698"
+    ]
+   },
+   {
+    "t": [
+     4.85,
+     8
+    ],
+    "what": "场景三：夜街，推到特写收住。",
+    "parts": [
+     "camera:seedcam-cam38-pushtocloseup"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "每个场景各生成一段（写清结尾向右甩、开头从左甩进），甩镜的糊在后期补。",
+   "segments": "场景数 × 3–4 秒",
+   "steps": [
+    "每段提示词里写好人物动作方向一致（都往画面右侧走）。",
+    "剪辑时每段结尾和下一段开头各加 4–6 帧方向模糊和位移，切点放在最糊的那一帧。",
+    "每个甩镜配一个呼啸声，卡在拍子上。"
+   ],
+   "prompts": [
+    {
+     "seg": "单个场景",
+     "cn": "人物在【场景】里向画面右侧走，镜头跟拍，结尾镜头快速向右甩出画面，产生强烈的运动模糊。",
+     "en": "The subject walks toward screen right through [scene], tracking shot; at the end the camera whips quickly to the right with strong motion blur."
+    }
+   ],
+   "pitfalls": [
+    "模型生成的甩镜方向和速度不一致，接起来会跳；甩镜部分在后期统一做更稳。",
+    "甩得太慢会看清切点。"
+   ],
+   "code_alt": "转场库的「甩镜转场（后期做）」有跑通的 ffmpeg 配方。"
+  },
+  "demo": {
+   "video": "media/whip-chain.mp4",
+   "poster": "media/whip-chain.jpg",
+   "note": "代码示意。源文件 demos/whip-chain.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Edgar Wright Hot Fuzz Transitions",
+    "url": "https://www.youtube.com/watch?v=7_5ynqd45OA",
+    "note": "甩镜转场的电影范例。"
+   },
+   {
+    "type": "例子",
+    "title": "The Signature Moves of Edgar Wright",
+    "url": "https://www.youtube.com/watch?v=auslPBcTEUA",
+    "note": "甩镜和快剪合集。"
+   },
+   {
+    "type": "教程",
+    "title": "Seamless Whip Pan Transition Tutorial in Premiere Pro",
+    "url": "https://www.youtube.com/watch?v=ztaWX9imD60",
+    "note": "后期做法。"
+   },
+   {
+    "type": "教程",
+    "title": "Create an In-Camera WHIP PAN Transition (Tutorial)",
+    "url": "https://www.youtube.com/watch?v=gF6d6CNY6Kc",
+    "note": "实拍做法。"
+   }
+  ],
+  "related": [
+   "match-cut-chain",
+   "cover-transform",
+   "fpv-oner"
+  ],
+  "user_notes": [],
+  "origin": [
+   "短视频爆款"
+  ]
  },
- "demo": {"video": "media/whip-chain.mp4", "poster": "media/whip-chain.jpg", "note": "代码示意。源文件 demos/whip-chain.html"},
- "refs": [
-  {"type": "例子", "title": "Edgar Wright Hot Fuzz Transitions", "url": "https://www.youtube.com/watch?v=7_5ynqd45OA", "note": "甩镜转场的电影范例。"},
-  {"type": "例子", "title": "The Signature Moves of Edgar Wright", "url": "https://www.youtube.com/watch?v=auslPBcTEUA", "note": "甩镜和快剪合集。"},
-  {"type": "教程", "title": "Seamless Whip Pan Transition Tutorial in Premiere Pro", "url": "https://www.youtube.com/watch?v=ztaWX9imD60", "note": "后期做法。"},
-  {"type": "教程", "title": "Create an In-Camera WHIP PAN Transition (Tutorial)", "url": "https://www.youtube.com/watch?v=gF6d6CNY6Kc", "note": "实拍做法。"}
- ],
- "related": ["match-cut-chain", "cover-transform", "fpv-oner"],
- "user_notes": []
-},
-{
- "id": "match-cut-chain",
- "name_cn": "匹配剪辑接龙",
- "name_en": "Match cut chain",
- "aliases": ["形状接龙", "图形匹配剪辑", "Match cut sequence", "形似转场", "圆接圆"],
- "level": "进阶",
- "genres": ["品牌片", "产品发布片", "片头"],
- "mood": ["巧思", "节奏感"],
- "duration": "4–10 秒",
- "oneliner": "同一个形状停在画面同一个位置、同样大小，一拍换一个东西：太阳、篮球、瞳孔、星球、咖啡杯，最后落到品牌标志。",
- "why": "形状不变、内容在变，观众的眼睛一直盯着同一个点，所以切得再快也不乱；最后落到标志，等于说「这些东西都通向我们」。",
- "use_when": "品牌片头、发布片开场、要把很多场景收束到一个产品或标志上。",
- "avoid_when": "找不到足够多形状一致的画面时；一段只有两三个镜头（那就只是一次匹配剪辑）。",
- "key": [
-  "每个镜头里那个形状的位置、大小、角度都要对齐，偏一点就跳。",
-  "每次切换卡在拍子上，越到后面可以越快。",
-  "最后一个镜头停住，留给标志。"
- ],
- "timeline": [
-  {"t": [0, 1.2], "what": "太阳。", "parts": ["fx:tf-match-cut"]},
-  {"t": [1.2, 2.4], "what": "篮球。", "parts": ["fx:tf-match-cut", "sound:own-1a56b41d"]},
-  {"t": [2.4, 3.6], "what": "瞳孔。", "parts": ["fx:tf-rapid-cuts"]},
-  {"t": [3.6, 4.8], "what": "星球，全程带一点慢推。", "parts": ["camera:cm-slow-digital-push"]},
-  {"t": [4.8, 6], "what": "俯视的咖啡杯。", "parts": ["fx:tf-match-cut"]},
-  {"t": [6, 8], "what": "落到圆形标志，停住。", "parts": ["pack:标志定版"]}
- ],
- "ai": {
-  "method": "每个东西出一张图或一小段（构图模板相同），剪辑里对齐。",
-  "segments": "5–8 个 1 秒左右的小段",
-  "steps": [
-   "先定一个构图模板：圆在画面正中、直径占画面宽度的 40%。",
-   "每个东西按这个模板生图（或生 2 秒小段），提示词写清位置和大小。",
-   "剪辑里逐个缩放、平移对齐，切点卡拍子。"
+ {
+  "id": "match-cut-chain",
+  "name_cn": "匹配剪辑接龙",
+  "name_en": "Match cut chain",
+  "aliases": [
+   "形状接龙",
+   "图形匹配剪辑",
+   "Match cut sequence",
+   "形似转场",
+   "圆接圆"
   ],
-  "prompts": [
-   {"seg": "单个镜头", "cn": "【物体】正好位于画面正中央，圆形轮廓占画面宽度的五分之二，正面平视，背景简洁。", "en": "[object] sits exactly in the center of the frame, its round outline about two fifths of the frame width, straight-on view, clean background."}
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "产品发布",
+   "活动 / 片头"
   ],
-  "pitfalls": [
-   "生成出来的位置大小总有偏差，一定要后期对齐。",
-   "内容之间没有联系就只是炫技，最好有一条线（比如都和「能量」有关）。"
+  "mood": [
+   "巧思",
+   "节奏感"
   ],
-  "code_alt": "代码做最稳：每个形状一张图，按同一中心缩放对齐。"
+  "duration": "4–10 秒",
+  "oneliner": "同一个形状停在画面同一个位置、同样大小，一拍换一个东西：太阳、篮球、瞳孔、星球、咖啡杯，最后落到品牌标志。",
+  "why": "形状不变、内容在变，观众的眼睛一直盯着同一个点，所以切得再快也不乱；最后落到标志，等于说「这些东西都通向我们」。",
+  "use_when": "品牌片头、发布片开场、要把很多场景收束到一个产品或标志上。",
+  "avoid_when": "找不到足够多形状一致的画面时；一段只有两三个镜头（那就只是一次匹配剪辑）。",
+  "key": [
+   "每个镜头里那个形状的位置、大小、角度都要对齐，偏一点就跳。",
+   "每次切换卡在拍子上，越到后面可以越快。",
+   "最后一个镜头停住，留给标志。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.2
+    ],
+    "what": "太阳。",
+    "parts": [
+     "fx:tf-match-cut"
+    ]
+   },
+   {
+    "t": [
+     1.2,
+     2.4
+    ],
+    "what": "篮球。",
+    "parts": [
+     "fx:tf-match-cut",
+     "sound:own-1a56b41d"
+    ]
+   },
+   {
+    "t": [
+     2.4,
+     3.6
+    ],
+    "what": "瞳孔。",
+    "parts": [
+     "fx:tf-rapid-cuts"
+    ]
+   },
+   {
+    "t": [
+     3.6,
+     4.8
+    ],
+    "what": "星球，全程带一点慢推。",
+    "parts": [
+     "camera:cm-slow-digital-push"
+    ]
+   },
+   {
+    "t": [
+     4.8,
+     6
+    ],
+    "what": "俯视的咖啡杯。",
+    "parts": [
+     "fx:tf-match-cut"
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "落到圆形标志，停住。",
+    "parts": [
+     "pack:标志定版"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "每个东西出一张图或一小段（构图模板相同），剪辑里对齐。",
+   "segments": "5–8 个 1 秒左右的小段",
+   "steps": [
+    "先定一个构图模板：圆在画面正中、直径占画面宽度的 40%。",
+    "每个东西按这个模板生图（或生 2 秒小段），提示词写清位置和大小。",
+    "剪辑里逐个缩放、平移对齐，切点卡拍子。"
+   ],
+   "prompts": [
+    {
+     "seg": "单个镜头",
+     "cn": "【物体】正好位于画面正中央，圆形轮廓占画面宽度的五分之二，正面平视，背景简洁。",
+     "en": "[object] sits exactly in the center of the frame, its round outline about two fifths of the frame width, straight-on view, clean background."
+    }
+   ],
+   "pitfalls": [
+    "生成出来的位置大小总有偏差，一定要后期对齐。",
+    "内容之间没有联系就只是炫技，最好有一条线（比如都和「能量」有关）。"
+   ],
+   "code_alt": "代码做最稳：每个形状一张图，按同一中心缩放对齐。"
+  },
+  "demo": {
+   "video": "media/match-cut-chain.mp4",
+   "poster": "media/match-cut-chain.jpg",
+   "note": "代码示意。源文件 demos/match-cut-chain.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "From Bone To Satellite • Match Cut • 2001: A Space Odyssey",
+    "url": "https://www.youtube.com/watch?v=U1UQKFGdTEU",
+    "note": "影史最有名的一次匹配剪辑（单次，不是接龙）。"
+   },
+   {
+    "type": "例子",
+    "title": "Match Cut - Lawrence of Arabia",
+    "url": "https://www.youtube.com/watch?v=TT2dKct533Y",
+    "note": "火柴接日出（单次）。"
+   },
+   {
+    "type": "教程",
+    "title": "The PERFECT Match Cut Transition (Tutorial)",
+    "url": "https://www.youtube.com/watch?v=CWb6ldBOhNE",
+    "note": "怎么拍、怎么对齐。"
+   },
+   {
+    "type": "教程",
+    "title": "The Ultimate MATCH CUT Guide",
+    "url": "https://www.youtube.com/watch?v=MUZwoFBsq-s",
+    "note": "内容没核。"
+   }
+  ],
+  "related": [
+   "whip-chain",
+   "cover-transform"
+  ],
+  "user_notes": [],
+  "origin": [
+   "短视频爆款",
+   "电影手法"
+  ]
  },
- "demo": {"video": "media/match-cut-chain.mp4", "poster": "media/match-cut-chain.jpg", "note": "代码示意。源文件 demos/match-cut-chain.html"},
- "refs": [
-  {"type": "例子", "title": "From Bone To Satellite • Match Cut • 2001: A Space Odyssey", "url": "https://www.youtube.com/watch?v=U1UQKFGdTEU", "note": "影史最有名的一次匹配剪辑（单次，不是接龙）。"},
-  {"type": "例子", "title": "Match Cut - Lawrence of Arabia", "url": "https://www.youtube.com/watch?v=TT2dKct533Y", "note": "火柴接日出（单次）。"},
-  {"type": "教程", "title": "The PERFECT Match Cut Transition (Tutorial)", "url": "https://www.youtube.com/watch?v=CWb6ldBOhNE", "note": "怎么拍、怎么对齐。"},
-  {"type": "教程", "title": "The Ultimate MATCH CUT Guide", "url": "https://www.youtube.com/watch?v=MUZwoFBsq-s", "note": "内容没核。"}
- ],
- "related": ["whip-chain", "cover-transform"],
- "user_notes": []
-},
-{
- "id": "cover-transform",
- "name_cn": "遮挡变身",
- "name_en": "Cover / jump transformation",
- "aliases": ["变装转场", "手挡镜头转场", "跳跃变装", "响指转场", "Outfit change transition", "Hand cover transition"],
- "level": "入门",
- "genres": ["短视频", "服饰 / 美妆广告", "品牌片"],
- "mood": ["俏皮", "惊喜", "爽快"],
- "duration": "4–10 秒",
- "oneliner": "人走过来用手挡住镜头，手一拿开衣服和地方全变了；跳起来一落地，又换了一身。",
- "why": "遮挡和跳跃都给了大脑一个「这里可以变」的理由，变化在一帧之内完成，所以像魔术；重拍落在揭开那一下，惊喜感翻倍。",
- "use_when": "服饰、美妆、多款产品、多个场景的快速展示；社交平台短视频。",
- "avoid_when": "要显得高级克制的品牌片；只有一款产品时。",
- "key": [
-  "前后两段机位、人物位置、动作方向尽量一致，只换衣服和背景。",
-  "遮挡要挡满整个画面（全黑那一帧切）；跳跃在最高点切、落地接。",
-  "揭开或落地的那一帧对准重拍。"
- ],
- "timeline": [
-  {"t": [0, 2], "what": "普通装扮的人迎面走来。", "parts": ["camera:seedcam-cam10-steadicamlead"]},
-  {"t": [2, 2.5], "what": "一只手挡住镜头，画面全黑。", "parts": ["camera:cm-lens-cover", "fx:tf-cover"]},
-  {"t": [2.5, 4.5], "what": "手拿开：换了衣服、换了地方，重拍。", "parts": ["sound:own-6f4b4dbf"]},
-  {"t": [4.5, 5], "what": "起跳。", "parts": ["fx:tf-cut-on-action"]},
-  {"t": [5, 7], "what": "落地又换了一身，重拍。", "parts": ["fx:tf-cut-on-action", "sound:ov-fr-215b9801"]}
- ],
- "ai": {
-  "method": "每套装扮一段，用同一个人物参考图锁脸；切点在遮挡全黑或跳跃最高点，后期接。",
-  "segments": "装扮数 × 2–3 秒",
-  "steps": [
-   "先出一张人物参考图，每段都用它锁人物。",
-   "第一段结尾写「伸手挡住镜头」，第二段开头写「手从镜头前移开」。",
-   "跳跃的两段：前一段在最高点结束，后一段从同一高度开始落地。",
-   "剪辑里在全黑帧 / 最高点切，对准重拍。"
+ {
+  "id": "cover-transform",
+  "name_cn": "遮挡变身",
+  "name_en": "Cover / jump transformation",
+  "aliases": [
+   "变装转场",
+   "手挡镜头转场",
+   "跳跃变装",
+   "响指转场",
+   "Outfit change transition",
+   "Hand cover transition"
   ],
-  "prompts": [
-   {"seg": "遮挡", "cn": "人物朝镜头走来，最后伸出手掌完全挡住镜头，画面变黑。", "en": "The person walks toward the camera and finally covers the lens completely with an open palm, the frame goes dark."}
+  "level": "入门",
+  "genres": [
+   "短视频",
+   "时尚 / 服饰",
+   "品牌片"
   ],
-  "pitfalls": [
-   "换装后人脸变了，要用参考图锁人物。",
-   "两段的机位不一致会穿帮。"
+  "mood": [
+   "俏皮",
+   "惊喜",
+   "爽快"
   ],
-  "code_alt": "实拍最简单：三脚架不动，换装后同一位置接着拍。"
+  "duration": "4–10 秒",
+  "oneliner": "人走过来用手挡住镜头，手一拿开衣服和地方全变了；跳起来一落地，又换了一身。",
+  "why": "遮挡和跳跃都给了大脑一个「这里可以变」的理由，变化在一帧之内完成，所以像魔术；重拍落在揭开那一下，惊喜感翻倍。",
+  "use_when": "服饰、美妆、多款产品、多个场景的快速展示；社交平台短视频。",
+  "avoid_when": "要显得高级克制的品牌片；只有一款产品时。",
+  "key": [
+   "前后两段机位、人物位置、动作方向尽量一致，只换衣服和背景。",
+   "遮挡要挡满整个画面（全黑那一帧切）；跳跃在最高点切、落地接。",
+   "揭开或落地的那一帧对准重拍。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "普通装扮的人迎面走来。",
+    "parts": [
+     "camera:seedcam-cam10-steadicamlead"
+    ]
+   },
+   {
+    "t": [
+     2,
+     2.5
+    ],
+    "what": "一只手挡住镜头，画面全黑。",
+    "parts": [
+     "camera:cm-lens-cover",
+     "fx:tf-cover"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "手拿开：换了衣服、换了地方，重拍。",
+    "parts": [
+     "sound:own-6f4b4dbf"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     5
+    ],
+    "what": "起跳。",
+    "parts": [
+     "fx:tf-cut-on-action"
+    ]
+   },
+   {
+    "t": [
+     5,
+     7
+    ],
+    "what": "落地又换了一身，重拍。",
+    "parts": [
+     "fx:tf-cut-on-action",
+     "sound:ov-fr-215b9801"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "每套装扮一段，用同一个人物参考图锁脸；切点在遮挡全黑或跳跃最高点，后期接。",
+   "segments": "装扮数 × 2–3 秒",
+   "steps": [
+    "先出一张人物参考图，每段都用它锁人物。",
+    "第一段结尾写「伸手挡住镜头」，第二段开头写「手从镜头前移开」。",
+    "跳跃的两段：前一段在最高点结束，后一段从同一高度开始落地。",
+    "剪辑里在全黑帧 / 最高点切，对准重拍。"
+   ],
+   "prompts": [
+    {
+     "seg": "遮挡",
+     "cn": "人物朝镜头走来，最后伸出手掌完全挡住镜头，画面变黑。",
+     "en": "The person walks toward the camera and finally covers the lens completely with an open palm, the frame goes dark."
+    }
+   ],
+   "pitfalls": [
+    "换装后人脸变了，要用参考图锁人物。",
+    "两段的机位不一致会穿帮。",
+    "剪映模板常在变身那一帧叠震动和闪白，十几年前流行，放在广告里显俗套。示意片里去掉了，只留落地那一下的推进模糊。"
+   ],
+   "code_alt": "实拍最简单：三脚架不动，换装后同一位置接着拍。"
+  },
+  "demo": {
+   "video": "media/cover-transform.mp4",
+   "poster": "media/cover-transform.jpg",
+   "note": "代码示意。源文件 demos/cover-transform.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Outfit Change Transition TikTok Compilation",
+    "url": "https://www.youtube.com/watch?v=F4eocvvtXYk",
+    "note": "跳起变装合集。"
+   },
+   {
+    "type": "例子",
+    "title": "BEST TIKTOK OUTFIT CHANGE TRANSITIONS",
+    "url": "https://www.youtube.com/watch?v=yEoloXqfVP8",
+    "note": "多种变装转场。"
+   },
+   {
+    "type": "教程",
+    "title": "How To Do Jump, Snap, Tap Clothes Change Transitions",
+    "url": "https://www.youtube.com/watch?v=Z9Mi0ZHzWwA",
+    "note": "跳、响指、轻拍三种。"
+   },
+   {
+    "type": "教程",
+    "title": "「FLY UP」Outfit Change Transition Tutorial",
+    "url": "https://www.youtube.com/watch?v=mz7e48Y6vkE",
+    "note": "飞起变装。"
+   }
+  ],
+  "related": [
+   "whip-chain",
+   "match-cut-chain"
+  ],
+  "user_notes": [
+   {
+    "date": "2026-12-11",
+    "text": "遮挡变身……它似乎是剪映里边的某种组合效果……我不确定它是不是宣传广告类别的。当然这个类别也可以保留，你不要删掉。"
+   },
+   {
+    "date": "2026-12-11",
+    "text": "（震动转场）是好几年前甚至十几年前盛行的……在宣传广告里边用的话就有点落入俗套了。我们想要做的是高级一点的。"
+   }
+  ],
+  "origin": [
+   "短视频爆款"
+  ],
+  "story": "这是剪映这类剪辑 App 里常见的「变装」模板做法，短视频里很多，宣传广告里少见；按出处归在「短视频爆款」。"
  },
- "demo": {"video": "media/cover-transform.mp4", "poster": "media/cover-transform.jpg", "note": "代码示意。源文件 demos/cover-transform.html"},
- "refs": [
-  {"type": "例子", "title": "Outfit Change Transition TikTok Compilation", "url": "https://www.youtube.com/watch?v=F4eocvvtXYk", "note": "跳起变装合集。"},
-  {"type": "例子", "title": "BEST TIKTOK OUTFIT CHANGE TRANSITIONS", "url": "https://www.youtube.com/watch?v=yEoloXqfVP8", "note": "多种变装转场。"},
-  {"type": "教程", "title": "How To Do Jump, Snap, Tap Clothes Change Transitions", "url": "https://www.youtube.com/watch?v=Z9Mi0ZHzWwA", "note": "跳、响指、轻拍三种。"},
-  {"type": "教程", "title": "「FLY UP」Outfit Change Transition Tutorial", "url": "https://www.youtube.com/watch?v=mz7e48Y6vkE", "note": "飞起变装。"}
- ],
- "related": ["whip-chain", "match-cut-chain"],
- "user_notes": []
-},
-{
- "id": "product-hero-spin",
- "name_cn": "产品悬浮旋转加扫光",
- "name_en": "Hero product spin with light sweep",
- "aliases": ["产品英雄镜头", "苹果式产品片", "扫光", "Hero product shot", "Light sweep", "Turntable reveal"],
- "level": "入门",
- "genres": ["产品发布片", "电商广告", "硬件广告"],
- "mood": ["高级", "精致", "科技感"],
- "duration": "5–10 秒",
- "oneliner": "纯黑背景里，产品的轮廓先被光勾出来，然后悬浮慢转，一道亮光从表面扫过，重拍时急推到一个细节，再拉回全身、标题落下。",
- "why": "黑背景把所有注意力给产品，扫光让材质「活」起来（金属、玻璃的反光在动）；急推是在说「看这里」，拉回再给全貌。",
- "use_when": "实体产品首发、电商主图视频、发布片里的产品亮相。",
- "avoid_when": "产品材质很普通、没有反光（扫光扫不出东西）；软件产品。",
- "key": [
-  "先只亮轮廓，再亮全身，有一个「揭开」的过程。",
-  "扫光和旋转速度不同步，光扫过时材质的反光才会变。",
-  "急推只用一次，落在重拍上。"
- ],
- "timeline": [
-  {"t": [0, 2], "what": "黑场里亮起产品的轮廓光。", "parts": ["fx:tf-fade-in-out", "fx:fx-glow"]},
-  {"t": [2, 5.5], "what": "产品悬浮慢转，一道亮光从表面扫过。", "parts": ["camera:adcam-turntable", "pack:扫光"]},
-  {"t": [5.5, 6], "what": "重拍时急推到一个细节。", "parts": ["camera:adcam-crash-zoom", "sound:own-6f4b4dbf"]},
-  {"t": [6, 8], "what": "拉回全身，标题文字落下。", "parts": ["camera:adcam-pull-out", "pack:文字落下"]}
- ],
- "ai": {
-  "method": "一段生成慢转 + 扫光（模型很擅长），急推和标题在后期做。",
-  "segments": "1–2 段，每段 5 秒",
-  "steps": [
-   "用产品实拍图或 3D 渲染图当首帧，锁住产品外观。",
-   "提示词写黑背景、悬浮、慢转、一道光扫过表面。",
-   "后期：重拍处数字急推（放大 1.5–2 倍、加缩放模糊），再拉回，加标题。"
+ {
+  "id": "product-hero-spin",
+  "name_cn": "产品悬浮旋转加扫光",
+  "name_en": "Hero product spin with light sweep",
+  "aliases": [
+   "产品英雄镜头",
+   "苹果式产品片",
+   "扫光",
+   "Hero product shot",
+   "Light sweep",
+   "Turntable reveal"
   ],
-  "prompts": [
-   {"seg": "慢转扫光", "cn": "纯黑背景，产品悬浮在画面中央缓慢旋转，一道柔和的白色光带从左到右扫过产品表面，金属边框和玻璃上的反光随之流动，高级产品广告质感。", "en": "Pure black background; the product floats in the center and rotates slowly while a soft white light band sweeps across its surface from left to right, reflections flowing over the metal frame and glass, premium product commercial look."}
+  "level": "入门",
+  "genres": [
+   "产品发布",
+   "电商"
   ],
-  "pitfalls": [
-   "模型会改产品的细节（按键、开孔、标志），一定要用产品图做首帧，并检查每一帧。",
-   "转太快会糊，慢转一圈至少 6–8 秒。"
+  "mood": [
+   "高级",
+   "精致",
+   "科技感"
   ],
-  "code_alt": "Blender / Keyshot 转台动画 + 一盏移动的面光源。"
+  "duration": "5–10 秒",
+  "oneliner": "纯黑背景里，产品的轮廓先被光勾出来，然后悬浮慢转，一道亮光从表面扫过，重拍时急推到一个细节，再拉回全身、标题落下。",
+  "why": "黑背景把所有注意力给产品，扫光让材质「活」起来（金属、玻璃的反光在动）；急推是在说「看这里」，拉回再给全貌。",
+  "use_when": "实体产品首发、电商主图视频、发布片里的产品亮相。",
+  "avoid_when": "产品材质很普通、没有反光（扫光扫不出东西）；软件产品。",
+  "key": [
+   "先只亮轮廓，再亮全身，有一个「揭开」的过程。",
+   "扫光和旋转速度不同步，光扫过时材质的反光才会变。",
+   "急推只用一次，落在重拍上。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "黑场里亮起产品的轮廓光。",
+    "parts": [
+     "fx:tf-fade-in-out",
+     "fx:fx-glow"
+    ]
+   },
+   {
+    "t": [
+     2,
+     5.5
+    ],
+    "what": "产品悬浮慢转，一道亮光从表面扫过。",
+    "parts": [
+     "camera:adcam-turntable",
+     "pack:扫光"
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     6
+    ],
+    "what": "重拍时急推到一个细节。",
+    "parts": [
+     "camera:adcam-crash-zoom",
+     "sound:own-6f4b4dbf"
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "拉回全身，标题文字落下。",
+    "parts": [
+     "camera:adcam-pull-out",
+     "pack:文字落下"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "一段生成慢转 + 扫光（模型很擅长），急推和标题在后期做。",
+   "segments": "1–2 段，每段 5 秒",
+   "steps": [
+    "用产品实拍图或 3D 渲染图当首帧，锁住产品外观。",
+    "提示词写黑背景、悬浮、慢转、一道光扫过表面。",
+    "后期：重拍处数字急推（放大 1.5–2 倍、加缩放模糊），再拉回，加标题。"
+   ],
+   "prompts": [
+    {
+     "seg": "慢转扫光",
+     "cn": "纯黑背景，产品悬浮在画面中央缓慢旋转，一道柔和的白色光带从左到右扫过产品表面，金属边框和玻璃上的反光随之流动，高级产品广告质感。",
+     "en": "Pure black background; the product floats in the center and rotates slowly while a soft white light band sweeps across its surface from left to right, reflections flowing over the metal frame and glass, premium product commercial look."
+    }
+   ],
+   "pitfalls": [
+    "模型会改产品的细节（按键、开孔、标志），一定要用产品图做首帧，并检查每一帧。",
+    "转太快会糊，慢转一圈至少 6–8 秒。"
+   ],
+   "code_alt": "Blender / Keyshot 转台动画 + 一盏移动的面光源。"
+  },
+  "demo": {
+   "video": "media/product-hero-spin.mp4",
+   "poster": "media/product-hero-spin.jpg",
+   "note": "代码示意。源文件 demos/product-hero-spin.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Introducing iPhone 17 Pro",
+    "url": "https://www.youtube.com/watch?v=NBSuvY3Dcmo",
+    "note": "Apple 发布片；里面有没有纯慢转扫光段没核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Spinning / Rotating Reveal CG Product Animation (Blender)",
+    "url": "https://www.youtube.com/watch?v=pLYQIGJv3rw",
+    "note": "旋转揭示产品。"
+   },
+   {
+    "type": "教程",
+    "title": "Blender sweeping light effect tutorial",
+    "url": "https://www.youtube.com/watch?v=O274dz1cK5c",
+    "note": "扫光做法。"
+   }
+  ],
+  "related": [
+   "exploded-assembly",
+   "hero-entrance"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
  },
- "demo": {"video": "media/product-hero-spin.mp4", "poster": "media/product-hero-spin.jpg", "note": "代码示意。源文件 demos/product-hero-spin.html"},
- "refs": [
-  {"type": "例子", "title": "Introducing iPhone 17 Pro", "url": "https://www.youtube.com/watch?v=NBSuvY3Dcmo", "note": "Apple 发布片；里面有没有纯慢转扫光段没核对。"},
-  {"type": "教程", "title": "Spinning / Rotating Reveal CG Product Animation (Blender)", "url": "https://www.youtube.com/watch?v=pLYQIGJv3rw", "note": "旋转揭示产品。"},
-  {"type": "教程", "title": "Blender sweeping light effect tutorial", "url": "https://www.youtube.com/watch?v=O274dz1cK5c", "note": "扫光做法。"}
- ],
- "related": ["exploded-assembly", "hero-entrance"],
- "user_notes": []
-},
-{
- "id": "into-the-screen",
- "name_cn": "穿屏进入界面",
- "name_en": "Push into the screen",
- "aliases": ["穿屏转场", "推入屏幕", "进入屏幕", "Zoom through phone transition", "Screen zoom transition"],
- "level": "进阶",
- "genres": ["AI 产品发布片", "App 广告", "软件演示"],
- "mood": ["沉浸代入", "科技感", "惊喜"],
- "duration": "5–10 秒",
- "oneliner": "镜头推向桌上的手机，屏幕占满画面，白光一闪穿过屏幕，进入一个界面卡片悬浮在空中的世界，在卡片之间穿行。",
- "why": "把「看一个界面」变成「走进一个界面」：真实世界到数字世界的那一下穿越，就是软件产品片最缺的「画面奇观」。",
- "use_when": "AI 产品、App、SaaS 发布片的开场或功能段落；要从真实场景过渡到界面演示。",
- "avoid_when": "界面本身很简单、没几个元素（进去了没东西看）；整条片子都是录屏（就不需要「进入」了）。",
- "key": [
-  "推进时屏幕里的界面要和后面「界面世界」里的元素对得上，观众才觉得是进去了而不是换了个画面。",
-  "穿过屏幕的那一下用一次闪白或缩放模糊藏接缝。",
-  "进去后的空间要有纵深：卡片分前后几层，镜头从中间穿过。"
- ],
- "timeline": [
-  {"t": [0, 2], "what": "镜头推向桌上亮着屏的手机。", "parts": ["camera:seedcam-obj01-pushinobject"]},
-  {"t": [2, 4], "what": "屏幕占满画面。", "parts": ["camera:adcam-screen-zoom"]},
-  {"t": [4, 4.6], "what": "白光一闪，穿过屏幕。", "parts": ["camera:cm-through-screen-mirror", "fx:tf-dip-to-white", "sound:ov-fr-91dfbc9b"]},
-  {"t": [4.6, 8], "what": "进入界面世界：卡片、按钮、图表悬浮在空中，镜头在其间穿行。", "parts": ["camera:cm-iso-tilt", "camera:cm-text-fly-through"]}
- ],
- "ai": {
-  "method": "实拍或生成「推向手机」一段 + 代码做「界面世界」一段，闪白处接。",
-  "segments": "2 段：生成 3–4 秒 + 代码 4 秒",
-  "steps": [
-   "第一段（生成）：推向手机直到屏幕占满，尾帧是屏幕全屏的界面截图。",
-   "第二段（代码 / HyperFrames / AE）：用真实界面的元素拆成卡片，做 3D 悬浮穿行，首帧和第一段尾帧的界面一致。",
-   "接点处闪白 4–6 帧，配上升音。"
+ {
+  "id": "into-the-screen",
+  "name_cn": "穿屏进入界面",
+  "name_en": "Push into the screen",
+  "aliases": [
+   "穿屏转场",
+   "推入屏幕",
+   "进入屏幕",
+   "Zoom through phone transition",
+   "Screen zoom transition"
   ],
-  "prompts": [
-   {"seg": "推向手机", "cn": "桌面上一台亮着屏幕的手机，镜头平稳地向屏幕推进，直到屏幕填满整个画面，屏幕上的界面清晰稳定。", "en": "A phone with its screen on lies on a desk; the camera pushes steadily toward the screen until the screen fills the entire frame, the interface on it stays sharp and stable."}
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "App / 软件"
   ],
-  "pitfalls": [
-   "视频模型会把屏幕上的界面画乱（文字变乱码），界面那部分最好后期贴上真实截图。",
-   "进去后的界面世界交给模型生成很难和真实界面一致，代码做更稳。"
+  "mood": [
+   "沉浸代入",
+   "科技感",
+   "惊喜"
   ],
-  "code_alt": "整段都可以用代码：手机用 3D 模型或图片，推进到屏幕后切到 HTML 做的界面卡片空间。"
+  "duration": "5–10 秒",
+  "oneliner": "镜头推向桌上的手机，屏幕占满画面，白光一闪穿过屏幕，进入一个界面卡片悬浮在空中的世界，在卡片之间穿行。",
+  "why": "把「看一个界面」变成「走进一个界面」：真实世界到数字世界的那一下穿越，就是软件产品片最缺的「画面奇观」。",
+  "use_when": "AI 产品、App、SaaS 发布片的开场或功能段落；要从真实场景过渡到界面演示。",
+  "avoid_when": "界面本身很简单、没几个元素（进去了没东西看）；整条片子都是录屏（就不需要「进入」了）。",
+  "key": [
+   "推进时屏幕里的界面要和后面「界面世界」里的元素对得上，观众才觉得是进去了而不是换了个画面。",
+   "穿过屏幕的那一下用一次闪白或缩放模糊藏接缝。",
+   "进去后的空间要有纵深：卡片分前后几层，镜头从中间穿过。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "镜头推向桌上亮着屏的手机。",
+    "parts": [
+     "camera:seedcam-obj01-pushinobject"
+    ]
+   },
+   {
+    "t": [
+     2,
+     4
+    ],
+    "what": "屏幕占满画面。",
+    "parts": [
+     "camera:adcam-screen-zoom"
+    ]
+   },
+   {
+    "t": [
+     4,
+     4.6
+    ],
+    "what": "白光一闪，穿过屏幕。",
+    "parts": [
+     "camera:cm-through-screen-mirror",
+     "fx:tf-dip-to-white",
+     "sound:ov-fr-91dfbc9b"
+    ]
+   },
+   {
+    "t": [
+     4.6,
+     8
+    ],
+    "what": "进入界面世界：卡片、按钮、图表悬浮在空中，镜头在其间穿行。",
+    "parts": [
+     "camera:cm-iso-tilt",
+     "camera:cm-text-fly-through"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "实拍或生成「推向手机」一段 + 代码做「界面世界」一段，闪白处接。",
+   "segments": "2 段：生成 3–4 秒 + 代码 4 秒",
+   "steps": [
+    "第一段（生成）：推向手机直到屏幕占满，尾帧是屏幕全屏的界面截图。",
+    "第二段（代码 / HyperFrames / AE）：用真实界面的元素拆成卡片，做 3D 悬浮穿行，首帧和第一段尾帧的界面一致。",
+    "接点处闪白 4–6 帧，配上升音。"
+   ],
+   "prompts": [
+    {
+     "seg": "推向手机",
+     "cn": "桌面上一台亮着屏幕的手机，镜头平稳地向屏幕推进，直到屏幕填满整个画面，屏幕上的界面清晰稳定。",
+     "en": "A phone with its screen on lies on a desk; the camera pushes steadily toward the screen until the screen fills the entire frame, the interface on it stays sharp and stable."
+    }
+   ],
+   "pitfalls": [
+    "视频模型会把屏幕上的界面画乱（文字变乱码），界面那部分最好后期贴上真实截图。",
+    "进去后的界面世界交给模型生成很难和真实界面一致，代码做更稳。"
+   ],
+   "code_alt": "整段都可以用代码：手机用 3D 模型或图片，推进到屏幕后切到 HTML 做的界面卡片空间。"
+  },
+  "demo": {
+   "video": "media/into-the-screen.mp4",
+   "poster": "media/into-the-screen.jpg",
+   "note": "代码示意。源文件 demos/into-the-screen.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Zoom Through Phone Screen Transition in After Effects",
+    "url": "https://www.youtube.com/watch?v=LOQuXLf_7sA",
+    "note": "AE 做穿屏。"
+   },
+   {
+    "type": "教程",
+    "title": "ZOOM Through Phone Transition - Premiere Pro",
+    "url": "https://www.youtube.com/watch?v=ynZJAYzP_0Y",
+    "note": "Premiere 版。"
+   },
+   {
+    "type": "教程",
+    "title": "AI ZOOM IN TRANSITION EFFECT - TUTORIAL",
+    "url": "https://www.youtube.com/watch?v=kYvRu7sD9N8",
+    "note": "用 AI 生成放大转场。"
+   }
+  ],
+  "refs_missing": "还没找到可靠的成片例子（搜到的都是教程）。",
+  "related": [
+   "cosmic-zoom",
+   "fpv-oner"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
  },
- "demo": {"video": "media/into-the-screen.mp4", "poster": "media/into-the-screen.jpg", "note": "代码示意。源文件 demos/into-the-screen.html"},
- "refs": [
-  {"type": "教程", "title": "Zoom Through Phone Screen Transition in After Effects", "url": "https://www.youtube.com/watch?v=LOQuXLf_7sA", "note": "AE 做穿屏。"},
-  {"type": "教程", "title": "ZOOM Through Phone Transition - Premiere Pro", "url": "https://www.youtube.com/watch?v=ynZJAYzP_0Y", "note": "Premiere 版。"},
-  {"type": "教程", "title": "AI ZOOM IN TRANSITION EFFECT - TUTORIAL", "url": "https://www.youtube.com/watch?v=kYvRu7sD9N8", "note": "用 AI 生成放大转场。"}
- ],
- "refs_missing": "还没找到可靠的成片例子（搜到的都是教程）。",
- "related": ["cosmic-zoom", "fpv-oner"],
- "user_notes": []
-},
-{
- "id": "scale-pullback-reveal",
- "name_cn": "巨物拉远揭示",
- "name_en": "Pull-back scale reveal",
- "aliases": ["拉远揭示", "尺度揭示", "后拉揭示", "Pull-back reveal", "Scale reveal", "巨物感"],
- "level": "进阶",
- "genres": ["品牌片", "科幻 / 概念片", "工业片"],
- "mood": ["震撼", "敬畏", "史诗"],
- "duration": "6–12 秒",
- "oneliner": "开头是一块看不出是什么的金属纹理，镜头一路往后拉、往上升，纹理变成一台巨大机器的一角，直到画面底部出现一个很小的人，你才知道它有多大。",
- "why": "大小是比出来的：开头不给参照物，观众不知道尺度；人一出现，尺度突然确定，「原来这么大」的那一下就是震撼。它和宇宙缩放正好相反。",
- "use_when": "要表现工厂、机器、建筑、基础设施、数据中心的规模；科幻概念片。",
- "avoid_when": "东西本身不大（拉出来只是一个桌面产品）；观众一开始就知道是什么。",
- "key": [
-  "开头的特写要「看不出是什么」，不然没有揭示。",
-  "拉远速度在对数尺度上均匀（越拉越快地看到更多）。",
-  "参照物（人、车、门）出现得要晚，而且要小；出现时配低音下潜。"
- ],
- "timeline": [
-  {"t": [0, 2], "what": "一块看不出是什么的金属纹理特写。", "parts": ["camera:seedcam-ang08-extremecloseup"]},
-  {"t": [2, 6], "what": "一路往后拉、往上升，纹理变成巨大机器的一部分。", "parts": ["camera:cm-hf-super-dolly-out", "camera:cm-pull-rise"]},
-  {"t": [6, 7.5], "what": "画面底部出现一个很小的人。", "parts": ["scale:人作参照物"]},
-  {"t": [7.5, 9], "what": "继续慢拉，低音下潜。", "parts": ["sound:own-bfc51698"]}
- ],
- "ai": {
-  "method": "首尾帧：首帧特写、尾帧全景（带小人），中间让模型补；尺度跨太大就拆两段。",
-  "segments": "1–2 段，每段 4–5 秒",
-  "steps": [
-   "先出尾帧：巨物全景，画面底部有一个小人。再从尾帧里裁出一块放大做首帧（保证是同一个东西）。",
-   "首尾帧生成拉远。",
-   "低音下潜放在小人出现的那一刻。"
+ {
+  "id": "scale-pullback-reveal",
+  "name_cn": "巨物拉远揭示",
+  "name_en": "Pull-back scale reveal",
+  "aliases": [
+   "拉远揭示",
+   "尺度揭示",
+   "后拉揭示",
+   "Pull-back reveal",
+   "Scale reveal",
+   "巨物感"
   ],
-  "prompts": [
-   {"seg": "拉远", "cn": "镜头从一块金属表面的极近特写开始，平稳地向后拉远并升高，逐渐露出这是一台巨大机器的一部分，最后画面底部出现一个渺小的人影，全程不切镜头。", "en": "Starting from an extreme close-up of a metal surface, the camera pulls back and rises smoothly, gradually revealing it is part of a colossal machine, until a tiny human figure appears at the bottom of the frame; one continuous shot."}
+  "level": "进阶",
+  "genres": [
+   "品牌片"
   ],
-  "pitfalls": [
-   "模型拉远时会把东西越拉越小（物体在缩）而不是镜头在退，提示词写「镜头后退」。",
-   "人一开始就在画面里，揭示就没了。"
+  "mood": [
+   "震撼",
+   "敬畏",
+   "史诗"
   ],
-  "code_alt": "从一张超高分辨率的全景图里做数字拉远（Ken Burns 反向）就能做出大半效果。尺度感对照站有构图参考。"
+  "duration": "6–12 秒",
+  "oneliner": "开头是一块看不出是什么的金属纹理，镜头一路往后拉、往上升，纹理变成一台巨大机器的一角，直到画面底部出现一个很小的人，你才知道它有多大。",
+  "why": "大小是比出来的：开头不给参照物，观众不知道尺度；人一出现，尺度突然确定，「原来这么大」的那一下就是震撼。它和宇宙缩放正好相反。",
+  "use_when": "要表现工厂、机器、建筑、基础设施、数据中心的规模；科幻概念片。",
+  "avoid_when": "东西本身不大（拉出来只是一个桌面产品）；观众一开始就知道是什么。",
+  "key": [
+   "开头的特写要「看不出是什么」，不然没有揭示。",
+   "拉远速度在对数尺度上均匀（越拉越快地看到更多）。",
+   "参照物（人、车、门）出现得要晚，而且要小；出现时配低音下潜。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "一块看不出是什么的金属纹理特写。",
+    "parts": [
+     "camera:seedcam-ang08-extremecloseup"
+    ]
+   },
+   {
+    "t": [
+     2,
+     6
+    ],
+    "what": "一路往后拉、往上升，纹理变成巨大机器的一部分。",
+    "parts": [
+     "camera:cm-hf-super-dolly-out",
+     "camera:cm-pull-rise"
+    ]
+   },
+   {
+    "t": [
+     6,
+     7.5
+    ],
+    "what": "画面底部出现一个很小的人。",
+    "parts": [
+     "scale:人作参照物"
+    ]
+   },
+   {
+    "t": [
+     7.5,
+     9
+    ],
+    "what": "继续慢拉，低音下潜。",
+    "parts": [
+     "sound:own-bfc51698"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "首尾帧：首帧特写、尾帧全景（带小人），中间让模型补；尺度跨太大就拆两段。",
+   "segments": "1–2 段，每段 4–5 秒",
+   "steps": [
+    "先出尾帧：巨物全景，画面底部有一个小人。再从尾帧里裁出一块放大做首帧（保证是同一个东西）。",
+    "首尾帧生成拉远。",
+    "低音下潜放在小人出现的那一刻。"
+   ],
+   "prompts": [
+    {
+     "seg": "拉远",
+     "cn": "镜头从一块金属表面的极近特写开始，平稳地向后拉远并升高，逐渐露出这是一台巨大机器的一部分，最后画面底部出现一个渺小的人影，全程不切镜头。",
+     "en": "Starting from an extreme close-up of a metal surface, the camera pulls back and rises smoothly, gradually revealing it is part of a colossal machine, until a tiny human figure appears at the bottom of the frame; one continuous shot."
+    }
+   ],
+   "pitfalls": [
+    "模型拉远时会把东西越拉越小（物体在缩）而不是镜头在退，提示词写「镜头后退」。",
+    "人一开始就在画面里，揭示就没了。"
+   ],
+   "code_alt": "从一张超高分辨率的全景图里做数字拉远（Ken Burns 反向）就能做出大半效果。尺度感对照站有构图参考。"
+  },
+  "demo": {
+   "video": "media/scale-pullback-reveal.mp4",
+   "poster": "media/scale-pullback-reveal.jpg",
+   "note": "代码示意。源文件 demos/scale-pullback-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "The Pullback",
+    "url": "https://www.youtube.com/watch?v=AUB19XYHw-Y",
+    "note": "讲拉远镜头的解析，内容没核。"
+   },
+   {
+    "type": "教程",
+    "title": "Master the Pull Back Shot - Advanced Cinematic Tutorial for Gimbals",
+    "url": "https://www.youtube.com/watch?v=P92t2mLcL2I",
+    "note": "云台拉远拍法。"
+   },
+   {
+    "type": "教程",
+    "title": "Pull Out Shot That Instantly Looks Cinematic",
+    "url": "https://www.youtube.com/watch?v=Gaok9QkFUKI",
+    "note": "拉远镜头怎么拍。"
+   }
+  ],
+  "refs_missing": "还没找到明确的电影名场面例子。",
+  "related": [
+   "cosmic-zoom",
+   "fpv-oner"
+  ],
+  "user_notes": [],
+  "origin": [
+   "电影手法",
+   "广告大片"
+  ]
  },
- "demo": {"video": "media/scale-pullback-reveal.mp4", "poster": "media/scale-pullback-reveal.jpg", "note": "代码示意。源文件 demos/scale-pullback-reveal.html"},
- "refs": [
-  {"type": "例子", "title": "The Pullback", "url": "https://www.youtube.com/watch?v=AUB19XYHw-Y", "note": "讲拉远镜头的解析，内容没核。"},
-  {"type": "教程", "title": "Master the Pull Back Shot - Advanced Cinematic Tutorial for Gimbals", "url": "https://www.youtube.com/watch?v=P92t2mLcL2I", "note": "云台拉远拍法。"},
-  {"type": "教程", "title": "Pull Out Shot That Instantly Looks Cinematic", "url": "https://www.youtube.com/watch?v=Gaok9QkFUKI", "note": "拉远镜头怎么拍。"}
- ],
- "refs_missing": "还没找到明确的电影名场面例子。",
- "related": ["cosmic-zoom", "fpv-oner"],
- "user_notes": []
-}
+ {
+  "id": "dark-rim-reveal",
+  "name_cn": "暗场光勾轮廓揭示",
+  "name_en": "Rim-light silhouette reveal",
+  "aliases": [
+   "轮廓光揭示",
+   "黑场勾边",
+   "Rim light reveal",
+   "Edge-light reveal"
+  ],
+  "level": "入门",
+  "genres": [
+   "产品发布",
+   "汽车",
+   "奢侈品 / 手表"
+  ],
+  "mood": [
+   "高级",
+   "克制",
+   "悬念"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "全黑画面里，一道细光先勾出产品上缘，再来一道光勾出下缘和一处细节，镜头极慢推近，光慢慢铺开，全貌才显现，最后名字淡入。",
+  "why": "观众先看到线条、猜是什么，好奇心被吊住；没有快动作，靠「越看越多」撑住节奏，显得贵、稳。",
+  "use_when": "新品预告、发布会开场前的预热片、深色或金属材质的产品。",
+  "avoid_when": "产品是白色或浅色（黑场里没有反差）；需要快节奏、信息量大的片子。",
+  "key": [
+   "第一道光只勾一条线（0–2.5 秒），别一上来就亮全身。",
+   "第二道光从另一侧来，带出一个小细节（如金属环），让人开始猜。",
+   "推近和环绕都要极慢（总共不到 10% 的位移），光铺开的速度比镜头快一点，音乐渐强到顶再淡入名字。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "全黑，一道细白光沿上缘从左滑到右，只亮出一条弧线，留一点淡淡余辉。",
+    "parts": [
+     "camera:adcam-static",
+     "sound:tpl-3f282511"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "第二道光从另一侧勾出下缘和一处金色细节。",
+    "parts": [
+     "fx:fx-glow",
+     "pack:轮廓光（细白线 + 柔光）",
+     "sound:ov-fr-441f6457"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     7
+    ],
+    "what": "镜头缓慢推近并小幅环绕，光铺开，表面反光流动，全貌显现；音乐渐强到顶。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "camera:adcam-orbit"
+    ]
+   },
+   {
+    "t": [
+     7,
+     8
+    ],
+    "what": "画面定住，名字用细字淡入。",
+    "parts": [
+     "fx:tf-fade-in-out",
+     "pack:细字标题（大字距）"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "一段 8–10 秒生成：首帧用产品图（或全黑 + 轮廓线图），提示词写光的顺序；标题后期加。",
+   "segments": "1–2 段，每段 5 秒",
+   "steps": [
+    "用产品渲染图做首帧，并准备一张几乎全黑、只有上缘一条亮线的图当第一帧参考。",
+    "提示词按光的顺序写：先上缘一条光，再另一侧一道光，最后慢推 + 小环绕，光铺开。",
+    "挑最稳的一条，用后期给音乐渐强，最后加细字名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "第一道光",
+     "cn": "纯黑背景，一道极细的白色光线沿一副头戴耳机的上缘从左向右缓慢滑过，只勾出一条发光弧线，其余完全黑暗，镜头固定，高级广告质感。",
+     "en": "Pure black background; a razor-thin white light slowly slides left to right along the top edge of a pair of over-ear headphones, revealing only one glowing arc while everything else stays black, locked-off camera, premium commercial look."
+    },
+    {
+     "seg": "第二道光",
+     "cn": "另一侧出现第二道柔和的光，勾出耳罩的下缘和铰链上一个金色小环，产品仍然大部分在暗处，镜头不动。",
+     "en": "A second soft light enters from the opposite side, tracing the lower edge of the ear cup and a small gold ring on the hinge; most of the product stays in shadow; camera still."
+    },
+    {
+     "seg": "缓推环绕",
+     "cn": "镜头极慢地推近并小幅环绕，光慢慢铺开，金属和皮革表面的反光缓缓流动，产品全貌逐渐显现，没有任何快速动作。",
+     "en": "The camera pushes in extremely slowly with a slight orbit while the light gradually spreads, reflections gliding across metal and leather surfaces, the full product slowly emerging; no fast motion."
+    },
+    {
+     "seg": "全貌",
+     "cn": "产品完整显现，镜头几乎静止，背景保持深黑，轮廓光清晰。",
+     "en": "The full product is revealed, camera nearly still, background deep black, crisp rim light."
+    }
+   ],
+   "pitfalls": [
+    "模型常在中途「开灯」：整个产品突然全亮，要在提示词里写 only the edge is lit，并检查第 2 秒之前有没有提前亮全身。",
+    "暗场里产品外形容易漂（耳罩形状、铰链位置变），一定要用产品图做首帧，逐帧看轮廓。",
+    "容易自作主张加镜头切换或闪光，提示词写 single continuous shot, no flash。",
+    "黑场里噪点和色带明显，出片后要检查渐变区域有没有条纹。"
+   ],
+   "code_alt": "Blender / C4D：黑背景 + 两盏窄条形灯做轮廓光，灯在上缘和下缘间移动；后期加光晕。"
+  },
+  "demo": {
+   "video": "media/dark-rim-reveal.mp4",
+   "poster": "media/dark-rim-reveal.jpg",
+   "note": "代码示意（耳机是通用造型，非真实品牌）。源文件 demos/dark-rim-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "How to Shoot a Rim Light Product Photo with One Light（PetaPixel）",
+    "url": "https://petapixel.com/2020/05/23/how-to-shoot-a-rim-light-product-photo-with-one-light",
+    "note": "静态摄影的轮廓光做法；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Shoot an Apple-style Product Photo with Flashes and DIY Modifiers（PetaPixel）",
+    "url": "https://petapixel.com/2021/03/31/how-to-shoot-an-apple-style-product-photo-with-flashes-and-diy-modifiers",
+    "note": "黑底耳机轮廓光；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Black-on-Black Product Photography Using Two Lights（Visual Education）",
+    "url": "https://visualeducation.com/?p=50348",
+    "note": "黑底黑产品用两盏灯；付费课程，只看了搜索结果。"
+   }
+  ],
+  "related": [
+   "product-hero-spin",
+   "hero-entrance",
+   "car-light-reveal"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到具体的动态广告成片作参考，只有静态摄影的轮廓光教程。"
+ },
+ {
+  "id": "macro-to-reveal",
+  "name_cn": "微距局部到全貌",
+  "name_en": "Macro detail montage to reveal",
+  "aliases": [
+   "微距蒙太奇",
+   "细节到全貌",
+   "Macro to wide reveal",
+   "Detail-to-hero"
+  ],
+  "level": "进阶",
+  "genres": [
+   "奢侈品 / 手表",
+   "汽车",
+   "产品发布"
+  ],
+  "mood": [
+   "精致",
+   "工艺感",
+   "高级"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "先给三个极近的微距细节（刻度、表冠、缝线），每个约 2 秒、焦外虚得很厉害，用光掠过衔接；最后一镜不切，平滑拉出到整只表，景深从浅变深。",
+  "why": "微距让人看到工艺和质感，但看不出是什么；最后一镜拉出时观众「啊，原来是这个」，既有揭晓感又不需要任何冲击。",
+  "use_when": "手表、珠宝、汽车内饰、高端家电，工艺是卖点的产品。",
+  "avoid_when": "产品细节不精致（放大了反而露怯）；产品辨识度全靠整体形状。",
+  "key": [
+   "每个微距只有一个清晰焦点，其余虚掉；移动慢到几乎察觉不到。",
+   "细节之间用一道光掠过接（0.5 秒左右、很淡），不硬切、不闪白。",
+   "最后拉出那一镜不能切，边拉边把景深从浅变深，整体越来越清楚。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "微距一：表盘刻度和指针尖，浅景深，缓慢平移。",
+    "parts": [
+     "camera:seedcam-obj13-macroslider",
+     "camera:seedcam-ang08-extremecloseup"
+    ]
+   },
+   {
+    "t": [
+     2,
+     4
+    ],
+    "what": "一道光掠过，切到表冠的细纹，缓移。",
+    "parts": [
+     "fx:tf-light-leak-transition",
+     "sound:ov-fr-e07ffba3"
+    ]
+   },
+   {
+    "t": [
+     4,
+     6
+    ],
+    "what": "一道光掠过，切到表带缝线和孔，缓移。",
+    "parts": [
+     "fx:tf-light-leak-transition",
+     "sound:own-1a56b41d"
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "不切镜，从缝线平滑拉出到整只表，景深由浅变深。",
+    "parts": [
+     "camera:adcam-pull-out",
+     "camera:seedcam-obj07-rackfocus"
+    ]
+   },
+   {
+    "t": [
+     8,
+     9
+    ],
+    "what": "名字细字淡入。",
+    "parts": [
+     "pack:细字标题（大字距）"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "三个微距各生成一段，最后「拉出到全貌」单独生成一段；光掠过在后期叠。",
+   "segments": "4 段，每段 2–3 秒",
+   "steps": [
+    "先出整只表的正面图，再从图里裁三个局部当微距首帧，保证外形一致。",
+    "前三段各写一个局部 + 缓慢平移 + 浅景深；第四段用缝线局部做首帧，写 pull back to full product。",
+    "后期用淡淡的漏光（不用闪白）接三段，第四段的景深变化如果模型做不出，后期加虚化到清晰的渐变。"
+   ],
+   "prompts": [
+    {
+     "seg": "微距一",
+     "cn": "机械表表盘刻度和指针尖的极近微距，浅景深，焦点外明显虚化，镜头沿表盘缓慢平移，深色背景，暖色点光。",
+     "en": "Extreme macro of a mechanical watch dial, hour markers and the tip of the minute hand, very shallow depth of field, slow lateral slide, dark background, warm accent light."
+    },
+    {
+     "seg": "微距二",
+     "cn": "表冠上细密的滚花纹路微距，浅景深，缓慢上移，金属反光流动。",
+     "en": "Macro of the knurled crown of a watch, shallow depth of field, slow upward drift, metal reflections flowing."
+    },
+    {
+     "seg": "微距三",
+     "cn": "皮表带的缝线和孔洞微距，浅景深，缓慢平移，侧光勾出皮革纹理。",
+     "en": "Macro of leather strap stitching and holes, shallow depth of field, slow slide, raking side light revealing leather grain."
+    },
+    {
+     "seg": "拉出全貌",
+     "cn": "镜头从表带缝线平滑后拉，不切镜，逐渐露出整只手表，景深由浅变深，整只表清晰地立在深色背景里。",
+     "en": "One continuous pull-back from the strap stitching to reveal the entire watch, depth of field deepening from shallow to deep, the full watch sharp against a dark background."
+    }
+   ],
+   "pitfalls": [
+    "四段的表不是同一只：表盘字、指针形状、表冠位置会变，要用同一张产品图裁出首帧。",
+    "「拉出」那一段模型常在中途切镜头或突然换成整只表，提示词要写 one continuous shot, no cut。",
+    "微距的景深变化模型不一定做得出来，常常一直虚或一直清楚，后期补。",
+    "指针的数字和表盘文字容易乱码，尽量让字小、虚。"
+   ],
+   "code_alt": "Blender 里一只建好的表 + 摄像机景深（光圈、对焦距离）动画；或实拍用微距镜头加滑轨。"
+  },
+  "demo": {
+   "video": "media/macro-to-reveal.mp4",
+   "poster": "media/macro-to-reveal.jpg",
+   "note": "代码示意（手表是通用造型，非真实品牌）。源文件 demos/macro-to-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Beauty of blur: Ursa Mini 4K with Canon 60mm 2.8 macro（RedShark News）",
+    "url": "https://www.redsharknews.com/production/item/3121-beauty-of-blur-ursa-mini-4k-canon-60mm-2-8-macro",
+    "note": "手表类微距视频的拍摄说明；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Zenith Watch Product Shoot（Visual Education）",
+    "url": "https://visualeducation.com/?p=7719",
+    "note": "手表静态摄影课；只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "rack-focus-reveal",
+   "product-hero-spin",
+   "scale-pullback-reveal"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到一支明确用这套结构的手表广告成片，只有微距拍摄教程。"
+ },
+ {
+  "id": "liquid-splash-freeze",
+  "name_cn": "液体飞溅定格",
+  "name_en": "High-speed liquid splash freeze",
+  "aliases": [
+   "皇冠飞溅",
+   "水花冻结",
+   "Crown splash",
+   "Frozen splash orbit"
+  ],
+  "level": "进阶",
+  "genres": [
+   "美妆 / 香水 / 护肤",
+   "食品饮料"
+  ],
+  "mood": [
+   "高级",
+   "质感",
+   "凝固的瞬间"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "液体落下砸进液面，溅起皇冠形水花；在最高点放慢到几乎定格，镜头绕着凝固的皇冠转约 60 度，逆光勾亮每颗水珠；速度恢复，瓶子从液面升起，名字淡入。",
+  "why": "把一瞬间拉长，观众能看清平时看不见的形状；逆光让液体像金子，质感立刻上去；恢复速度的一下是整条片的「落地」。",
+  "use_when": "香水、饮料、护肤水、酒类，液体颜色好看、瓶子要出场的产品。",
+  "avoid_when": "产品不是液体相关（硬凑）；需要强调快、猛的片子。",
+  "key": [
+   "最高点前后速度变化要连续：约 0.5 秒内从 ×1 缓降到 ×0.05，再缓升回来，不要突变。",
+   "逆光（光在液体后面）才能把水珠和皇冠边缘勾亮；背景要暗。",
+   "绕转角度不大（约 60 度）；右上角显示速度，让观众知道在变速。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "一股金色液体落下，砸进液面，皇冠形水花升起。",
+    "parts": [
+     "camera:cm-slow-motion",
+     "sound:tpl-1841267a"
+    ]
+   },
+   {
+    "t": [
+     2,
+     5
+    ],
+    "what": "在最高点几乎定格（×0.05），镜头绕着凝固的皇冠转约 60 度，逆光勾亮水珠。",
+    "parts": [
+     "camera:seedcam-prd01-frozensplashorbit",
+     "fx:fx-freeze-frame",
+     "fx:fx-speed-ramp"
+    ]
+   },
+   {
+    "t": [
+     5,
+     7
+    ],
+    "what": "速度恢复，水花落回，瓶子从液面升起，瓶身挂着水珠。",
+    "parts": [
+     "fx:fx-speed-ramp",
+     "sound:own-fbbb42b2"
+    ]
+   },
+   {
+    "t": [
+     7,
+     8
+    ],
+    "what": "名字细字淡入。",
+    "parts": [
+     "pack:细字标题（大字距）"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "实拍或 AI 都难一次成：液体飞溅和瓶子分开生成，后期合成并做速度坡。",
+   "segments": "3 段：落下与飞溅、绕转定格、瓶子升起",
+   "steps": [
+    "第一段生成液体砸进液面、皇冠飞溅（模型擅长），要求高速摄影质感。",
+    "第二段用最高点那一帧做首帧，写镜头绕着凝固水花缓转。",
+    "第三段用瓶子图做首帧，写从液面升起、挂水珠；后期用速度坡把前后接顺，加速度显示和名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "落下飞溅",
+     "cn": "深色背景，一股金色液体从上方落下砸进液面，溅起皇冠形的水花和水珠，高速摄影，逆光，每颗水珠边缘发亮，慢动作。",
+     "en": "Dark background; a stream of golden liquid falls into a pool, forming a crown-shaped splash with droplets, high-speed photography, backlit so every droplet glows at its edge, slow motion."
+    },
+    {
+     "seg": "定格绕转",
+     "cn": "水花在最高点几乎静止，镜头绕着凝固的皇冠缓慢环绕约六十度，空中的水珠悬停，逆光勾亮，浅景深。",
+     "en": "The splash hangs almost motionless at its peak while the camera slowly orbits about sixty degrees around the frozen crown, suspended droplets rim-lit, shallow depth of field."
+    },
+    {
+     "seg": "瓶子升起",
+     "cn": "水花落回液面，一瓶香水从金色液面中缓缓升起，瓶身挂着水珠，逆光，深色背景。",
+     "en": "The splash settles and a perfume bottle rises slowly out of the golden liquid, beads of liquid on the glass, backlit, dark background."
+    }
+   ],
+   "pitfalls": [
+    "模型做的「皇冠」常是乱飞的水珠，没有整齐的壁，要多抽几次再选。",
+    "定格段容易变成视频直接停住（像静帧）而不是极慢运动，注意水珠要有微动。",
+    "瓶子常「穿模」：从液面升起时底部和液面粘在一起，或瓶形变。",
+    "中途可能切镜头或加闪光，提示词写 single continuous shot。"
+   ],
+   "code_alt": "Blender 流体模拟 / 粒子模拟出皇冠，摄像机环绕；或实拍高速摄影（几千帧每秒）。"
+  },
+  "demo": {
+   "video": "media/liquid-splash-freeze.mp4",
+   "poster": "media/liquid-splash-freeze.jpg",
+   "note": "代码示意（液体用代码模拟，瓶子是通用造型）。源文件 demos/liquid-splash-freeze.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "High speed product photography: splashes, pours and liquid that sells（MIOPS）",
+    "url": "https://www.miops.com/blogs/news/high-speed-product-photography-how-to-capture-splashes-pours-and-liquid-that-sells",
+    "note": "高速液体摄影；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "例子",
+    "title": "Highspeed Golden Liquid（Broncolor）",
+    "url": "https://broncolor.swiss/news/highspeed-golden-liquid",
+    "note": "金色液体高速摄影幕后；只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "speed-ramp-hit",
+   "bullet-time",
+   "particle-burst-slowmo"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
+ },
+ {
+  "id": "ingredients-converge",
+  "name_cn": "原料悬浮汇聚",
+  "name_en": "Floating ingredients converge into product",
+  "aliases": [
+   "原料汇聚成产品",
+   "食材飞入",
+   "Ingredients fly-in",
+   "Ingredient swirl"
+  ],
+  "level": "进阶",
+  "genres": [
+   "食品饮料",
+   "美妆 / 香水 / 护肤"
+  ],
+  "mood": [
+   "清新",
+   "天然",
+   "明亮"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "柠檬片、叶子、水珠、花瓣在空中分三层缓慢漂浮，镜头横移穿过出视差；然后原料螺旋汇聚，越转越紧，一团柔光收拢，瓶子在光里成形，几片原料绕着落下。",
+  "why": "把「原料天然」这句话演出来：产品是由这些东西聚成的。柔光收拢取代闪白，画面干净，适合明亮清新的品牌。",
+  "use_when": "食品饮料、护肤、保健品，卖点是原料和成分的产品。",
+  "avoid_when": "产品没有明确的原料故事；原料太多太杂会乱。",
+  "key": [
+   "原料分前中后三层：前景大且虚、后景小且虚，镜头横移时前景移得更多，才有视差。",
+   "汇聚用螺旋，越转越紧，到中心时原料缩小并淡出，不要直线飞入。",
+   "汇聚到中心用一团柔光（不是闪白），产品在光里「成形」，再让几片原料绕着慢慢落下收尾。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     3
+    ],
+    "what": "原料在空中缓慢漂浮自转，镜头横移穿过，三层视差。",
+    "parts": [
+     "camera:adcam-truck",
+     "camera:cm-parallax-25d"
+    ]
+   },
+   {
+    "t": [
+     3,
+     5.5
+    ],
+    "what": "原料向中心螺旋汇聚，越转越紧。",
+    "parts": [
+     "camera:seedcam-prd04-probeflythrough",
+     "sound:ov-fr-57fa15cc"
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     6.5
+    ],
+    "what": "一团柔光收拢，产品瓶在光里成形。",
+    "parts": [
+     "fx:fx-glow",
+     "sound:tpl-a66ac721"
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "产品定住，几片原料绕着它慢慢落下，名字淡入。",
+    "parts": [
+     "camera:adcam-static",
+     "pack:细字标题（大字距）"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "原料漂浮和汇聚各生成一段，产品成形用产品图做首帧；柔光收拢在后期做。",
+   "segments": "3 段：漂浮、汇聚、成形与余韵",
+   "steps": [
+    "第一段用原料漂浮提示词，镜头横移，要求前景虚、背景虚。",
+    "第二段写原料螺旋飞向画面中心；最后一帧留一团柔光。",
+    "第三段用产品图做首帧，写产品在柔光里清晰出现，周围原料缓缓飘落；后期把三段接顺。"
+   ],
+   "prompts": [
+    {
+     "seg": "悬浮穿行",
+     "cn": "明亮的清晨背景，柠檬片、绿叶、水珠和花瓣在空中缓慢漂浮旋转，分前中后三层，前景大且虚化，镜头缓慢横移穿过，有明显视差，柔和阳光。",
+     "en": "Bright morning background; lemon slices, green leaves, water drops and petals float and rotate slowly in mid-air in foreground, midground and background layers, foreground large and blurred, camera glides sideways creating strong parallax, soft sunlight."
+    },
+    {
+     "seg": "螺旋汇聚",
+     "cn": "所有原料向画面中心螺旋汇聚，越转越紧，逐渐缩小，中心出现一团柔和的暖光。",
+     "en": "All the ingredients spiral toward the center of the frame, tightening as they go and shrinking, a soft warm glow gathering in the center."
+    },
+    {
+     "seg": "成形余韵",
+     "cn": "柔光里一瓶柠檬饮料清晰成形并稳稳站住，几片花瓣和叶子绕着它缓缓飘落，明亮清新。",
+     "en": "A lemon drink bottle resolves sharply inside the soft glow and settles still, a few petals and leaves drifting down around it, bright and fresh."
+    }
+   ],
+   "pitfalls": [
+    "原料太多时模型会糊成一团，要限制数量和种类。",
+    "汇聚常变成「直线飞入」或乱飞，没有螺旋，提示词强调 spiral。",
+    "瓶子成形时容易换款、瓶标乱码，要用产品图做首帧。",
+    "柔光有时被模型做成闪白，写 soft glow, no flash。"
+   ],
+   "code_alt": "After Effects 粒子或 Blender 几何节点做螺旋汇聚，原料用实拍素材抠像。"
+  },
+  "demo": {
+   "video": "media/ingredients-converge.mp4",
+   "poster": "media/ingredients-converge.jpg",
+   "note": "代码示意（原料和瓶子是代码画的通用造型）。源文件 demos/ingredients-converge.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Floating ads effect（Morphic）",
+    "url": "https://morphic.com/resources/vfx/floating-ads-effect",
+    "note": "产品悬浮、原料漂浮的广告做法；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Create Floating Objects in After Effects（AEJuice）",
+    "url": "https://aejuice.com/blog/how-to-make-floating-objects-in-after-effects/",
+    "note": "漂浮物体做法，不专门讲汇聚；只看了搜索结果。"
+   }
+  ],
+  "related": [
+   "exploded-assembly",
+   "product-hero-spin",
+   "particle-burst-slowmo"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到专讲「原料汇聚成瓶子」的成片或教程，只有漂浮效果类参考。"
+ },
+ {
+  "id": "car-light-reveal",
+  "name_cn": "汽车暗处驶出 + 光带掠过",
+  "name_en": "Car emerging from darkness with light sweeps",
+  "aliases": [
+   "汽车大片",
+   "暗处驶出",
+   "光带扫车身",
+   "隧道灯带反射",
+   "Rolling shot",
+   "Car reveal",
+   "light sweep on car body"
+  ],
+  "level": "高阶",
+  "genres": [
+   "汽车",
+   "品牌片"
+  ],
+  "mood": [
+   "高级",
+   "克制",
+   "速度感",
+   "科技感"
+  ],
+  "duration": "8–12 秒",
+  "oneliner": "夜里只有远处两点车灯，车驶近，头顶一排灯一条条从车身上滑过，每过一条就勾出一次线条；然后镜头侧面跟着车走，背景拉成光线，车身清晰；最后车停下，镜头绕到车头 3/4，亮名字。",
+  "why": "整辆车一直藏在暗处，只靠光一点点「画」出来，观众是在自己拼出车的样子，比直接给一张全车照有力气。车身是镜子，光带划过的反射线就是造型本身；侧面跟拍让背景变速度，车身保持清晰，一快一稳的对比很高级。",
+  "use_when": "汽车、电动车发布片的开场或主视觉；任何表面光滑、线条好看的大件（摩托、游艇、概念机器人）。",
+  "avoid_when": "车漆或造型没什么亮点（光扫过去没有线条可勾）；要讲配置参数、价格的信息型片子；只有一两秒的口播插入。",
+  "key": [
+   "车身先暗后亮：前 2 秒几乎只有车灯，之后每条灯带只照亮一小段，光滑过去就暗回去，不要一次全亮。",
+   "灯带要有间隔、一条条来（约 0.7 秒一条），每一条扫过引擎盖、车窗、腰线时，亮的是线条而不是整块面。",
+   "侧面跟拍时车在画面里基本不动、背景才动：车身清晰，背景灯拉成横线；跟拍前先让镜头从静止加速到和车同速，别突然切到同速。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "黑暗里只有远处两点车灯，慢慢变大，路面有一点湿反光。",
+    "parts": [
+     "camera:cm-low-angle-push",
+     "fx:fx-glow",
+     "fx:tf-fade-in-out"
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "车从画面一侧驶入，头顶灯带一条条从车身上滑过，勾出引擎盖、车窗、腰线。",
+    "parts": [
+     "camera:seedcam-obj05-trackingcarlow",
+     "fx:fx-glow",
+     "sound:tpl-4bc0c731"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     7
+    ],
+    "what": "镜头加速到和车同速，侧面跟拍：车身清晰，背景灯被拉成光线。",
+    "parts": [
+     "camera:seedcam-cam11-trackingside",
+     "fx:fx-speed-ramp",
+     "sound:ov-fr-407e3491"
+    ]
+   },
+   {
+    "t": [
+     7,
+     9
+    ],
+    "what": "车减速停下，镜头缓慢绕到车头 3/4，车灯亮着，细字名字淡入。",
+    "parts": [
+     "camera:seedcam-cam24-shortarc",
+     "fx:fx-lens-flare",
+     "pack:细字名字（字距大、字号小）"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 做首段（车灯 + 驶近）和跟拍段，灯带扫光、背景拉线、名字在后期叠；车身造型一定要用一张定好的车图当首帧。",
+   "segments": "4 段，每段 2–3 秒",
+   "steps": [
+    "先出一张车的定稿图（侧面和 3/4 各一张），之后每段都用它做首帧，锁住车身线条。",
+    "第 1 段：夜路、低机位，远处两点车灯慢慢变大，全黑背景。",
+    "第 2 段：首帧用侧面车图，提示词写顶灯一条条从车身上掠过；如果模型做不好，就让车静止、后期用扫光遮罩做灯带。",
+    "第 3 段：侧面跟拍，提示词强调车身不动、背景横向拉线。",
+    "第 4 段：首帧是侧面，尾帧是 3/4 车头，让模型做缓慢绕拍。名字最后用字幕工具叠。"
+   ],
+   "prompts": [
+    {
+     "seg": "① 暗处两点车灯",
+     "cn": "深夜的空旷隧道，低机位，远处只有两点明亮的车灯在黑暗中缓缓变大，路面有湿润的反光，镜头缓慢前推，全程不抖动。",
+     "en": "A pitch-dark empty tunnel at night, low camera, two distant headlights slowly growing in the blackness, wet road reflections, slow steady push-in, no camera shake."
+    },
+    {
+     "seg": "② 光带勾出车身",
+     "cn": "一辆流线型深色轿跑驶过，头顶一排灯带一条条从车身上掠过，每一条都在引擎盖、车窗和腰线上勾出一道亮线，其余部分保持暗，车身保持不变形。",
+     "en": "A sleek dark coupe drives through, overhead light strips sweeping across the body one after another, each tracing a bright line along the hood, windows and shoulder line while the rest stays dark; the car body stays rigid and unchanged."
+    },
+    {
+     "seg": "③ 侧面跟拍",
+     "cn": "侧面平行跟拍，车在画面中央保持清晰，背景的城市灯光被拉成长长的横向光线，车轮转动，镜头平稳，一镜到底。",
+     "en": "Side-on tracking shot, the car stays sharp in the center of frame while the city lights in the background streak into long horizontal lines, wheels turning, smooth continuous shot with no cuts."
+    },
+    {
+     "seg": "④ 停下 · 绕到车头",
+     "cn": "车缓缓停下，镜头慢慢绕到车头三分之四的角度，车头灯亮着，镜头光晕轻微，画面稳定，车身造型不变。",
+     "en": "The car slowly comes to a stop; the camera arcs slowly to a front three-quarter angle with the headlights glowing and a subtle lens flare, stable frame, the car design unchanged."
+    }
+   ],
+   "pitfalls": [
+    "车身是镜面，模型很容易在中途把车换成另一款、改变车头形状或轮子数量，所以每段都要用同一张定稿图当首帧，并逐帧检查。",
+    "「灯带一条条扫过」模型常画成整块一起亮或灯在闪，不稳；最稳的做法是让车相对静止，光带在后期叠。",
+    "侧面跟拍时模型会让背景也跟着车一起不动，看不出速度；提示词里要明确写「背景被拉成横线、车身清晰」，不行就后期用方向模糊做背景。",
+    "从侧面绕到车头 3/4 这一步，模型容易中途切镜头或让车身扭曲，建议单独成一段，首尾帧都给。"
+   ],
+   "code_alt": "Blender / Unreal：车模 + 一排发光的灯带做移动，相机用路径跟随；灯带反射靠材质自带，最准。示意片是 Canvas 里用放样做的通用轿跑，灯带的反光是算出来的。"
+  },
+  "demo": {
+   "video": "media/car-light-reveal.mp4",
+   "poster": "media/car-light-reveal.jpg",
+   "note": "代码示意：放样出的通用流线型轿跑，灯带反光和背景拉线都是按镜头速度算出来的，没有画面震动、没有闪白。源文件 demos/car-light-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Filmmaker Tips & Tricks: How To Shoot a Car Commercial（Soundstripe）",
+    "url": "https://www.soundstripe.com/blogs/how-to-shoot-a-car-commercial",
+    "note": "只看了搜索结果摘要、没打开核对；里面提到用一条移动的灯管让车身像是在暗隧道里前进。"
+   },
+   {
+    "type": "教程",
+    "title": "Car Cinematography: How Pro Car Shots Are Made",
+    "url": "https://jrjr.film/car-cinematography/",
+    "note": "只看了搜索结果摘要、没打开核对；讲车是镜子、要控制反射，以及 rolling shot（车和拍摄车同速）。"
+   }
+  ],
+  "refs_missing": "没找到一条具体的、公开可核对的知名汽车广告逐镜头拆解；上面两条是实拍做法的教程，不是某条广告的分析。",
+  "related": [
+   "dark-rim-reveal",
+   "product-hero-spin",
+   "day-to-night-lights"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
+ },
+ {
+  "id": "robot-arm-whip",
+  "name_cn": "高速机械臂甩拍",
+  "name_en": "High-speed robotic arm whip (Glambot style)",
+  "aliases": [
+   "Glambot",
+   "红毯机械臂",
+   "机械臂慢动作",
+   "Bolt 机械臂",
+   "motion control whip",
+   "红毯甩拍"
+  ],
+  "level": "高阶",
+  "genres": [
+   "人物 / 明星",
+   "时尚 / 服饰",
+   "食品饮料"
+  ],
+  "mood": [
+   "高级",
+   "时尚",
+   "炫技",
+   "干脆"
+  ],
+  "duration": "6–8 秒",
+  "oneliner": "镜头先在远处，机械臂极快地甩近并绕半圈，到位那一瞬进入超慢动作：人转身、衣摆和彩纸慢慢飘；停留两三秒后，镜头再极快地甩离，速度恢复。",
+  "why": "「快—极慢—快」的速度对比本身就是冲击：甩近的一下观众来不及看，到位后慢到能看清每一根头发，信息量一下子翻倍。机械臂的路线是电脑编好的，所以又快又准、到位一定在人身上。",
+  "use_when": "红毯、时装、明星代言、饮料或鞋子的桌面广告；任何想把「一个动作」拍成「一幅画」的时刻。",
+  "avoid_when": "主体不能提前站好位置、走位不固定的场景；预算只够普通手持拍摄（要用高帧率摄影机 + 机械臂）；动作本身没有可看的细节（慢下来也没东西可看）。",
+  "key": [
+   "甩近只有约 0.4 秒，到位要「刹得住」：速度从最快突然降到慢动作，中间没有缓冲，才有干脆感。",
+   "慢动作要超慢（常见 10% 左右），并且画面里要有东西在慢慢动：衣摆、头发、彩纸、水花。",
+   "整个过程镜头不抖：甩的时候靠方向模糊，不靠画面震动；慢动作时画面是稳的，甩离时同样干净利落。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.2
+    ],
+    "what": "镜头在远处，人物在打光的圆台上站定，背景有几盏灯。",
+    "parts": [
+     "camera:seedcam-prd06-glambot",
+     "fx:tf-fade-in-out"
+    ]
+   },
+   {
+    "t": [
+     1.2,
+     1.6
+    ],
+    "what": "机械臂极快地甩近，并绕人半圈，运动模糊很重。",
+    "parts": [
+     "camera:cm-motion-control",
+     "camera:adcam-whip-pan",
+     "sound:ov-fr-2471ad58"
+    ]
+   },
+   {
+    "t": [
+     1.6,
+     4.8
+    ],
+    "what": "到位的一瞬进入超慢动作：人转身，衣摆张开，彩纸、光点慢慢飘。",
+    "parts": [
+     "camera:cm-slow-motion",
+     "fx:fx-speed-ramp",
+     "sound:own-fbbb42b2"
+    ]
+   },
+   {
+    "t": [
+     4.8,
+     5.3
+    ],
+    "what": "镜头再次极快地甩离到另一侧。",
+    "parts": [
+     "camera:adcam-whip-pan",
+     "sound:own-52c08058"
+    ]
+   },
+   {
+    "t": [
+     5.3,
+     7
+    ],
+    "what": "速度恢复，镜头拉远，画面收尾。",
+    "parts": [
+     "fx:fx-speed-ramp",
+     "camera:adcam-pull-out"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "一段生成「甩近 + 慢动作」，甩离和速度恢复在后期用变速做；或者用真实高帧率素材加变速。",
+   "segments": "2–3 段，每段 3–4 秒",
+   "steps": [
+    "先出人物 + 圆台的定稿图，作为首帧。",
+    "第 1 段：从远景极快甩近到中近景，提示词强调速度很快、有方向模糊，到位后画面立刻稳定。",
+    "第 2 段：首帧用到位后的画面，生成超慢动作：转身、衣摆、彩纸。AI 生成的天然偏慢，直接要「极慢」就行。",
+    "后期：甩近和甩离的位置加方向模糊，把第 1 段末尾和第 2 段首尾对齐；速度读数用字幕叠。"
+   ],
+   "prompts": [
+    {
+     "seg": "②机械臂甩近",
+     "cn": "机械臂镜头从远处极快地甩向人物并绕到身侧，画面带强烈的方向运动模糊，镜头一到位就稳稳停住，没有抖动。",
+     "en": "A robotic-arm camera whips extremely fast from far away toward the subject and arcs around to the side, heavy directional motion blur, then locks into a stable frame the instant it arrives, no shake."
+    },
+    {
+     "seg": "③超慢动作",
+     "cn": "超慢动作，人物转身，外套下摆缓缓张开，金色彩纸和光点在空中慢慢飘散，背景虚化的灯光，画面稳定。",
+     "en": "Extreme slow motion, the subject turns as the coat hem slowly flares out, golden confetti and glints drift slowly through the air, blurred stage lights behind, stable frame."
+    },
+    {
+     "seg": "④极速甩离",
+     "cn": "镜头沿弧线极快地甩离人物，带明显方向模糊，速度很快，最后画面变虚。",
+     "en": "The camera whips away from the subject along an arc at high speed with strong directional blur, the frame dissolving into blur."
+    }
+   ],
+   "pitfalls": [
+    "模型对「到位后立刻稳住」很不擅长，常把甩的速度一直保持到底，画面一直糊；建议把甩近和到位后的慢动作拆成两段生成。",
+    "绕半圈时人物会被转成不同的样子、背景也变，容易穿帮；人物细节越简单越稳。",
+    "彩纸、衣摆这类细碎的东西，慢动作里容易凭空多出来或消失。",
+    "一段里同时写「极快」和「极慢」，模型会选一个；一段只要一种速度。"
+   ],
+   "code_alt": "真拍：高帧率摄影机（几百到上千帧每秒）+ 机械臂；后期做变速。示意片是 Canvas 里的三维小人，相机绕台子转，方向模糊由镜头速度算出，慢动作靠世界时间放慢。"
+  },
+  "demo": {
+   "video": "media/robot-arm-whip.mp4",
+   "poster": "media/robot-arm-whip.jpg",
+   "note": "代码示意：右上角的「播放速度」读数直接看得到快—慢—快；没有画面震动、没有闪白。源文件 demos/robot-arm-whip.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Glambot（维基百科）",
+    "url": "https://en.wikipedia.org/wiki/Glambot",
+    "note": "只看了搜索结果、没打开核对；搜索结果里提到页面带「需要引用」标记，内容不一定可靠。"
+   },
+   {
+    "type": "教程",
+    "title": "This Robot Shoots Stunning Slow-Mo Portraits on Red Carpets（PetaPixel）",
+    "url": "https://petapixel.com/2019/02/28/this-robot-shoots-stunning-slow-mo-portraits-on-red-carpets/",
+    "note": "只看了搜索结果摘要、没打开核对；讲机械臂用的是 Bolt、Phantom 高速摄影机。"
+   },
+   {
+    "type": "教程",
+    "title": "Glambot High-Speed Camera Robot（Camera Control）",
+    "url": "https://www.cameracontrol.com/glambot",
+    "note": "只看了搜索结果摘要、没打开核对；设备方官网，讲臂展和载重。"
+   }
+  ],
+  "related": [
+   "speed-ramp-hit",
+   "particle-burst-slowmo",
+   "bullet-time"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
+ },
+ {
+  "id": "particle-burst-slowmo",
+  "name_cn": "慢动作粒子迸发",
+  "name_en": "Slow-motion particle burst (sports hero)",
+  "aliases": [
+   "汗珠迸发",
+   "逆光慢动作",
+   "运动大片",
+   "运动员剪影",
+   "sports hero shot",
+   "backlit slow-mo",
+   "particle burst"
+  ],
+  "level": "进阶",
+  "genres": [
+   "运动"
+  ],
+  "mood": [
+   "力量",
+   "热血",
+   "高级",
+   "克制"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "深色背景、有薄雾，一盏强逆光在人物身后；运动员先是剪影在蓄力，发力一瞬进入超慢动作，汗珠和粉尘在逆光里迸开，镜头极慢推近；速度恢复、动作完成，定格在剪影加一行细字。",
+  "why": "力量感不是靠抖动，而是靠「时间被拉长」：一个本来 0.3 秒的动作，被放慢到 3 秒，观众能看清每一颗汗珠怎么飞出去。逆光让粒子发亮，剪影让动作的轮廓最干净，其他什么都不用画。",
+  "use_when": "运动品牌、运动饮料、球鞋的主视觉片；要把一个动作（出拳、起跳、投掷）拍成「英雄时刻」的时候。",
+  "avoid_when": "没有强动作的场景；用户要看清人脸或产品细节（逆光剪影看不见）；预算做不出真实粒子又没有后期。",
+  "key": [
+   "一定是逆光：强光源在人物身后，粒子被背后的光照亮，离光越近越亮；人本身保持剪影，不补光。",
+   "慢动作只放在发力那一瞬（约 3 秒，速度约 10%），前后用正常速度，速度坡要干脆。",
+   "粒子要分层：近的大而虚（浅景深）、远的小而清晰，镜头同时极慢推近，视差才有纵深；不要靠抖动或闪白加冲击。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "逆光剪影：人物在强光前做准备动作，薄雾里有光束，画面几乎不动。",
+    "parts": [
+     "fx:fx-glow",
+     "camera:seedcam-cam29-lowanglehero",
+     "fx:tf-fade-in-out"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     6
+    ],
+    "what": "发力的瞬间，速度降到 10% 左右，汗珠、粉尘在逆光里迸开，镜头极慢推近。",
+    "parts": [
+     "camera:cm-slow-motion",
+     "camera:cm-slow-digital-push",
+     "fx:fx-speed-ramp",
+     "sound:own-fbbb42b2"
+    ]
+   },
+   {
+    "t": [
+     6,
+     7.5
+    ],
+    "what": "速度恢复，动作做完，粒子随之散去。",
+    "parts": [
+     "fx:fx-speed-ramp",
+     "sound:own-12c825d3"
+    ]
+   },
+   {
+    "t": [
+     7.5,
+     9
+    ],
+    "what": "定格在剪影上，一行细字淡入。",
+    "parts": [
+     "camera:cm-freeze-frame",
+     "pack:细字（字距大、字号小）"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "一段生成「逆光剪影 + 发力慢动作 + 粒子」，速度坡和字在后期做；粒子要是不够好，可以后期用粒子素材叠。",
+   "segments": "2–3 段，每段 3–5 秒",
+   "steps": [
+    "先出剪影定稿图：逆光、薄雾、人物姿势清楚。",
+    "第 1 段：剪影蓄力，镜头几乎不动。",
+    "第 2 段：发力、慢动作、粒子；提示词里写汗珠和粉尘在逆光里发亮，镜头极慢推近。AI 视频本来就偏慢，不需要再强调速度。",
+    "后期：第 1 段和第 2 段、第 3 段之间做速度坡，把「快—慢—快」接顺；粒子不够多时叠粒子素材（加亮混合）；最后叠细字。"
+   ],
+   "prompts": [
+    {
+     "seg": "① 逆光剪影蓄力",
+     "cn": "深色背景、薄雾，一盏强烈的逆光在运动员身后，运动员呈黑色剪影，保持拳击准备姿势，光束穿过雾气，镜头几乎静止。",
+     "en": "Dark background with light haze, one strong backlight behind an athlete in black silhouette holding a boxing stance, light shafts through the mist, camera nearly still."
+    },
+    {
+     "seg": "② 发力 · 粒子迸开",
+     "cn": "超慢动作，运动员发力出拳，几百颗汗珠和粉尘在逆光里向四周迸开并发亮，近处的颗粒大而虚化，远处的小而清晰，镜头极缓慢推近，画面稳定，没有抖动，没有闪光。",
+     "en": "Extreme slow motion, the athlete throws a punch and hundreds of sweat droplets and dust particles burst outward glowing in the backlight, near ones large and soft, far ones small and crisp, very slow push-in, stable frame, no shake, no flash."
+    },
+    {
+     "seg": "③ 速度恢复",
+     "cn": "动作以正常速度完成，粒子散开并逐渐消失，人物仍是逆光剪影，镜头稳定。",
+     "en": "The movement finishes at normal speed, particles disperse and fade, the athlete still a backlit silhouette, stable camera."
+    },
+    {
+     "seg": "④ 定格",
+     "cn": "画面定格在逆光剪影上，雾气里的光柱缓慢流动，保持稳定。",
+     "en": "The frame holds on the backlit silhouette, light shafts drifting slowly in the haze, stable."
+    }
+   ],
+   "pitfalls": [
+    "模型常把剪影「补亮」，人物变成有脸有衣服的普通画面；提示词要强调全黑剪影、不补光。",
+    "粒子数量和大小不稳定：常常只有几颗，或者像一团烟；多试几次，或者后期自己叠粒子。",
+    "发力动作容易做成慢速乱动，或者中途换了姿势（出拳变成挥手）；动作越简单越好，首尾帧都给。",
+    "一段里速度变化（快→慢→快）模型很难做，速度坡一定放到后期。"
+   ],
+   "code_alt": "真拍：高帧率摄影机 + 逆光 + 现场喷水或粉尘；后期做粒子增强。示意片是 Canvas 画的 2D 小人，粒子带视差、分三层虚化，靠世界时间放慢。"
+  },
+  "demo": {
+   "video": "media/particle-burst-slowmo.mp4",
+   "poster": "media/particle-burst-slowmo.jpg",
+   "note": "代码示意：关节处的光晕是整体只投一次的，剪影干净；右上角有播放速度读数；没有画面震动、没有闪白。源文件 demos/particle-burst-slowmo.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Nike Spec Commercial — Nicholson Ren",
+    "url": "https://www.nicholson-ren.com/nike-spec-commercial",
+    "note": "只看了搜索结果摘要、没打开核对；是一个花样滑冰的自制广告，讲用单一逆光做剪影，不是真正的耐克广告。"
+   }
+  ],
+  "refs_missing": "没找到一条可核对的、有粒子迸发的具体运动品牌广告；搜到的大多是 AI 提示词页，不算真实例子，没有收录。",
+  "related": [
+   "speed-ramp-hit",
+   "liquid-splash-freeze",
+   "robot-arm-whip"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ]
+ },
+ {
+  "id": "dolly-zoom-realize",
+  "name_cn": "希区柯克变焦",
+  "name_en": "Dolly zoom (Vertigo effect)",
+  "aliases": [
+   "滑动变焦",
+   "眩晕变焦",
+   "Vertigo effect",
+   "Jaws zoom",
+   "Contra-zoom",
+   "推拉变焦",
+   "意识到的一刻"
+  ],
+  "level": "进阶",
+  "genres": [
+   "剧情广告",
+   "科普解说"
+  ],
+  "mood": [
+   "心理冲击",
+   "不安",
+   "顿悟",
+   "眩晕"
+  ],
+  "duration": "4–8 秒",
+  "oneliner": "人站在长走廊中间；镜头往后退，同时把视场角缩小（变焦推近），人在画面里大小不变，背景走廊被拉长压扁；停住，人不动。",
+  "why": "人是不变的，世界变了：观众的眼睛认为人没动，但背景在扭曲，这种矛盾会产生「哪里不对」的心理感觉，正好用来表达一个人突然意识到了什么，或者一个观点「原来如此」。",
+  "use_when": "悬疑或剧情广告里的「意识到」一刻；科普片的「原来如此」；产品片里的转折点（「就在这时我发现……」）。",
+  "avoid_when": "想要画面稳定舒适的场景；背景没有纵深线条（空白墙、纯色底）——看不出背景在变；一个片子里反复用，会变成噱头。",
+  "key": [
+   "背景必须有透视纵深：走廊、柱列、街道，越多平行线越好，才看得出被拉长。",
+   "镜头后退和视场角缩小要严格配合：人在画面里的大小不变，所以距离和视场角是反比（距离变 2 倍，视场角正切值变一半）。",
+   "人保持不动，速度先慢后快再慢（约 3 秒），动完立刻停住，给观众留一拍。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "人站在走廊中间，正常中景，镜头不动。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "pack:实时读数（机位距离、视场角）"
+    ]
+   },
+   {
+    "t": [
+     2,
+     5.5
+    ],
+    "what": "镜头往后退，同时变焦推近，人不变，走廊被拉长、两侧柱子往中间挤。",
+    "parts": [
+     "camera:adcam-dolly-zoom",
+     "camera:seedcam-act04-sprintdollyzoom"
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     7
+    ],
+    "what": "停住，人不动，一行细字落下。",
+    "parts": [
+     "sound:ov-fr-98693b31",
+     "pack:细字（字距大、字号小）"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "提示词写明「滑动变焦」，AI 模型大多认得；要精确就在后期用关键帧模拟：给素材做缩放，同时对背景做相反的缩放（需要抠像或分层）。",
+   "segments": "1 段，5–7 秒",
+   "steps": [
+    "先出一张走廊 + 人的定稿图，人站在正中。",
+    "生成一段 5–7 秒的滑动变焦：提示词里写镜头后退同时变焦推近，人的大小保持不变，背景走廊被拉长。",
+    "检查人是否真的不变：如果人也在放大，说明模型做成了普通推镜头，重来。",
+    "后期叠上机位距离和视场角的读数，帮观众读懂。"
+   ],
+   "prompts": [
+    {
+     "seg": "② 后退 + 变焦推近",
+     "cn": "希区柯克式滑动变焦，一个人站在长长的走廊中间，镜头匀速向后退的同时变焦推近，人物在画面中的大小保持不变，背景里的走廊和两侧柱子被拉长、向中间挤压，人物不动，画面稳定。",
+     "en": "A Hitchcock-style dolly zoom: a person stands in the middle of a long corridor; the camera dollies backward while zooming in at the same rate so the person stays the same size in frame, the corridor and pillars behind stretching and compressing toward the center, the person motionless, stable frame."
+    },
+    {
+     "seg": "① 正常中景",
+     "cn": "一个人站在长走廊正中，正常中景，镜头不动，两侧有一排柱子和灯。",
+     "en": "A person stands in the middle of a long corridor, normal medium shot, camera still, a row of pillars and lights along both sides."
+    }
+   ],
+   "pitfalls": [
+    "模型常常只做一个普通的推镜头或后退镜头，人的大小会变，背景变化也不对；每次都要检查「人大小不变」。",
+    "走廊的透视在变焦时容易直接换成另一个走廊，或中途切镜头。",
+    "视场角变化范围太小，看不出背景在拉长；至少要有两倍的差别（比如 62° 到 30°）。",
+    "要「反向」（往前推 + 视场角变大）时，模型更容易搞反，要在提示词里单独写清楚。"
+   ],
+   "code_alt": "真拍：用推轨 + 变焦镜头同时反向移动。三维软件里：相机沿轴后退，同时按 视场角 = 2·atan(K / 距离) 算视场角（示意片就是这个公式）。"
+  },
+  "demo": {
+   "video": "media/dolly-zoom-realize.mp4",
+   "poster": "media/dolly-zoom-realize.jpg",
+   "note": "代码示意：左下角实时显示机位距离和视场角（4.2 米 62°，到 9.6 米 29°），人在画面里大小不变。源文件 demos/dolly-zoom-realize.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Dolly zoom supercut（Slate）",
+    "url": "https://slate.com/culture/2014/01/dolly-zoom-supercut-video-shows-the-vertigo-effect-in-jaws-goodfellas-raging-bull-hitchcock-and-more.html",
+    "note": "只看了搜索结果摘要、没打开核对；把《迷魂记》《大白鲨》《好家伙》等的滑动变焦剪在一起。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Do a Dolly Zoom (+ 12 Examples of the Vertigo Effect)（Shotkit）",
+    "url": "https://shotkit.com/dolly-zoom/",
+    "note": "只看了搜索结果摘要、没打开核对；有做法和例子。"
+   },
+   {
+    "type": "教程",
+    "title": "Dolly zoom（维基百科）",
+    "url": "https://en.wikipedia.org/wiki/Dolly_zoom",
+    "note": "只看了搜索结果、没打开核对；讲原理和历史（Irmin Roberts 在《迷魂记》里的发明）。"
+   }
+  ],
+  "related": [
+   "rack-focus-reveal",
+   "scale-pullback-reveal",
+   "cosmic-zoom"
+  ],
+  "user_notes": [],
+  "origin": [
+   "电影手法"
+  ]
+ },
+ {
+  "id": "day-to-night-lights",
+  "name_cn": "定机位日转夜亮灯",
+  "name_en": "Day-to-night timelapse with lights on",
+  "aliases": [
+   "日转夜延时",
+   "白天到夜晚亮灯",
+   "Day to night timelapse",
+   "Lights-on reveal"
+  ],
+  "level": "入门",
+  "genres": [
+   "地产 / 城市",
+   "品牌片"
+  ],
+  "mood": [
+   "大气",
+   "安静",
+   "高级"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "机位不动，白天云影飞掠，天色从蓝变橙再变深蓝，天黑的那一刻窗灯一格格自下而上亮起，镜头这时才开始极慢地推近，最后落名字。",
+  "why": "日转夜自带「时间流逝」的故事感；窗灯按顺序亮起像一次呼吸，比一下全亮高级得多；镜头等灯亮了才动，观众的注意力先被光抓住，再被带进去。",
+  "use_when": "楼盘、酒店、地标建筑、城市宣传片的收尾或开场。",
+  "avoid_when": "建筑外观很普通、窗户很少或是大面积幕墙（亮灯没东西可亮）；要求写实的施工进度片。",
+  "key": [
+   "机位全程不动，直到灯亮才开始推，推得极慢（8 秒里只放大 20% 左右）。",
+   "亮灯有顺序：自下而上一波，奇偶列错开像琴键，再留三成窗户不亮，不要一下全亮。",
+   "日落段颜色要连续：蓝 → 橙 → 深蓝，别用闪白或硬切，云和影子在日落前就该慢下来。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     3
+    ],
+    "what": "白天延时：云飞快飘过，影子在墙面上滑动。",
+    "parts": [
+     "camera:cm-motion-timelapse",
+     "pack:云影"
+    ]
+   },
+   {
+    "t": [
+     3,
+     5
+    ],
+    "what": "太阳落下，天色从蓝到橙到深蓝，墙面扫过一抹暖光。",
+    "parts": [
+     "fx:tf-cross-dissolve",
+     "fx:fx-glow"
+    ]
+   },
+   {
+    "t": [
+     5,
+     6.8
+    ],
+    "what": "窗灯一格格亮起，镜头开始极慢推近。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "pack:窗灯依次亮起",
+     "sound:own-2b826390"
+    ]
+   },
+   {
+    "t": [
+     6.8,
+     8
+    ],
+    "what": "夜景稳住，细字名字淡入。",
+    "parts": [
+     "pack:细字名字",
+     "sound:tpl-a66ac721"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "白天到夜晚用首尾帧约束（首帧白天、尾帧夜景亮灯），中间让模型补；要保证建筑不变形就分成两段再叠化。",
+   "segments": "2 段，每段 4–5 秒",
+   "steps": [
+    "先出白天和夜景两张静图，建筑外形、窗格数量必须一致（同一张图改光，不要重新生成）。",
+    "用首帧 + 尾帧各生成一段，或一段生成日落、一段生成亮灯，中间用叠化接。",
+    "亮灯的先后顺序模型控制不好，做不好就把夜景图里的窗灯单独抠出来，后期按顺序做亮起。",
+    "镜头推近用数字推近在后期加，比让模型推更稳。"
+   ],
+   "prompts": [
+    {
+     "seg": "白天延时",
+     "cn": "固定机位，一栋玻璃幕墙高楼，白天，天空蓝色，云快速飘过，建筑表面有云影缓缓滑动，延时摄影，镜头不动，不切镜头。",
+     "en": "Locked-off camera, a tall glass tower in daytime under a blue sky, clouds racing past and cloud shadows sliding across the facade, timelapse look, no camera movement, no cuts."
+    },
+    {
+     "seg": "日落",
+     "cn": "同一机位，太阳落下，天空由蓝变橙再变深蓝，建筑墙面染上暖光，延时摄影，建筑外形保持不变。",
+     "en": "Same locked camera, the sun sets, sky shifts from blue to orange to deep blue, warm light on the facade, timelapse, the building's shape stays unchanged."
+    },
+    {
+     "seg": "窗灯亮起",
+     "cn": "夜晚，天空深蓝，建筑的窗灯从底层往上一格一格亮起，暖黄色，镜头极慢地向前推进，不切镜头。",
+     "en": "Night, deep blue sky, the tower's windows light up one by one from the bottom upward in warm yellow, the camera pushes in extremely slowly, no cuts."
+    },
+    {
+     "seg": "夜景",
+     "cn": "夜景定格，建筑满是灯光，镜头几乎静止，画面下方留空。",
+     "en": "Night scene holds, the tower full of lit windows, camera almost still, empty space at the bottom of the frame."
+    }
+   ],
+   "pitfalls": [
+    "模型常在日落时偷偷改建筑：楼层数变了、窗格变密、顶部造型变了，必须逐帧对比首尾帧。",
+    "亮灯很难按顺序，模型倾向于一下全亮或随机闪；要有顺序基本得靠后期。",
+    "「定机位」容易被模型加手持感或轻微漂移，提示词里要写 locked-off，并检查窗格线有没有抖动。"
+   ],
+   "code_alt": "Blender / Unreal 做日夜循环：天光随时间变，窗户材质的自发光用一个随时间的曲线按楼层打开。"
+  },
+  "demo": {
+   "video": "media/day-to-night-lights.mp4",
+   "poster": "media/day-to-night-lights.jpg",
+   "note": "代码示意。源文件 demos/day-to-night-lights.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Holy Grail Time-lapse Tutorial: Day-to-Night Time-lapses",
+    "url": "https://untamedscience.com/filmmaking/advanced-filmmaking/day-to-night-timelapse/",
+    "note": "实拍日转夜延时的教程；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Create A Day To Night Time-lapse Video",
+    "url": "https://www.wexphotovideo.com/blog/tips-and-technique/How-to-Create-A-Day-To-Night-Time-lapse-Video/",
+    "note": "实拍做法；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "related": [
+   "scale-pullback-reveal",
+   "cosmic-zoom"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到把「窗灯依次亮起」讲成一个固定套路的具体广告，只找到实拍日转夜教程，没有地产片的具体例子。"
+ },
+ {
+  "id": "title-fly-through",
+  "name_cn": "大字穿越片头",
+  "name_en": "Fly-through 3D title",
+  "aliases": [
+   "穿字片头",
+   "立体字穿越",
+   "3D title fly-through",
+   "Fly through text"
+  ],
+  "level": "进阶",
+  "genres": [
+   "活动 / 片头"
+  ],
+  "mood": [
+   "大气",
+   "震撼",
+   "科技感"
+  ],
+  "duration": "6–8 秒",
+  "oneliner": "雾里远远立着巨大的立体标题字，镜头从低处平稳飞近，看到字的厚度，然后从字母 O 的中空处穿过去，穿过时一团暖光涌出，后面就是片子的第一个场景。",
+  "why": "标题字不是「贴在画面上」而是一个有体积的场景物，穿过去等于带观众「走进」片子；用光过渡比闪白或震动更贵气，也不落俗套。",
+  "use_when": "发布会开场、活动片头、品牌片从标题进入正片的那一下。",
+  "avoid_when": "标题字很长（找不到可穿的空洞）；中文笔画太密，没有大空洞。",
+  "key": [
+   "选一个有空洞的字母（O、A、D、R）当门；镜头提前 1 秒就对准它，路线是一条平滑的弧线。",
+   "穿过前先飞到侧面，让观众看到字的厚度和边缘高光，立体感靠这个，不靠特效。",
+   "穿过那一下用暖光从洞里涌出再收拢，不用闪白；穿过后保持前进，让第一个场景接上。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "雾中远处立着巨大的立体字，边缘有细亮线，慢慢推近。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "pack:立体字 + 边缘光"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "镜头低位飞近，偏到侧面，看到字的厚度，再转回对准 O 的中空。",
+    "parts": [
+     "camera:cm-text-fly-through",
+     "camera:cm-low-angle-push"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     5.3
+    ],
+    "what": "从 O 的中空处穿过，暖光从洞里涌出。",
+    "parts": [
+     "camera:cm-hf-through-object-in",
+     "fx:tf-light-leak-transition",
+     "sound:ov-fr-cd9d4ac5"
+    ]
+   },
+   {
+    "t": [
+     5.3,
+     7
+    ],
+    "what": "进入第一个场景（发光的城市），保持前进，字留在身后。",
+    "parts": [
+     "camera:adcam-drone",
+     "sound:own-2b826390"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "字用 3D 软件（Blender / C4D）做好并渲染飞入镜头最稳；AI 视频模型负责穿过之后的场景，两段用光过渡接。",
+   "segments": "2 段：飞近到穿过（3D 渲染），穿过后的场景（AI 生成）",
+   "steps": [
+    "在 3D 软件里做字和镜头路径，输出一段飞近并穿过的视频，字的拼写和形状不会错。",
+    "用穿过后最后一帧的方向，给 AI 写第二段「从黑暗里出来，进入发光城市」。",
+    "两段交接处用暖光叠化，后期加尘埃粒子让两段看起来是一个空间。"
+   ],
+   "prompts": [
+    {
+     "seg": "远处立体字",
+     "cn": "暗色雾中的空间，远处立着巨大的立体金属字，边缘有细亮的轮廓光，镜头低位缓慢向前推进，不切镜头。",
+     "en": "A dark misty space; a huge 3D metallic title stands in the distance with thin rim light along its edges; the camera moves slowly forward from a low angle, no cuts."
+    },
+    {
+     "seg": "飞近",
+     "cn": "镜头从低处平稳飞近巨大的立体字，略偏向一侧，露出字的侧面厚度，然后对准字母 O 的中空。",
+     "en": "The camera glides in from low, slightly off to one side to reveal the thickness of the letters, then lines up with the hollow of the letter O."
+    },
+    {
+     "seg": "穿过",
+     "cn": "镜头从字母 O 的中空处穿过，暖色的光从洞里涌出，不要闪白。",
+     "en": "The camera passes through the hollow of the letter O, warm light spilling out of the opening, no white flash."
+    },
+    {
+     "seg": "新场景",
+     "cn": "穿过之后是一片发光的夜晚城市，镜头继续平稳向前，缓缓抬升。",
+     "en": "Beyond the letter, a glowing night city; the camera keeps gliding forward and rises slowly."
+    }
+   ],
+   "pitfalls": [
+    "模型生成的字常常拼错、笔画变形，字一定要用 3D 或图片锁定，不让模型自由画。",
+    "穿过洞口时模型容易中途切镜头或让字「融化」，洞口要大、路线要直。",
+    "穿过前后空间不连续（雾的颜色、光的方向变了），要在后期用尘埃和暖光把两段粘起来。"
+   ],
+   "code_alt": "Blender：文字对象挤出 + 倒角，摄像机沿曲线飞行，洞口处加一盏逆光；或 After Effects 的 3D 图层摄像机。"
+  },
+  "demo": {
+   "video": "media/title-fly-through.mp4",
+   "poster": "media/title-fly-through.jpg",
+   "note": "代码示意。源文件 demos/title-fly-through.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Cinema 4D tutorial: create animated title sequences（Greyscalegorilla，PremiumBeat 转载）",
+    "url": "https://www.premiumbeat.com/blog/cinema-4d-tutorial-create-animated-title-sequences",
+    "note": "做立体标题动画的教程；只看了搜索结果、没打开核对，不确定有没有「穿过字」的镜头。"
+   },
+   {
+    "type": "教程",
+    "title": "Animate 3D text, no plugins（Greyscalegorilla）",
+    "url": "https://greyscalegorilla.com/animate-3d-text-no-plugins/",
+    "note": "C4D 做立体字；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "related": [
+   "into-the-screen",
+   "cosmic-zoom",
+   "fpv-oner"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "电影手法"
+  ],
+  "refs_missing": "没找到明确是「从字母中空处穿过」的知名广告，只有立体标题的通用教程；具体例子需要用户补。"
+ },
+ {
+  "id": "morph-lineup",
+  "name_cn": "变形接龙产品线",
+  "name_en": "Morphing product lineup",
+  "aliases": [
+   "产品变形接龙",
+   "系列款依次变形",
+   "Product morph lineup",
+   "Morph transition"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "电商"
+  ],
+  "mood": [
+   "精致",
+   "高级",
+   "有节奏"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "深色背景里一瓶产品慢慢旋转，扫光掠过的瞬间轮廓平滑变成第二款（颜色也跟着换），再变第三款，最后三款并排成全家福，镜头缓缓拉开，落名字。",
+  "why": "一个镜头里连出一个系列，比三个镜头硬切更有「同一家人」的感觉；变形落在节拍上，节奏感很强；扫光把变形的瞬间遮住，观众看到的是顺滑而不是跳变。",
+  "use_when": "系列新品发布、同款不同尺寸 / 颜色的产品线、电商一条片展示多款。",
+  "avoid_when": "几款产品外形差别极大（变形会像事故）；产品细节很多要看清（变形会糊）。",
+  "key": [
+   "几款产品设计成同一家族（同样的盖、同样的材质），只变轮廓和颜色，变形才顺。",
+   "变形只发生在扫光最亮的那 0.5 秒里，落在音乐的一拍上；变形前后各留 2 秒慢转让人看清。",
+   "最后全家福：前两款从中间分开站位，名字最后才出，镜头缓拉。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "第一款产品悬浮慢转，有地面倒影。",
+    "parts": [
+     "camera:adcam-turntable",
+     "pack:地面倒影"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     3.2
+    ],
+    "what": "扫光从侧面掠过，轮廓平滑变成第二款，颜色换成暖色。",
+    "parts": [
+     "fx:tf-morph-dissolve",
+     "camera:cm-morph-motion",
+     "pack:扫光",
+     "sound:ov-fr-7dbee491"
+    ]
+   },
+   {
+    "t": [
+     3.2,
+     5.2
+    ],
+    "what": "第二款慢转。",
+    "parts": [
+     "camera:adcam-turntable"
+    ]
+   },
+   {
+    "t": [
+     5.2,
+     5.9
+    ],
+    "what": "再一次扫光，变成第三款。",
+    "parts": [
+     "fx:tf-morph-dissolve",
+     "sound:own-6f4b4dbf"
+    ]
+   },
+   {
+    "t": [
+     5.9,
+     9
+    ],
+    "what": "三款一字排开，镜头缓缓拉开，细字名字落下。",
+    "parts": [
+     "camera:adcam-pull-out",
+     "pack:细字名字"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "每一款单独生成慢转，变形用后期的变形叠化或 AI 首尾帧过渡做；全家福用合成图。",
+   "segments": "3 段慢转（各 3–5 秒）+ 2 次变形 + 1 段全家福",
+   "steps": [
+    "先出三款产品的统一风格静图（同盖、同材质、同背景），并且保证大小比例正确。",
+    "每款用首帧生成慢转；变形用「第一款最后一帧 → 第二款第一帧」的首尾帧过渡，只要 0.5–0.8 秒。",
+    "后期在变形处叠一道扫光，遮住变形中间那几帧。",
+    "全家福用三张静图合成，再做缓慢拉远。"
+   ],
+   "prompts": [
+    {
+     "seg": "第一款慢转",
+     "cn": "纯暗背景，一瓶青绿色玻璃精华液悬浮在画面中央缓慢旋转，金属盖，边缘有轮廓光，地面有淡淡倒影，镜头不动。",
+     "en": "Dark background; a teal glass serum bottle with a metal cap floats in the center, rotating slowly, rim light on its edges, a faint reflection below, static camera."
+    },
+    {
+     "seg": "变形",
+     "cn": "一道白色光带从左向右扫过瓶子，瓶子的轮廓在光带里平滑变形，变成一个更矮更宽的琥珀色圆肩瓶，金属盖保持不变。",
+     "en": "A white light band sweeps across the bottle; inside the band the silhouette smoothly morphs into a shorter, wider amber round-shouldered bottle, the metal cap stays the same."
+    },
+    {
+     "seg": "第三款",
+     "cn": "再一道光带扫过，琥珀色瓶子变形成一个宽矮的玫红色面霜罐，同样的金属盖。",
+     "en": "Another light band sweeps through and the amber bottle morphs into a wide, short rose-pink cream jar with the same metal cap."
+    },
+    {
+     "seg": "全家福",
+     "cn": "三款产品并排站在同一条台面上，镜头缓缓向后拉开，背景是暗色，倒影清晰。",
+     "en": "The three products stand side by side on one surface, the camera slowly pulls back, dark background, clear reflections."
+    }
+   ],
+   "pitfalls": [
+    "模型做变形常常是「消失再出现」而不是真的插值，或者变形过程中出现怪物形状，必须用光带遮住中间帧。",
+    "变形后产品细节（盖子、标志、颜色）和原设计不一致，要逐款核对。",
+    "三款比例会被模型乱改，全家福最好用合成而不是一次生成。"
+   ],
+   "code_alt": "After Effects 的形状变形（路径点对齐）或 Blender 的 shape key；示意片用的是轮廓逐点插值。"
+  },
+  "demo": {
+   "video": "media/morph-lineup.mp4",
+   "poster": "media/morph-lineup.jpg",
+   "note": "代码示意。源文件 demos/morph-lineup.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Video Tutorial: How to Morph Graphics Using Adobe After Effects（PremiumBeat）",
+    "url": "https://www.premiumbeat.com/blog/tutorial-morph-graphics-after-effects",
+    "note": "AE 变形的做法；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Morphing in animation（Adobe）",
+    "url": "https://www.adobe.com/creativecloud/animation/discover/morphing-in-animation",
+    "note": "变形的基本讲解，里面有手机变靠垫的产品例子；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "related": [
+   "product-hero-spin",
+   "match-cut-chain",
+   "cover-transform"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "refs_missing": "没找到具体的知名广告，只有变形技术教程。"
+ },
+ {
+  "id": "rack-focus-reveal",
+  "name_cn": "转焦揭示",
+  "name_en": "Rack focus reveal",
+  "aliases": [
+   "移焦揭示",
+   "焦点转移",
+   "Rack focus",
+   "Focus pull reveal"
+  ],
+  "level": "入门",
+  "genres": [
+   "奢侈品 / 手表",
+   "美妆 / 香水 / 护肤",
+   "剧情广告",
+   "人物 / 明星"
+  ],
+  "mood": [
+   "高级",
+   "克制",
+   "氛围感"
+  ],
+  "duration": "6–8 秒",
+  "oneliner": "极浅景深，一开始只有前景的雨滴是清楚的，后面一片虚；焦点慢慢移到中景，香水瓶显形、雨滴虚成光斑；再移到远景，标题字清楚、瓶子变虚，停住。",
+  "why": "镜头几乎不动，只靠焦点走，观众的眼睛被「牵着」看三样东西，每一样都有被发现的感觉；虚掉的亮点变成圆形光斑，本身就是高级的画面。",
+  "use_when": "香水、珠宝、奢侈品、剧情广告里的人物或产品第一次出场。",
+  "avoid_when": "画面里没有层次（只有一层东西无处可转）；要快节奏、信息量大的片子。",
+  "key": [
+   "至少三层：前景（有亮点的东西，比如雨滴、花瓣）、中景（主体）、远景（有光点和标题）。",
+   "焦点移动要慢、要有起停（缓入缓出），在节拍上落在中景，主体清楚的那一下配一声轻亮音。",
+   "虚的层必须虚成圆形光斑（bokeh），不是单纯糊；镜头本身几乎不动。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.2
+    ],
+    "what": "焦点在前景的雨滴上，后面一片虚。",
+    "parts": [
+     "camera:cm-pull-focus-reveal",
+     "pack:焦点框 + 小字标注"
+    ]
+   },
+   {
+    "t": [
+     2.2,
+     4.2
+    ],
+    "what": "焦点慢慢移到中景，香水瓶显形，前景虚成光斑。",
+    "parts": [
+     "camera:seedcam-obj07-rackfocus",
+     "sound:own-de9e5cb4"
+    ]
+   },
+   {
+    "t": [
+     4.2,
+     5.8
+    ],
+    "what": "焦点再移到远景，标题字清楚，瓶子变虚。",
+    "parts": [
+     "camera:seedcam-obj07-rackfocus",
+     "pack:标题字"
+    ]
+   },
+   {
+    "t": [
+     5.8,
+     7
+    ],
+    "what": "停住，小字副标题淡入。",
+    "parts": [
+     "pack:小字副标题"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 视频模型本身就擅长浅景深和移焦，一段生成即可；前景和标题最好后期加。",
+   "segments": "1 段，6–7 秒",
+   "steps": [
+    "先出一张静图：前景雨滴、中景产品、远景城市灯光，景深极浅。",
+    "提示词写清楚「焦点从前景移到产品，再移到远处灯光」和镜头不动。",
+    "标题字在后期加到远景那一刻，避免模型把字写错。",
+    "生成后检查焦点是否真的移动，而不是整体变糊再变清楚。"
+   ],
+   "prompts": [
+    {
+     "seg": "前景",
+     "cn": "极浅景深，雨滴挂在窗玻璃上，雨滴清晰，后面一片虚化的暖色光斑和模糊的香水瓶轮廓，镜头几乎不动。",
+     "en": "Extremely shallow depth of field; raindrops on a window pane in sharp focus, a blur of warm bokeh and the vague silhouette of a perfume bottle behind, camera almost static."
+    },
+    {
+     "seg": "移焦到中景",
+     "cn": "焦点缓缓移到中景的琥珀色香水瓶上，瓶子变清晰，前景的雨滴虚成圆形光斑，镜头不动。",
+     "en": "The focus slowly racks to the amber perfume bottle in the midground, the bottle becomes sharp while the raindrops dissolve into round bokeh, camera static."
+    },
+    {
+     "seg": "移焦到远景",
+     "cn": "焦点再缓缓移到远处的城市灯光和标题字上，字清楚，瓶子虚化，停住。",
+     "en": "The focus then racks to the distant city lights and the title text, the text is sharp, the bottle softens and the shot holds."
+    }
+   ],
+   "pitfalls": [
+    "模型常把「移焦」做成整个画面一起糊再一起清楚，要写明哪一层清楚、哪一层虚。",
+    "虚掉的灯可能变成不规则的糊，而不是圆形光斑；需要写 bokeh、circular。",
+    "标题字在模型里容易出错，要后期加。",
+    "容易偷偷加推拉镜头，需要强调镜头不动。"
+   ],
+   "code_alt": "Blender 的景深（焦距物体 + 光圈）动画，或 After Effects 的镜头模糊 + 分层。"
+  },
+  "demo": {
+   "video": "media/rack-focus-reveal.mp4",
+   "poster": "media/rack-focus-reveal.jpg",
+   "note": "代码示意。源文件 demos/rack-focus-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "What is the rack focus shot?（Videomaker）",
+    "url": "https://www.videomaker.com/shooting/visual-storytelling/what-is-the-rack-focus-shot/",
+    "note": "移焦的基本讲解；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Rack focus AI video reveal",
+    "url": "https://aivideobootcamp.com/blog/rack-focus-ai-video-reveal/",
+    "note": "AI 视频做移焦揭示；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "related": [
+   "dark-rim-reveal",
+   "macro-to-reveal",
+   "hero-entrance"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "电影手法"
+  ],
+  "refs_missing": "没找到明确用这个手法的具体香水广告，只有通用移焦讲解。"
+ }
 ]
