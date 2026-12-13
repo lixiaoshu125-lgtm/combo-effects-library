@@ -36,7 +36,7 @@ function smoothClosed(ctx,pts){const n=pts.length;ctx.beginPath();
   for(let i=0;i<n;i++){const c=pts[i],e=m(pts[i],pts[(i+1)%n]);ctx.quadraticCurveTo(c[0],c[1],e[0],e[1]);}ctx.closePath();}
 function figure(ctx,glow){
   const p=E.P([0,0,0]),k=p.k;
-  FIG.draw(ctx,{x:p.x,y:p.y,scale:k*1.78,view:'front',rimMix:0,rim:'#ffe2b8',warm:'#ffb878',fill:['#27304a','#0d111c'],coat:false,hair:'short'});
+  FIG.draw(ctx,{x:p.x,y:p.y,scale:k*1.78,view:'front',rimMix:0,rim:'#ffe2b8',warm:'#ffb878',fill:['#27304a','#0d111c'],coat:false,hair:'short',pose:Object.assign(FIG.stand(),{lSh:0.0,rSh:0.0,lEl:0.04,rEl:0.04,lSAbd:0.0,rSAbd:0.0})});
 }
 D.draw=function(t){
   const ctx=E.ctx,d=dist(t),fov=fovOf(d);CAMD=d;
@@ -67,11 +67,32 @@ D.draw=function(t){
   // 天花接缝 + 天花灯带两侧的边
   for(let z=ZF+1;z<zNear;z+=3)seg3(ctx,[-WX,CH-0.003,z],[WX,CH-0.003,z],`rgba(90,120,165,${0.35*(1-fg(z))})`,1.2);
   ctx.restore();
-  // 两侧门（按透视每 6 米一对）：门板 + 门框 + 门把
-  for(let z=-58;z<zNear-1.2;z+=4.5){const f=fg(z);for(const sx of[-1,1]){const x=sx*(WX-0.01);
-    quad(ctx,[[x,0.0,z-0.7],[x,0.0,z+0.7],[x,2.3,z+0.7],[x,2.3,z-0.7]],rgb(mix([12,18,28],FOG,f)),rgb(mix([255,206,140],FOG,f*1.1)));
-    quad(ctx,[[x,0.1,z-0.55],[x,0.1,z+0.55],[x,2.2,z+0.55],[x,2.2,z-0.55]],rgb(mix([22,30,44],FOG,f)),`rgba(110,135,175,${0.5*(1-f)})`);
-    const hp=E.P([x,1.05,z+0.38]);if(hp.z>0.2){ctx.fillStyle=`rgba(230,200,140,${0.9*(1-f)})`;ctx.beginPath();ctx.arc(hp.x,hp.y,Math.max(1.5,0.035*hp.k),0,7);ctx.fill();}}}
+  // 左墙：窗（窗光斜照在地上）；右墙：门有开有关；再加消防栓 / 指示牌等不对称细节
+  for(let z=-58;z<zNear-1.2;z+=4.5){const f=fg(z),i=Math.round((z+58)/4.5);
+    {const x=-(WX-0.01);
+     quad(ctx,[[x,0.85,z-1.3],[x,0.85,z+1.3],[x,2.35,z+1.3],[x,2.35,z-1.3]],rgb(mix([14,20,32],FOG,f)),rgb(mix([120,140,175],FOG,f*1.1)));
+     quad(ctx,[[x,0.95,z-1.2],[x,0.95,z+1.2],[x,2.25,z+1.2],[x,2.25,z-1.2]],rgb(mix([120,165,215],FOG,f*0.9)));
+     seg3(ctx,[x,0.95,z],[x,2.25,z],rgb(mix([30,40,60],FOG,f)),2.2);
+     seg3(ctx,[x,1.6,z-1.2],[x,1.6,z+1.2],rgb(mix([30,40,60],FOG,f)),2.2);}
+    {const x=WX-0.01,op=(i%3===1);
+     quad(ctx,[[x,0.0,z-0.7],[x,0.0,z+0.7],[x,2.3,z+0.7],[x,2.3,z-0.7]],rgb(mix([12,18,28],FOG,f)),rgb(mix([255,206,140],FOG,f*1.1)));
+     if(op){quad(ctx,[[x,0.05,z-0.6],[x,0.05,z+0.6],[x,2.25,z+0.6],[x,2.25,z-0.6]],rgb(mix([255,196,120],FOG,f*0.9)));
+       quad(ctx,[[x-0.02,0.05,z-0.6],[x-0.9,0.05,z-0.95],[x-0.9,2.2,z-0.95],[x-0.02,2.25,z-0.6]],rgb(mix([40,30,24],FOG,f)));}
+     else{quad(ctx,[[x,0.1,z-0.55],[x,0.1,z+0.55],[x,2.2,z+0.55],[x,2.2,z-0.55]],rgb(mix([22,30,44],FOG,f)),`rgba(110,135,175,${0.5*(1-f)})`);
+       const hp=E.P([x,1.05,z+0.38]);if(hp.z>0.2){ctx.fillStyle=`rgba(230,200,140,${0.9*(1-f)})`;ctx.beginPath();ctx.arc(hp.x,hp.y,Math.max(1.5,0.035*hp.k),0,7);ctx.fill();}}
+     if(i%4===2)quad(ctx,[[x,2.4,z-0.4],[x,2.4,z+0.4],[x,2.65,z+0.4],[x,2.65,z-0.4]],rgb(mix([40,200,110],FOG,f*1.1)));}
+    if(i%4===3){const x=WX-0.02;quad(ctx,[[x,0.55,z-0.12],[x,0.55,z+0.12],[x,1.2,z+0.12],[x,1.2,z-0.12]],rgb(mix([200,40,40],FOG,f*1.1)),rgb(mix([255,170,150],FOG,f)));
+      quad(ctx,[[x,1.2,z-0.05],[x,1.2,z+0.05],[x,1.3,z+0.05],[x,1.3,z-0.05]],rgb(mix([30,30,30],FOG,f)));}
+    if(i%4===0){const x=-(WX-0.02);quad(ctx,[[x,0.3,z-0.2],[x,0.3,z+0.2],[x,0.75,z+0.2],[x,0.75,z-0.2]],rgb(mix([160,30,30],FOG,f*1.1)));}
+  }
+  // 窗光：斜照在左侧地面
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let z=-58;z<zNear-1.2;z+=4.5){const f=fg(z),a=0.2*(1-f);
+    quad(ctx,[[-WX,0.004,z-1.2],[-WX,0.004,z+1.2],[-WX+2.3,0.004,z+3.4],[-WX+2.3,0.004,z+0.8]],`rgba(170,205,255,${a})`);}
+  // 开着的门：暖光漏到右侧地面
+  for(let z=-58;z<zNear-1.2;z+=4.5){const i=Math.round((z+58)/4.5);if(i%3!==1)continue;const f=fg(z);
+    quad(ctx,[[WX,0.004,z-0.6],[WX,0.004,z+0.6],[WX-1.6,0.004,z+0.2],[WX-1.6,0.004,z-1.4]],`rgba(255,200,130,${0.22*(1-f)})`);}
+  ctx.restore();
   // 天花灯带的光落在地上（淡淡一块块）
   ctx.save();ctx.globalCompositeOperation='lighter';
   for(let z=ZF+1;z<zNear-0.6;z+=3){const f=fg(z),a=0.09*(1-f);for(const sx of[-1,1])quad(ctx,[[sx*0.8,0.004,z+0.3],[sx*1.5,0.004,z+0.3],[sx*1.5,0.004,z+2.2],[sx*0.8,0.004,z+2.2]],`rgba(255,226,180,${a})`);}

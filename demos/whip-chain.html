@@ -30,6 +30,7 @@ const RIMS=['#ffd9a0','#ffb27a','#7fe6ff'];
 function walker(x,fy,h,t,k){
   const turn=k===2?smooth(5.5,6.2,t):0,amp=k===2?stride(t):1;
   let pose=FIG.mix(FIG.stand(),FIG.walk(phaseT(t)),amp);
+  const lb=Math.max(smooth(1.75,2.0,t)*(1-smooth(2.0,2.1,t)),smooth(4.25,4.5,t)*(1-smooth(4.5,4.6,t)));pose.lean=(pose.lean||0)+0.16*lb;pose.headTurn=-0.0;
   const yaw=Math.PI/2*(1+turn);
   FIG.draw(ctx,{x,y:fy,scale:h,facing:1,yaw,pose,rim:RIMS[k],rimSide:-1,rimMix:-0.6,coat:true,hair:'short',skin:'#8a6a58',
     fill:['#3b4f6e','#151c2c'],shirt:'#e8dcc8'});
@@ -103,13 +104,29 @@ function smear(v){const k=clamp(v/2200,0,1);if(k<0.04)return;smc.clearRect(0,0,W
     ctx.clearRect(0,y,W,BH);
     for(let i=0;i<n;i++){const dx=(i/(n-1)-0.5)*am;ctx.globalAlpha=1/(i+1);ctx.drawImage(SM,0,y,W,BH,dx,y,W,BH);}}
   ctx.globalAlpha=1;}
+const SCA=document.createElement('canvas'),SCB=document.createElement('canvas');SCA.width=SCB.width=W;SCA.height=SCB.height=H;
+const scA=SCA.getContext('2d'),scB=SCB.getContext('2d');
+const WH=[[2.0,2.35],[4.5,4.85]];
 D.draw=function(t){
-  const P=pan(t),vel=(pan(t+0.008)-pan(t-0.008))/0.016;
-  for(let k=0;k<3;k++){const x=k*W-P;if(x<=-W||x>=W)continue;
-    ctx.save();ctx.translate(x,0);ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();drawScene(k,t);ctx.restore();}
+  const j=t>=WH[0][0]&&t<WH[0][1]?0:(t>=WH[1][0]&&t<WH[1][1]?1:-1);
+  let vel=0;
+  if(j<0){const k=t<WH[0][0]?0:(t<WH[1][0]?1:2);drawScene(k,t);}
+  else{
+    // 新旧场景各画到离屏图，左右拼成一条，整条一起平移；每帧沿运动方向错开 20 次低透明度叠画（累积式运动模糊）
+    ctx.clearRect(0,0,W,H);drawScene(j,t);scA.clearRect(0,0,W,H);scA.drawImage(ctx.canvas,0,0);
+    ctx.clearRect(0,0,W,H);drawScene(j+1,t);scB.clearRect(0,0,W,H);scB.drawImage(ctx.canvas,0,0);
+    const [a0,a1]=WH[j],e=whip(t,a0,a1),Pn=W*e;
+    vel=(W*(whip(t+0.006,a0,a1)-whip(t-0.006,a0,a1)))/0.012;
+    const amt=clamp(Math.abs(vel)*0.2,0,760),n=amt<8?1:20;
+    ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+    ctx.filter=amt>40?`blur(${Math.min(12,amt/60)}px)`:'none';
+    for(let i=0;i<n;i++){const dx=n===1?0:(i/(n-1)-0.5)*amt,x=-Pn+dx;ctx.globalAlpha=1/(i+1);
+      ctx.drawImage(SCA,x,0);ctx.drawImage(SCB,x+W,0);
+      // 两端补边：保证接缝处和画面边缘不露黑
+      ctx.drawImage(SCA,x-W,0);ctx.drawImage(SCB,x+2*W,0);}
+    ctx.restore();ctx.globalAlpha=1;
+  }
   // 甩的时候：强横向方向模糊 + 同向拖影条（取场景自己的颜色，不闪白）
-  const amount=clamp(Math.abs(vel)*0.17,0,520);
-  smear(Math.abs(vel));
   const k=clamp(Math.abs(vel)/2500,0,1);
   if(k>0.05){const rr=rng(Math.floor(t*60)+3);ctx.save();ctx.globalCompositeOperation='lighter';
     const cs=['255,190,130','150,200,255','255,120,190','255,240,210'];

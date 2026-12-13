@@ -29,7 +29,7 @@ const fovT=track([[0,80],[7.3,80],[8.3,66],[10,50]]);
 const hero=[0,0,HZ];const HERO_YAW=1;
 const orbR=track([[8.3,24],[10,5.6]]), orbH=track([[8.3,13],[10,1.9]]);
 const orbTh=t=>Math.PI+1.55*Math.pow(clamp((t-8.3)/1.7,0,1),1.7);
-const blurT=track([[0,0.07],[2.5,0.06],[4.5,0.05],[7,0.03],[8.5,0.01],[10,0]]);
+const blurT=track([[0,0.015],[1.5,0.03],[2.5,0.05],[4.5,0.05],[7,0.03],[8.5,0.01],[10,0]]);
 const rollOf=t=>{const d=(px(t+0.05)-px(t-0.05))/0.1;return clamp(-d*0.018,-0.3,0.3)+0.012*Math.sin(t*19)*(t<8?1:0);};
 
 // ---------- 通用小工具 ----------
@@ -62,20 +62,23 @@ function mkFace(w,h){const strips=[],wins=[];
   return {strips,wins};}
 const BLD=[];
 function building(x0,x1,z0,z1,h,col,o){o=o||{};const b={x0,x1,z0,z1,h,y0:o.y0||0,col:col||cityCols[Math.floor(R()*5)],far:!!o.far,ant:0};
+  const rs=R();b.shape=o.shape||(rs<0.32?'cyl':rs<0.58?'slant':'box');
+  if(b.shape==='slant')b.slant=h*(0.12+R()*0.16);
   b.f={px:mkFace(z1-z0,h),nx:mkFace(z1-z0,h),nz:mkFace(x1-x0,h),pz:mkFace(x1-x0,h)};
+  if(b.shape==='cyl'){b.N=14;b.r=Math.min(x1-x0,z1-z0)/2;b.seg=[];for(let i=0;i<b.N;i++)b.seg.push(mkFace(b.r*0.45,h));}
   b.cx=(x0+x1)/2;b.cz=(z1+z0)/2;BLD.push(b);
   // 退台：高楼往上再缩一两层，轮廓有高低错落；顶上可以立天线
   if(!o.noTier&&h>28&&R()<0.8){let top=b,ih=h;const nt=R()<0.5?2:1;
     for(let k=0;k<nt;k++){const w=top.x1-top.x0,d=top.z1-top.z0,ins=Math.min(w,d)*(0.14+R()*0.12);
       const th=Math.max(5,h*(0.14+R()*0.14))*(k?0.7:1);
-      top=building(top.x0+ins*(0.6+R()*0.8),top.x1-ins*(0.6+R()*0.8),top.z0+ins*(0.6+R()*0.8),top.z1-ins*(0.6+R()*0.8),th,sc(b.col,1.08),{y0:top.y0+top.h,far:o.far,noTier:true});}
+      top=building(top.x0+ins*(0.6+R()*0.8),top.x1-ins*(0.6+R()*0.8),top.z0+ins*(0.6+R()*0.8),top.z1-ins*(0.6+R()*0.8),th,sc(b.col,1.08),{y0:top.y0+top.h,far:o.far,noTier:true,shape:b.shape==='slant'?'box':b.shape});}
     if(R()<0.55)top.ant=6+R()*12;}
   else if(R()<0.35)b.ant=5+R()*10;
   return b;}
 // 走廊两侧的楼（贴着飞的墙）
-for(let z=-150;z<0;z+=25)for(const s of[-1,1]){const h=34+R()*46;if(s<0)building(-34,-16,z,z+24,h);else building(16,34,z,z+24,h);}
+for(let z=-150;z<0;z+=25)for(const s of[-1,1]){const h=34+R()*46;if(s<0)building(-34,-16,z,z+24,h,null,{shape:'box'});else building(16,34,z,z+24,h,null,{shape:'box'});}
 // 主楼旁边
-for(let z=0;z<84;z+=28)for(const s of[-1,1]){const h=30+R()*30;if(s<0)building(-34,-14,z,z+27,h);else building(14,34,z,z+27,h);}
+for(let z=0;z<84;z+=28)for(const s of[-1,1]){const h=30+R()*30;if(s<0)building(-34,-14,z,z+27,h,null,{shape:'box'});else building(14,34,z,z+27,h,null,{shape:'box'});}
 // 广场四周的楼
 for(let i=0;i<13;i++){const a=(i/13)*TAU,rr=78+R()*12;const cx=Math.sin(a)*rr,cz=HZ+Math.cos(a)*rr*0.9;
   if(cz<95)continue;const w=14+R()*8,h=36+R()*44;building(cx-w/2,cx+w/2,cz-w/2,cz+w/2,h,cityCols[i%5]);}
@@ -87,7 +90,10 @@ for(let cx=-306;cx<=306;cx+=36)for(let cz=-340;cz<=270;cz+=36){
 const FACE_TOP={px:['#ffd9a8',0.55,0.95],nz:[null,0.1,0.78],pz:[null,-0.05,0.55],nx:[null,-0.1,0.45]};
 function drawBFace(b,kind,fb){
   const {x0,x1,z0,z1,h}=b;
-  const y0=b.y0,Pf=(u,v)=>kind==='px'?[x1,y0+v*h,z0+u*(z1-z0)]:kind==='nx'?[x0,y0+v*h,z0+u*(z1-z0)]:kind==='nz'?[x0+u*(x1-x0),y0+v*h,z0]:[x0+u*(x1-x0),y0+v*h,z1];
+  const y0=b.y0,sl=b.slant||0,Hh=u=>h-sl*(kind==='px'?1:kind==='nx'?0:u),Pf=(u,v)=>kind==='px'?[x1,y0+v*Hh(u),z0+u*(z1-z0)]:kind==='nx'?[x0,y0+v*Hh(u),z0+u*(z1-z0)]:kind==='nz'?[x0+u*(x1-x0),y0+v*Hh(u),z0]:[x0+u*(x1-x0),y0+v*Hh(u),z1];
+  drawFace(b,kind,fb,Pf,(kind==='px'||kind==='nx')?(z1-z0):(x1-x0));
+}
+function drawFace(b,kind,fb,Pf,wd){
   const dC=dist3(Pf(0.5,0.5));const f=fogK(dC);
   const q=clipProj([Pf(0,0),Pf(1,0),Pf(1,1),Pf(0,1)]);if(q.length<3)return;
   const spec=FACE_TOP[kind];let top=sc(b.col,1+spec[1]),bot=sc(b.col,spec[2]);
@@ -99,21 +105,35 @@ function drawBFace(b,kind,fb){
   for(const [u,du,a] of fb.strips){const s=clipProj([Pf(u,0),Pf(Math.min(1,u+du),0),Pf(Math.min(1,u+du),1),Pf(u,1)]);if(s.length<3)continue;
     pathOf(s);ctx.fillStyle=vgrad(s,Pf(u,1),Pf(u,0),`rgba(225,236,255,${a*(1-f)*(kind==='px'?1.3:1)})`,`rgba(225,236,255,${a*0.15*(1-f)})`);ctx.fill();}
   // 稀疏暖色窗光
-  if(dC<300){const wd=(kind==='px'||kind==='nx')?(z1-z0):(x1-x0);const k0=E.P(Pf(0.5,0.5)).k;
+  if(dC<300){const k0=E.P(Pf(0.5,0.5)).k;
     if(k0*wd>30){const sz=clamp(k0*0.5,1.6,11);
       for(const [u,v,c] of fb.wins){const p=E.P(Pf(u,v));if(p.z<NEAR||p.x<-10||p.x>W+10||p.y<-10||p.y>H+10)continue;
         ctx.fillStyle=c?`rgba(160,222,255,${0.8*(1-f)})`:`rgba(255,206,128,${0.92*(1-f*0.7)})`;ctx.fillRect(p.x-sz/2,p.y-sz*0.6,sz,sz*1.25);}}}
   // 受光一侧的竖边：暖色细亮线
   if(kind==='px'){for(const u of[0,1]){const a=E.P(Pf(u,0)),b2=E.P(Pf(u,1));if(a.z>NEAR&&b2.z>NEAR){ctx.strokeStyle=`rgba(255,226,186,${0.55*(1-f)})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b2.x,b2.y);ctx.stroke();}}}
 }
+function drawCyl(b){
+  const e=EYE,N=b.N,r=b.r,vis=[];
+  for(let i=0;i<N;i++){const a0=i/N*TAU,a1=(i+1)/N*TAU,am=(a0+a1)/2,nx=Math.cos(am),nz=Math.sin(am);
+    if(nx*(e[0]-b.cx)+nz*(e[2]-b.cz)<=r*Math.cos(Math.PI/N))continue;
+    const kind=nx>0.45?'px':nx<-0.45?'nx':nz<0?'nz':'pz';
+    const Pf=(u,v)=>{const a=a0+u*(a1-a0);return[b.cx+Math.cos(a)*r,b.y0+v*b.h,b.cz+Math.sin(a)*r];};
+    drawFace(b,kind,b.seg[i],Pf,r*TAU/N);}
+  const ry=b.y0+b.h;
+  if(e[1]>ry){const pts=[];for(let i=0;i<N;i++){const a=i/N*TAU;pts.push([b.cx+Math.cos(a)*r,ry,b.cz+Math.sin(a)*r]);}
+    const q=clipProj(pts);if(q.length>=3){const f=fogK(dist3([b.cx,ry,b.cz]));pathOf(q);ctx.fillStyle=css(mixc(sc(b.col,0.7),HAZE,f));ctx.fill();ctx.strokeStyle=`rgba(235,225,255,${0.4*(1-f)})`;ctx.lineWidth=1.2;ctx.stroke();
+      const pts2=pts.map(p=>[b.cx+(p[0]-b.cx)*0.6,ry+0.3,b.cz+(p[2]-b.cz)*0.6]);const q2=clipProj(pts2);if(q2.length>=3){pathOf(q2);ctx.fillStyle=css(mixc(sc(b.col,0.5),HAZE,f));ctx.fill();}}}
+  if(b.ant){const a=E.P([b.cx,ry,b.cz]),c=E.P([b.cx,ry+b.ant,b.cz]);if(a.z>NEAR&&c.z>NEAR){const f=fogK(dist3([b.cx,ry,b.cz]));ctx.strokeStyle=css(mixc([200,205,230],HAZE,f),0.9);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();}}
+}
 function drawBuilding(b){
   const e=EYE;
+  if(b.shape==='cyl'){drawCyl(b);return;}
   if(e[0]>b.x1)drawBFace(b,'px',b.f&&b.f.px);
   if(e[0]<b.x0)drawBFace(b,'nx',b.f&&b.f.nx);
   if(e[2]<b.z0)drawBFace(b,'nz',b.f&&b.f.nz);
   if(e[2]>b.z1)drawBFace(b,'pz',b.f&&b.f.pz);
-  const ry=b.y0+b.h;
-  if(e[1]>ry){const q=clipProj([[b.x0,ry,b.z0],[b.x1,ry,b.z0],[b.x1,ry,b.z1],[b.x0,ry,b.z1]]);
+  const ry=b.y0+b.h,rs2=ry-(b.slant||0);
+  if(e[1]>rs2){const q=clipProj([[b.x0,ry,b.z0],[b.x1,rs2,b.z0],[b.x1,rs2,b.z1],[b.x0,ry,b.z1]]);
     if(q.length>=3){const f=fogK(dist3([b.cx,ry,b.cz]));pathOf(q);ctx.fillStyle=css(mixc(sc(b.col,0.62),HAZE,f));ctx.fill();ctx.strokeStyle=`rgba(235,225,255,${0.35*(1-f)})`;ctx.lineWidth=1.2;ctx.stroke();
       // 屋顶设备小方块
       if(!b.far||dist3([b.cx,ry,b.cz])<350){const u=[b.cx-(b.x1-b.x0)*0.18,b.cz-(b.z1-b.z0)*0.15],w=Math.min(b.x1-b.x0,b.z1-b.z0)*0.22;const qq=clipProj([[u[0],ry+0.3,u[1]],[u[0]+w,ry+0.3,u[1]],[u[0]+w,ry+0.3,u[1]+w],[u[0],ry+0.3,u[1]+w]]);if(qq.length>=3){pathOf(qq);ctx.fillStyle=css(mixc(sc(b.col,0.85),HAZE,f));ctx.fill();}}}}

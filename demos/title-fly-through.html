@@ -69,7 +69,7 @@ function clipProj(pts){ // 近裁面裁剪后投影，返回屏幕点数组
 function drawLetters(t,ca){
   const ctx=E.ctx,eye=[ex(t),ey(t),ez(t)];
   const items=[];
-  const topC=hex('#f3f6ff'),botC=hex('#8497c6');
+  const topC=hex('#c5d1ee'),botC=hex('#5f719f');const near=smooth(22,4,eye[2]-DP);
   for(const loops of SHAPES){
     // 前面（z=+DP）：外轮廓 + 洞，evenodd 填充
     const cz=ez(t)-DP;const fogK=clamp((cz-6)/70,0,0.8);
@@ -91,9 +91,15 @@ function drawLetters(t,ca){
       for(const lp of it.loops){const ps=clipProj(lp.p.map(q=>[q[0],q[1],DP]));if(ps.length<3)continue;any=true;ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();}
       if(!any)continue;
       const pt=E.P([0,LH,DP]),pb=E.P([0,0,DP]);
-      const g=ctx.createLinearGradient(0,pt.y,0,pb.y+1e-3);g.addColorStop(0,css(mixc(topC,FOGC,f)));g.addColorStop(1,css(mixc(botC,FOGC,f)));
+      const g=ctx.createLinearGradient(0,pt.y,0,pb.y+1e-3);const DK=[9,13,27],dm=near*0.88;
+      g.addColorStop(0,css(mixc(mixc(topC,FOGC,f),DK,dm)));g.addColorStop(1,css(mixc(mixc(botC,FOGC,f),DK,dm)));
       ctx.fillStyle=g;ctx.fill('evenodd');
-      ctx.strokeStyle=css(mixc([225,238,255],FOGC,f),0.9);ctx.lineWidth=1.3;ctx.lineJoin='round';ctx.stroke();
+      // 拉丝细纹：沿字面横向的细线，越近越清楚
+      if(near>0.05){ctx.save();ctx.clip('evenodd');const kk=E.P([0,0,DP]).k,st=clamp(kk*0.022,3,9);
+        const y0=Math.max(0,pt.y-40),y1=Math.min(E.H,pb.y+40);ctx.lineWidth=1;
+        for(let y=Math.floor(y0/st)*st,i=0;y<y1;y+=st,i++){const h=Math.sin(i*12.9898)*43758.5453;const r=h-Math.floor(h);ctx.strokeStyle=r<0.5?`rgba(200,215,245,${0.05+0.12*near*r})`:`rgba(0,0,10,${0.10+0.2*near*(r-0.5)})`;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(E.W,y);ctx.stroke();}
+        ctx.restore();}
+      ctx.strokeStyle=css(mixc([200,215,245],FOGC,f),0.55+0.25*near);ctx.lineWidth=1.3;ctx.lineJoin='round';ctx.stroke();
     }else{
       const f=it.fogK,a=it.a,b=it.b;
       const q=clipProj([[a[0],a[1],DP],[b[0],b[1],DP],[b[0],b[1],-DP],[a[0],a[1],-DP]]);
@@ -105,6 +111,7 @@ function drawLetters(t,ca){
       g.addColorStop(0,css(mixc(base.map(v=>v*1.3+10),FOGC,f)));g.addColorStop(1,css(mixc(base.map(v=>v*0.55),FOGC,f)));
       ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=g;ctx.fill();
       ctx.strokeStyle=g;ctx.lineWidth=0.8;ctx.stroke();
+      {const e0=E.P([a[0],a[1],DP]),e1=E.P([b[0],b[1],DP]);if(e0.z>NEAR&&e1.z>NEAR){ctx.strokeStyle=`rgba(190,210,250,${0.35+0.3*u})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(e0.x,e0.y);ctx.lineTo(e1.x,e1.y);ctx.stroke();}}
     }
   }
 }
@@ -150,7 +157,7 @@ D.draw=function(t){
     const rad=clamp(p.k*0.03,0.6,3.2),a=clamp(1.4-p.z/42,0.08,0.7)*(0.4+0.5*r);ctx.fillStyle=`rgba(${190+ca*60|0},${210-ca*50|0},255,${a*0.7})`;ctx.beginPath();ctx.arc(p.x,p.y,rad,0,7);ctx.fill();}
   ctx.restore();
   // 穿过字母中空处：暖色漏光过渡，淡、不闪白
-  {const u=(t-4.45)/1.1;if(u>0&&u<1){const a=0.10*Math.sin(u*Math.PI)**1.2,r=(u<0.5?lerp(120,900,u*2):900);
+  {const u=(t-4.45)/1.1;if(u>0&&u<1){const a=0.03*Math.sin(u*Math.PI)**1.2,r=(u<0.5?lerp(120,900,u*2):900);
     ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(360,640,0,360,640,r);g.addColorStop(0,`rgba(255,210,150,${a})`);g.addColorStop(0.55,`rgba(255,120,150,${a*0.3})`);g.addColorStop(1,'rgba(255,120,150,0)');ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}}
   const sp=Math.abs(ez(t+0.02)-ez(t-0.02))/0.04;
   E.vignette(0.45+clamp(sp/40,0,0.25));

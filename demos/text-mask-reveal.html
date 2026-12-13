@@ -40,9 +40,9 @@ let BOLD=7, SZ=150, ADV=[], YC=0, RING_DX=0, O_LEFT=0;
   const row=g.getImageData(0,Math.round(300-(asc-desc)/2),500,1).data;let a=-1,b=-1;
   for(let x=0;x<500;x++){const on=row[x*4+3]>128;if(on&&a<0)a=x;if(!on&&a>=0&&b<0){b=x;break;}}
   if(a<0){a=100;b=100+SZ*0.2;}
-  RING_DX=(a+b)/2-100;O_LEFT=a-100;BOLD=SZ*0.05;
+  RING_DX=(a+b)/2-100;O_LEFT=a-100;BOLD=SZ*0.07;
 })();
-const spacing=track([[0,0.03*SZ],[2,0.03*SZ],[4.5,0.09*SZ],[8,0.09*SZ]]);   // 字距 0 → 0.15em
+const spacing=track([[0,0.0*SZ],[2,0.0*SZ],[4.5,0.04*SZ],[8,0.04*SZ]]);   // 字距 0 → 0.15em
 const lnS=track([[0,0],[2,0.0],[4.5,0.04],[5.0,0.9],[5.5,2.3],[5.9,3.25],[6.1,3.4],[8,3.4]]);
 const kFocus=t=>smooth(4.4,5.5,t);
 function letterXs(sp){const tot=ADV.reduce((s,v)=>s+v,0)+sp*(LET.length-1);let x=-tot/2;const xs=[];for(let i=0;i<LET.length;i++){xs.push(x);x+=ADV[i]+sp;}return xs;}
@@ -63,7 +63,7 @@ function footage(c,t){
   const psi=0.55*Math.sin(t*1.15+0.6)*(1-smooth(5.6,7.0,t));       // 缓转：左右转约 ±30°，最后停正
   const tilt=0.10*Math.sin(t*0.7)*(1-smooth(5.6,7.0,t));
   const cx=W/2,cy=600,sx=Math.cos(psi),side=Math.sin(psi);
-  c.save();c.translate(cx,cy);c.rotate(tilt);const wsc=lerp(1.35,1,smooth(5.7,6.5,t));c.scale(wsc,wsc);
+  c.save();c.globalAlpha=0.32+0.68*smooth(4.3,5.2,t);{const bl=9*(1-smooth(4.4,5.3,t));if(bl>0.2)c.filter=`blur(${bl}px)`;}c.translate(cx,cy);c.rotate(tilt);const wsc=lerp(1.35,1,smooth(5.7,6.5,t));c.scale(wsc,wsc);
   // 地面柔影
   c.save();c.filter='blur(30px)';c.fillStyle='rgba(8,40,90,0.35)';c.beginPath();c.ellipse(24,360,150*sx+10,34,0,0,TAU);c.fill();c.restore();
   c.scale(sx,1);
@@ -77,7 +77,6 @@ function footage(c,t){
   c.setLineDash([]);
   c.fillStyle='rgba(2,10,24,0.55)';for(let i=0;i<7;i++){c.beginPath();c.arc(0,300+i*62,9,0,TAU);c.fill();}
   // 表壳厚度（转起来才露出）
-  rr(c,-150+(-side*30),-185,300,370,88);c.fillStyle='#7b8794';c.fill();
   // 表壳
   const cg=c.createLinearGradient(-150,-185,150,185);cg.addColorStop(0,'#f7fafc');cg.addColorStop(0.45,'#a6b3c0');cg.addColorStop(0.55,'#e6edf3');cg.addColorStop(1,'#8c99a6');
   rr(c,-150,-185,300,370,88);c.fillStyle=cg;c.fill();
@@ -101,7 +100,7 @@ function footage(c,t){
   c.restore();
   c.restore();
   // 扫光：一道斜光从左下扫到右上（字里的画面更生动）
-  const sw=smooth(2.2,4.4,t);if(sw>0&&sw<1){c.save();c.globalCompositeOperation='lighter';const px=-200+sw*(W+400);
+  const sw=0;if(sw>0&&sw<1){c.save();c.globalCompositeOperation='lighter';const px=-200+sw*(W+400);
     const g=c.createLinearGradient(px-90,0,px+90,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(255,255,255,0.35)');g.addColorStop(1,'rgba(255,255,255,0)');
     c.translate(W/2,H/2);c.rotate(-0.35);c.translate(-W/2,-H/2);c.fillStyle=g;c.fillRect(px-90,-400,180,H+800);c.restore();}
 }
@@ -131,7 +130,7 @@ D.draw=function(t){
   ex.setTransform(1,0,0,1,0,0);ex.clearRect(0,0,W,H);ex.save();
   ex.translate(W/2,H/2);ex.scale(s,s);ex.translate(-fx,-fy);ex.scale(1,YS);
   ex.font=FONT(SZ);ex.textBaseline='alphabetic';ex.textAlign='left';ex.lineJoin='round';
-  ex.strokeStyle='rgba(210,248,255,0.9)';ex.lineWidth=BOLD+2.6/s;
+  ex.strokeStyle='rgba(235,250,255,0.95)';ex.lineWidth=BOLD+2.2/s;
   for(let i=0;i<LET.length;i++)ex.strokeText(LET[i],xs[i],0);
   ex.globalCompositeOperation='destination-out';ex.fillStyle='#fff';ex.strokeStyle='#fff';ex.lineWidth=BOLD;
   for(let i=0;i<LET.length;i++){ex.fillText(LET[i],xs[i],0);ex.strokeText(LET[i],xs[i],0);}
@@ -139,9 +138,7 @@ D.draw=function(t){
   ctx.save();ctx.globalAlpha=fa*(1-smooth(5.05,5.6,t));ctx.drawImage(ec,0,0);
   ctx.translate(W/2,H/2);ctx.scale(s,s);ctx.translate(-fx,-fy);ctx.scale(1,YS);
   ctx.font=FONT(SZ);ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.lineJoin='round';
-  ctx.globalCompositeOperation='lighter';ctx.filter=`blur(${14}px)`;ctx.strokeStyle='rgba(120,220,255,0.22)';ctx.lineWidth=BOLD+6/s;
-  for(let i=0;i<LET.length;i++)ctx.strokeText(LET[i],xs[i],0);
-  ctx.restore();ctx.filter='none';
+    ctx.restore();ctx.filter='none';
   // 3. 笔画冲满画面后，直接盖上整幅画面（接缝处不留黑角）
   const full=smooth(5.0,5.45,t);
   if(full>0){ctx.save();ctx.globalAlpha=full;footage(ctx,t);ctx.restore();}
