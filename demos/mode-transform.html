@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>一机多形态切换 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 一机多形态切换：折叠电动轮椅（自己设计的通用造型，名字虚构）。侧视 + 远近两侧车架错位来模拟环绕。
+// ① 展开 + 缓环绕 + 细线卡片  ② 扫光掠过，车架沿关节折叠（靠背放倒、座板竖起、前轮收拢），尺寸线 → ③ 竖起拉杆，被一只手拉着走 ④ 三形态并排 + 名字
+// 关节运动全部用正向运动学（角度连续变化），不凭空变形。没有震动、没有闪白。
+const {clamp,smooth,lerp,track,ease,easeOut}=E;
+const W=E.W,H=E.H,TAU=Math.PI*2,DEG=Math.PI/180,ctx=E.ctx;
+const ACC='94,234,224';
+const D={
+  title:'一机多形态切换', dur:9,
+  segs:[
+    {t0:0,t1:2.5,label:'① 展开形态 · 环绕 + 卡片', parts:'运镜库 · 缓慢环绕 · 包装 · 细线信息卡'},
+    {t0:2.5,t1:4.5,label:'② 扫光 · 沿关节折叠 + 尺寸线', parts:'转场库 · 扫光 · 包装 · 尺寸标注线'},
+    {t0:4.5,t1:6.5,label:'③ 竖起拉杆 · 推着走', parts:'运镜库 · 侧面跟拍 · 声音库 · 滚轮声'},
+    {t0:6.5,t1:9,label:'④ 三形态并排 · 名字', parts:'运镜库 · 拉远 · 包装 · 细字标题'},
+  ],
+  beats:[2.5,4.5,6.5],
+};
+// ---------- 通用小工具：毛玻璃卡片、细线引线 ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function glass(x,y,w,h,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.save();rr(x,y,w,h,14);ctx.clip();ctx.filter='blur(12px)';ctx.drawImage(E.cv,0,0);ctx.filter='none';
+  ctx.fillStyle='rgba(255,255,255,0.07)';ctx.fill();ctx.restore();rr(x,y,w,h,14);ctx.strokeStyle=`rgba(${ACC},0.6)`;ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+function leader(x0,y0,x1,y1,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.8)`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+  ctx.beginPath();ctx.arc(x1,y1,5,0,TAU);ctx.stroke();ctx.fillStyle=`rgba(${ACC},0.9)`;ctx.beginPath();ctx.arc(x1,y1,1.8,0,TAU);ctx.fill();ctx.restore();}
+function glow(x,y,r,a){if(a<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${ACC},${0.9*a})`);g.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.restore();}
+// ---------- 车架正向运动学 ----------
+function pts(q){
+  const as=-90*DEG*q.gs,P=[-30,-40],Ls=215,Lb=185,La=150;
+  const ab=as-100*DEG*(1-q.gb);
+  const nS=[Math.sin(as),-Math.cos(as)];
+  const Pb=[P[0]+nS[0]*12*q.gb,P[1]+nS[1]*12*q.gb];
+  const S1=[P[0]+Ls*Math.cos(as),P[1]+Ls*Math.sin(as)];
+  const B=[Pb[0]+Lb*Math.cos(ab),Pb[1]+Lb*Math.sin(ab)];
+  const A0=[Pb[0]+100*Math.cos(ab),Pb[1]+100*Math.sin(ab)];
+  const aa=ab+100*DEG*(1-q.gb);
+  const A1=[A0[0]+La*Math.cos(aa),A0[1]+La*Math.sin(aa)];
+  const af=as+(67+93*q.gf)*DEG;
+  const C=[S1[0]+118*Math.cos(af),S1[1]+118*Math.sin(af)];
+  const Q=[P[0]+150*Math.cos(as),P[1]+150*Math.sin(as)];
+  const H2=[B[0]+q.h*130*Math.cos(ab),B[1]+q.h*130*Math.sin(ab)];
+  return {as,ab,aa,P,Pb,S1,B,A0,A1,C,Q,H2,R:[0,0]};
+}
+const TONE={near:{base:'#8f9aad',hi:'#f2f6fc',dark:'#262b35',cush:'#323844',rim:'#9aa6b8',tire:'#14171c'},far:{base:'#3d4553',hi:'#6a7486',dark:'#171a21',cush:'#1e232c',rim:'#4a5363',tire:'#0d0f13'}};
+function tube(a,b,w,base,hi){ctx.lineCap='round';ctx.strokeStyle=base;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  if(hi){ctx.strokeStyle=hi;ctx.lineWidth=Math.max(1.2,w*0.28);ctx.beginPath();ctx.moveTo(a[0]-w*0.18,a[1]-w*0.22);ctx.lineTo(b[0]-w*0.18,b[1]-w*0.22);ctx.stroke();}}
+function wheel(c,r,rot,T,fine){
+  ctx.save();ctx.translate(c[0],c[1]);
+  ctx.strokeStyle=T.tire;ctx.lineWidth=r*0.2;ctx.beginPath();ctx.arc(0,0,r*0.9,0,TAU);ctx.stroke();
+  ctx.strokeStyle=T.rim;ctx.lineWidth=fine?2.4:3.2;ctx.beginPath();ctx.arc(0,0,r*0.78,0,TAU);ctx.stroke();
+  ctx.lineWidth=1.4;for(let i=0;i<10;i++){const a=rot+i*TAU/10;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*0.12,Math.sin(a)*r*0.12);ctx.lineTo(Math.cos(a)*r*0.77,Math.sin(a)*r*0.77);ctx.stroke();}
+  ctx.fillStyle=T.base;ctx.beginPath();ctx.arc(0,0,r*0.12,0,TAU);ctx.fill();
+  // 轮缘一圈细高光（右上，逆光边）
+  ctx.strokeStyle='rgba(255,255,255,0.28)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,r*0.99,-1.2,0.2);ctx.stroke();
+  ctx.restore();}
+function drawChair(p,T,rot,led){
+  // 座板、靠背（软垫色），车架（银色管）
+  tube(p.P,p.Q,6,T.dark,null);
+  tube(p.R,p.Q,12,T.base,T.hi);                       // 主梁
+  tube(p.P,p.R,12,T.base,T.hi);                       // 后撑
+  tube(p.S1,p.C,11,T.base,T.hi);                      // 叉
+  tube(p.Pb,p.B,20,T.cush,null);tube([p.Pb[0]-2,p.Pb[1]-2],[p.B[0]-2,p.B[1]-2],2,T.rim,null);
+  tube(p.P,p.S1,22,T.cush,null);tube([p.P[0],p.P[1]-9],[p.S1[0],p.S1[1]-9],2,T.rim,null);
+  // 拉杆（伸缩管）+ 握把
+  if(p.H2[0]!==p.B[0]||p.H2[1]!==p.B[1]){tube(p.B,p.H2,9,T.base,T.hi);tube(p.H2,[p.H2[0]+Math.cos(p.ab+Math.PI/2)*0,p.H2[1]],18,T.dark,null);}
+  // 扶手 + 小控制杆
+  tube(p.A0,p.A1,10,T.base,T.hi);
+  const up=[Math.cos(p.aa-Math.PI/2),Math.sin(p.aa-Math.PI/2)];
+  const J=[p.A1[0]+up[0]*26,p.A1[1]+up[1]*26];tube(p.A1,J,5,T.rim,null);
+  ctx.fillStyle=T.dark;ctx.beginPath();ctx.arc(J[0],J[1],8,0,TAU);ctx.fill();ctx.fillStyle=led?`rgb(${ACC})`:T.rim;ctx.beginPath();ctx.arc(J[0],J[1],2.4,0,TAU);ctx.fill();
+  // 小前轮（叉端）
+  wheel(p.C,36,rot*2.9,T,true);
+  wheel(p.R,105,rot,T,false);
+}
+// ---------- 每个时刻的姿态 ----------
+const gbT=t=>smooth(2.75,3.55,t), gsT=t=>smooth(3.3,4.25,t), gfT=t=>smooth(3.45,4.3,t), hT=t=>smooth(5.1,5.75,t);
+const dT=t=>lerp(1,0.6,smooth(3.35,4.3,t));
+const tiltT=t=>0.3*smooth(4.65,5.3,t);
+const yawT=track([[0,-1],[2.5,0.55],[3.4,0.55],[4.3,1.0],[4.6,1.0],[5.3,0],[9,0]]);
+const SC=track([[0,1.22],[2.5,1.36],[4.5,1.36],[5.4,1.28],[6.5,1.22]]);
+function trav(t){let s=0;for(let u=0;u<t;u+=0.05){s+=150*smooth(5.3,5.9,u)*(1-smooth(6.5,7.2,u))*0.05;}return s;}
+function drawGround(gy,t,roll){
+  const g=ctx.createLinearGradient(0,gy-4,0,H);g.addColorStop(0,'#232932');g.addColorStop(0.25,'#12151b');g.addColorStop(1,'#07080b');ctx.fillStyle=g;ctx.fillRect(0,gy,W,H-gy);
+  ctx.strokeStyle='rgba(180,200,225,0.25)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();
+  if(roll>0){ctx.save();ctx.globalAlpha=Math.min(1,roll/40);ctx.strokeStyle='rgba(200,215,235,0.22)';ctx.lineWidth=2;
+    for(let i=0;i<14;i++){const x=(((i*97-roll*1.6)%1100)+1100)%1100-190;const y=gy+14+(i%4)*26;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+60+(i%3)*30,y);ctx.stroke();}ctx.restore();}
+}
+function chairAt(t,ox,oy,S,q,tilt,yaw,rot,alpha,roll){
+  // 返回 {T(p) 局部→屏幕}
+  const T=p=>{const x=p[0],y=p[1]-105,c=Math.cos(tilt),s=Math.sin(tilt);return [ox+S*(x*c-y*s),oy+S*(105+x*s+y*c)];};
+  ctx.save();ctx.globalAlpha=alpha;
+  // 影子
+  const sg=T([0,105]);ctx.save();ctx.translate(sg[0]+60*S,sg[1]+4);ctx.scale(1,0.09);const rg=ctx.createRadialGradient(0,0,0,0,0,170*S);rg.addColorStop(0,'rgba(0,0,0,0.6)');rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,170*S,0,TAU);ctx.fill();ctx.restore();
+  ctx.translate(ox,oy);ctx.scale(S,S);ctx.translate(0,105);ctx.rotate(tilt);ctx.translate(0,-105);
+  const p=pts(q),dep=150*q.d,dx=dep*yaw*0.85,dy=-dep*0.18;
+  // 远侧
+  ctx.save();ctx.translate(dx,dy);drawChair(p,TONE.far,rot,false);ctx.restore();
+  // 横管
+  for(const k of ['P','S1','B','R','C']){const a=p[k];ctx.strokeStyle='#59627a';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[0]+dx,a[1]+dy);ctx.stroke();ctx.strokeStyle='rgba(200,215,240,0.25)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(a[0]-1.5,a[1]-2);ctx.lineTo(a[0]+dx-1.5,a[1]+dy-2);ctx.stroke();}
+  drawChair(p,TONE.near,rot,true);
+  ctx.restore();
+  return {T,p,dx,dy};
+}
+// ---------- 手（只画局部：握在拉杆顶端，前臂向右上出框）----------
+function hand(x,y,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;
+  ctx.fillStyle='#2b3340';ctx.beginPath();ctx.moveTo(x+30,y-12);ctx.lineTo(x+250,y-150);ctx.lineTo(x+290,y-96);ctx.lineTo(x+46,y+26);ctx.closePath();ctx.fill();   // 袖子
+  const g=ctx.createLinearGradient(x-10,y-14,x+40,y+22);g.addColorStop(0,'#e6b894');g.addColorStop(1,'#bf8663');ctx.fillStyle=g;
+  ctx.beginPath();ctx.roundRect(x-16,y-17,54,38,16);ctx.fill();
+  ctx.strokeStyle='rgba(120,60,30,0.28)';ctx.lineWidth=1.2;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(x-12+i*13,y-15);ctx.lineTo(x-12+i*13,y+18);ctx.stroke();}
+  ctx.strokeStyle='rgba(255,210,150,0.5)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-8,y-16);ctx.lineTo(x+30,y-16);ctx.stroke();
+  ctx.restore();}
+// ---------- 卡片内容 ----------
+function iconWheel(x,y,a){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.95)`;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x,y,16,0,TAU);ctx.stroke();for(let i=0;i<6;i++){const q=i*TAU/6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(q)*16,y+Math.sin(q)*16);ctx.stroke();}ctx.restore();}
+function iconFold(x,y,a){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.95)`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x-16,y+14);ctx.lineTo(x-16,y-14);ctx.lineTo(x+16,y-14);ctx.stroke();ctx.beginPath();ctx.moveTo(x+14,y-10);ctx.lineTo(x-8,y+12);ctx.moveTo(x-8,y+2);ctx.lineTo(x-8,y+12);ctx.lineTo(x+2,y+12);ctx.stroke();ctx.restore();}
+function iconPull(x,y,a){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.95)`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x-6,y+16);ctx.lineTo(x-6,y-14);ctx.moveTo(x+6,y+16);ctx.lineTo(x+6,y-14);ctx.moveTo(x-10,y-14);ctx.lineTo(x+10,y-14);ctx.stroke();ctx.beginPath();ctx.moveTo(x-6,y-4);ctx.lineTo(x-6,y-18);ctx.stroke();ctx.restore();}
+function cardText(en,cn,a,icon){if(a<=0)return;icon(86,238,a);E.text(en,126,222,15,`rgb(${ACC})`,{alpha:a*0.9,weight:400,spacing:5,align:'left'});E.text(cn,126,252,28,'#f4f8ff',{alpha:a,weight:300,spacing:2,align:'left'});}
+// ---------- 画面 ----------
+D.draw=function(t){
+  E.bg('#1d232c','#0a0c10');
+  // 一侧轮廓光（右侧）
+  ctx.save();ctx.globalCompositeOperation='lighter';const rg=ctx.createRadialGradient(W+80,560,0,W+80,560,640);rg.addColorStop(0,'rgba(150,200,235,0.30)');rg.addColorStop(1,'rgba(150,200,235,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);ctx.restore();
+  const rowT=smooth(6.2,7.6,t);
+  const gs=gsT(t),gb=gbT(t),gf=gfT(t),h=hT(t),d=dT(t),tilt=tiltT(t),yaw=yawT(t);
+  const q={gb,gs,gf,h,d};
+  const foldMix=Math.max(gs,gf);
+  const S=lerp(SC(t),0.5,rowT);
+  const cxLocal=lerp(92,-30,foldMix);
+  let ox=360-cxLocal*S, oy0=905-105*S;
+  // ④：趋向第三个位置
+  const slotX=598,slotY=810-105*S;
+  const ox4=slotX-(-30+60*0.3)*S;
+  ox=lerp(ox,ox4,rowT);const oy=lerp(oy0,slotY,rowT);
+  const roll=trav(t);
+  drawGround(lerp(905,810,rowT),t,roll*(1-rowT));
+  const rot=roll/105;
+  // 三形态并排：另外两个（淡入）
+  const alt=smooth(7.3,8.1,t);
+  if(alt>0){
+    const mk=(sx,qq,tl)=>{const yy=lerp(26,0,alt);chairAt(t,sx-(qq.gs?-30:92)*0.5,810-105*0.5+yy,0.5,qq,tl,0.35,0,alt,0);};
+    mk(125,{gb:0,gs:0,gf:0,h:0,d:1},0);
+    mk(360,{gb:1,gs:1,gf:1,h:0,d:0.6},0);
+  }
+  const info=chairAt(t,ox,oy,S,q,tilt,yaw,rot,1,0);
+  // 关节亮一下
+  const jt=(a,b)=>Math.sin(clamp((t-a)/(b-a),0,1)*Math.PI);
+  const Pp=info.T(info.p.P),S1p=info.T(info.p.S1),Bp=info.T(info.p.B);
+  glow(Pp[0],Pp[1],42,jt(2.8,3.6));glow(S1p[0],S1p[1],42,jt(3.4,4.2));glow(info.T(info.p.C)[0],info.T(info.p.C)[1],34,jt(3.55,4.3));
+  // 扫光：斜向一条宽光带从左掠到右（只在车身附近，很淡）
+  const sw=smooth(2.45,3.35,t);if(sw>0&&sw<1){ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(lerp(-200,W+200,sw),H*0.55);ctx.rotate(0.3);const lg=ctx.createLinearGradient(-110,0,110,0);lg.addColorStop(0,'rgba(190,235,255,0)');lg.addColorStop(0.5,'rgba(190,235,255,0.17)');lg.addColorStop(1,'rgba(190,235,255,0)');ctx.fillStyle=lg;ctx.fillRect(-110,-700,220,1400);ctx.restore();}
+  // 手（拉杆顶端）
+  const hp=info.T(info.p.H2);{const he=1-ease(smooth(5.2,6.0,t));hand(hp[0]+he*320,hp[1]-he*185,smooth(5.15,5.3,t)*(1-smooth(6.6,7.2,t)));}
+  // 尺寸线（折叠后，近侧与远侧车架之间的横向间距）
+  // 尺寸线（3/4 角度：近侧轮与远侧轮着地点之间的横向宽度；展开时标一条淡的做对比）
+  const dimF=smooth(4.05,4.45,t)*(1-smooth(4.6,4.9,t)),dimU=smooth(1.2,1.6,t)*(1-smooth(2.6,2.9,t));
+  const drawDim=(a,txt,strong)=>{if(a<=0)return;const c0=info.T([0,105]),x0=c0[0],x1=c0[0]+info.dx*S,y=c0[1]+44;ctx.save();ctx.globalAlpha=a;
+    ctx.strokeStyle=`rgba(${ACC},${strong?0.95:0.6})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.moveTo(x0,y-9);ctx.lineTo(x0,y+9);ctx.moveTo(x1,y-9);ctx.lineTo(x1,y+9);ctx.stroke();
+    ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x0,c0[1]+4);ctx.lineTo(x0,y-10);ctx.moveTo(x1,c0[1]+info.dy*S+4);ctx.lineTo(x1,y-10);ctx.stroke();ctx.setLineDash([]);
+    const mx=(x0+x1)/2;ctx.font='300 20px "Microsoft YaHei",sans-serif';const tw=ctx.measureText(txt).width+14;ctx.fillStyle='rgba(12,14,18,0.9)';ctx.fillRect(mx-tw/2,y-13,tw,26);ctx.restore();
+    E.text(txt,mx,y,20,strong?'#e9fffd':'#9fdcd8',{alpha:a,weight:300,spacing:1});};
+  drawDim(dimU,'宽 62 cm',false);drawDim(dimF,'宽 32 cm',true);
+  // 信息卡：一张玻璃卡，三段内容淡入淡出
+  const ca=smooth(0.4,0.9,t)*(1-smooth(6.2,6.6,t));
+  glass(40,186,340,96,ca);
+  const w1=smooth(0.55,0.95,t)*(1-smooth(3.25,3.55,t)),w2=smooth(3.5,3.85,t)*(1-smooth(4.5,4.75,t)),w3=smooth(4.7,5.05,t)*(1-smooth(6.25,6.55,t));
+  cardText('DRIVE MODE','展开 · 行驶模式',w1*ca,iconWheel);
+  cardText('FOLD','折叠 · 32 cm',w2*ca,iconFold);
+  cardText('CARRY','拉杆 · 随身带走',w3*ca,iconPull);
+  // 引线：卡片 → 当前讲的部位
+  leader(380,234,Bp[0],Bp[1]-6,w1*ca*smooth(1.2,1.6,t));
+  leader(380,234,Pp[0],Pp[1],w2*ca);
+  leader(380,234,hp[0],hp[1],w3*ca*smooth(5.6,5.9,t));
+  // ④ 三形态标签 + 名字
+  const lb=smooth(7.7,8.3,t);
+  if(lb>0){const labs=[['01','展开'],['02','折叠 · 32 cm'],['03','拉杆']];labs.forEach((s,i)=>{const x=[125,360,598][i];
+    ctx.save();ctx.globalAlpha=lb;ctx.strokeStyle=`rgba(${ACC},0.7)`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-50,470);ctx.lineTo(x+50,470);ctx.stroke();ctx.restore();
+    E.text(s[0],x,498,14,`rgb(${ACC})`,{alpha:lb,weight:400,spacing:5});E.text(s[1],x,528,22,'#eef3fb',{alpha:lb,weight:300,spacing:2});});}
+  const nt=smooth(8.1,8.7,t);
+  if(nt>0){E.text('A E R O   F O L D',W/2,1070,54,'#f4f8ff',{alpha:nt,weight:300,shadow:`rgba(${ACC},0.45)`,blur:22});
+    ctx.fillStyle=`rgba(${ACC},${0.8*nt})`;ctx.fillRect(W/2-70*nt,1108,140*nt,1.5);
+    E.text('一台车  ·  三种样子',W/2,1148,24,'#cfe6ee',{alpha:0.9*nt,weight:300,spacing:6});}
+  E.vignette(0.5);
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

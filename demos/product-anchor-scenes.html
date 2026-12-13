@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>产品锚点换场景 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 产品锚点换场景：智能眼镜（自己设计的通用造型，名字虚构）始终钉在画面正中、大小和角度几乎不变，只做很慢的小幅自转。
+// 身后的场景一个接一个换：书桌（暖）→ 街道 → 会议室（冷白）→ 夜跑道（蓝）；每次一道竖光从左扫到右，光扫过的地方背景换成下一个场景，眼镜不动。
+// 镜片里的内容也是被这道光「重写」的：光到镜片前旧内容淡出、光过去新内容浮出。背景始终虚化（浅景深）。最后背景退成纯色，四个功能图标绕眼镜排一圈 + 名字。
+// 眼镜是一组 3D 点（squircle 轮廓）按偏航角投影；镜片里的小字用「镜片平面的仿射变换」画上去，所以跟着转。没有震动、没有闪白。
+const {clamp,smooth,lerp,track,ease}=E;
+const W=E.W,H=E.H,TAU=Math.PI*2,ctx=E.ctx;
+const ACC='94,234,224';
+const D={
+  title:'产品锚点换场景', dur:9,
+  segs:[
+    {t0:0,t1:2,label:'① 书桌 · 翻译', parts:'运镜库 · 固定机位 · 包装 · 镜片内小界面'},
+    {t0:2,t1:4,label:'② 光扫换场 · 街道 · 导航', parts:'转场库 · 竖光扫过换景 · 包装 · 镜片内小界面'},
+    {t0:4,t1:6,label:'③ 会议室 · 记录', parts:'转场库 · 竖光扫过换景 · 包装 · 波形'},
+    {t0:6,t1:7.5,label:'④ 夜跑 · 心率', parts:'转场库 · 竖光扫过换景 · 包装 · 心率数字'},
+    {t0:7.5,t1:9,label:'⑤ 功能图标一圈 · 名字', parts:'转场库 · 淡入淡出 · 包装 · 细线图标环'},
+  ],
+  beats:[2.0,4.0,6.0,7.5],
+};
+// ---------- 小工具 ----------
+const lin=(x0,y0,x1,y1,st)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,c])=>g.addColorStop(o,c));return g;};
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function glass(x,y,w,h,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.save();rr(x,y,w,h,14);ctx.clip();ctx.filter='blur(12px)';ctx.drawImage(E.cv,0,0);ctx.filter='none';
+  ctx.fillStyle='rgba(255,255,255,0.10)';ctx.fill();ctx.restore();rr(x,y,w,h,14);ctx.strokeStyle=`rgba(${ACC},0.7)`;ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+function bokeh(x,y,r,rgb,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(0.7,`rgba(${rgb},${a*0.8})`);g.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+const R1=E.rng(5);const BK=Array.from({length:26},()=>[R1()*W,R1()*H,12+R1()*34,R1(),R1()]);
+// ---------- 四个场景（画在 blur 里，纯色块 + 光斑，不追求细节）----------
+function scene0(t){ // 清晨书桌：暖
+  ctx.fillStyle=lin(0,0,0,H,[[0,'#f8dcb0'],[0.42,'#eeb27b'],[0.62,'#c98253'],[1,'#3a2216']]);ctx.fillRect(-60,-60,W+120,H+120);
+  ctx.fillStyle='#fff3da';ctx.fillRect(40,140,380,440);ctx.fillStyle='rgba(150,95,60,0.65)';ctx.fillRect(222,140,12,440);ctx.fillRect(40,355,380,12);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,220,160,0.16)';ctx.beginPath();ctx.moveTo(40,580);ctx.lineTo(420,580);ctx.lineTo(760,1100);ctx.lineTo(160,1100);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.fillStyle=lin(0,770,0,H,[[0,'#9a6643'],[1,'#3d2415']]);ctx.fillRect(-60,770,W+120,H);
+  ctx.fillStyle='#202329';ctx.beginPath();ctx.roundRect(440,620,250,160,10);ctx.fill();ctx.fillStyle='#bfd0ea';ctx.fillRect(452,632,226,132);ctx.fillStyle='#2c3038';ctx.fillRect(420,780,290,14);
+  ctx.fillStyle='#f4efe6';ctx.beginPath();ctx.roundRect(90,720,70,66,10);ctx.fill();ctx.fillStyle='#7a4a2a';ctx.fillRect(96,726,58,12);
+  ctx.fillStyle='#4f7a4a';for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(600+i*18-36,560-(i%2)*30,22,52,(i-2)*0.4,0,TAU);ctx.fill();}
+  ctx.fillStyle='#b5683c';ctx.fillRect(578,600,52,70);
+  for(const b of BK.slice(0,12))bokeh((b[0]+t*6)%W,b[1]*0.8,b[2],'255,214,150',0.22+0.2*b[3]);
+}
+function scene1(t){ // 街道：中性偏金
+  ctx.fillStyle=lin(0,0,0,H,[[0,'#8fa6bb'],[0.4,'#e9cfa6'],[0.62,'#6a6f76'],[1,'#1e2126']]);ctx.fillRect(-60,-60,W+120,H+120);
+  const vx=360,vy=560;
+  const bld=(side)=>{for(let i=0;i<4;i++){const x0=side<0?-60+i*70:W+60-i*70,x1=side<0?x0+70:x0-70;const h0=520-i*70;ctx.fillStyle=['#4b5662','#5f6a76','#707b87','#848f9a'][i];
+    ctx.beginPath();ctx.moveTo(x0,vy-h0);ctx.lineTo(x1,vy-h0*0.82);ctx.lineTo(x1,vy+40+i*10);ctx.lineTo(x0,vy+120+i*30);ctx.closePath();ctx.fill();
+    for(let k=0;k<5;k++){ctx.fillStyle=k%2?'rgba(255,214,150,0.55)':'rgba(255,230,190,0.3)';ctx.fillRect(Math.min(x0,x1)+10,vy-h0+40+k*70,34,26);}}};
+  bld(-1);bld(1);
+  ctx.fillStyle=lin(0,vy,0,H,[[0,'#4a4e55'],[1,'#17191d']]);ctx.beginPath();ctx.moveTo(vx-50,vy+10);ctx.lineTo(vx+50,vy+10);ctx.lineTo(W+160,H+40);ctx.lineTo(-160,H+40);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,236,200,0.5)';for(let i=0;i<6;i++){const k=i/6,y=vy+30+k*k*600,w=4+k*14;ctx.beginPath();ctx.moveTo(vx-w/2,y);ctx.lineTo(vx+w/2,y);ctx.lineTo(vx+w*1.1,y+30+k*60);ctx.lineTo(vx-w*1.1,y+30+k*60);ctx.closePath();ctx.fill();}
+  for(const b of BK.slice(0,16)){const warm=b[4]>0.5;bokeh(((b[0]-t*14*(warm?1:-1))%W+W)%W,vy+b[3]*220,10+b[2]*0.7,warm?'255,200,120':'255,90,80',0.55);}
+  for(const x of[120,600]){bokeh(x,vy-120,46,'255,220,160',0.5);}
+}
+function scene2(t){ // 会议室：冷白
+  ctx.fillStyle=lin(0,0,0,H,[[0,'#e8eff6'],[0.5,'#c9d6e2'],[1,'#26303b']]);ctx.fillRect(-60,-60,W+120,H+120);
+  ctx.fillStyle='#2a3340';ctx.fillRect(130,230,460,300);ctx.fillStyle=lin(0,240,0,520,[[0,'#bddcff'],[1,'#6ea4e8']]);ctx.fillRect(142,242,436,276);
+  ctx.fillStyle='rgba(255,255,255,0.8)';for(let i=0;i<5;i++)ctx.fillRect(170,282+i*38,i%2?220:300,14);
+  ctx.fillStyle='rgba(255,255,255,0.7)';for(let i=0;i<4;i++)ctx.fillRect(60+i*190,60,120,14);
+  ctx.fillStyle=lin(0,720,0,H,[[0,'#3d4a5a'],[1,'#141a22']]);ctx.beginPath();ctx.moveTo(-60,820);ctx.lineTo(W+60,820);ctx.lineTo(W+260,H+40);ctx.lineTo(-260,H+40);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#1c2430';for(const x of[90,250,470,630]){ctx.beginPath();ctx.roundRect(x-44,650,88,150,24);ctx.fill();}
+  ctx.fillStyle='#3a4658';for(const x of[170,360,550]){ctx.beginPath();ctx.arc(x,690,34,0,TAU);ctx.fill();ctx.beginPath();ctx.roundRect(x-52,720,104,110,30);ctx.fill();}
+  for(const b of BK.slice(0,10))bokeh(b[0],40+b[3]*120,16+b[2]*0.6,'210,230,255',0.3);
+}
+function scene3(t){ // 夜晚跑道：蓝
+  ctx.fillStyle=lin(0,0,0,H,[[0,'#05081a'],[0.5,'#10204a'],[1,'#080b18']]);ctx.fillRect(-60,-60,W+120,H+120);
+  bokeh(600,200,110,'200,220,255',0.45);ctx.fillStyle='#e9f0ff';ctx.beginPath();ctx.arc(600,200,38,0,TAU);ctx.fill();
+  const vx=360,vy=560;
+  ctx.fillStyle='#0c2a2c';ctx.fillRect(-60,vy,W+120,H);
+  ctx.fillStyle=lin(0,vy,0,H,[[0,'#3c2430'],[1,'#7a3a40']]);ctx.beginPath();ctx.moveTo(vx-30,vy);ctx.lineTo(vx+30,vy);ctx.lineTo(W+420,H+40);ctx.lineTo(-420,H+40);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.75)';ctx.lineWidth=7;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(vx+i*10,vy);ctx.lineTo(vx+i*250,H+60);ctx.stroke();}
+  for(const [x,y,r] of[[90,360,120],[620,380,100],[230,300,80],[510,280,90]])bokeh(x,y,r,'180,210,255',0.5);
+  for(const b of BK.slice(0,14))bokeh(b[0],vy-120+b[3]*160,8+b[2]*0.4,'255,210,150',0.4);
+}
+const SCENES=[scene0,scene1,scene2,scene3];
+const TINT=[[255,205,140],[255,216,176],[205,228,255],[120,165,255],[94,234,224]];
+// ---------- 竖光（扫光）与每次换场的时间 ----------
+const WIPES=[[2.0,2.8],[4.0,4.8],[6.0,6.7]];
+const barX=(w,t)=>lerp(-140,860,ease(clamp((t-WIPES[w][0])/(WIPES[w][1]-WIPES[w][0]),0,1)));
+function drawScene(i,t){ctx.save();ctx.filter='blur(12px)';SCENES[i](t);ctx.restore();}
+function drawBar(x,a){if(a<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';
+  const g=ctx.createLinearGradient(x-90,0,x+90,0);g.addColorStop(0,'rgba(255,250,235,0)');g.addColorStop(0.5,`rgba(255,250,235,${0.42*a})`);g.addColorStop(1,'rgba(255,250,235,0)');ctx.fillStyle=g;ctx.fillRect(x-90,0,180,H);
+  ctx.fillStyle=`rgba(255,255,255,${0.7*a})`;ctx.fillRect(x-1.5,0,3,H);ctx.restore();}
+// ---------- 眼镜：3D 点 → 屏幕 ----------
+const CX=360,CY=600,SC=1.65;
+let YAW=0,PIT=0.07;
+function gp(x,y,z){const c=Math.cos(YAW),s=Math.sin(YAW);let X=x*c+z*s,Z=-x*s+z*c;const cp=Math.cos(PIT),sp=Math.sin(PIT);const Y=y*cp-Z*sp;Z=y*sp+Z*cp;const k=SC/(1-Z*0.0009);return [CX+X*k,CY+Y*k,Z,k];}
+const LA=75,LB=52,LN=3.4,LX=95;
+function squircle(cx,a,b,z,n=56){const o=[];for(let i=0;i<n;i++){const th=i/n*TAU,c=Math.cos(th),s=Math.sin(th);const x=a*Math.sign(c)*Math.pow(Math.abs(c),2/LN),y=b*Math.sign(s)*Math.pow(Math.abs(s),2/LN)*(s>0?1.1:0.92);o.push([cx+x*(1-0.15*clamp(y/b,-1,1)),y,z]);}return o;}
+function polyPath(pts3){ctx.beginPath();pts3.forEach((p,i)=>{const q=gp(...p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();}
+function tube(a,b,w,col,hi){const A=gp(...a),B=gp(...b);ctx.lineCap='round';ctx.strokeStyle=col;ctx.lineWidth=w*(A[3]+B[3])/2;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();
+  if(hi){ctx.strokeStyle=hi;ctx.lineWidth=Math.max(1,w*0.25*(A[3]+B[3])/2);ctx.beginPath();ctx.moveTo(A[0]-1.5,A[1]-2);ctx.lineTo(B[0]-1.5,B[1]-2);ctx.stroke();}}
+function lensPlane(cx){const o=gp(cx,0,0),px=gp(cx+1,0,0),py=gp(cx,1,0);return [px[0]-o[0],px[1]-o[1],py[0]-o[0],py[1]-o[1],o[0],o[1]];}
+// 镜片里的小界面（镜片局部坐标，x∈[-75,75]，y∈[-52,52]）
+function T(str,x,y,size,color,o){o=o||{};ctx.save();ctx.font=`${o.weight||300} ${size}px "Microsoft YaHei",sans-serif`;ctx.fillStyle=color;ctx.textAlign=o.align||'center';ctx.textBaseline='middle';if(o.sp)ctx.letterSpacing=o.sp+'px';ctx.shadowColor=o.glow||`rgba(${ACC},0.9)`;ctx.shadowBlur=o.blur==null?6:o.blur;ctx.fillText(str,x,y);ctx.restore();}
+const AC=`rgb(${ACC})`;
+function hud(s,L,t,a){ if(a<=0)return; ctx.save();ctx.globalAlpha=a;
+  if(s===0){
+    if(L===0){T('A→文',0,-8,28,AC);T('TRANSLATE',0,24,10,'#bfeee9',{sp:3,blur:2});}
+    else{const k=clamp((t-1.0)/0.9,0,1);const cn='你好，世界';T('Bonjour le monde',0,-22,12,'#9fb3c4',{blur:0});ctx.strokeStyle=`rgba(${ACC},0.7)`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-50,-8);ctx.lineTo(50,-8);ctx.stroke();
+      T(cn.slice(0,Math.ceil(k*cn.length)),0,16,25,'#e9fffd');ctx.fillStyle=`rgba(${ACC},0.9)`;ctx.fillRect(-60+120*k,-12,2,6);}
+  }else if(s===1){
+    if(L===0){ctx.strokeStyle=AC;ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor=`rgba(${ACC},0.9)`;ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(-14,26);ctx.lineTo(-14,-6);ctx.quadraticCurveTo(-14,-20,0,-20);ctx.lineTo(22,-20);ctx.stroke();ctx.beginPath();ctx.moveTo(12,-36);ctx.lineTo(28,-20);ctx.lineTo(12,-4);ctx.stroke();ctx.shadowBlur=0;}
+    else{T('120 m',0,-14,26,'#e9fffd');T('右转 · 解放路',0,16,13,'#bfeee9',{blur:2});ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillRect(-50,34,100,2);ctx.fillStyle=AC;ctx.fillRect(-50,34,100*clamp((t-2.9)/1.0,0,1),2);}
+  }else if(s===2){
+    if(L===0){const p=0.6+0.4*Math.sin(t*6);ctx.fillStyle=`rgba(255,70,70,${p})`;ctx.shadowColor='rgba(255,70,70,0.9)';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(-38,-8,8,0,TAU);ctx.fill();ctx.shadowBlur=0;T('记录中',14,-8,19,'#ffecec',{glow:'rgba(255,120,120,0.8)'});T('00:12:'+String(40+Math.floor((t-4)*10)%20).padStart(2,'0'),0,22,13,'#d6e6ee',{blur:2});}
+    else{ctx.fillStyle=AC;ctx.shadowColor=`rgba(${ACC},0.9)`;ctx.shadowBlur=5;for(let i=0;i<15;i++){const h=6+22*Math.abs(Math.sin(t*5+i*0.9))*(0.5+0.5*Math.sin(i*1.7+1));ctx.fillRect(-56+i*7.6,-h/2,4,h);}ctx.shadowBlur=0;T('REC · WAVE',0,38,10,'#bfeee9',{sp:3,blur:2});}
+  }else if(s===3){
+    if(L===0){const b=1+0.12*Math.max(0,Math.sin(t*9));ctx.save();ctx.translate(-38,-6);ctx.scale(b,b);ctx.fillStyle='#ff6a7a';ctx.shadowColor='rgba(255,90,110,0.9)';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-18,-4,-10,-18,0,-8);ctx.bezierCurveTo(10,-18,18,-4,0,10);ctx.fill();ctx.restore();
+      T(String(146+Math.floor(4*Math.sin(t*2.2))),22,-8,34,'#f4fbff',{weight:300});T('bpm',24,22,11,'#bfeee9',{blur:2});}
+    else{ctx.strokeStyle=AC;ctx.lineWidth=2;ctx.shadowColor=`rgba(${ACC},0.9)`;ctx.shadowBlur=5;ctx.beginPath();for(let i=0;i<=60;i++){const x=-60+i*2,ph=((i*2+t*60)%60)/60;let y=0;if(ph>0.45&&ph<0.5)y=-22;else if(ph>=0.5&&ph<0.55)y=22;else if(ph>=0.55&&ph<0.6)y=-6;i?ctx.lineTo(x,y-8):ctx.moveTo(x,y-8);}ctx.stroke();ctx.shadowBlur=0;T('区间 · 有氧',0,34,13,'#bfeee9',{blur:2});}
+  }
+  ctx.restore();}
+function uiAlpha(s,L,t){const lb=[[120,330],[390,600]][L];
+  const inA=s===0?smooth(0.6,1.1,t):smooth(lb[1],lb[1]+70,barX(s-1,t));
+  const outA=s===3?1-smooth(7.2,7.7,t):1-smooth(lb[0]-70,lb[0]+30,barX(s,t));
+  return inA*outA;}
+// ---------- 画眼镜 ----------
+function drawGlasses(t,tint){
+  YAW=0.42*Math.sin(t*0.75-0.6);
+  const frameC=lin(CX-260,CY-100,CX+260,CY+100,[[0,'#3a3f49'],[0.5,'#1b1e24'],[1,'#0f1115']]);
+  // 镜腿（先画，在镜框后面）
+  const temples=[-1,1].map(sg=>({sg,zEnd:gp(sg*160,20,-330)[2]})).sort((a,b)=>a.zEnd-b.zEnd);
+  const taper=(a,b,w0,w1,hi)=>{const n=8;for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n,p0=a.map((v,k)=>lerp(v,b[k],u0)),p1=a.map((v,k)=>lerp(v,b[k],u1));tube(p0,p1,lerp(w0,w1,(u0+u1)/2),'#14161b',hi);}};
+  for(const {sg} of temples){const H0=[sg*(LX+LA+10),-22,-6],M=[sg*(LX+LA+14),-16,-230],E2=[sg*(LX+LA+14),44,-330];
+    taper(H0,M,19,8,'rgba(150,160,175,0.4)');taper(M,E2,8,6,'rgba(150,160,175,0.3)');
+    const hp=gp(sg*(LX+LA+8),-22,-6);ctx.fillStyle=lin(hp[0],hp[1]-12,hp[0],hp[1]+12,[[0,'#d8dee8'],[0.5,'#7b8597'],[1,'#3a4150']]);ctx.beginPath();ctx.roundRect(hp[0]-5,hp[1]-13,10,26,4);ctx.fill();
+    ctx.fillStyle='#20242c';ctx.beginPath();ctx.arc(hp[0],hp[1]-6,1.8,0,TAU);ctx.arc(hp[0],hp[1]+6,1.8,0,TAU);ctx.fill();
+    const q0=gp(sg*(LX+LA+14),-26,-40),q1=gp(sg*(LX+LA+14),-22,-200);ctx.strokeStyle=`rgba(${ACC},0.55)`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.stroke();}
+  // 后层框（厚度）
+  ctx.fillStyle='#0b0c0f';for(const sg of[-1,1]){polyPath(squircle(sg*LX,LA+8,LB+8,-14));ctx.fill();}
+  // 镜片（先画玻璃，再叠框）
+  for(const sg of[-1,1]){const L=sg<0?0:1;ctx.save();polyPath(squircle(sg*LX,LA,LB,-2));ctx.clip();
+    ctx.fillStyle=lin(CX-300,CY-80,CX+300,CY+80,[[0,'rgba(40,58,76,0.82)'],[1,'rgba(10,14,22,0.9)']]);ctx.fillRect(0,0,W,H);
+    // 场景色的斜向反光条
+    ctx.save();ctx.globalCompositeOperation='lighter';const rg=lin(CX+sg*LX*1.5-120,CY-90,CX+sg*LX*1.5+120,CY+90,[[0,`rgba(${tint},0)`],[0.45,`rgba(${tint},0.34)`],[0.55,`rgba(${tint},0.1)`],[1,`rgba(${tint},0)`]]);ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);ctx.restore();
+    {const rl=lin(CX+sg*LX-70,CY-60,CX+sg*LX+70,CY+60,[[0,'rgba(255,255,255,0.22)'],[0.35,'rgba(255,255,255,0.05)'],[0.6,'rgba(255,255,255,0)'],[1,'rgba(150,190,230,0.12)']]);ctx.fillStyle=rl;ctx.fillRect(0,0,W,H);
+     ctx.fillStyle='rgba(255,255,255,0.10)';ctx.save();ctx.translate(CX+sg*LX-20,CY);ctx.rotate(0.5);ctx.fillRect(-4,-90,10,180);ctx.restore();}
+    {const ua=Math.max(uiAlpha(0,L,t),uiAlpha(1,L,t),uiAlpha(2,L,t),uiAlpha(3,L,t));if(ua>0){const lp=gp(sg*LX,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(lp[0],lp[1],0,lp[0],lp[1],95*lp[3]);gg.addColorStop(0,`rgba(${ACC},${0.26*ua})`);gg.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=gg;ctx.fillRect(0,0,W,H);ctx.restore();}}
+    // 小界面
+    const m=lensPlane(sg*LX);ctx.save();ctx.setTransform(...m);ctx.beginPath();ctx.rect(-LA,-LB,2*LA,2*LB);ctx.clip();
+    for(let s=0;s<4;s++)hud(s,L,t,uiAlpha(s,L,t));ctx.restore();
+    ctx.restore();}
+  // 前框：外轮廓 - 内轮廓（evenodd）
+  for(const sg of[-1,1]){ctx.fillStyle=frameC;ctx.beginPath();for(const pts of[squircle(sg*LX,LA+9,LB+9,0),squircle(sg*LX,LA,LB,0)]){pts.forEach((p,i)=>{const q=gp(...p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();}ctx.fill('evenodd');
+    // 上缘细高光
+    ctx.strokeStyle='rgba(210,225,245,0.5)';ctx.lineWidth=1.6;ctx.beginPath();const up=squircle(sg*LX,LA+8,LB+8,0).filter(p=>p[1]<-LB*0.55);up.sort((a,b)=>a[0]-b[0]).forEach((p,i)=>{const q=gp(...p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();}
+  // 鼻梁
+  tube([-LX+LA*0.78,-LB*0.32,0],[LX-LA*0.78,-LB*0.32,0],10,'#16181d','rgba(170,185,205,0.4)');
+  // 镜腿根部的小灯（青色，慢呼吸）
+  const lp=gp(LX*1+LA+4,-12,-8);ctx.save();ctx.globalCompositeOperation='lighter';const pa=0.55+0.4*Math.sin(t*3);const gg=ctx.createRadialGradient(lp[0],lp[1],0,lp[0],lp[1],16);gg.addColorStop(0,`rgba(${ACC},${pa})`);gg.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=gg;ctx.beginPath();ctx.arc(lp[0],lp[1],16,0,TAU);ctx.fill();ctx.restore();
+  ctx.fillStyle=`rgb(${ACC})`;ctx.beginPath();ctx.arc(lp[0],lp[1],2.6,0,TAU);ctx.fill();
+  // 地面柔影（眼镜悬在画面里，下方一小块光斑代替）
+}
+// ---------- 功能图标一圈 ----------
+function icon(k,x,y,a){ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.strokeStyle=`rgb(${ACC})`;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.arc(0,0,44,0,TAU);ctx.stroke();
+  if(k===0){ctx.font='300 22px "Microsoft YaHei",sans-serif';ctx.fillStyle=`rgb(${ACC})`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A→文',0,0);}
+  if(k===1){ctx.beginPath();ctx.moveTo(-8,16);ctx.lineTo(-8,-4);ctx.quadraticCurveTo(-8,-12,0,-12);ctx.lineTo(12,-12);ctx.moveTo(4,-20);ctx.lineTo(13,-12);ctx.lineTo(4,-4);ctx.stroke();}
+  if(k===2){ctx.fillStyle='#ff6a6a';ctx.beginPath();ctx.arc(-16,0,5,0,TAU);ctx.fill();for(let i=0;i<4;i++){const h=8+8*Math.sin(i*1.9+1)**2*2;ctx.beginPath();ctx.moveTo(-3+i*8,-h/2);ctx.lineTo(-3+i*8,h/2);ctx.stroke();}}
+  if(k===3){ctx.beginPath();ctx.moveTo(0,14);ctx.bezierCurveTo(-24,-4,-12,-22,0,-9);ctx.bezierCurveTo(12,-22,24,-4,0,14);ctx.stroke();}
+  ctx.restore();}
+const ICONS=[['翻译',-232,-185],['导航',232,-185],['记录',-232,185],['心率',232,185]];
+// ---------- 画面 ----------
+D.draw=function(t){
+  // 背景：场景 0 打底，后面的场景被竖光扫到的地方换上
+  drawScene(0,t);
+  for(let w=0;w<3;w++){const bx=barX(w,t);if(bx<=-130)continue;ctx.save();ctx.beginPath();ctx.rect(-10,-10,bx+10,H+20);ctx.clip();drawScene(w+1,t);ctx.restore();}
+  // 前景大光斑（更浅的景深感，随镜头慢漂）
+  ctx.save();ctx.filter='blur(14px)';for(let i=0;i<4;i++){const b=BK[20+i];bokeh((b[0]+t*9*(i%2?1:-1)+W)%W,b[1],40+b[2],'255,255,255',0.07);}ctx.restore();
+  // 退成纯色：整张背景淡到深灰蓝
+  const pl=smooth(7.5,8.2,t);
+  if(pl>0){ctx.save();ctx.globalAlpha=pl;ctx.fillStyle=lin(0,0,0,H,[[0,'#1b212a'],[1,'#0a0c10']]);ctx.fillRect(0,0,W,H);ctx.restore();}
+  // 眼镜身后一圈很淡的光（纯色阶段让眼镜不「浮」在空里）
+  if(pl>0){ctx.save();ctx.globalCompositeOperation='lighter';const rg=ctx.createRadialGradient(CX,CY,0,CX,CY,320);rg.addColorStop(0,`rgba(120,160,190,${0.2*pl})`);rg.addColorStop(1,'rgba(120,160,190,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);ctx.restore();}
+  // 暗角先压一下背景，再画眼镜（眼镜不被压暗）
+  E.vignette(0.35);
+  // 眼镜：当前所处场景的色温
+  const idx=WIPES.reduce((n,w,i)=>n+(barX(i,t)>CX?1:0),0);
+  const tint=(idx>=3?TINT[3]:TINT[idx]).join(',');
+  // 眼镜自己的阴影光斑
+  ctx.save();ctx.filter='blur(30px)';ctx.fillStyle='rgba(0,0,0,0.28)';ctx.beginPath();ctx.ellipse(CX+8,CY+40,250,80,0,0,TAU);ctx.fill();ctx.restore();
+  drawGlasses(t,tint);
+  // 竖光（压在眼镜上面，光也扫过眼镜）
+  WIPES.forEach((w,i)=>{const a=smooth(w[0]-0.05,w[0]+0.1,t)*(1-smooth(w[1]-0.1,w[1]+0.05,t));drawBar(barX(i,t),a);});
+  // ----- 左上卡片：每次换场卡片文字也被光「重写」-----
+  const labs=[['SCENE 01','清晨书桌 · 翻译'],['SCENE 02','街道 · 导航'],['SCENE 03','会议室 · 记录'],['SCENE 04','夜晚跑道 · 心率']];
+  const ca=smooth(0.3,0.8,t)*(1-smooth(7.35,7.7,t));glass(40,186,350,92,ca);
+  if(ca>0)labs.forEach((l,s)=>{const inA=s===0?1:smooth(390,470,barX(s-1,t)),outA=s===3?1:1-smooth(-40,60,barX(s,t));const a=inA*outA*ca;if(a<=0)return;
+    E.text(l[0],92,216,15,`rgb(${ACC})`,{alpha:a*0.9,weight:400,spacing:5,align:'left'});E.text(l[1],92,250,27,'#f4f8ff',{alpha:a,weight:300,spacing:2,align:'left'});
+    ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.9)`;ctx.lineWidth=1.5;ctx.strokeRect(56,214,22,22);ctx.restore();});
+  // ----- ⑤ 功能图标一圈 + 细线 -----
+  ICONS.forEach((ic,i)=>{const a=smooth(7.75+i*0.15,8.3+i*0.15,t);if(a<=0)return;const x=CX+ic[1],y=CY+ic[2];
+    ctx.save();ctx.globalAlpha=a*0.7;ctx.strokeStyle=`rgba(${ACC},0.8)`;ctx.lineWidth=1;ctx.beginPath();const dx=CX-x,dy=CY-y,d=Math.hypot(dx,dy);ctx.moveTo(x+dx/d*50,y+dy/d*50);ctx.lineTo(x+dx/d*(d-210),y+dy/d*(d-210));ctx.stroke();ctx.restore();
+    icon(i,x,y,a);E.text(ic[0],x,y+70,20,'#e8f2f6',{alpha:a,weight:300,spacing:4});});
+  const nt=smooth(8.2,8.8,t);
+  if(nt>0){E.text('M I R A   F R A M E',W/2,1040,50,'#f4f8ff',{alpha:nt,weight:300,shadow:`rgba(${ACC},0.45)`,blur:22});
+    ctx.fillStyle=`rgba(${ACC},${0.8*nt})`;ctx.fillRect(W/2-70*nt,1076,140*nt,1.5);
+    E.text('翻译  ·  导航  ·  记录  ·  心率',W/2,1116,22,'#cfe6ee',{alpha:0.9*nt,weight:300,spacing:5});}
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>产品长出网络地图 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 产品长出网络地图：充电桩近景（屏幕亮着）→ 一道细光顺着桩身钻进地面，地面泛起涟漪 → 镜头往后、往上拉，地面显出城市街道线稿，
+// 光沿街道一路分叉，每个路口点亮一个同样的小充电桩图标（越来越多、越来越快）→ 全城布满发光节点、一跳一跳地亮，角上数字滚动 → 地图稍稍倾斜成 3D，节点长出光柱，名字。
+// 全程一个真透视镜头（用引擎的 E.camera / E.P），地面是 y=0 的平面；街道是一张 11×11 的稀疏路网。
+const {clamp,smooth,lerp,track,rng,easeOut}=E;
+const TAU=Math.PI*2, W=E.W, H=E.H, ctx=E.ctx;
+const D={
+  title:'产品长出网络地图', dur:8,
+  segs:[
+    {t0:0,  t1:2,   label:'① 产品近景 · 光线钻入地面', parts:'运镜库 · 缓拉 · 包装 · 触发涟漪'},
+    {t0:2,  t1:4.5, label:'② 拉高 · 光沿街道分叉点亮', parts:'运镜库 · 拉升俯冲 · 包装 · 街道线稿'},
+    {t0:4.5,t1:6.5, label:'③ 全城网络 · 数字滚动', parts:'运镜库 · 继续升高 · 包装 · 节点脉冲 + 数字'},
+    {t0:6.5,t1:8,   label:'④ 地图倾斜 · 名字', parts:'运镜库 · 俯视转倾斜 · 转场库 · 淡入淡出'},
+  ],
+  beats:[2.0,4.5,6.5],
+};
+const ACC='120,225,255';
+const eyeT   =track([[0,[0.5,1.0,-4.6]],[1.2,[0.2,1.3,-5.6]],[2.0,[0,4,-9]],[3.0,[0,15,-15]],[4.5,[0,110,-45]],[5.6,[0,235,-95]],[6.3,[0,330,-170]],[8,[0,205,-300]]]);
+const targetT=track([[0,[0,0.95,0]],[1.2,[0,0.7,0]],[2.0,[0,0.2,0]],[4.5,[0,0,2]],[6.0,[0,0,8]],[8,[0,0,30]]]);
+const hash=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5;return s-Math.floor(s);};
+// ---- 路网：11×11 路口，间距 14，带点抖动 ----
+const N=9, SP=14, NODES=[], EDGES=[], idx=(i,j)=>(i+N)*(2*N+1)+(j+N);
+for(let i=-N;i<=N;i++)for(let j=-N;j<=N;j++)NODES.push({x:i*SP+(hash(i,j)-0.5)*5*(i||j?1:0),z:j*SP+(hash(j,i+9)-0.5)*5*(i||j?1:0),i,j,d:1e9,h:hash(i+20,j+7)});
+for(let i=-N;i<=N;i++)for(let j=-N;j<=N;j++){
+  if(i<N&&(j%3===0||hash(i+3,j+5)<0.3))EDGES.push({a:idx(i,j),b:idx(i+1,j)});
+  if(j<N&&(i%3===0||hash(i+8,j+1)<0.3))EDGES.push({a:idx(i,j),b:idx(i,j+1)});
+  if(i<N&&j<N&&hash(i+5,j+13)<0.04)EDGES.push({a:idx(i,j),b:idx(i+1,j+1)});}
+for(const e of EDGES){const A=NODES[e.a],B=NODES[e.b];e.len=Math.hypot(A.x-B.x,A.z-B.z);e.major=(A.j===B.j&&A.j%3===0)||(A.i===B.i&&A.i%3===0);}
+for(const n of NODES)n.show=(n.i%3===0&&n.j%3===0)||(n.i%3===0||n.j%3===0)&&n.h<0.45||n.h<0.08;
+(function dijkstra(){NODES[idx(0,0)].d=0;const done=new Set();for(let it=0;it<NODES.length;it++){let b=-1;NODES.forEach((n,k)=>{if(!done.has(k)&&(b<0||n.d<NODES[b].d))b=k;});if(b<0||NODES[b].d>=1e9)break;done.add(b);
+  for(const e of EDGES){if(e.a===b&&NODES[e.b].d>NODES[b].d+e.len)NODES[e.b].d=NODES[b].d+e.len;if(e.b===b&&NODES[e.a].d>NODES[b].d+e.len)NODES[e.a].d=NODES[b].d+e.len;}}})();
+for(const e of EDGES){const A=NODES[e.a],B=NODES[e.b];e.from=A.d<=B.d?e.a:e.b;e.to=e.from===e.a?e.b:e.a;e.d0=NODES[e.from].d;}
+const F=t=>t<1.8?0:400*Math.pow((t-1.8)/3.9,2.2);          // 光走过的街道距离（越走越快）
+const Rv=t=>3+14*smooth(1.1,2.6,t)+(t>2.6?Math.max(0,F(t)-0)+30*smooth(2.6,4,t):0);   // 线稿地图显露的半径
+const cnt=t=>Math.floor(12000*easeOut(smooth(2.2,6.4,t)));
+// ---- 小充电桩图标 ----
+function icon(p,s,a,boost){if(a<=0.01||p.z<=0)return;
+  ctx.save();ctx.globalCompositeOperation='lighter';const gr=s*(1.5+1.3*boost);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,gr);g.addColorStop(0,`rgba(${ACC},${(0.30+0.35*boost)*a})`);g.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,gr,0,TAU);ctx.fill();ctx.restore();
+  if(s<5){ctx.fillStyle=`rgba(220,245,255,${a})`;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1.4,s*0.45),0,TAU);ctx.fill();return;}
+  ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#0d1822';ctx.strokeStyle=`rgb(${ACC})`;ctx.lineWidth=Math.max(1,s*0.07);ctx.beginPath();ctx.roundRect(p.x-s*0.4,p.y-s*0.56,s*0.8,s*1.12,s*0.14);ctx.fill();ctx.stroke();
+  ctx.fillStyle=`rgb(${ACC})`;ctx.beginPath();ctx.moveTo(p.x+s*0.04,p.y-s*0.36);ctx.lineTo(p.x-s*0.2,p.y+s*0.05);ctx.lineTo(p.x-s*0.02,p.y+s*0.05);ctx.lineTo(p.x-s*0.06,p.y+s*0.36);ctx.lineTo(p.x+s*0.2,p.y-s*0.08);ctx.lineTo(p.x+s*0.02,p.y-s*0.08);ctx.closePath();ctx.fill();ctx.restore();}
+function glass(x,y,w,h,a,r){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.beginPath();ctx.roundRect(x,y,w,h,r||14);ctx.clip();
+  ctx.filter='blur(10px)';ctx.drawImage(E.cv,0,0);ctx.filter='none';ctx.fillStyle='rgba(10,18,28,0.55)';ctx.fillRect(x,y,w,h);ctx.restore();
+  ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.55)`;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,r||14);ctx.stroke();ctx.restore();}
+function ring3(cx,cz,r,y){ctx.beginPath();let first=true;for(let k=0;k<=64;k++){const a=k/64*TAU,p=E.P([cx+Math.cos(a)*r,y,cz+Math.sin(a)*r]);if(p.z<=0.05)continue;first?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);first=false;}ctx.stroke();}
+D.draw=function(t){
+  const eye=eyeT(t),tg=targetT(t);E.camera(eye,tg,45);
+  // 背景：深色，越高越暗
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0a1119');bg.addColorStop(1,'#05080d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // 近处地面的细格（随着路网出现而淡去）
+  const ga=smooth(0,0.6,t)*(1-smooth(1.8,3.4,t));
+  if(ga>0.01){ctx.save();ctx.lineWidth=1;for(let k=-14;k<=14;k++){const al=0.16*ga*(1-Math.abs(k)/16);ctx.strokeStyle=`rgba(${ACC},${al})`;E.line3([k,0,-14],[k,0,14]);E.line3([-14,0,k],[14,0,k]);}ctx.restore();}
+  // 灰色街道线稿（从桩的位置向外显露）
+  const rv=Rv(t);
+  if(t>1.1){ctx.save();ctx.lineCap='round';for(const e of EDGES){const A=NODES[e.a],B=NODES[e.b];const d=(NODES[e.a].d+NODES[e.b].d)/2;const a=smooth(rv,rv-24,d)*(e.major?0.5:0.22);if(a<0.01)continue;
+    ctx.strokeStyle=`rgba(150,165,185,${a})`;ctx.lineWidth=e.major?1.1:0.8;E.line3([A.x,0,A.z],[B.x,0,B.z]);}ctx.restore();}
+  // 触发涟漪：贴地的圆环
+  if(t>1.0){ctx.save();for(let r=0;r<3;r++){const p=(t-1.05-r*0.38)/1.8;if(p<=0||p>=1)continue;ctx.strokeStyle=`rgba(${ACC},${0.7*(1-p)})`;ctx.lineWidth=2;ring3(0,-0.27,0.3+p*16,0.02);}ctx.restore();}
+  // 光沿街道点亮（亮边 + 柔光 + 流动的小点）
+  const f=F(t);
+  if(f>0){ctx.save();ctx.lineCap='round';
+    for(const e of EDGES){if(f<=e.d0)continue;const A=NODES[e.from],B=NODES[e.to],k=clamp((f-e.d0)/e.len,0,1);
+      const mx=A.x+(B.x-A.x)*k,mz=A.z+(B.z-A.z)*k;
+      ctx.strokeStyle=`rgba(${ACC},${e.major?0.95:0.38})`;ctx.lineWidth=e.major?1.8:0.9;E.line3([A.x,0,A.z],[mx,0,mz]);
+      if(e.major){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${ACC},0.16)`;ctx.lineWidth=7;E.line3([A.x,0,A.z],[mx,0,mz]);ctx.restore();}
+      if(k>=1&&e.major){const ph=((t*0.9+hash(e.a,e.b))%1),pp=E.P([A.x+(B.x-A.x)*ph,0,A.z+(B.z-A.z)*ph]);if(pp.z>0){ctx.fillStyle='rgba(235,250,255,0.9)';ctx.beginPath();ctx.arc(pp.x,pp.y,Math.max(1.2,1.1*pp.k*0.1),0,TAU);ctx.fill();}}}
+    ctx.restore();}
+  // 充电桩本体（3D 方块）
+  E.box([0,0.85,0],[1.0,1.7,0.5],'#2c3644',{});E.box([0,0.04,0],[1.6,0.08,1.1],'#1a222d',{});E.flush();
+  const pc=E.P([0,1.05,-0.26]),sc=pc.k;
+  if(pc.z>0){const tl=E.P([-0.38,1.4,-0.26]),br=E.P([0.38,0.72,-0.26]);
+    ctx.save();const pg=ctx.createLinearGradient(tl.x,tl.y,br.x,br.y);pg.addColorStop(0,'rgba(40,150,190,0.9)');pg.addColorStop(1,'rgba(20,80,120,0.9)');ctx.fillStyle=pg;ctx.fillRect(tl.x,tl.y,br.x-tl.x,br.y-tl.y);
+    ctx.strokeStyle=`rgba(${ACC},0.9)`;ctx.lineWidth=Math.max(1,sc*0.01);ctx.strokeRect(tl.x,tl.y,br.x-tl.x,br.y-tl.y);ctx.restore();
+    if(sc>40){E.text('82%',(tl.x+br.x)/2,tl.y+(br.y-tl.y)*0.4,sc*0.2,'#eafaff',{weight:300,spacing:2});
+      ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillRect(tl.x+sc*0.1,br.y-sc*0.16,br.x-tl.x-sc*0.2,sc*0.04);ctx.fillStyle=`rgb(${ACC})`;ctx.fillRect(tl.x+sc*0.1,br.y-sc*0.16,(br.x-tl.x-sc*0.2)*(0.5+0.32*smooth(0,1.5,t)),sc*0.04);
+      E.text('CHARGING',(tl.x+br.x)/2,tl.y+(br.y-tl.y)*0.66,sc*0.055,'#bfeaf7',{weight:300,spacing:sc*0.012});}
+    ctx.save();ctx.globalCompositeOperation='lighter';const gl=ctx.createRadialGradient(pc.x,pc.y,0,pc.x,pc.y,Math.max(8,sc*0.9));gl.addColorStop(0,`rgba(${ACC},${sc>40?0.22:0.5})`);gl.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=gl;ctx.beginPath();ctx.arc(pc.x,pc.y,Math.max(8,sc*0.9),0,TAU);ctx.fill();ctx.restore();}
+  // 光线顺桩身下来、钻入地面
+  const bk=smooth(0.4,1.1,t),bk2=smooth(1.0,1.8,t);
+  if(bk>0){ctx.save();ctx.lineCap='round';ctx.strokeStyle=`rgba(${ACC},0.95)`;ctx.lineWidth=Math.max(1.5,E.P([0,0,-0.27]).k*0.03);ctx.shadowColor=`rgba(${ACC},0.9)`;ctx.shadowBlur=14;
+    const y1=0.72-0.72*bk,y2=-0.9*bk2;E.line3([0,0.72,-0.27],[0,y1,-0.27]);
+    if(bk2>0){ctx.strokeStyle=`rgba(${ACC},${0.6*(1-smooth(1.6,2.4,t))})`;E.line3([0,0,-0.27],[0,y2,-0.27]);}ctx.restore();}
+  // 节点：光到了才亮；一跳一跳的脉冲
+  const full=smooth(4.8,5.6,t);
+  for(const n of NODES.slice().sort((a,b)=>E.P([b.x,0,b.z]).z-E.P([a.x,0,a.z]).z)){
+    if(!n.show||n.d>=1e9||f<=n.d)continue;const p=E.P([n.x,0,n.z]);if(p.z<=0.05)continue;
+    const a=smooth(n.d,n.d+18,f);const pu=((t*0.6-n.d/400)%1+1)%1,boost=full*Math.exp(-pu*12);
+    const s=clamp(2.8*p.k*(1+0.35*boost),2.5,34);
+    // 3D 光柱：后段长出来
+    const hh=(2+n.h*9)*smooth(6.3,7.4,t);if(hh>0.1){const q=E.P([n.x,hh,n.z]);const g=ctx.createLinearGradient(p.x,p.y,q.x,q.y);g.addColorStop(0,`rgba(${ACC},${0.8*a})`);g.addColorStop(1,`rgba(${ACC},0)`);ctx.strokeStyle=g;ctx.lineWidth=Math.max(1,p.k*0.35);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+    icon(p,s,a,boost);}
+  // 中心那台充电桩的光晕（俯视时变成中心节点）
+  const cp=E.P([0,0.5,0]);if(cp.z>0&&t>2.5){icon(cp,clamp(3.6*cp.k,3,40),smooth(2.5,3.5,t),0.4);}
+  E.vignette(0.55);
+  // 数字滚动（左下角）
+  const ca=smooth(2.4,3.0,t);
+  if(ca>0){const v=cnt(t),str=v>=12000?'12,000+':v.toLocaleString('en-US');E.text(str,36,1120,62,'#eafaff',{alpha:ca,weight:300,align:'left',spacing:2,shadow:`rgba(${ACC},0.5)`,blur:16});
+    E.text('站点 · 全城在线',40,1170,20,'#9fd8ec',{alpha:0.9*ca,weight:300,align:'left',spacing:5});
+    ctx.fillStyle=`rgba(${ACC},${0.7*ca})`;ctx.fillRect(40,1096-0,70,1.5);}
+  // 名字：毛玻璃卡片 + 细字
+  const nt=smooth(6.8,7.5,t);
+  if(nt>0){const tg=ctx.createLinearGradient(0,0,0,420);tg.addColorStop(0,`rgba(4,8,14,${0.92*nt})`);tg.addColorStop(1,'rgba(4,8,14,0)');ctx.fillStyle=tg;ctx.fillRect(0,0,W,420);
+    E.text('V O L T A',W/2,230,56,'#f2fbff',{alpha:nt,weight:300,shadow:`rgba(${ACC},0.5)`,blur:20});
+    ctx.fillStyle=`rgba(${ACC},${0.8*nt})`;ctx.fillRect(W/2-55*nt,266,110*nt,1.5);E.text('一台桩 · 长成一张网',W/2,298,20,'#bfe9f7',{alpha:0.9*nt,weight:300,spacing:6});}
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

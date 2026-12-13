@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>场景叠识别框 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 场景叠识别框：从车外（挡风玻璃框、顶部传感器）推进去 → 变成车的视角 → 目标依次被细线框套住、弹标签 → 行人走进车道，框变亮、数据条出现减速曲线 → 拉回车外，HUD 收成小图标，名字
+// 世界里的东西都有真实米数，框每帧用同一套投影算，所以钉在物体上；本车速度是一条曲线，距离读数跟着变。
+const {clamp,smooth,lerp,track,rng,ease,easeOut}=E;
+const TAU=Math.PI*2, W=E.W, H=E.H, CY='159,233,255', CYA='rgb(159,233,255)', OR='255,159,67', ORA='rgb(255,159,67)';
+const D={
+  title:'场景叠识别框', dur:8,
+  segs:[
+    {t0:0,  t1:2,   label:'① 从产品外推进 · 变成它的视角', parts:'运镜库 · 推镜头 · 转场库 · 缩放穿越'},
+    {t0:2,  t1:4.5, label:'② 目标依次被框住 · 标签弹出', parts:'运镜库 · 固定机位 · 声音库 · 界面滴答'},
+    {t0:4.5,t1:6.5, label:'③ 危险出现 · 框变亮 + 减速曲线', parts:'运镜库 · 固定机位 · 声音库 · 警示提示音'},
+    {t0:6.5,t1:8,   label:'④ 拉回产品外 · 名字', parts:'运镜库 · 拉镜头 · 声音库 · 标题淡入'},
+  ],
+  beats:[2.0,4.5,6.5],
+};
+// ---------- 本车速度（m/s）与已走距离 ----------
+const vT=track([[0,2.8],[4.4,2.8],[5.2,2.3],[6.4,0.6],[8,0.5]]);
+const DIST=(()=>{const a=[0];for(let i=1;i<=800;i++)a.push(a[i-1]+vT((i-0.5)*0.01)*0.01);return a;})();
+const dist=t=>DIST[Math.min(800,Math.max(0,Math.round(t*100)))];
+// ---------- 投影 ----------
+const F=1700,VPX=W/2,CAMH=1.35;
+let VPY=H*0.5;
+const pj=(x,y,d)=>({x:VPX+x*F/d,y:VPY+(CAMH-y)*F/d,k:F/d});
+const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)), rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+// ---------- 世界 ----------
+const BLD=(()=>{const r=rng(17),a=[];for(const side of[-1,1]){let z=-8;while(z<170){const len=9+r()*9,h=12+r()*34,set=r()*3.5,gap=r()*3;a.push({side,z0:z,z1:z+len,h,set,tone:r(),win:Math.floor(r()*1000)});z+=len+gap;}}return a;})();
+function quad(c,pts,fill){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}}
+function drawSky(c){
+  const g=c.createLinearGradient(0,0,0,VPY+40);g.addColorStop(0,'#141a3a');g.addColorStop(0.55,'#5a3a66');g.addColorStop(0.9,'#e8855e');g.addColorStop(1,'#ffb27a');c.fillStyle=g;c.fillRect(0,0,W,VPY+40);
+  c.save();c.globalCompositeOperation='lighter';const sg=c.createRadialGradient(W*0.62,VPY,0,W*0.62,VPY,420);sg.addColorStop(0,'rgba(255,170,100,0.55)');sg.addColorStop(1,'rgba(255,120,80,0)');c.fillStyle=sg;c.fillRect(0,0,W,VPY+100);c.restore();
+  // 远处天际线
+  const r=rng(9);c.fillStyle='#2a2748';for(let x=-20;x<W+20;x+=18+r()*16){const w=22+r()*30,h=30+r()*110*(1-Math.abs(x-W/2)/W*1.2);c.fillRect(x,VPY-h,w,h+4);}
+  c.fillStyle='rgba(255,200,140,0.7)';const r2=rng(10);for(let i=0;i<70;i++){c.fillRect(r2()*W,VPY-r2()*110,2,3);}
+}
+function drawBuildings(c,t,ds){
+  const items=[];for(const b of BLD){const d0=b.z0-ds,d1=b.z1-ds;if(d1<2.6||d0>150)continue;items.push({b,d0:Math.max(d0,2.6),d1});}
+  items.sort((x,y)=>y.d1-x.d1);
+  for(const it of items){const b=it.b,s=b.side,x=s*(7.2+b.set),d0=it.d0,d1=it.d1,h=b.h;
+    const fade=clamp((d1-30)/110,0,1),col=mix(mix([58,48,72],[34,30,52],b.tone),[110,80,110],fade*0.8);
+    // 朝路的面
+    quad(c,[pj(x,0,d0),pj(x,h,d0),pj(x,h,d1),pj(x,0,d1)],rgb(col));
+    // 前面（对着镜头）
+    if(d0>2.6||true){const xo=x+s*14;quad(c,[pj(x,0,d0),pj(x,h,d0),pj(xo,h,d0),pj(xo,0,d0)],rgb(mix(col,[16,14,30],0.35)));}
+    // 窗：暖灯
+    const rr=rng(b.win);const cols=Math.max(2,Math.floor((b.z1-b.z0)/3.4));
+    for(let ix=0;ix<cols;ix++)for(let ih=0;ih<Math.floor(h/3.4);ih++){if(rr()>0.55)continue;const za=b.z0-ds+1.0+ix*3.4,zb=za+1.7,ya=2.4+ih*3.4,yb=ya+1.8;if(zb<2.6)continue;
+      quad(c,[pj(x,ya,za),pj(x,yb,za),pj(x,yb,zb),pj(x,ya,zb)],`rgba(255,${196+Math.floor(rr()*40)},${120+Math.floor(rr()*50)},${(0.55+rr()*0.35)*(1-fade*0.6)})`);}
+  }
+}
+function drawGround(c,t,ds){
+  // 地面整体：沥青
+  const g=c.createLinearGradient(0,VPY,0,H);g.addColorStop(0,'#5a4658');g.addColorStop(0.15,'#2c2833');g.addColorStop(1,'#0f0e14');c.fillStyle=g;c.fillRect(0,VPY,W,H-VPY);
+  // 人行道
+  for(const s of[-1,1]){quad(c,[pj(s*5.4,0.12,2.6),pj(s*5.4,0.12,160),pj(s*40,0.12,160),pj(s*40,0.12,2.6)],'#3a3340');quad(c,[pj(s*5.4,0,2.6),pj(s*5.4,0.12,2.6),pj(s*5.4,0.12,160),pj(s*5.4,0,160)],'#6b5b6b');}
+  // 路面反光（日落一条暖色带）
+  c.save();c.globalCompositeOperation='lighter';const rg=c.createLinearGradient(0,VPY,0,VPY+260);rg.addColorStop(0,'rgba(255,160,100,0.35)');rg.addColorStop(1,'rgba(255,160,100,0)');quad(c,[pj(-5.4,0,160),pj(5.4,0,160),pj(5.4,0,2.6),pj(-5.4,0,2.6)],rg);c.restore();
+  // 斑马线
+  const zc=34;for(let i=-6;i<=6;i++){const x=i*0.85;const d0=zc-ds,d1=zc+3.2-ds;if(d1<2.6)continue;quad(c,[pj(x-0.25,0,Math.max(d0,2.6)),pj(x+0.25,0,Math.max(d0,2.6)),pj(x+0.25,0,d1),pj(x-0.25,0,d1)],'rgba(236,224,214,0.78)');}
+  // 车道线：中间虚线 + 左右边线
+  for(const x of[-1.9,1.9]){quad(c,[pj(x-0.07,0,2.6),pj(x+0.07,0,2.6),pj(x+0.07,0,160),pj(x-0.07,0,160)],'rgba(236,224,214,0.0)');}
+  for(const x of[-1.9,1.9])for(let z=-ds%8;z<160;z+=8){const d0=Math.max(z,2.6),d1=z+3.4;if(d1<2.6)continue;quad(c,[pj(x-0.08,0,d0),pj(x+0.08,0,d0),pj(x+0.08,0,d1),pj(x-0.08,0,d1)],'rgba(236,224,214,0.7)');}
+  for(const x of[-5.0,5.0])quad(c,[pj(x-0.09,0,2.6),pj(x+0.09,0,2.6),pj(x+0.09,0,160),pj(x-0.09,0,160)],'rgba(240,200,140,0.55)');
+}
+function lamp(c,x,z,ds){const d=z-ds;if(d<3||d>120)return;const b=pj(x,0,d),t=pj(x,6.2,d),a=pj(x-Math.sign(x)*1.2,6.4,d);
+  c.strokeStyle='#18141e';c.lineWidth=Math.max(1,0.14*b.k);c.beginPath();c.moveTo(b.x,b.y);c.lineTo(t.x,t.y);c.lineTo(a.x,a.y);c.stroke();
+  c.save();c.globalCompositeOperation='lighter';const R=Math.min(34,1.0*b.k),g=c.createRadialGradient(a.x,a.y,0,a.x,a.y,R);g.addColorStop(0,'rgba(255,214,150,0.75)');g.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=g;c.beginPath();c.arc(a.x,a.y,R,0,TAU);c.fill();c.restore();}
+// ---------- 目标 ----------
+const OBJ={
+  ped:{z0:32,x:t=>3.3-2.5*smooth(4.4,6.2,t),w:0.7,h:1.78},
+  bike:{z0:30,x:t=>-5.6+2.0*smooth(0,3.4,t),w:1.8,h:1.55},
+  car:{z0:30,x:t=>0.1,w:1.9,h:1.5,zf:t=>26+1.6*t},
+  light:{z0:38,x:t=>1.0,w:0.9,h:1.4,y:5.0},
+};
+const dOf=(o,t)=>(o.zf?o.zf(t):o.z0)-dist(t);
+function boxOf(k,t){const o=OBJ[k],d=dOf(o,t),x=o.x(t),y0=o.y?o.y-o.h/2:0;const a=pj(x-o.w/2,y0+o.h,d),b=pj(x+o.w/2,y0,d);return {x0:a.x,y0:a.y,x1:b.x,y1:b.y,d};}
+function silhouette(c,k,t,ds){
+  const o=OBJ[k],d=dOf(o,t);if(d<2.8||d>150)return;const x=o.x(t);
+  const rim=(a)=>`rgba(255,190,130,${a})`;
+  if(k==='car'){const p=(dx,y)=>pj(x+dx,y,d),n=1;
+    const body=[p(-0.95,0.32),p(0.95,0.32),p(0.95,0.95),p(0.72,1.0),p(0.64,1.45),p(-0.64,1.45),p(-0.72,1.0),p(-0.95,0.95)];quad(c,body,'#181420');
+    quad(c,[p(-0.6,1.0),p(0.6,1.0),p(0.54,1.4),p(-0.54,1.4)],'#2a2438');
+    c.strokeStyle=rim(0.5);c.lineWidth=1.2;c.beginPath();c.moveTo(p(-0.95,0.95).x,p(-0.95,0.95).y);c.lineTo(p(-0.72,1.0).x,p(-0.72,1.0).y);c.lineTo(p(-0.64,1.45).x,p(-0.64,1.45).y);c.lineTo(p(0.64,1.45).x,p(0.64,1.45).y);c.stroke();
+    const brake=smooth(4.8,5.2,t);
+    for(const s of[-1,1]){quad(c,[p(s*0.9,0.78),p(s*0.5,0.78),p(s*0.5,0.9),p(s*0.9,0.9)],`rgba(255,${60+brake*20},50,${0.7+0.3*brake})`);
+      c.save();c.globalCompositeOperation='lighter';const q=p(s*0.7,0.84),g=c.createRadialGradient(q.x,q.y,0,q.x,q.y,(0.6+brake*0.6)*q.k);g.addColorStop(0,`rgba(255,60,50,${0.55+0.3*brake})`);g.addColorStop(1,'rgba(255,60,50,0)');c.fillStyle=g;c.beginPath();c.arc(q.x,q.y,(0.6+brake*0.6)*q.k,0,TAU);c.fill();c.restore();}
+    quad(c,[p(-0.95,0.12),p(0.95,0.12),p(0.95,0.34),p(-0.95,0.34)],'#0c0a10');
+    c.fillStyle='rgba(0,0,0,0.5)';c.beginPath();const sh=p(0,0);c.ellipse(sh.x,sh.y,1.2*sh.k,0.08*sh.k,0,0,TAU);c.fill();
+  } else if(k==='ped'){const ph=t*5.2+d*0.3,sw=Math.sin(ph)*0.22,p=(dx,y)=>pj(x+dx,y,d);
+    const sh=p(0,0);c.fillStyle='rgba(0,0,0,0.45)';c.beginPath();c.ellipse(sh.x,sh.y,0.5*sh.k,0.05*sh.k,0,0,TAU);c.fill();
+    c.lineCap='round';c.strokeStyle='#1a1624';c.lineWidth=0.15*sh.k;
+    for(const s of[-1,1]){const hip=p(s*0.08,0.92),ft=p(s*0.08-s*0*sw+(s>0?sw:-sw)*0.9,0.05);c.beginPath();c.moveTo(hip.x,hip.y);c.lineTo(ft.x,ft.y);c.stroke();}
+    quad(c,[p(-0.24,1.5),p(0.24,1.5),p(0.17,0.88),p(-0.17,0.88)],'#2a2234');
+    c.strokeStyle=rim(0.7);c.lineWidth=1.3;c.beginPath();c.moveTo(p(-0.24,1.5).x,p(-0.24,1.5).y);c.lineTo(p(-0.17,0.88).x,p(-0.17,0.88).y);c.stroke();
+    c.strokeStyle='#1d1826';c.lineWidth=0.11*sh.k;for(const s of[-1,1]){const sd=p(s*0.25,1.46),hd=p(s*0.28+(s>0?-sw:sw)*0.8,0.85);c.beginPath();c.moveTo(sd.x,sd.y);c.lineTo(hd.x,hd.y);c.stroke();}
+    const hd=p(0,1.64);c.fillStyle='#2a2234';c.beginPath();c.arc(hd.x,hd.y,0.12*hd.k,0,TAU);c.fill();c.strokeStyle=rim(0.8);c.lineWidth=1.2;c.beginPath();c.arc(hd.x,hd.y,0.12*hd.k,Math.PI*0.6,Math.PI*1.3);c.stroke();
+  } else if(k==='bike'){const p=(dx,y)=>pj(x+dx,y,d),ph=t*4;const sh=p(0,0);
+    c.fillStyle='rgba(0,0,0,0.4)';c.beginPath();c.ellipse(sh.x,sh.y,0.9*sh.k,0.05*sh.k,0,0,TAU);c.fill();
+    c.strokeStyle='#14111b';c.lineWidth=Math.max(1.4,0.05*sh.k);
+    for(const dx of[-0.55,0.55]){const q=p(dx,0.34);c.beginPath();c.arc(q.x,q.y,0.34*q.k,0,TAU);c.stroke();}
+    const a=p(-0.55,0.34),b=p(0.55,0.34),s=p(-0.15,0.75),h=p(0.42,0.95);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(s.x,s.y);c.lineTo(b.x,b.y);c.moveTo(s.x,s.y);c.lineTo(h.x,h.y);c.stroke();
+    c.lineWidth=0.13*sh.k;const hip=p(-0.12,0.95),sh2=p(0.12,1.5),pe=p(Math.cos(ph)*0.2,0.45+Math.sin(ph)*0.12),pe2=p(-Math.cos(ph)*0.2,0.45-Math.sin(ph)*0.12);
+    c.strokeStyle='#241e2e';c.beginPath();c.moveTo(hip.x,hip.y);c.lineTo(sh2.x,sh2.y);c.stroke();
+    c.lineWidth=0.09*sh.k;c.beginPath();c.moveTo(hip.x,hip.y);c.lineTo(pe.x,pe.y);c.moveTo(hip.x,hip.y);c.lineTo(pe2.x,pe2.y);c.moveTo(sh2.x,sh2.y);c.lineTo(h.x,h.y);c.stroke();
+    const hd=p(0.16,1.62);c.fillStyle='#241e2e';c.beginPath();c.arc(hd.x,hd.y,0.11*hd.k,0,TAU);c.fill();
+    c.strokeStyle=rim(0.7);c.lineWidth=1.2;c.beginPath();c.moveTo(sh2.x,sh2.y);c.lineTo(hip.x,hip.y);c.stroke();
+  } else if(k==='light'){const p=(dx,y)=>pj(x+dx,y,d),pole=pj(5.4,0,d),top=pj(5.4,5.6,d),arm=pj(1.0,5.5,d);
+    c.strokeStyle='#14111b';c.lineWidth=Math.max(1.5,0.16*pole.k);c.beginPath();c.moveTo(pole.x,pole.y);c.lineTo(top.x,top.y);c.lineTo(arm.x,arm.y);c.stroke();
+    const hx=p(-0.22,5.7),hy=p(0.22,4.3);c.fillStyle='#0e0c14';c.beginPath();c.roundRect(hx.x,hx.y,hy.x-hx.x,hy.y-hx.y,hx.k*0.1);c.fill();
+    const lamps=[[5.35,'#3a1010'],[5.0,'#3a3410'],[4.65,'#103a1a']];lamps.forEach(([yy,col],i)=>{const q=p(0,yy);const on=i===0;c.fillStyle=on?'#ff4a3a':col;c.beginPath();c.arc(q.x,q.y,0.15*q.k,0,TAU);c.fill();
+      if(on){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(q.x,q.y,0,q.x,q.y,0.9*q.k);g.addColorStop(0,'rgba(255,80,60,0.8)');g.addColorStop(1,'rgba(255,80,60,0)');c.fillStyle=g;c.beginPath();c.arc(q.x,q.y,0.9*q.k,0,TAU);c.fill();c.restore();}});}
+}
+// ---------- 场景 ----------
+function drawScene(c,t){
+  VPY=H*0.5+Math.sin(t*1.7)*1.5;
+  const ds=dist(t);drawSky(c);drawBuildings(c,t,ds);drawGround(c,t,ds);
+  for(let z=0;z<150;z+=15){lamp(c,-5.8,z+4,ds);lamp(c,5.8,z+11,ds);}
+  // 本车预计轨迹（跟着刹车变色）
+  const k=smooth(2.2,2.9,t)*(1-smooth(6.5,6.9,t));
+  if(k>0.01){const dang=smooth(4.8,5.6,t),cc=dang>0.5?OR:CY,ya=pj(0,0,5).y,yb=pj(0,0,26).y;const g=c.createLinearGradient(0,ya,0,yb);
+    g.addColorStop(0,`rgba(${cc},0)`);g.addColorStop(0.25,`rgba(${cc},${0.2*k})`);g.addColorStop(1,`rgba(${cc},0)`);quad(c,[pj(-0.9,0,5),pj(0.9,0,5),pj(0.9,0,26),pj(-0.9,0,26)],g);}
+  const order=['light','car','bike','ped'].sort((a,b)=>dOf(OBJ[b],t)-dOf(OBJ[a],t));
+  for(const kk of order)silhouette(c,kk,t,ds);
+}
+// ---------- 车内框（挡风玻璃、传感器）----------
+const OPEN=[[190,330],[530,330],[640,800],[80,800]];
+function drawFrame(c,s,t,al){
+  if(al<=0.01)return;c.save();c.globalAlpha=al;c.translate(W/2,560);c.scale(s,s);c.translate(-W/2,-560);
+  c.beginPath();c.rect(-300,-300,W+600,H+600);c.moveTo(OPEN[0][0],OPEN[0][1]);for(let i=1;i<4;i++)c.lineTo(OPEN[i][0],OPEN[i][1]);c.closePath();
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05070a');g.addColorStop(0.7,'#0b0e14');g.addColorStop(1,'#14181f');c.fillStyle=g;c.fill('evenodd');
+  // 开口边缘的一圈细亮线（A 柱、顶梁）
+  c.lineWidth=2/s*1.2;c.strokeStyle='rgba(159,233,255,0.28)';c.beginPath();c.moveTo(OPEN[3][0],OPEN[3][1]);c.lineTo(OPEN[0][0],OPEN[0][1]);c.lineTo(OPEN[1][0],OPEN[1][1]);c.lineTo(OPEN[2][0],OPEN[2][1]);c.stroke();
+  c.strokeStyle='rgba(255,190,140,0.4)';c.beginPath();c.moveTo(OPEN[3][0]+5,OPEN[3][1]);c.lineTo(OPEN[0][0]+4,OPEN[0][1]+2);c.stroke();
+  // 顶梁中间的传感器盒
+  c.beginPath();c.roundRect(W/2-80,246,160,52,16);c.fillStyle='#0a0d12';c.fill();c.strokeStyle='rgba(159,233,255,0.45)';c.lineWidth=1.5/s*1.2;c.stroke();
+  for(const dx of[-44,0,44]){c.fillStyle='#020304';c.beginPath();c.arc(W/2+dx,272,13,0,TAU);c.fill();c.strokeStyle='rgba(159,233,255,0.6)';c.stroke();c.fillStyle='rgba(159,233,255,0.35)';c.beginPath();c.arc(W/2+dx-3,268,3,0,TAU);c.fill();}
+  c.fillStyle='rgba(159,233,255,'+(0.5+0.4*Math.sin(t*4))+')';c.beginPath();c.arc(W/2+62,256,2.6,0,TAU);c.fill();
+  // 仪表台上沿：一条暗光带 + 细灯线
+  c.fillStyle='#0d1118';c.beginPath();c.moveTo(-300,880);c.quadraticCurveTo(W/2,860,W+300,880);c.lineTo(W+300,H+300);c.lineTo(-300,H+300);c.closePath();c.fill();
+  c.strokeStyle='rgba(159,233,255,0.35)';c.lineWidth=2/s*1.2;c.beginPath();c.moveTo(-20,888);c.quadraticCurveTo(W/2,868,W+20,888);c.stroke();
+  c.restore();
+}
+// ---------- HUD ----------
+function glass(c,x,y,w,h,r,fill,line,a){c.save();c.globalAlpha*=a;c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();c.strokeStyle=line;c.lineWidth=1;c.stroke();c.restore();}
+function brackets(c,b,col,k,lw,pad){const x0=b.x0-pad,y0=b.y0-pad,x1=b.x1+pad,y1=b.y1+pad,L=Math.min(26,Math.min(x1-x0,y1-y0)*0.28);
+  c.save();c.strokeStyle=col;c.lineWidth=lw;c.lineCap='square';c.globalAlpha*=k;
+  for(const [px,py,sx,sy] of[[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){c.beginPath();c.moveTo(px,py+sy*L);c.lineTo(px,py);c.lineTo(px+sx*L,py);c.stroke();}c.restore();}
+const TG=[{k:'ped',t0:2.4},{k:'bike',t0:3.1},{k:'light',t0:3.8},{k:'car',t0:4.2}];
+function drawHud(c,t,hk,cx,cy){
+  if(hk<=0.01)return;
+  // 目标框
+  for(const g of TG){if(t<g.t0)continue;const b=boxOf(g.k,t),u=smooth(g.t0,g.t0+0.45,t),isP=g.k==='ped';
+    let bx=b;const minW=g.k==='light'?64:0;
+    if(g.k==='light'){const mx=(b.x0+b.x1)/2,my=(b.y0+b.y1)/2;bx={x0:mx-34,x1:mx+34,y0:my-46,y1:my+46};}
+    const dang=isP?smooth(4.8,5.6,t):0,pulse=isP&&dang>0?0.5+0.5*Math.sin(t*9):0;
+    const col=isP?`rgba(${OR},${0.85+0.15*dang})`:`rgba(${CY},0.85)`;
+    // 收拢到 HUD 小图标
+    const sc=hk;const ccx=(bx.x0+bx.x1)/2,ccy=(bx.y0+bx.y1)/2;
+    const ex=lerp(cx,ccx,sc),ey=lerp(cy,ccy,sc),hw=(bx.x1-bx.x0)/2*sc+3*(1-sc),hh=(bx.y1-bx.y0)/2*sc+3*(1-sc);
+    const bb={x0:ex-hw,x1:ex+hw,y0:ey-hh,y1:ey+hh};
+    c.save();c.globalAlpha=hk;
+    if(isP&&dang>0){c.fillStyle=`rgba(${OR},${0.08+0.10*dang+0.05*pulse})`;c.fillRect(bb.x0,bb.y0,bb.x1-bb.x0,bb.y1-bb.y0);c.save();c.shadowColor=`rgba(${OR},0.8)`;c.shadowBlur=14+8*pulse;brackets(c,bb,col,u,3,(1-u)*40+2);c.restore();}
+    else brackets(c,bb,col,u,isP?2.2:1.6,(1-u)*40+2);
+    // 标签
+    const lab={ped:'行人',bike:'自行车',light:'红灯',car:'前车'}[g.k];const dm=Math.round(b.d);
+    const txt=g.k==='ped'?`${lab} · ${dm} m`:g.k==='car'?`${lab} · ${dm} m`:lab;
+    const ku=smooth(g.t0+0.25,g.t0+0.6,t);
+    if(ku>0&&hk>0.5){c.font='500 22px "Microsoft YaHei",sans-serif';const w=c.measureText(txt).width+(g.k==='ped'&&dang>0.5?96:34);
+      const lx=clamp(bb.x0,12,W-w-12),ly=Math.max(bb.y0-46-(1-ku)*8,170);
+      glass(c,lx,ly,w,34,17,isP&&dang>0.5?`rgba(${OR},0.92)`:'rgba(10,22,32,0.6)',isP?`rgba(${OR},0.9)`:`rgba(${CY},0.5)`,ku*hk);
+      c.save();c.globalAlpha=ku*hk;c.fillStyle=isP&&dang>0.5?'#2a1604':(isP?ORA:'#e8fbff');c.textAlign='left';c.textBaseline='middle';c.fillText(txt,lx+17,ly+17.5);
+      if(isP&&dang>0.5){c.fillText('减速',lx+w-60,ly+17.5);}c.restore();
+      // 标签与框之间的短线
+      c.save();c.globalAlpha=ku*hk*0.7;c.strokeStyle=isP?ORA:CYA;c.lineWidth=1;c.beginPath();c.moveTo(lx+14,ly+34);c.lineTo(Math.max(bb.x0,lx+14),bb.y0-2);c.stroke();c.restore();}
+    c.restore();}
+}
+function drawHud2(c,t,hk){
+  // 视野四角 + 小字
+  const k=smooth(1.9,2.4,t)*hk;
+  if(k>0.01){c.save();c.globalAlpha=k;c.strokeStyle='rgba(159,233,255,0.6)';c.lineWidth=2;const m=30,L=40;
+    for(const [px,py,sx,sy] of[[m,m+130,1,1],[W-m,m+130,-1,1],[m,H*0.8,1,-1],[W-m,H*0.8,-1,-1]]){c.beginPath();c.moveTo(px,py+sy*L);c.lineTo(px,py);c.lineTo(px+sx*L,py);c.stroke();}
+    E.text('SENSE  ON',W-36,m+148,14,'rgba(159,233,255,0.85)',{align:'right',weight:400,spacing:4,alpha:k});c.restore();}
+  // 开机扫线
+  const sw=smooth(1.8,2.6,t);if(sw>0&&sw<1){c.save();const y=lerp(150,H*0.8,sw);const g=c.createLinearGradient(0,y-70,0,y);g.addColorStop(0,'rgba(159,233,255,0)');g.addColorStop(1,'rgba(159,233,255,0.22)');c.fillStyle=g;c.fillRect(0,y-70,W,70);c.fillStyle='rgba(190,242,255,0.8)';c.fillRect(0,y,W,1.5);c.restore();}
+}
+function drawBar(c,t,hk){
+  const ku=smooth(4.2,4.9,t)*hk;if(ku<=0.01)return;
+  const y=lerp(1070,1030,ku),x0=40,w=W-80,h=118;
+  c.save();c.globalAlpha=ku;glass(c,x0,y,w,h,18,'rgba(10,20,30,0.62)',`rgba(${CY},0.4)`,1);
+  const v=vT(t),kmh=Math.round(v/2.8*36),bd=((kmh/3.6)*(kmh/3.6)/(2*7)),dang=smooth(4.8,5.6,t);
+  E.text('SPEED',x0+26,y+26,12,'rgba(159,233,255,0.7)',{align:'left',weight:400,spacing:4});
+  E.text(String(kmh),x0+26,y+70,48,'#f0fdff',{align:'left',weight:300});E.text('km/h',x0+98+(kmh<10?-26:0),y+80,15,'rgba(190,230,245,0.7)',{align:'left',weight:400});
+  E.text('刹车距离',x0+210,y+26,14,'rgba(159,233,255,0.7)',{align:'left',weight:400,spacing:3});
+  E.text(bd.toFixed(1)+' m',x0+210,y+70,34,dang>0.3?ORA:'#f0fdff',{align:'left',weight:300});
+  // 减速曲线
+  const cx0=x0+380,cy0=y+14,cw=w-380-24,ch=h-30,kc=smooth(4.8,6.3,t);
+  c.strokeStyle='rgba(159,233,255,0.15)';c.lineWidth=1;c.beginPath();c.moveTo(cx0,cy0+ch);c.lineTo(cx0+cw,cy0+ch);c.moveTo(cx0,cy0);c.lineTo(cx0,cy0+ch);c.stroke();
+  const tt=lerp(4.0,6.4,1);c.beginPath();const n=40;let lx=0,ly=0;for(let i=0;i<=n*kc;i++){const tc=4.0+i/n*2.4,x=cx0+cw*i/n,y2=cy0+ch*(1-vT(tc)/2.9);i?c.lineTo(x,y2):c.moveTo(x,y2);lx=x;ly=y2;}
+  c.strokeStyle=ORA;c.lineWidth=2.5;c.lineJoin='round';c.shadowColor=`rgba(${OR},0.7)`;c.shadowBlur=8;if(kc>0)c.stroke();c.shadowBlur=0;
+  if(kc>0){c.fillStyle=ORA;c.beginPath();c.arc(lx,ly,4.5,0,TAU);c.fill();}
+  E.text('DECEL',cx0+cw-2,cy0+12,12,'rgba(255,190,130,0.8)',{align:'right',weight:400,spacing:3,alpha:kc});
+  c.restore();
+}
+// ---------- 画面 ----------
+D.draw=function(t){
+  const ctx=E.ctx;
+  const f1=ease(smooth(1.2,2.15,t)), f2=smooth(6.3,7.95,t);
+  // 窗框缩放 s_frame：0–2 秒 1→2.7；6.5–7.7 秒 2.7→1（用 log 插值）
+  const lg=Math.log(3.3), sFrame=Math.exp(lg*(t<4?f1:1-f2));
+  const sceneZoom=1+0.05*(1-(t<4?f1:1-f2));
+  // 场景
+  ctx.save();ctx.translate(W/2,H*0.5);ctx.scale(sceneZoom,sceneZoom);ctx.translate(-W/2,-H*0.5);
+  // 拉回车外时场景略虚略暗
+  const out=t<4?0:f2;
+  if(out>0.01)ctx.filter=`blur(${3*out}px) brightness(${1-0.35*out})`;
+  drawScene(ctx,t);ctx.restore();
+  // 框
+  // 开场时框是「1×」（在车外），推进时放大 → 所以框的缩放 = 1→2.7（f1）；结尾反向
+  const fAl=t<4?(1-smooth(1.85,2.2,t)):smooth(6.25,6.4,t);
+  drawFrame(ctx,sFrame,t,fAl);
+  // 危险时场景稍压暗，突出行人
+  const dk=smooth(4.8,5.6,t)*(1-smooth(6.2,6.8,t))*0.22;
+  if(dk>0){ctx.fillStyle=`rgba(0,0,0,${dk})`;ctx.fillRect(0,0,W,H);}
+  // HUD
+  const hk=smooth(1.9,2.4,t)*(1-smooth(6.5,7.2,t));
+  drawHud2(ctx,t,hk>0?smooth(1.9,2.4,t)*(1-smooth(6.5,7.0,t)):0);
+  drawHud(ctx,t,Math.max(0,Math.min(1,smooth(1.9,2.3,t)*(1-smooth(6.5,7.2,t))*(t<6.5?1:1))),W/2,H*0.64);
+  drawBar(ctx,t,1-smooth(6.5,7.0,t));
+  // 小图标 + 名字
+  const ik=smooth(7.0,7.6,t);
+  if(ik>0){const cx=W/2,cy=H*0.78,r=ik;ctx.save();ctx.globalAlpha=ik;ctx.strokeStyle=CYA;ctx.lineWidth=2;ctx.shadowColor=`rgba(${CY},0.7)`;ctx.shadowBlur=16;
+    for(const [sx,sy] of[[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(cx+sx*30,cy+sy*14);ctx.lineTo(cx+sx*30,cy+sy*30);ctx.lineTo(cx+sx*14,cy+sy*30);ctx.stroke();}
+    ctx.fillStyle=ORA;ctx.beginPath();ctx.arc(cx,cy,5.5,0,TAU);ctx.fill();ctx.restore();}
+  const nt=smooth(7.3,7.9,t);
+  if(nt>0){E.text('V E R A   D R I V E',W/2,H*0.865,38,'#effcff',{alpha:nt,weight:300,shadow:`rgba(${CY},0.5)`,blur:20});
+    ctx.fillStyle=`rgba(${CY},${0.8*nt})`;ctx.fillRect(W/2-50*nt,H*0.865+30,100*nt,1.5);
+    E.text('SEE  ·  TRACK  ·  BRAKE',W/2,H*0.865+54,15,'rgba(200,240,255,0.85)',{alpha:nt,weight:300,spacing:5});}
+  E.vignette(0.5);
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

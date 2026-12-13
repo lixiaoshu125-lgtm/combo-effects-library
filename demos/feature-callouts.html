@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>功能点逐个标注 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 功能点逐个标注：一台无人机缓转 → 镜头游到相机、旋翼、机底，每处：浅景深 + 钉在部位上的细线 + 功能名 + 数字 + 小示意 → 拉开，三条标注留成功能地图
+// 3D 点用自己的小投影（绕 y 转、俯仰、透视），标注线每帧用部位的真实位置算，所以钉得住。
+const {clamp,smooth,lerp,track,rng}=E;
+const TAU=Math.PI*2, W=E.W, H=E.H, ACC='#62e6ff';
+const D={
+  title:'功能点逐个标注', dur:9,
+  segs:[
+    {t0:0,  t1:1.5, label:'① 整机缓转', parts:'运镜库 · 环绕 · 声音库 · 科技氛围底噪'},
+    {t0:1.5,t1:3.5, label:'② 推到相机 · 标注 + 变焦示意', parts:'运镜库 · 推镜头 · 声音库 · 界面滴答'},
+    {t0:3.5,t1:5.5, label:'③ 推到旋翼 · 标注 + 转动弧线', parts:'运镜库 · 横移跟随 · 声音库 · 界面滴答'},
+    {t0:5.5,t1:7.5, label:'④ 推到机底 · 标注 + 扫描线', parts:'运镜库 · 低机位上摇 · 声音库 · 扫描声'},
+    {t0:7.5,t1:9,   label:'⑤ 拉开 · 三条标注成功能地图', parts:'运镜库 · 拉镜头 · 声音库 · 标题淡入'},
+  ],
+  beats:[1.5,3.5,5.5,7.5],
+};
+// ---------- 镜头 ----------
+const yawT=track([[0,-0.85],[1.5,-0.45],[2.5,-0.05],[3.6,0.15],[4.6,0.5],[5.6,0.7],[7.0,0.62],[7.6,0.5],[9,0.15]]);
+const pitchT=track([[0,0.34],[1.5,0.3],[2.6,0.18],[3.6,0.3],[5.0,0.12],[6.0,-0.18],[7.2,-0.2],[8.2,0.1],[9,0.12]]);
+const zoomT=track([[0,1.05],[1.4,1.12],[2.4,2.0],[3.5,1.55],[4.4,1.55],[5.5,1.6],[6.4,2.0],[7.4,1.9],[8.4,1.55],[9,1.55]]);
+const w1=t=>smooth(1.2,2.2,t)*(1-smooth(3.45,4.3,t));
+const w2=t=>smooth(3.45,4.3,t)*(1-smooth(5.45,6.3,t));
+const w3=t=>smooth(5.45,6.3,t)*(1-smooth(7.45,8.3,t));
+const S=100, FD=9;
+function P(p,yaw,pitch){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const x1=p[0]*cy+p[2]*sy, z1=-p[0]*sy+p[2]*cy, y2=p[1]*cp-z1*sp, z2=p[1]*sp+z1*cp, k=FD/(FD-z2);
+  return {x:x1*k*S, y:-y2*k*S, d:z2, k};}
+const A_LENS=[0,-0.55,1.52], A_ROTOR=[-1.5,0.42,1.35], A_BELLY=[0,-0.4,0.25];
+// ---------- 背景 ----------
+const STARS=(()=>{const r=rng(5),a=[];for(let i=0;i<70;i++)a.push([r()*W,r()*H,0.6+r()*1.6,r()]);return a;})();
+function drawBG(t,cl){
+  const ctx=E.ctx;E.bg('#04070c','#0d1522');
+  const g=ctx.createRadialGradient(W/2,H*0.52,0,W/2,H*0.52,H*0.55);g.addColorStop(0,'rgba(40,90,120,0.28)');g.addColorStop(1,'rgba(40,90,120,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.filter=`blur(${1+cl*3}px)`;
+  for(const s of STARS){const x=(s[0]+t*(2+s[3]*4))%W,y=s[1];ctx.fillStyle=`rgba(160,220,255,${0.12+0.2*s[3]})`;ctx.beginPath();ctx.arc(x,y,s[2],0,TAU);ctx.fill();}
+  ctx.restore();
+}
+// ---------- 无人机（画进离屏画布 c）----------
+const dcv=document.createElement('canvas');dcv.width=W;dcv.height=H;const dctx=dcv.getContext('2d');
+const mcv=document.createElement('canvas');mcv.width=W;mcv.height=H;const mctx=mcv.getContext('2d');
+const ROT=[[1.5,0.42,1.35],[-1.5,0.42,1.35],[1.5,0.42,-1.35],[-1.5,0.42,-1.35]];
+function drawDrone(c,t,cam){
+  const {yaw,pitch,fx,fy,z,tx,ty}=cam;
+  const pr=p=>{const q=P(p,yaw,pitch);return {x:(q.x-fx)*z+tx,y:(q.y-fy)*z+ty,d:q.d,k:q.k};};
+  const sc=z*S*0.5;
+  const items=[];
+  // 机身：前窄后宽的流线体（放样：每个截面有宽、顶高、底高；面分顶面 / 侧面 / 底面）
+  items.push({d:0,draw:()=>{
+    const N=22,sec=[];
+    for(let i=0;i<=N;i++){const u=i/N,zc=1.55-3.0*u,sm=u*u*(3-2*u),hw=0.2+0.62*Math.pow(sm,0.8)-0.34*Math.max(0,(u-0.86)/0.14)*Math.max(0,(u-0.86)/0.14),ht=0.2+0.2*Math.sin(Math.PI*Math.min(1,u*1.15+0.1)),hb=-0.2;
+      const ye=ht-0.11;sec.push({C:[0,ht,zc],L:[-hw,ye,zc],R:[hw,ye,zc],LB:[-hw*0.8,hb,zc],RB:[hw*0.8,hb,zc],BC:[0,hb,zc],u});}
+    const faces=[];
+    for(let i=0;i<N;i++){const a=sec[i],b=sec[i+1],lit=1-a.u*0.35;
+      faces.push({p:[a.C,b.C,b.L,a.L],k:'tl',lit},{p:[a.R,b.R,b.C,a.C],k:'tr',lit},{p:[a.L,b.L,b.LB,a.LB],k:'sl',lit},{p:[a.RB,b.RB,b.R,a.R],k:'sr',lit},{p:[a.LB,b.LB,b.RB,a.RB],k:'bt',lit});}
+    const ps=faces.map(f=>{const q=f.p.map(pr);return {q,d:q.reduce((x,y)=>x+y.d,0)/4,k:f.k,lit:f.lit};});
+    ps.sort((x,y)=>x.d-y.d);
+    for(const f of ps){let col;
+      if(f.k==='tl'||f.k==='tr'){const g=f.k==='tl'?0.9:1.0,v=Math.round((76+30*f.lit)*g);col=`rgb(${v-8},${v+6},${v+22})`;}
+      else if(f.k==='bt')col='#0c1117';else col=f.k==='sl'?'#19212b':'#141a23';
+      c.fillStyle=col;c.beginPath();f.q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill();c.strokeStyle=col;c.lineWidth=0.8;c.stroke();}
+    // 顶面和侧面交界的高光边 + 背脊淡线
+    for(const [key,al] of [['L',0.85],['R',0.55]]){c.strokeStyle=`rgba(200,243,255,${al})`;c.lineWidth=Math.max(1.2,0.03*z*S);c.beginPath();sec.forEach((s2,i)=>{const p=pr(s2[key]);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.stroke();}
+    c.strokeStyle='rgba(98,230,255,0.4)';c.lineWidth=1;c.beginPath();sec.forEach((s2,i)=>{const p=pr(s2.C);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.stroke();
+    // 机头进气格 / 舱盖分缝
+    const sp=pr([0,0.43,0.2]),sq=pr([0,0.42,-0.7]);c.strokeStyle='rgba(8,12,18,0.8)';c.lineWidth=1.5;c.beginPath();c.moveTo(sp.x,sp.y);c.lineTo(sq.x,sq.y);c.stroke();
+  }});
+  // 机臂（根粗尖细）+ 电机 + 旋翼
+  for(let i=0;i<4;i++){const R=ROT[i],q=pr(R),b=pr([R[0]*0.3,0.08,R[2]*0.3]);
+    items.push({d:q.d-0.01,draw:()=>{
+      const dx=q.x-b.x,dy=q.y-b.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,w0=0.15*sc*b.k,w1=0.07*sc*q.k;
+      c.fillStyle='#232c38';c.beginPath();c.moveTo(b.x+nx*w0,b.y+ny*w0);c.lineTo(q.x+nx*w1,q.y+ny*w1);c.lineTo(q.x-nx*w1,q.y-ny*w1);c.lineTo(b.x-nx*w0,b.y-ny*w0);c.closePath();c.fill();
+      c.strokeStyle='rgba(170,232,250,0.5)';c.lineWidth=Math.max(1,1.2);c.beginPath();c.moveTo(b.x+nx*w0*0.9,b.y+ny*w0*0.9-1);c.lineTo(q.x+nx*w1,q.y+ny*w1-1);c.stroke();
+      c.fillStyle='#161d26';c.beginPath();c.ellipse(q.x,q.y,0.17*sc*q.k,0.09*sc*q.k,0,0,TAU);c.fill();
+      const lg=pr([R[0]*0.95,-0.9,R[2]*0.95]);c.strokeStyle='#1d242e';c.lineWidth=Math.max(1,0.06*sc);c.beginPath();c.moveTo(q.x,q.y+0.05*sc);c.lineTo(lg.x,lg.y);c.stroke();
+      // 转动时的淡圆盘
+      const ring=[];for(let j=0;j<28;j++){const a=j/28*TAU;ring.push(pr([R[0]+Math.cos(a)*0.75,R[1]+0.08,R[2]+Math.sin(a)*0.75]));}
+      c.fillStyle='rgba(140,200,235,0.08)';c.beginPath();ring.forEach((p,k)=>k?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill();
+      c.strokeStyle='rgba(185,235,255,0.3)';c.lineWidth=1;c.stroke();
+      // 两片桨叶（梭形）
+      for(let bl=0;bl<2;bl++){const a=t*7+bl*Math.PI+i,pts=[];
+        for(let k=0;k<=8;k++){const u=k/8,rr=0.1+0.65*u,hwid=0.075*Math.sin(Math.PI*Math.min(1,u*1.05))+0.01;pts.push([rr,hwid]);}
+        const poly=[];for(const [rr,hw] of pts)poly.push([R[0]+Math.cos(a)*rr-Math.sin(a)*hw,R[2]+Math.sin(a)*rr+Math.cos(a)*hw]);
+        for(const [rr,hw] of pts.slice().reverse())poly.push([R[0]+Math.cos(a)*rr+Math.sin(a)*hw,R[2]+Math.sin(a)*rr-Math.cos(a)*hw]);
+        c.fillStyle='rgba(205,240,255,0.62)';c.beginPath();poly.forEach((pp,k)=>{const q2=pr([pp[0],R[1]+0.08,pp[1]]);k?c.lineTo(q2.x,q2.y):c.moveTo(q2.x,q2.y);});c.closePath();c.fill();}
+      c.fillStyle=i<2?'#7dffd0':'#ff7a6a';c.beginPath();c.arc(q.x,q.y-0.02*sc,Math.max(1.5,0.04*sc),0,TAU);c.fill();
+    }});}
+  // 云台相机
+  const gp=pr([0,-0.55,1.2]);
+  items.push({d:gp.d,draw:()=>{
+    const s0=pr([0,-0.2,1.15]);c.strokeStyle='#1b222c';c.lineWidth=0.14*sc;c.lineCap='round';c.beginPath();c.moveTo(s0.x,s0.y);c.lineTo(gp.x,gp.y);c.stroke();
+    const r=0.34*sc*gp.k,g=c.createRadialGradient(gp.x-r*0.35,gp.y-r*0.4,r*0.1,gp.x,gp.y,r);g.addColorStop(0,'#566678');g.addColorStop(1,'#0e131a');
+    c.fillStyle=g;c.beginPath();c.arc(gp.x,gp.y,r,0,TAU);c.fill();
+    c.strokeStyle='rgba(190,240,255,0.5)';c.lineWidth=Math.max(1,1.2);c.beginPath();c.arc(gp.x,gp.y,r,Math.PI*1.05,Math.PI*1.8);c.stroke();
+    // 镜头：朝向机头(+z)，从侧面看会变成窄椭圆
+    const ln=pr([0,-0.55,1.52]),face=pr([0,-0.55,1.8]).d-gp.d;
+    if(face>0.02){const lr=0.15*sc*ln.k,fw=clamp(face/0.6,0.15,1);c.fillStyle='#05080c';c.beginPath();c.ellipse(ln.x,ln.y,lr*fw,lr,0,0,TAU);c.fill();
+      c.strokeStyle=ACC;c.lineWidth=Math.max(1,1.4);c.stroke();c.strokeStyle='rgba(190,240,255,0.55)';c.lineWidth=Math.max(1,1.2);c.beginPath();c.ellipse(ln.x,ln.y,lr*fw*1.35,lr*1.35,0,0,TAU);c.stroke();c.strokeStyle=ACC;c.fillStyle='rgba(98,230,255,0.5)';c.beginPath();c.ellipse(ln.x-lr*0.25*fw,ln.y-lr*0.3,lr*0.25*fw,lr*0.25,0,0,TAU);c.fill();}
+  }});
+  // 机底传感器（朝下的三个小窗）
+  const bp=pr([0,-0.4,0.25]);
+  items.push({d:bp.d,draw:()=>{for(const dx of[-0.3,0,0.3]){const p=pr([dx,-0.37,0.25]);c.fillStyle='#06090d';c.beginPath();c.ellipse(p.x,p.y,0.1*sc*p.k,0.05*sc*p.k,0,0,TAU);c.fill();c.strokeStyle='rgba(98,230,255,0.55)';c.lineWidth=1;c.stroke();}}});
+  items.sort((a,b)=>a.d-b.d);for(const it of items)it.draw();
+}
+// ---------- 标注 ----------
+function glass(c,x,y,w,h,r,a){c.save();c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=`rgba(10,22,32,${0.55*a})`;c.fill();c.strokeStyle=`rgba(160,235,255,${0.38*a})`;c.lineWidth=1;c.stroke();c.restore();}
+function polyLen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L;}
+function polyDraw(c,pts,k){const L=polyLen(pts)*k;let r=L;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(r>=d){c.lineTo(pts[i][0],pts[i][1]);r-=d;}else{const f=r/d;c.lineTo(pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f);break;}}c.stroke();}
+// 三条标注各有固定区域：镜头 → 左下，旋翼 → 左上，机底 → 右中。引线从部位拉出，拐一次弯，再水平写字；区域互不重叠。
+const REG=[{ly:930,px:300,edge:40,dir:-1},{ly:300,px:330,edge:40,dir:-1},{ly:640,px:420,edge:690,dir:1}];
+const NAMES=[['三倍变焦','3×'],['低噪运转','52 dB'],['全向避障','12 m']];
+function drawCallout(i,t,s,anchor,mp,fade,card,cardOn){
+  const ctx=E.ctx,a=fade;if(a<=0.01||t<s)return;
+  const rg=REG[i],ax=anchor.x,ay=anchor.y,p1=[rg.px,rg.ly],p2=[rg.edge,rg.ly],small=mp>0.5;
+  const kDot=smooth(s,s+0.25,t),kLine=smooth(s+0.15,s+0.6,t),kTxt=smooth(s+0.45,s+0.85,t),kCard=smooth(s+0.6,s+1.05,t);
+  ctx.save();ctx.globalAlpha=a;
+  ctx.fillStyle=ACC;ctx.beginPath();ctx.arc(ax,ay,4*kDot,0,TAU);ctx.fill();
+  const br=(t*1.2)%1;ctx.strokeStyle=`rgba(98,230,255,${0.55*(1-br)*kDot})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(ax,ay,6+18*br,0,TAU);ctx.stroke();
+  ctx.strokeStyle=ACC;ctx.lineWidth=1.4;ctx.globalAlpha=a*0.9;polyDraw(ctx,[[ax,ay],p1,p2],kLine);
+  ctx.globalAlpha=a;
+  const al=rg.dir<0?'left':'right',txp=rg.dir<0?rg.edge+4:rg.edge-4;
+  if(kTxt>0){
+    E.text(NAMES[i][0].split('').join(' '),txp,rg.ly-18,small?19:21,'#e8fbff',{align:al,alpha:kTxt,weight:400,spacing:3});
+    E.text(NAMES[i][1],txp,rg.ly+(small?24:34),small?36:52,ACC,{align:al,alpha:kTxt,weight:300,spacing:2,shadow:'rgba(98,230,255,0.45)',blur:14});}
+  if(kCard>0&&mp<0.5){const cw=250,ch=150,cx=rg.dir<0?rg.edge:rg.edge-cw,cy=rg.ly+68;
+    ctx.globalAlpha=a*kCard*(1-mp*2)*cardOn;glass(ctx,cx,cy,cw,ch,14,1);ctx.save();ctx.beginPath();ctx.roundRect(cx+1,cy+1,cw-2,ch-2,13);ctx.clip();card(ctx,cx,cy,cw,ch,t-s);ctx.restore();}
+  ctx.restore();
+}
+function cardZoom(c,x,y,w,h,u){
+  const k=1+2*smooth(0.7,1.6,u);c.save();c.translate(x+w/2,y+h/2);c.scale(k,k);c.translate(-w/2,-h/2+14);
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d3a52');g.addColorStop(1,'#7a5c4e');c.fillStyle=g;c.fillRect(-60,-40,w+120,h+80);
+  c.fillStyle='#ffb98a';c.beginPath();c.arc(w*0.72,h*0.4,10,0,TAU);c.fill();
+  c.fillStyle='#14232f';c.beginPath();c.moveTo(-20,h);c.lineTo(w*0.3,h*0.42);c.lineTo(w*0.5,h*0.7);c.lineTo(w*0.7,h*0.5);c.lineTo(w+20,h);c.closePath();c.fill();
+  c.fillStyle='#0b141c';c.fillRect(-60,h*0.9,w+120,60);
+  c.strokeStyle='rgba(255,255,255,0.7)';c.lineWidth=1.2/k;c.beginPath();c.moveTo(w*0.62,h*0.2);c.lineTo(w*0.66,h*0.25);c.lineTo(w*0.7,h*0.2);c.stroke();
+  c.restore();
+  c.strokeStyle=ACC;c.lineWidth=1.5;const m=14,L=18;for(const [px,py,sx,sy] of[[x+m,y+m,1,1],[x+w-m,y+m,-1,1],[x+m,y+h-m,1,-1],[x+w-m,y+h-m,-1,-1]]){c.beginPath();c.moveTo(px,py+sy*L);c.lineTo(px,py);c.lineTo(px+sx*L,py);c.stroke();}
+  E.text((1+2*smooth(0.7,1.6,u)).toFixed(1)+'×',x+w-26,y+h-24,18,ACC,{align:'right',weight:400,alpha:c.globalAlpha});
+}
+function cardRotor(c,x,y,w,h,u){
+  const cx=x+w*0.34,cy=y+h/2;
+  for(let i=0;i<3;i++){const r=20+i*15,a0=u*(2.2-i*0.5)*(i%2?-1:1)+i*2;c.strokeStyle=`rgba(98,230,255,${0.9-i*0.2})`;c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,r,a0,a0+Math.PI*1.2);c.stroke();}
+  c.fillStyle=ACC;c.beginPath();c.arc(cx,cy,3,0,TAU);c.fill();
+  for(let i=0;i<9;i++){const hh=6+5*(0.5+0.5*Math.sin(u*3+i*0.9));c.fillStyle='rgba(98,230,255,0.7)';c.fillRect(x+w*0.62+i*9,cy+16-hh,4,hh);}
+  E.text('NOISE',x+w*0.62+28,cy-26,13,'rgba(200,240,255,0.7)',{weight:400,spacing:3,alpha:c.globalAlpha});
+}
+function cardScan(c,x,y,w,h,u){
+  const cx=x+w/2,cy=y+h-18;
+  for(let i=1;i<=3;i++){c.strokeStyle=`rgba(98,230,255,${0.2+0.1*i})`;c.lineWidth=1;c.beginPath();c.arc(cx,cy,i*34,Math.PI,TAU);c.stroke();}
+  const a=Math.PI*(1+0.5+0.5*Math.sin(u*3.2-1.2)),g=c.createRadialGradient(cx,cy,0,cx,cy,100);g.addColorStop(0,'rgba(98,230,255,0.5)');g.addColorStop(1,'rgba(98,230,255,0)');
+  c.fillStyle=g;c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,100,a-0.22,a+0.02);c.closePath();c.fill();
+  c.strokeStyle=ACC;c.lineWidth=1.5;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*100,cy+Math.sin(a)*100);c.stroke();
+  for(const [ang,r] of[[Math.PI*1.2,70],[Math.PI*1.55,52],[Math.PI*1.82,88]]){const on=Math.abs(a-ang)<0.5||(a>ang&&a<ang+1.0);c.fillStyle=on?'#ffb35c':'rgba(255,179,92,0.35)';c.beginPath();c.arc(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r,on?5:3,0,TAU);c.fill();}
+  c.fillStyle=ACC;c.beginPath();c.arc(cx,cy,4,0,TAU);c.fill();
+}
+const CARDS=[cardZoom,cardRotor,cardScan], STARTS=[1.8,3.75,5.75];
+// ---------- 画面 ----------
+D.draw=function(t){
+  const ctx=E.ctx;
+  const yaw=yawT(t),pitch=pitchT(t),z=zoomT(t),W1=w1(t),W2=w2(t),W3=w3(t),W0=1-W1-W2-W3;
+  const c0=P([0,0,0],yaw,pitch),a1=P(A_LENS,yaw,pitch),a2=P(A_ROTOR,yaw,pitch),a3=P(A_BELLY,yaw,pitch);
+  const fx=c0.x*W0+a1.x*W1+a2.x*W2+a3.x*W3, fy=c0.y*W0+a1.y*W1+a2.y*W2+a3.y*W3;
+  const close=clamp((z-1)/1.6,0,1);
+  const tx=lerp(W/2,W*0.36,close), ty=lerp(H*0.5,H*0.58,close);
+  const cam={yaw,pitch,fx,fy,z,tx,ty};
+  const scr=q=>({x:(q.x-fx)*z+tx,y:(q.y-fy)*z+ty});
+  drawBG(t,close);
+  // 机底扫描扇形（场景里的，跟着部位走）
+  const ks=smooth(5.85,6.4,t)*(1-smooth(7.5,8.1,t));
+  // 画无人机 → 离屏
+  dctx.setTransform(1,0,0,1,0,0);dctx.clearRect(0,0,W,H);
+  // 地面反光
+  const fl=P([0,-1.1,0],yaw,pitch),fs=scr(fl);
+  dctx.save();const g=dctx.createRadialGradient(fs.x,fs.y+60*z,0,fs.x,fs.y+60*z,260*z);g.addColorStop(0,'rgba(98,230,255,0.10)');g.addColorStop(1,'rgba(98,230,255,0)');dctx.fillStyle=g;dctx.fillRect(0,0,W,H);dctx.restore();
+  drawDrone(dctx,t,cam);
+  // 景深：整体虚 + 焦点处清晰
+  const fp=(W1>=W2&&W1>=W3&&W1>0.01)?scr(a1):(W2>=W3&&W2>0.01)?scr(a2):W3>0.01?scr(a3):{x:tx,y:ty};
+  const blur=close*7;
+  if(blur>0.4){ctx.save();ctx.filter=`blur(${blur}px)`;ctx.drawImage(dcv,0,0);ctx.restore();
+    mctx.setTransform(1,0,0,1,0,0);mctx.clearRect(0,0,W,H);mctx.globalCompositeOperation='source-over';mctx.drawImage(dcv,0,0);
+    mctx.globalCompositeOperation='destination-in';const mg=mctx.createRadialGradient(fp.x,fp.y,60,fp.x,fp.y,300);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');mctx.fillStyle=mg;mctx.fillRect(0,0,W,H);mctx.globalCompositeOperation='source-over';
+    ctx.drawImage(mcv,0,0);}
+  else ctx.drawImage(dcv,0,0);
+  // 扇形扫描线（亮在虚化之上）
+  if(ks>0.01){const o=scr(a3);ctx.save();ctx.globalAlpha=ks;
+    const fl2=y=>{return y;};
+    for(let i=-4;i<=4;i++){const ang=i/4*0.9, p=P([Math.sin(ang)*2.8*Math.cos(yaw)+0,-3.1,1.0+Math.cos(ang)*0.0+Math.sin(ang)*2.8*Math.sin(yaw)*0],yaw,pitch);
+      const tip=P([Math.sin(ang)*2.6,-3.0,0.25+Math.abs(Math.sin(ang))*0.4],yaw,pitch),q=scr(tip);
+      const gr=ctx.createLinearGradient(o.x,o.y,q.x,q.y);gr.addColorStop(0,'rgba(98,230,255,0.85)');gr.addColorStop(1,'rgba(98,230,255,0)');ctx.strokeStyle=gr;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+    for(let r=0;r<3;r++){const ph=((t*0.9)+r/3)%1;ctx.strokeStyle=`rgba(98,230,255,${0.5*(1-ph)})`;ctx.lineWidth=1.2;ctx.beginPath();
+      for(let j=0;j<=24;j++){const ang=(j/24-0.5)*1.8,rr=ph*2.8,p=P([Math.sin(ang)*rr,-0.4-ph*2.7,0.25+Math.cos(ang)*0.0],yaw,pitch),q=scr(p);j?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}ctx.stroke();}
+    ctx.restore();}
+  // 旋翼转动弧线
+  const kr=smooth(3.85,4.4,t)*(1-smooth(5.45,5.95,t))*0.9+smooth(7.5,8.0,t)*0.0;
+  if(kr>0.01){ctx.save();ctx.globalAlpha=kr;ctx.strokeStyle=ACC;ctx.lineWidth=1.6;ctx.lineCap='round';
+    for(let i=0;i<3;i++){const rr=1.2+i*0.28,a0=t*(3-i*0.6)*(i%2?-1:1)+i*2;ctx.beginPath();for(let j=0;j<=18;j++){const a=a0+j/18*Math.PI*0.8;const p=P([A_ROTOR[0]+Math.cos(a)*rr,A_ROTOR[1]+0.05,A_ROTOR[2]+Math.sin(a)*rr],yaw,pitch),q=scr(p);j?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}ctx.stroke();}ctx.restore();}
+  // 标注
+  const mp=smooth(7.5,8.3,t);
+  const anchors=[scr(a1),scr(a2),scr(a3)], act=[W1,W2,W3];
+  for(let i=0;i<3;i++){const fade=(t<STARTS[i])?0:lerp(0.3*(1-mp)+(1-0.3*(1-mp))*act[i],1,mp);drawCallout(i,t,STARTS[i],anchors[i],mp,fade,CARDS[i],clamp((act[i]-0.5)*3,0,1));}
+  // 名字
+  const nt=smooth(8.1,8.8,t);
+  if(nt>0){E.text('A U R A   S K Y',W/2,H*0.86,44,'#effcff',{alpha:nt,weight:300,shadow:'rgba(98,230,255,0.5)',blur:22});
+    ctx.fillStyle=`rgba(98,230,255,${0.8*nt})`;ctx.fillRect(W/2-60*nt,H*0.86+34,120*nt,1.5);
+    E.text('3× ZOOM   ·   52 dB   ·   360° AVOID',W/2,H*0.86+62,17,'rgba(200,240,255,0.85)',{alpha:nt,weight:300,spacing:5});}
+  E.vignette(0.5);
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.5,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

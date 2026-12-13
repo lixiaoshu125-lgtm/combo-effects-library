@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>平铺整理到组装 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 平铺整理到组装（knolling）：无线耳机 + 充电盒共 12 个零件，在深色台面上横平竖直摆开（正俯拍），逐件亮起、旁边出细标签；
+// 镜头倾斜到 45°；零件按先后沿弧线飞起，按真实顺序叠进去：外壳底座 → 电路板 → 电池 → 喇叭 → 磁铁 → 外壳合拢 → 螺丝、耳塞 → 耳机落进充电盒 → 盒盖合上；成品居中缓转 + 名字。
+// 全 2D：所有零件在「台面坐标」里，投影时 y 方向乘 cos(倾角)，高度 z 乘 sin(倾角) 抬起，侧面厚度用叠几层暗色轮廓表示。没有震动、没有闪白。
+const {clamp,smooth,lerp,track,ease}=E;
+const W=E.W,H=E.H,TAU=Math.PI*2,ctx=E.ctx;
+const ACC='94,234,224';
+const D={
+  title:'平铺整理到组装', dur:9,
+  segs:[
+    {t0:0,t1:2.5,label:'① 顶拍平铺 · 零件逐个亮起 + 标签', parts:'运镜库 · 正俯拍 · 包装 · 细线标签'},
+    {t0:2.5,t1:3.5,label:'② 镜头倾斜到 45°', parts:'运镜库 · 俯仰倾斜 · 包装 · 台面网格'},
+    {t0:3.5,t1:7,label:'③ 零件按顺序飞起组装', parts:'运镜库 · 弧线飞入 · 声音库 · 每件落位轻响'},
+    {t0:7,t1:9,label:'④ 成品缓转 · 名字', parts:'运镜库 · 缓慢环绕 · 包装 · 细字标题'},
+  ],
+  beats:[3.5,4.34,5.18,6.1],
+};
+// ---------- 小工具 ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function glass(x,y,w,h,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.save();rr(x,y,w,h,14);ctx.clip();ctx.filter='blur(12px)';ctx.drawImage(E.cv,0,0);ctx.filter='none';
+  ctx.fillStyle='rgba(255,255,255,0.07)';ctx.fill();ctx.restore();rr(x,y,w,h,14);ctx.strokeStyle=`rgba(${ACC},0.6)`;ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+function lin(x0,y0,x1,y1,stops){const g=ctx.createLinearGradient(x0,y0,x1,y1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g;}
+function rad(x,y,r0,r1,stops){const g=ctx.createRadialGradient(x,y,r0,x,y,r1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g;}
+const METAL=(w)=>lin(-w,0,w,0,[[0,'#667386'],[0.35,'#dbe3ee'],[0.62,'#9aa6b8'],[1,'#566275']]);
+// ---------- 零件：path 画轮廓（影子 / 厚度 / 亮边都用它），body 画表面 ----------
+const circ=(x,y,r)=>{ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU);};
+const PART={
+  shell:{th:20,path(){ctx.beginPath();ctx.roundRect(-44,-75,88,150,44);},
+    bodyA(){ctx.fillStyle=METAL(44);ctx.beginPath();ctx.roundRect(-44,-75,88,150,44);ctx.fill();
+      ctx.fillStyle='#1d2127';ctx.beginPath();ctx.roundRect(-34,-65,68,130,34);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(-34,-65,68,130,34);ctx.stroke();
+      ctx.strokeStyle='rgba(120,140,165,0.35)';ctx.lineWidth=1;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(-22,i*16);ctx.lineTo(22,i*16);ctx.stroke();}},
+    bodyB(){ctx.fillStyle=lin(-44,-75,44,75,[[0,'#f3f7fc'],[0.5,'#b4bfce'],[1,'#7b879a']]);ctx.beginPath();ctx.roundRect(-44,-75,88,150,44);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.ellipse(-14,-40,9,36,0.1,0,TAU);ctx.fill();
+      ctx.fillStyle='rgba(30,40,55,0.7)';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(-8+i*8,46,2,0,TAU);ctx.fill();}
+      ctx.fillStyle=`rgb(${ACC})`;ctx.beginPath();ctx.arc(16,-58,2.8,0,TAU);ctx.fill();}},
+  tip:{th:8,path(){ctx.beginPath();circ(0,0,32);circ(0,0,14);},fill:'evenodd',
+    body(){ctx.fillStyle=rad(-8,-9,3,34,[[0,'#f2eee6'],[1,'#c9c3b6']]);ctx.fill('evenodd');ctx.strokeStyle='rgba(120,110,95,0.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,24,0,TAU);ctx.stroke();
+      ctx.fillStyle='#14161a';ctx.beginPath();ctx.arc(0,0,12,0,TAU);ctx.fill();}},
+  pcb:{th:5,path(){ctx.beginPath();ctx.roundRect(-55,-34,110,68,7);},
+    body(){ctx.fillStyle=lin(-55,-34,55,34,[[0,'#145559'],[1,'#0b2f33']]);ctx.beginPath();ctx.roundRect(-55,-34,110,68,7);ctx.fill();
+      ctx.strokeStyle=`rgba(${ACC},0.7)`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-48,-22);ctx.lineTo(-14,-22);ctx.lineTo(-6,-12);ctx.lineTo(30,-12);ctx.moveTo(-48,0);ctx.lineTo(-24,0);ctx.lineTo(-16,10);ctx.lineTo(8,10);ctx.moveTo(-48,22);ctx.lineTo(10,22);ctx.lineTo(20,12);ctx.lineTo(46,12);ctx.stroke();
+      ctx.fillStyle='#15191f';ctx.fillRect(8,-26,28,22);ctx.fillRect(-12,-2,18,18);ctx.fillRect(34,6,14,14);
+      ctx.fillStyle='#e0b862';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(-46,-26+i*16,3,0,TAU);ctx.fill();}
+      ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(-55,-34,110,68,7);ctx.stroke();}},
+  battery:{th:10,path(){ctx.beginPath();circ(0,0,32);},
+    body(){ctx.fillStyle=rad(-10,-12,3,34,[[0,'#f1f5fa'],[0.7,'#b6c0ce'],[1,'#7f8ba0']]);ctx.beginPath();circ(0,0,32);ctx.fill();ctx.strokeStyle='rgba(60,70,90,0.5)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,24,0,TAU);ctx.stroke();
+      ctx.strokeStyle='rgba(40,50,70,0.75)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(8,0);ctx.moveTo(0,-8);ctx.lineTo(0,8);ctx.stroke();}},
+  speaker:{th:8,path(){ctx.beginPath();circ(0,0,36);},
+    body(){ctx.fillStyle='#14171c';ctx.beginPath();circ(0,0,36);ctx.fill();ctx.fillStyle=rad(0,0,4,30,[[0,'#4a5262'],[1,'#1e222a']]);ctx.beginPath();circ(0,0,28);ctx.fill();
+      ctx.strokeStyle='rgba(180,195,215,0.35)';ctx.lineWidth=1;for(const r of[10,16,22]){ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();}
+      ctx.fillStyle=`rgba(${ACC},0.9)`;ctx.beginPath();ctx.arc(0,0,5,0,TAU);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,34,-2.6,-0.6);ctx.stroke();}},
+  magnet:{th:6,path(){ctx.beginPath();circ(-30,0,16);circ(30,0,16);},
+    body(){for(const x of[-30,30]){ctx.fillStyle=rad(x-5,-5,2,18,[[0,'#aeb7c6'],[1,'#4f586a']]);ctx.beginPath();circ(x,0,16);ctx.fill();ctx.fillStyle='#2d333e';ctx.beginPath();ctx.arc(x,0,6,0,TAU);ctx.fill();}}},
+  screws:{th:5,path(){ctx.beginPath();for(const x of[-54,-18,18,54])circ(x,0,9);},
+    body(){for(const x of[-54,-18,18,54]){ctx.fillStyle=rad(x-3,-3,1,10,[[0,'#eef2f8'],[1,'#8e99ab']]);ctx.beginPath();circ(x,0,9);ctx.fill();ctx.strokeStyle='#454d5c';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x-5,0);ctx.lineTo(x+5,0);ctx.moveTo(x,-5);ctx.lineTo(x,5);ctx.stroke();}}},
+  coil:{th:4,path(){ctx.beginPath();circ(0,0,44);circ(0,0,20);},fill:'evenodd',
+    body(){ctx.fillStyle=rad(0,0,18,46,[[0,'#8a5a36'],[0.6,'#d79a62'],[1,'#a96f40']]);ctx.fill('evenodd');ctx.strokeStyle='rgba(60,30,10,0.45)';ctx.lineWidth=1;for(let r=23;r<44;r+=3.2){ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();}
+      ctx.fillStyle='#14161a';ctx.beginPath();ctx.arc(0,0,19,0,TAU);ctx.fill();}},
+  usb:{th:10,path(){ctx.beginPath();ctx.roundRect(-36,-20,72,40,8);},
+    body(){ctx.fillStyle=lin(0,-20,0,20,[[0,'#e6ebf3'],[1,'#98a4b6']]);ctx.beginPath();ctx.roundRect(-36,-20,72,40,8);ctx.fill();ctx.fillStyle='#161a20';ctx.beginPath();ctx.roundRect(-20,-6,40,12,6);ctx.fill();ctx.fillStyle='#8a94a6';ctx.fillRect(-14,-1,28,2);}},
+  base:{th:24,path(){ctx.beginPath();ctx.roundRect(-95,-71,190,142,30);},
+    body(){ctx.fillStyle=lin(-95,-71,95,71,[[0,'#3b414c'],[1,'#22262d']]);ctx.beginPath();ctx.roundRect(-95,-71,190,142,30);ctx.fill();
+      ctx.fillStyle='#12151a';ctx.beginPath();ctx.roundRect(-77,-53,154,106,24);ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.14)';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(-77,-53,154,106,24);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.beginPath();ctx.roundRect(-95,-71,190,142,30);ctx.stroke();}},
+  lid:{th:40,path(){ctx.beginPath();ctx.roundRect(-95,-71,190,142,30);},
+    body(k){ctx.fillStyle=lin(-95,-71,95,71,[[0,'#f6f9fd'],[0.55,'#c7d0dd'],[1,'#8c98ab']]);ctx.beginPath();ctx.roundRect(-95,-71,190,142,30);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,0.45)';ctx.beginPath();ctx.ellipse(-40,-38,46,10,-0.2,0,TAU);ctx.fill();
+      ctx.fillStyle='rgba(40,50,65,0.55)';ctx.beginPath();ctx.roundRect(-18,57,36,5,2.5);ctx.fill();
+      ctx.fillStyle=k>0.5?`rgb(${ACC})`:'#6c7686';ctx.beginPath();ctx.arc(0,44,3.2,0,TAU);ctx.fill();}},
+};
+// ---------- 零件表：layout 位置、目标位置（相对哪个组）、飞行时间 ----------
+const GX=[150,360,570],GY=[370,570,770,970];
+const A0=[360,520],K0=[360,820];
+const P=[
+ {id:'shellA',k:'shell',v:'A',cn:'外壳 A · 铝',c:[0,0],grp:'A',off:[0,0],tyaw:0,tz:0,f:[3.5,3.92],peak:90},
+ {id:'shellB',k:'shell',v:'B',cn:'外壳 B · 铝',c:[1,0],grp:'A',off:[0,0],tyaw:0,tz:44,f:[5.6,6.1],peak:150,spin:0.5},
+ {id:'tip',k:'tip',cn:'耳塞 · 硅胶',c:[2,0],grp:'A',off:[0,-64],tyaw:0,tz:50,f:[6.5,6.9],peak:80},
+ {id:'pcb',k:'pcb',cn:'电路板',c:[0,1],grp:'A',off:[0,-5],tyaw:Math.PI/2,tz:20,f:[3.92,4.34],peak:130},
+ {id:'battery',k:'battery',cn:'电池 · 锂',c:[1,1],grp:'A',off:[0,52],tyaw:0,tz:26,f:[4.34,4.76],peak:110},
+ {id:'speaker',k:'speaker',cn:'喇叭单元',c:[2,1],grp:'A',off:[0,-52],tyaw:0,tz:33,f:[4.76,5.18],peak:110},
+ {id:'magnet',k:'magnet',cn:'磁铁 ×2',c:[0,2],grp:'A',off:[0,8],tyaw:Math.PI/2,tz:38,f:[5.18,5.6],peak:90},
+ {id:'screws',k:'screws',cn:'螺丝 ×4',c:[1,2],grp:'A',off:[0,6],tyaw:Math.PI/2,tz:56,f:[6.1,6.5],peak:70},
+ {id:'coil',k:'coil',cn:'无线充线圈',c:[2,2],grp:'K',off:[0,8],tyaw:0,tz:8,f:[4.05,4.5],peak:100},
+ {id:'base',k:'base',cn:'充电盒 · 底',c:[0,3],grp:'K',off:[0,0],tyaw:0,tz:0,f:[3.55,4.05],peak:90},
+ {id:'lid',k:'lid',cn:'充电盒 · 盖',c:[1,3],grp:'K',lid:true},
+ {id:'usb',k:'usb',cn:'接口 · USB-C',c:[2,3],grp:'K',off:[0,-62],tyaw:0,tz:14,f:[4.5,5.0],peak:90},
+];
+P.forEach((p,i)=>{p.i=i;p.lx=GX[p.c[0]];p.ly=GY[p.c[1]];p.lit=0.35+i*0.17;p.idx=String(i+1).padStart(2,'0');});
+// ---------- 相机 ----------
+const TILT=t=>0.82*smooth(2.5,3.5,t);
+const SCALE=t=>lerp(1,1.75,smooth(7.6,8.8,t));
+const FOC=t=>{const k=smooth(7.6,8.8,t);return [360,lerp(670,820,k)];};
+const SYC=t=>lerp(640,600,smooth(7.6,8.8,t));
+const kyaw=t=>0.95*smooth(8.2,9.3,t);
+let CAMS=null;
+function setCam(t){const f=FOC(t),tl=TILT(t);CAMS={c:Math.cos(tl),s:Math.sin(tl),Sc:SCALE(t),fx:f[0],fy:f[1],sy:SYC(t)};}
+function proj(x,y,z){return [360+(x-CAMS.fx)*CAMS.Sc,CAMS.sy+((y-CAMS.fy)*CAMS.c-z*CAMS.s)*CAMS.Sc];}
+// ---------- 组（耳机 A、充电盒 K）的位置 ----------
+function G(g,t){
+  if(g==='K')return {x:K0[0],y:K0[1],z:0,yaw:kyaw(t)};
+  const s=smooth(6.9,7.3,t),e=ease(s);
+  return {x:lerp(A0[0],K0[0],e),y:lerp(A0[1],K0[1],e),z:6*s+75*Math.sin(Math.PI*s),yaw:-Math.PI/2*s};
+}
+function lidState(t){
+  const L={x:GX[1],y:GY[3],z:0,yaw:0,sy:1};
+  const K=G('K',t),open={x:K0[0],y:K0[1]-75,z:70,sy:0.22};
+  if(t<=7.3)return L;
+  if(t<7.7){const u=ease((t-7.3)/0.4);return {x:lerp(L.x,open.x,u),y:lerp(L.y,open.y,u),z:lerp(0,open.z,u)+60*Math.sin(Math.PI*u),yaw:0,sy:lerp(1,open.sy,u)};}
+  const u=ease((t-7.7)/0.35);const kc=Math.cos(K.yaw),ks=Math.sin(K.yaw);const oy=lerp(-75,0,u);
+  return {x:K.x-ks*oy,y:K.y+kc*oy,z:lerp(70,24,u),yaw:K.yaw,sy:lerp(0.22,1,u)};
+}
+function partState(p,t){
+  if(p.lid)return lidState(t);
+  if(t<=p.f[0])return {x:p.lx,y:p.ly,z:0,yaw:0,sy:1};
+  const tt=Math.max(t,p.f[1]),g=G(p.grp,tt),c=Math.cos(g.yaw),s=Math.sin(g.yaw);
+  const T={x:g.x+c*p.off[0]-s*p.off[1],y:g.y+s*p.off[0]+c*p.off[1],z:g.z+p.tz,yaw:g.yaw+p.tyaw};
+  if(t>=p.f[1])return {...T,sy:1};
+  const u=ease((t-p.f[0])/(p.f[1]-p.f[0]));
+  return {x:lerp(p.lx,T.x,u),y:lerp(p.ly,T.y,u),z:lerp(0,T.z,u)+p.peak*Math.sin(Math.PI*u),yaw:lerp(0,T.yaw,u)+(p.spin||0)*Math.sin(Math.PI*u),sy:1};
+}
+function place(st,dy,zOverride){const z=zOverride==null?st.z:zOverride,[X,Y]=proj(st.x,st.y,z),k=CAMS.Sc*(1+z*0.0012);
+  ctx.translate(X,Y+(dy||0));ctx.scale(k,k*CAMS.c);ctx.rotate(st.yaw);ctx.scale(1,st.sy==null?1:st.sy);}
+// ---------- 画一个零件 ----------
+function drawPart(p,t,st){
+  const def=PART[p.k],on=smooth(p.lit,p.lit+0.25,t);
+  const standby=p.lid?(1-0.68*smooth(3.5,5.6,t)*(1-smooth(7.0,7.3,t))):1;
+  const a=(0.42+0.58*on)*standby;
+  // 影子
+  ctx.save();ctx.globalAlpha=0.38*Math.min(1,a);ctx.filter=`blur(${6+st.z*0.06}px)`;ctx.translate(7,9);place(st,0,Math.max(0,st.z-def.th*0));ctx.fillStyle='#000';def.path();ctx.fill(def.fill||'nonzero');ctx.restore();
+  // 厚度：往下叠几层暗色轮廓
+  const n=Math.min(7,Math.ceil(def.th*CAMS.s*CAMS.Sc/2.2));
+  if(n>0&&CAMS.s>0.05){const total=def.th*CAMS.s*CAMS.Sc*(1+st.z*0.0012);for(let i=n;i>=1;i--){ctx.save();ctx.globalAlpha=a;place(st,total*i/n);ctx.fillStyle=i===n?'#1b1f27':'#2d333e';def.path();ctx.fill(def.fill||'nonzero');ctx.restore();}}
+  // 表面
+  ctx.save();ctx.globalAlpha=a;place(st);
+  if(p.k==='shell'){p.v==='A'?def.bodyA():def.bodyB();}
+  else if(p.k==='lid')def.body(smooth(8.0,8.2,t));
+  else{def.path();def.body();}
+  // 亮起时勾一圈青色细边，随后淡去
+  const rim=(1-smooth(p.lit+0.2,p.lit+0.9,t))*on;
+  if(rim>0){ctx.strokeStyle=`rgba(${ACC},${0.95*rim})`;ctx.lineWidth=1.6;def.path();ctx.stroke();}
+  ctx.restore();
+}
+// ---------- 落位光、飞行轨迹 ----------
+const LAND=[[4.34,'pcb'],[4.76,'battery'],[5.18,'speaker'],[6.1,'shellB'],[6.9,'tip'],[7.3,'base'],[8.05,'lid']];
+function landFx(t){
+  for(const [tl,id] of LAND){const k=(t-tl)/0.5;if(k<0||k>1)continue;const p=P.find(q=>q.id===id);const st=partState(p,tl+0.001);
+    const [X,Y]=proj(st.x,st.y,st.z+10),r=(40+60*k)*CAMS.Sc;ctx.save();ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(${ACC},${0.28*(1-k)})`);g.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(X,Y,r,r*CAMS.c,0,0,TAU);ctx.fill();
+    ctx.strokeStyle=`rgba(${ACC},${0.6*(1-k)})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(X,Y,r*0.9,r*0.9*CAMS.c,0,0,TAU);ctx.stroke();ctx.restore();}
+}
+function trail(p,t){
+  if(p.lid||t<p.f[0]||t>p.f[1]+0.4)return;
+  const fade=1-smooth(p.f[1],p.f[1]+0.4,t);ctx.save();ctx.lineCap='round';
+  let prev=null;for(let k=14;k>=0;k--){const tt=Math.max(p.f[0],t-k*0.035);const st=partState(p,Math.min(tt,p.f[1]));const q=proj(st.x,st.y,st.z);
+    if(prev){ctx.strokeStyle=`rgba(${ACC},${0.5*fade*(1-k/15)})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}prev=q;}
+  ctx.restore();
+}
+// ---------- 台面网格 ----------
+function grid(){
+  ctx.save();ctx.lineWidth=1;
+  for(let i=-6;i<=18;i++){const x=i*60;const a=proj(x,-400,0),b=proj(x,1700,0);ctx.strokeStyle=`rgba(180,205,230,${i%5===0?0.10:0.045})`;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+  for(let j=-6;j<=26;j++){const y=j*60;const a=proj(-400,y,0),b=proj(1100,y,0);ctx.strokeStyle=`rgba(180,205,230,${j%5===0?0.10:0.045})`;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+  ctx.restore();
+}
+// ---------- 步骤卡 ----------
+const STEPS=[[0.5,'12 PARTS','12 件零件 · 逐件检验'],[2.6,'VIEW','视角 · 倾斜到 45°'],[3.55,'STEP 01','外壳 · 底座就位'],[3.95,'STEP 02','电路板 · 装入'],[4.35,'STEP 03','电池 · 装入'],[4.8,'STEP 04','喇叭单元 · 装入'],[5.2,'STEP 05','磁铁 · 外壳合拢'],[6.15,'STEP 06','螺丝 · 耳塞'],[6.95,'STEP 07','耳机落进充电盒'],[7.7,'STEP 08','盒盖合上'],[8.15,'','']];
+function card(t){
+  const ca=smooth(0.35,0.8,t)*(1-smooth(8.15,8.4,t));glass(40,186,350,92,ca);if(ca<=0)return;
+  for(let i=0;i<STEPS.length-1;i++){const a=smooth(STEPS[i][0],STEPS[i][0]+0.22,t)*(1-smooth(STEPS[i+1][0]-0.01,STEPS[i+1][0]+0.2,t));if(a<=0)continue;
+    E.text(STEPS[i][1],92,216,15,`rgb(${ACC})`,{alpha:a*ca*0.9,weight:400,spacing:5,align:'left'});E.text(STEPS[i][2],92,250,27,'#f4f8ff',{alpha:a*ca,weight:300,spacing:2,align:'left'});}
+  // 左侧小进度点：12 个点，已就位的变亮
+  const placed=P.filter(p=>!p.lid&&t>=p.f[1]).length+(t>=8.05?1:0);
+  for(let i=0;i<12;i++){ctx.fillStyle=i<placed?`rgba(${ACC},${0.9*ca})`:`rgba(255,255,255,${0.18*ca})`;ctx.fillRect(92+i*24,266,18,2);}
+  ctx.save();ctx.globalAlpha=ca;ctx.strokeStyle=`rgba(${ACC},0.9)`;ctx.lineWidth=1.5;ctx.strokeRect(56,214,22,22);ctx.strokeRect(61,219,12,12);ctx.restore();
+}
+// ---------- 画面 ----------
+D.draw=function(t){
+  setCam(t);
+  E.bg('#1c2027','#0b0d11');
+  ctx.save();ctx.globalCompositeOperation='lighter';const sp=ctx.createRadialGradient(360,640,0,360,640,760);sp.addColorStop(0,'rgba(120,150,185,0.16)');sp.addColorStop(1,'rgba(120,150,185,0)');ctx.fillStyle=sp;ctx.fillRect(0,0,W,H);ctx.restore();
+  grid();
+  // 零件按高度排序画
+  const items=P.map(p=>({p,st:partState(p,t)})).sort((a,b)=>((a.p.lid?1000:0)+a.st.z-(b.p.lid?1000:0)-b.st.z)||(a.p.i-b.p.i));
+  items.forEach(it=>trail(it.p,t));
+  // 放大/缩小时 ctx 的 blur 滤镜只在 drawPart 里用
+  items.forEach(it=>{if(it.p.grp==='A'&&t>8.05)return;drawPart(it.p,t,it.st);});
+  landFx(t);
+  // 标签：零件亮起后出现，飞起前淡去
+  P.forEach(p=>{const st=partState(p,t);const a=smooth(p.lit+0.05,p.lit+0.4,t)*(1-smooth((p.lid?7.05:p.f[0])-0.25,(p.lid?7.05:p.f[0]),t))*(p.lid?(1-0.68*smooth(3.5,5.6,t)):1);if(a<=0)return;
+    const hh=({shell:75,tip:32,pcb:34,battery:32,speaker:36,magnet:16,screws:9,coil:44,usb:20,base:71,lid:71})[p.k];
+    const [X,Y]=proj(st.x,st.y,0);const ly=Y+(hh+18)*CAMS.c*CAMS.Sc;
+    ctx.save();ctx.globalAlpha=a*0.8;ctx.strokeStyle=`rgba(${ACC},0.8)`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X,Y+hh*CAMS.c*CAMS.Sc+2);ctx.lineTo(X,ly-4);ctx.stroke();ctx.restore();
+    E.text(p.idx,X,ly+6,14,`rgb(${ACC})`,{alpha:a*0.9,weight:400,spacing:4});E.text(p.cn,X,ly+30,19,'#c8d4e2',{alpha:a*0.9,weight:300,spacing:2});});
+  card(t);
+  // 名字
+  const nt=smooth(8.3,8.9,t);
+  if(nt>0){E.text('L U M E   B U D S',W/2,1030,50,'#f4f8ff',{alpha:nt,weight:300,shadow:`rgba(${ACC},0.45)`,blur:22});
+    ctx.fillStyle=`rgba(${ACC},${0.8*nt})`;ctx.fillRect(W/2-70*nt,1066,140*nt,1.5);
+    E.text('12 件零件  ·  一件不差',W/2,1106,22,'#cfe6ee',{alpha:0.9*nt,weight:300,spacing:6});}
+  E.vignette(0.5);
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

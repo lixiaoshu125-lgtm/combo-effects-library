@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>内部流动可视化 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 内部流动可视化：整机（深色背景、金属外壳）→ 外壳变透明 → 镜头跟着一股气流往上走，穿过三层滤网（颗粒一层层被拦、颜色变干净）
+// → 风机加速（颗粒拉成线）→ 顶部吹出干净的青色细流线 → 外壳恢复，房间从发灰变通透，名字。
+// 全 2D 正视剖面：世界坐标里机器宽 280、高 720（y 向下为正，中心在 0），镜头 = 缩放 + 左右 + 上下三条曲线。
+const {clamp,smooth,lerp,track,rng}=E;
+const TAU=Math.PI*2, W=E.W, H=E.H;
+const D={
+  title:'内部流动可视化', dur:8,
+  segs:[
+    {t0:0,  t1:1.5, label:'① 整机 · 外壳变透明', parts:'转场库 · 线性擦除 · 声音库 · 科技扫描声'},
+    {t0:1.5,t1:4.5, label:'② 跟着气流穿过三层滤网', parts:'运镜库 · 跟随上升 · 包装 · 细线标注'},
+    {t0:4.5,t1:6,   label:'③ 风扇加速 · 干净气流吹出', parts:'运镜库 · 拉升 · 包装 · 粒子拉成流线'},
+    {t0:6,  t1:8,   label:'④ 外壳恢复 · 空气变通透 · 名字', parts:'转场库 · 淡入淡出 · 包装 · 细字标题'},
+  ],
+  beats:[1.5,2.5,3.5,4.5],
+};
+const ACC='120,225,255';
+const mixc=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+const rgb=(c,a)=>a==null?`rgb(${c[0]},${c[1]},${c[2]})`:`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+// 毛玻璃卡片：把当前画面模糊后垫在卡片下
+function glass(x,y,w,h,a,r){const ctx=E.ctx;if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.beginPath();ctx.roundRect(x,y,w,h,r||14);ctx.clip();
+  ctx.filter='blur(9px)';ctx.drawImage(E.cv,0,0);ctx.filter='none';ctx.fillStyle='rgba(14,24,34,0.55)';ctx.fillRect(x,y,w,h);ctx.restore();
+  ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.55)`;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,r||14);ctx.stroke();ctx.restore();}
+const zoomT=track([[0,0.92],[1.5,0.92],[2.4,1.1],[4.4,1.1],[5.2,1.25],[6.1,1.05],[8,0.95]]);
+const cyT  =track([[0,0],[1.5,0],[2.1,130],[3.0,85],[3.8,-20],[4.5,-120],[5.2,-230],[6.2,-130],[8,-20]]);
+const cxT  =track([[0,0],[1.5,0],[2.3,95],[4.5,95],[5.4,70],[6.5,0],[8,0]]);
+const FIL=[{y:150,sp:14,name:'初效滤网',sub:'拦截毛发 · 大颗粒',t0:2.0,t1:3.5},{y:40,sp:8,name:'HEPA 滤网',sub:'拦截 0.3μm 微粒',t0:2.8,t1:4.3},{y:-70,sp:5,name:'活性炭层',sub:'吸附异味 · 甲醛',t0:3.5,t1:4.7}];
+const FAN_Y=-170, TOP=-360;
+// 气流进度 u(0..1) → 世界 y：进风口外 → 滤网（慢）→ 风机后加速 → 出口外
+const yOf=track([[0,430],[0.5,-150],[0.62,-380],[1,-770]]);
+function uAt(y){let lo=0,hi=1;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(yOf(m)>y)lo=m;else hi=m;}return lo;}
+const PS=(()=>{const r=rng(8),a=[];for(let i=0;i<210;i++){const q=r(),k=q<0.3?0:q<0.5?1:q<0.65?2:-1;
+  a.push({ph:r(),lane:(r()-0.5)*205,k,sz:(k<0?3:(k===0?7:k===1?5.5:4.5))*(0.6+0.9*r()),sp:0.8+0.5*r(),sw:r()*6.28,j:r(),sg:r()<0.5?-1:1});}
+  for(const p of a)if(p.k>=0)p.uc=uAt(FIL[p.k].y);return a;})();
+const HAZE=(()=>{const r=rng(3),a=[];for(let i=0;i<70;i++)a.push({x:r()*W,y:r()*H,s:0.4+r()*1.6,r:2+r()*5,ph:r()*TAU});return a;})();
+const sm=(y,Y)=>smooth(Y+30,Y-30,y);   // y 越过 Y（向上）后 0→1
+function clean(y){return 0.25*sm(y,150)+0.25*sm(y,40)+0.3*sm(y,-70)+0.2*sm(y,FAN_Y);}
+
+D.draw=function(t){
+  const ctx=E.ctx,z=zoomT(t),cy=cyT(t),cx=cxT(t);
+  const X=x=>W/2+(x-cx)*z, Y=y=>H/2+(y-cy)*z;
+  const hz=1-smooth(5.6,7.6,t);               // 房间的灰霾：1 浑浊 → 0 通透
+  const sh=1-0.88*(smooth(0.4,1.5,t)-smooth(5.8,6.6,t));   // 外壳不透明度
+  // 背景：灰霾 → 通透的深蓝
+  const bt=mixc([8,26,40],[26,27,29],hz),bb=mixc([5,12,20],[14,14,15],hz);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,rgb(bt));bg.addColorStop(1,rgb(bb));ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // 背景光晕（通透后更亮、更蓝）
+  ctx.save();ctx.globalCompositeOperation='lighter';const rg=ctx.createRadialGradient(W/2,H*0.42,0,W/2,H*0.42,620);rg.addColorStop(0,`rgba(${hz>0.5?'150,150,140':'60,140,190'},${0.10+0.08*(1-hz)})`);rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);ctx.restore();
+  // 房间里的灰尘（背景，虚）
+  ctx.save();ctx.filter='blur(3px)';for(const h of HAZE){const a=0.22*hz*(0.6+0.4*Math.sin(t*0.8+h.ph));if(a<0.01)continue;
+    ctx.fillStyle=`rgba(190,180,165,${a})`;ctx.beginPath();ctx.arc((h.x+t*8*h.s)%W,(h.y-t*6*h.s+H)%H,h.r,0,TAU);ctx.fill();}ctx.restore();
+  // 地面柔光
+  ctx.save();const fg=ctx.createRadialGradient(X(0),Y(372),0,X(0),Y(372),260*z);fg.addColorStop(0,`rgba(${ACC},0.20)`);fg.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(X(0),Y(372),260*z,40*z,0,0,TAU);ctx.fill();ctx.restore();
+
+  const ia=1-sh;   // 内部可见度
+  // ---- 内部：进风口、滤网、风机 ----
+  ctx.save();ctx.lineCap='round';
+  // 进风口格栅
+  ctx.strokeStyle=`rgba(${ACC},${0.5})`;ctx.lineWidth=1.2;
+  for(let i=-5;i<=5;i++){ctx.beginPath();ctx.moveTo(X(i*22),Y(338));ctx.lineTo(X(i*22),Y(358));ctx.stroke();}
+  // 滤网
+  FIL.forEach((f,i)=>{const x0=X(-118),w=236*z,y0=Y(f.y-23),h=46*z;
+    ctx.save();ctx.beginPath();ctx.roundRect(x0,y0,w,h,6*z);ctx.clip();
+    ctx.fillStyle=i===2?'rgba(55,68,78,0.75)':`rgba(${ACC},0.08)`;ctx.fillRect(x0,y0,w,h);
+    // 越用越脏：初效染灰
+    const dirt=smooth(1.8,4.5,t)*(i===0?0.5:i===1?0.28:0.1);ctx.fillStyle=`rgba(150,140,128,${dirt})`;ctx.fillRect(x0,y0,w,h);
+    ctx.strokeStyle=`rgba(${ACC},${i===2?0.35:0.5})`;ctx.lineWidth=1;
+    for(let s=-60;s<w/z+60;s+=f.sp){ctx.beginPath();ctx.moveTo(x0+s*z,y0+h);ctx.lineTo(x0+(s+22)*z,y0);ctx.stroke();}
+    ctx.restore();
+    ctx.strokeStyle=`rgba(${ACC},0.8)`;ctx.lineWidth=1.3;ctx.beginPath();ctx.roundRect(x0,y0,w,h,6*z);ctx.stroke();});
+  // 风机
+  {const fx=X(0),fy=Y(FAN_Y),R=88*z,sp=t<3.8?0:t-3.8,ang=2*t+9*sp*sp,fast=smooth(4,5.2,t);
+   const gl=ctx.createRadialGradient(fx,fy,0,fx,fy,R*1.4);gl.addColorStop(0,`rgba(${ACC},${0.10+0.22*fast})`);gl.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=gl;ctx.beginPath();ctx.arc(fx,fy,R*1.4,0,TAU);ctx.fill();
+   ctx.strokeStyle=`rgba(${ACC},0.8)`;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(fx,fy,R,0,TAU);ctx.stroke();ctx.beginPath();ctx.arc(fx,fy,R*0.18,0,TAU);ctx.stroke();
+   for(let g=0;g<3;g++){const ga=g===0?1:0.22*fast;if(ga<0.02)continue;
+    for(let b=0;b<7;b++){const a0=ang-g*0.16+b/7*TAU;ctx.strokeStyle=`rgba(${ACC},${0.7*ga})`;ctx.lineWidth=(g?2.6:1.3);
+      ctx.beginPath();ctx.moveTo(fx+Math.cos(a0)*R*0.18,fy+Math.sin(a0)*R*0.18);ctx.quadraticCurveTo(fx+Math.cos(a0+0.5)*R*0.6,fy+Math.sin(a0+0.5)*R*0.6,fx+Math.cos(a0+0.9)*R*0.96,fy+Math.sin(a0+0.9)*R*0.96);ctx.stroke();}}}
+  ctx.restore();
+
+  // ---- 气流粒子 ----
+  const pa=smooth(1.0,1.9,t);
+  if(pa>0){ctx.save();ctx.lineCap='round';
+    for(const p of PS){const u=((t*0.26*p.sp+p.ph)%1+1)%1;
+      const pos=uu=>{let y=yOf(uu),x=p.lane+Math.sin(uu*11+p.sw)*(y>-330&&y<340?16:0);if(y>TOP+1&&y>330)x=p.lane*(1+1.5*smooth(340,440,y));
+        if(y<TOP){const dy=TOP-y;x=p.lane*0.5+p.sg*dy*0.4;y=TOP-0.6*dy+0.0018*dy*dy;}return[x,y];};
+      let [x,y]=pos(u);let al=pa,c=clean(y);
+      if(p.k>=0&&y<FIL[p.k].y-18){ // 被滤网拦住：停在滤网上，慢慢淡出
+        const f=FIL[p.k];x=p.lane;y=f.y-20+p.j*40;al*=0.9*(1-smooth(p.uc,p.uc+0.22,u));c=0.1;
+        if(al<0.02)continue;ctx.fillStyle=`rgba(165,150,135,${al})`;ctx.beginPath();ctx.arc(X(x),Y(y),p.sz*0.8*z,0,TAU);ctx.fill();continue;}
+      if(y<-700)al*=1-smooth(-700,-770,y);
+      const col=mixc([172,160,148],[120,228,255],c);
+      const du=0.006+0.02*smooth(-120,-260,y)*(t>3.8?1:0.2);const [x2,y2]=pos(Math.max(0,u-du));
+      ctx.strokeStyle=rgb(col,Math.min(1,al*(0.8+0.3*c)));ctx.lineWidth=Math.max(1.5,p.sz*(1-0.35*c)*z*(y<FAN_Y?0.7:1));
+      ctx.beginPath();ctx.moveTo(X(x2),Y(y2));ctx.lineTo(X(x),Y(y));ctx.stroke();
+      if(c>0.5){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=rgb(col,al*0.12);ctx.lineWidth=p.sz*3*z;ctx.beginPath();ctx.moveTo(X(x2),Y(y2));ctx.lineTo(X(x),Y(y));ctx.stroke();ctx.restore();}}
+    ctx.restore();}
+  // 顶部吹出的柔和弧线（干净的淡蓝细流线）
+  const sa=smooth(5.0,5.9,t);
+  if(sa>0){ctx.save();ctx.lineCap='round';ctx.setLineDash([16*z,22*z]);
+    for(const s of[-1,1])for(let k=0;k<4;k++){ctx.lineDashOffset=-(t*70+k*13)*z;ctx.strokeStyle=`rgba(${ACC},${sa*(0.5-0.07*k)})`;ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(X(s*(26+k*10)),Y(TOP-4));ctx.bezierCurveTo(X(s*(100+k*26)),Y(-500-14*k),X(s*(170+k*24)),Y(-360),X(s*(178+k*28)),Y(-110));ctx.stroke();}
+    ctx.restore();}
+
+  // ---- 外壳（盖在内部上面）----
+  const bx=X(-140),by=Y(-360),bw=280*z,bh=720*z;
+  ctx.save();
+  const sg=ctx.createLinearGradient(bx,0,bx+bw,0);sg.addColorStop(0,'#2e3942');sg.addColorStop(0.3,'#5d6b75');sg.addColorStop(0.62,'#3b4750');sg.addColorStop(1,'#1d252c');
+  ctx.globalAlpha=sh;ctx.fillStyle=sg;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,58*z);ctx.fill();
+  // 高光 + 顶部出风口 + 进风口细缝
+  ctx.fillStyle='rgba(255,255,255,0.10)';ctx.beginPath();ctx.roundRect(bx+26*z,by+60*z,14*z,bh-120*z,7*z);ctx.fill();
+  ctx.fillStyle='rgba(8,12,16,0.85)';ctx.beginPath();ctx.roundRect(X(-70),Y(-352),140*z,14*z,7*z);ctx.fill();
+  ctx.fillStyle=`rgba(${ACC},${0.55})`;ctx.fillRect(X(-52),Y(-347),104*z,2*z);
+  for(let i=0;i<9;i++){ctx.fillStyle='rgba(8,12,16,0.7)';ctx.fillRect(X(-100+i*25),Y(338),10*z,22*z);}
+  ctx.restore();
+  ctx.save();ctx.strokeStyle=`rgba(${ACC},${0.35+0.5*ia})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,58*z);ctx.stroke();
+  // 轮廓光：右侧一条细亮线
+  ctx.strokeStyle=`rgba(200,240,255,${0.5*sh+0.15})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(bx+bw-1,by+70*z);ctx.lineTo(bx+bw-1,by+bh-70*z);ctx.stroke();ctx.restore();
+  // 外壳变透明时的扫描线（一道细光从下往上）
+  const sc=smooth(0.4,1.5,t)*(1-smooth(1.4,1.6,t));
+  if(sc>0.01){const sy=Y(360-720*smooth(0.4,1.5,t));ctx.save();const lg=ctx.createLinearGradient(0,sy-40,0,sy+40);lg.addColorStop(0,`rgba(${ACC},0)`);lg.addColorStop(0.5,`rgba(${ACC},${0.5*sc})`);lg.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=lg;ctx.fillRect(bx-30,sy-40,bw+60,80);ctx.restore();}
+  const sb=smooth(5.8,6.6,t)*(1-smooth(6.5,6.7,t));
+  if(sb>0.01){const sy=Y(-360+720*smooth(5.8,6.6,t));ctx.save();const lg=ctx.createLinearGradient(0,sy-40,0,sy+40);lg.addColorStop(0,`rgba(${ACC},0)`);lg.addColorStop(0.5,`rgba(${ACC},${0.5*sb})`);lg.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=lg;ctx.fillRect(bx-30,sy-40,bw+60,80);ctx.restore();}
+
+  // ---- 细线标注 + 毛玻璃卡片（每条先画线、再出卡片）----
+  const label=(ax,ay,name,sub,ta,tb,dx)=>{const a=smooth(ta,ta+0.35,t)*(1-smooth(tb-0.3,tb,t));if(a<=0.01)return;
+    const lx=X(ax),ly=Y(ay),cxp=X(ax+dx),k=smooth(ta,ta+0.3,t);const cw=212,chh=60;
+    ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.8)`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+(cxp-lx)*k,ly);ctx.stroke();
+    ctx.fillStyle=`rgb(${ACC})`;ctx.beginPath();ctx.arc(lx,ly,3.5,0,TAU);ctx.fill();ctx.restore();
+    glass(cxp,ly-chh/2,cw,chh,a*smooth(ta+0.15,ta+0.45,t));
+    E.text(name,cxp+16,ly-11,22,'#e8f8ff',{alpha:a,weight:500,align:'left',spacing:2});E.text(sub,cxp+16,ly+13,15,'#9fd8ec',{alpha:a*0.9,weight:400,align:'left',spacing:1.5});};
+  FIL.forEach(f=>label(118,f.y,f.name,f.sub,f.t0,f.t1,62));
+  label(88,FAN_Y-10,'风机 · 加速','气流提速 · 无声',4.5,6.0,60);
+  label(-26,TOP-2,'出风口','洁净气流',5.2,6.1,160);
+  // ---- 收尾：暗角 + 名字 ----
+  E.vignette(0.5);
+  const nt=smooth(6.5,7.3,t);
+  if(nt>0){E.text('A E R A',W/2,1100,52,'#f2fbff',{alpha:nt,weight:300,shadow:`rgba(${ACC},0.5)`,blur:22});
+    ctx.fillStyle=`rgba(${ACC},${0.8*nt})`;ctx.fillRect(W/2-60*nt,1136,120*nt,1.5);
+    E.text('干净的空气 · 看得见',W/2,1168,20,'#bfe9f7',{alpha:0.85*nt,weight:300,spacing:6});}
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

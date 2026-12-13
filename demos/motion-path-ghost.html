@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>运动轨迹演示 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 运动轨迹演示：圆形扫地机器人（自己设计的通用造型）。斜 45° 俯视的家居地面，全部在「房间坐标（米）」里摆好，用一个仿射矩阵投到屏幕上，
+// 所以斜视角下圆变椭圆、镜头升高 = 缩小 + 压扁比例变大，都是同一套算式。
+// ① 出发：发光轨迹线 + 频闪式残影  ② 遇到桌腿，轨迹绕开，弹出细线标注  ③ 镜头升高，往返路线铺满房间，扫过的地面变亮  ④ 回座，轨迹整体亮一下后淡去，名字
+const {clamp,smooth,lerp,track,ease}=E;
+const W=E.W,H=E.H,TAU=Math.PI*2,ctx=E.ctx,R2=Math.SQRT1_2;
+const ACC='94,234,224';
+const D={
+  title:'运动轨迹演示', dur:8,
+  segs:[
+    {t0:0,t1:2,label:'① 出发 · 轨迹线 + 残影', parts:'运镜库 · 斜俯视跟拍 · 包装 · 发光轨迹线'},
+    {t0:2,t1:4,label:'② 绕开桌腿 · 避障标注', parts:'包装 · 细线标注卡 · 声音库 · 轻提示音'},
+    {t0:4,t1:6.5,label:'③ 升高 · 路线铺满房间', parts:'运镜库 · 缓升 · 包装 · 扫过区域变亮'},
+    {t0:6.5,t1:8,label:'④ 回座 · 名字', parts:'转场库 · 淡入淡出 · 包装 · 细字标题'},
+  ],
+  beats:[2.8,6.5],
+};
+// ---------- 房间、家具、路线 ----------
+const RW=3.6,RH=5.0;                       // 房间 u×v（米）
+const LEGS=[[2.4,0.79],[1.2,0.79],[2.4,1.99],[1.2,1.99]];
+const CLEAR=0.3;
+const DOCK=[0.26,0.26];
+const PATH=(()=>{
+  const way=[DOCK,[0.5,0.45]];
+  for(let k=0;k<8;k++){const v=0.45+0.4*k;if(k%2===0){way.push([0.45,v],[3.2,v]);}else{way.push([3.2,v],[0.45,v]);}}
+  way.push([0.4,0.45],[DOCK[0]+0.12,DOCK[1]+0.12]);
+  // 加密
+  let pts=[];for(let i=0;i<way.length-1;i++){const a=way[i],b=way[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.04));for(let j=0;j<n;j++)pts.push([lerp(a[0],b[0],j/n),lerp(a[1],b[1],j/n)]);}
+  pts.push(way[way.length-1]);
+  // 先绕开桌腿
+  for(const p of pts)for(const L of LEGS){const dx=p[0]-L[0];if(Math.abs(dx)<CLEAR&&Math.abs(p[1]-L[1])<CLEAR){p[1]=Math.max(p[1],L[1]+Math.sqrt(CLEAR*CLEAR-dx*dx));}}   // 贴着桌腿绕一个小半圆
+  // 再平滑（首尾不动）：把转角和绕腿的折点磨圆
+  for(let it=0;it<3;it++){const q=pts.map(p=>p.slice());for(let i=1;i<pts.length-1;i++){for(let w=-6;w<=6;w++){}let sx=0,sy=0,n=0;for(let w=-3;w<=3;w++){const j=clamp(i+w,0,pts.length-1);sx+=pts[j][0];sy+=pts[j][1];n++;}q[i][0]=sx/n;q[i][1]=sy/n;}pts=q;}
+  const S=[0];for(let i=1;i<pts.length;i++)S.push(S[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  return {pts,S,L:S[S.length-1]};
+})();
+function at(s){const {pts,S}=PATH;s=clamp(s,0,PATH.L);let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m]<=s)lo=m;else hi=m;}
+  const f=(s-S[lo])/Math.max(1e-9,S[hi]-S[lo]);const a=pts[lo],b=pts[hi];return {u:lerp(a[0],b[0],f),v:lerp(a[1],b[1],f),i:lo,h:Math.atan2(b[1]-a[1],b[0]-a[0])};}
+// 第一次绕桌腿：找 A 腿附近路线上离它最近的点
+let iA=0,dA=9;PATH.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-LEGS[0][0],p[1]-LEGS[0][1]);if(d<dA&&PATH.S[i]>3){dA=d;iA=i;}});
+const sA=PATH.S[iA];
+// 路线结束行扫描的位置（最后一行末端，之后是回座）
+let iRows=0;PATH.pts.forEach((p,i)=>{if(p[1]<3.3&&Math.abs(p[1]-3.25)<0.05&&p[0]<0.7&&i>PATH.pts.length*0.5&&!iRows)iRows=i;});
+const sRows=PATH.S[iRows]||PATH.L*0.85;
+const sT=track([[0,0],[1.0,0.45],[2.0,0.62*sA],[2.8,sA+0.15],[3.9,sA+1.9],[6.2,sRows],[7.0,PATH.L]]);
+// ---------- 镜头 ----------
+const SCL=track([[0,188],[2.0,176],[3.8,150],[5.8,108],[8,108]]);
+const SQ=track([[0,0.62],[3.8,0.62],[5.8,0.8],[8,0.8]]);
+const SY=track([[0,720],[3.8,700],[5.8,560],[8,560]]);
+function cam(t){const s=SCL(t),sq=SQ(t),sy=SY(t);const rb=at(sT(t));const w=smooth(3.8,5.7,t);
+  const fu=lerp(rb.u,RW/2,w),fv=lerp(rb.v,RH/2,w);const ca=(fu-fv)*R2,cb=(fu+fv)*R2;
+  return {s,sq,m:[s*R2,s*sq*R2,-s*R2,s*sq*R2,W/2-s*ca,sy-s*sq*cb],pr:(u,v)=>[W/2+s*((u-v)*R2-ca),sy+s*sq*((u+v)*R2-cb)]};}
+function world(c){ctx.setTransform(...c.m);}
+function screen(){ctx.setTransform(1,0,0,1,0,0);}
+// ---------- 小工具 ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function glass(x,y,w,h,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.save();rr(x,y,w,h,14);ctx.clip();ctx.filter='blur(12px)';ctx.drawImage(E.cv,0,0);ctx.filter='none';
+  ctx.fillStyle='rgba(8,12,18,0.72)';ctx.fill();ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fill();ctx.restore();rr(x,y,w,h,14);ctx.strokeStyle=`rgba(${ACC},0.6)`;ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+function leader(x0,y0,x1,y1,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.85)`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+  ctx.beginPath();ctx.arc(x1,y1,5,0,TAU);ctx.stroke();ctx.fillStyle=`rgba(${ACC},0.95)`;ctx.beginPath();ctx.arc(x1,y1,1.8,0,TAU);ctx.fill();ctx.restore();}
+// ---------- 地板、家具 ----------
+const PL=(()=>{const r=E.rng(8),a=[];for(let i=0;i<24;i++){const row=[];let x=-r()*1.2;while(x<RW){const w=0.9+r()*0.9;row.push([x,w,0.02*(r()-0.5)]);x+=w;}a.push(row);}return a;})();
+function drawFloor(c,t){
+  ctx.save();world(c);ctx.beginPath();ctx.rect(0,0,RW,RH);ctx.clip();
+  ctx.fillStyle='#d2cdc4';ctx.fillRect(0,0,RW,RH);
+  const pw=RH/24*1.0;
+  for(let i=0;i<24;i++){const y=i*0.2083;PL[i].forEach(([x,w,d])=>{const g=0.5+d*6;ctx.fillStyle=`rgba(${g>0.5?255:60},${g>0.5?250:55},${g>0.5?240:50},${Math.abs(d)*3.2})`;ctx.fillRect(x,y,w,0.2083);});
+    ctx.strokeStyle='rgba(70,62,52,0.28)';ctx.lineWidth=1.1/(c.s*0.8);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(RW,y);ctx.stroke();
+    ctx.beginPath();PL[i].forEach(([x])=>{if(x>0){ctx.moveTo(x,y);ctx.lineTo(x,y+0.2083);}});ctx.stroke();}
+  // 窗光（右上来）
+  ctx.globalCompositeOperation='multiply';const g=ctx.createLinearGradient(0,RH,RW,0);g.addColorStop(0,'rgba(150,148,156,0.5)');g.addColorStop(0.55,'rgba(220,216,220,0.28)');g.addColorStop(1,'rgba(255,250,240,0.04)');ctx.fillStyle=g;ctx.fillRect(0,0,RW,RH);
+  ctx.restore();
+}
+function drawFurnitureShadows(c){
+  screen();ctx.save();ctx.filter='blur(16px)';ctx.fillStyle='rgba(20,20,26,0.42)';
+  const q=(u,v,w,h)=>{const p=[c.pr(u,v),c.pr(u+w,v),c.pr(u+w,v+h),c.pr(u,v+h)];ctx.beginPath();p.forEach((a,i)=>i?ctx.lineTo(a[0]+16,a[1]+14):ctx.moveTo(a[0]+16,a[1]+14));ctx.closePath();ctx.fill();};
+  q(0.25,3.85,3.1,0.95);   // 沙发
+  q(1.0,0.6,1.6,1.6);      // 桌面
+  ctx.restore();
+}
+function drawSofa(c){
+  world(c);
+  const rect=(u,v,w,h,fill,r)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(u,v,w,h,r||0.06);ctx.fill();};
+  rect(0.25,3.85,3.1,0.95,'#3f4757',0.1);                   // 底座
+  rect(0.28,4.52,3.04,0.26,'#2f3643',0.08);                 // 靠背
+  rect(0.25,3.9,0.26,0.88,'#4a5365',0.1);rect(3.09,3.9,0.26,0.88,'#4a5365',0.1);   // 扶手
+  for(let i=0;i<3;i++)rect(0.55+i*0.84,3.92,0.8,0.6,i%2?'#566074':'#505a6c',0.08);   // 坐垫
+  ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.lineWidth=0.01;ctx.beginPath();ctx.roundRect(0.25,3.85,3.1,0.95,0.1);ctx.stroke();
+}
+function drawTable(c){
+  // 桌面：近乎透明的玻璃面 + 细边，不挡住机器人；四条腿是深色小圆
+  world(c);ctx.fillStyle='rgba(235,240,245,0.07)';ctx.beginPath();ctx.roundRect(1.0,0.6,1.6,1.6,0.05);ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.28)';ctx.lineWidth=0.012;ctx.stroke();
+}
+function drawLegs(c){world(c);for(const [u,v] of LEGS){ctx.fillStyle='#2a2c33';ctx.beginPath();ctx.arc(u,v,0.045,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=0.01;ctx.beginPath();ctx.arc(u,v,0.045,-2.4,-0.6);ctx.stroke();}}
+function drawDock(c,led){world(c);ctx.fillStyle='#2b2f37';ctx.beginPath();ctx.roundRect(0.04,0.04,0.34,0.34,0.07);ctx.fill();ctx.fillStyle='#464c58';ctx.beginPath();ctx.roundRect(0.07,0.07,0.28,0.28,0.05);ctx.fill();
+  ctx.fillStyle=led?`rgb(${ACC})`:'#5a6272';ctx.beginPath();ctx.arc(0.34,0.34,0.02,0,TAU);ctx.fill();}
+// ---------- 机器人（屏幕空间画，椭圆来自投影）----------
+function robot(c,u,v,h,a,sc){
+  const [x,y]=c.pr(u,v),S=c.s,rx=S*0.19,ry=S*c.sq*0.19,th=S*0.075;
+  ctx.save();ctx.globalAlpha=a;
+  // 影
+  ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(x+rx*0.14,y+ry*0.2,rx*1.08,ry*1.08,0,0,TAU);ctx.fill();
+  // 侧壁
+  const g=ctx.createLinearGradient(x-rx,0,x+rx,0);g.addColorStop(0,'#1d2026');g.addColorStop(0.7,'#3a404b');g.addColorStop(1,'#7e8a9c');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI);ctx.lineTo(x-rx,y-th);ctx.ellipse(x,y-th,rx,ry,0,Math.PI,0,true);ctx.closePath();ctx.fill();
+  ctx.fillRect(x-rx,y-th,2*rx,th*0.01);
+  // 顶面
+  const tg=ctx.createRadialGradient(x-rx*0.3,y-th-ry*0.3,0,x,y-th,rx);tg.addColorStop(0,'#59616f');tg.addColorStop(1,'#2a2e36');
+  ctx.fillStyle=tg;ctx.beginPath();ctx.ellipse(x,y-th,rx,ry,0,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,y-th,rx,ry,0,Math.PI*1.05,Math.PI*1.9);ctx.stroke();
+  if(sc){ // 细节：激光雷达凸起 + 青色灯环（仅主体）
+    ctx.strokeStyle=`rgba(${ACC},0.9)`;ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(x,y-th,rx*0.72,ry*0.72,0,0,TAU);ctx.stroke();
+    ctx.fillStyle='#16181d';ctx.beginPath();ctx.ellipse(x,y-th-1,rx*0.34,ry*0.34,0,0,TAU);ctx.fill();ctx.fillStyle='#3d4553';ctx.beginPath();ctx.ellipse(x,y-th-3,rx*0.3,ry*0.3,0,0,TAU);ctx.fill();
+    const fx=x+Math.cos(h-Math.PI/4)*rx*0.55,fy=y-th+Math.sin(h-Math.PI/4)*ry*0.55;
+    // 朝向小灯：把行进方向投到屏幕
+    const du=Math.cos(h),dv=Math.sin(h);const ex=(du-dv)*R2*S*0.14,ey=(du+dv)*R2*S*c.sq*0.14;
+    ctx.fillStyle=`rgb(${ACC})`;ctx.beginPath();ctx.arc(x+ex*1.0,y-th+ey*1.0,2.4,0,TAU);ctx.fill();}
+  ctx.restore();
+}
+// ---------- 画面 ----------
+D.draw=function(t){
+  const c=cam(t);
+  E.bg('#181c24','#0b0d11');
+  // 房间外的暗背景里一点光
+  ctx.save();ctx.globalCompositeOperation='lighter';const rg=ctx.createRadialGradient(W*0.8,H*0.25,0,W*0.8,H*0.25,700);rg.addColorStop(0,'rgba(120,150,180,0.12)');rg.addColorStop(1,'rgba(120,150,180,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);ctx.restore();
+  // 墙边阴影圈（地板外沿）
+  world(c);ctx.fillStyle='#1a1d23';ctx.fillRect(-0.18,-0.18,RW+0.36,RH+0.36);
+  drawFloor(c,t);
+  // 家具阴影（先在屏幕空间画，再回世界空间画本体）
+  drawFurnitureShadows(c);
+  drawSofa(c);drawTable(c);
+  drawDock(c,t>6.8);
+  // ----- 扫过的区域变亮、路线 -----
+  const s=sT(t),cur=at(s),n=cur.i+1;
+  world(c);
+  // 亮路径：沿路线描一条 0.38 宽的亮带（叠加）
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='rgba(255,246,228,0.17)';ctx.lineWidth=0.4;ctx.beginPath();ctx.moveTo(PATH.pts[0][0],PATH.pts[0][1]);for(let i=1;i<=n;i++)ctx.lineTo(PATH.pts[i][0],PATH.pts[i][1]);ctx.lineTo(cur.u,cur.v);ctx.stroke();ctx.restore();
+  // 发光轨迹线：先一层柔光，再一条细亮线；结束时整体亮一下再淡去
+  const pulse=Math.sin(clamp((t-6.5)/0.8,0,1)*Math.PI),fade=1-smooth(7.0,7.7,t);
+  const la=fade*(0.85+0.15*pulse);
+  if(la>0){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    const stroke=()=>{ctx.beginPath();ctx.moveTo(PATH.pts[0][0],PATH.pts[0][1]);for(let i=1;i<=n;i++)ctx.lineTo(PATH.pts[i][0],PATH.pts[i][1]);ctx.lineTo(cur.u,cur.v);ctx.stroke();};
+    ctx.globalCompositeOperation='lighter';ctx.filter='blur(5px)';ctx.strokeStyle=`rgba(${ACC},${0.55*la+0.4*pulse})`;ctx.lineWidth=0.07;stroke();ctx.filter='none';
+    ctx.strokeStyle=`rgba(190,255,250,${0.95*la})`;ctx.lineWidth=0.016;stroke();ctx.restore();}
+  drawLegs(c);
+  // 避障圈：虚线椭圆 + 标注
+  const av=smooth(2.5,2.85,t)*(1-smooth(3.9,4.2,t));
+  if(av>0){world(c);ctx.save();ctx.globalAlpha=av;ctx.strokeStyle=`rgba(${ACC},0.95)`;ctx.shadowColor=`rgba(${ACC},1)`;ctx.shadowBlur=10;ctx.strokeStyle='rgba(215,255,252,1)';ctx.lineWidth=0.03;ctx.setLineDash([0.08,0.06]);ctx.beginPath();ctx.arc(LEGS[0][0],LEGS[0][1],CLEAR+0.04,0,TAU);ctx.stroke();ctx.restore();}
+  // 探测光：机器人前方一小片淡扇形
+  {const fa=smooth(0.6,1.0,t)*(1-smooth(6.2,6.6,t))*(0.7+0.5*smooth(2.4,2.8,t)*(1-smooth(3.8,4.1,t)));if(fa>0){world(c);ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cur.u,cur.v,0,cur.u,cur.v,0.95);g.addColorStop(0,`rgba(${ACC},${0.34*fa})`);g.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(cur.u,cur.v);ctx.arc(cur.u,cur.v,0.95,cur.h-0.62,cur.h+0.62);ctx.closePath();ctx.fill();ctx.strokeStyle=`rgba(${ACC},${0.45*fa})`;ctx.lineWidth=0.012;ctx.beginPath();ctx.arc(cur.u,cur.v,0.95,cur.h-0.62,cur.h+0.62);ctx.stroke();ctx.restore();}}
+  // ----- 残影（按固定时间间隔取过去的位置，像频闪照片）-----
+  screen();
+  const ghostOn=1-smooth(5.0,5.8,t);
+  if(ghostOn>0)for(let k=8;k>=1;k--){const tt=t-0.13*k;if(tt<0)continue;const g=at(sT(tt));robot(c,g.u,g.v,g.h,0.38*(1-k/9)*ghostOn,false);}
+  robot(c,cur.u,cur.v,cur.h,1,true);
+  // ----- 讲解包装 -----
+  const pr=c.pr;
+  // ① 轨迹卡
+  const a1=smooth(0.5,1.0,t)*(1-smooth(2.2,2.5,t));
+  glass(40,186,330,92,a1);
+  if(a1>0){E.text('LIVE PATH',92,216,15,`rgb(${ACC})`,{alpha:a1*0.9,weight:400,spacing:5,align:'left'});E.text('实时轨迹 · 残影',92,248,27,'#f4f8ff',{alpha:a1,weight:300,spacing:2,align:'left'});
+    ctx.save();ctx.globalAlpha=a1;ctx.strokeStyle=`rgba(${ACC},0.95)`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(56,252);ctx.bezierCurveTo(64,226,72,262,80,232);ctx.stroke();ctx.restore();
+    const rp=pr(cur.u,cur.v);leader(370,232,rp[0]-18,rp[1]-22,a1*smooth(0.9,1.4,t));}
+  // ② 避障标注
+  const a2=smooth(2.65,3.0,t)*(1-smooth(3.8,4.1,t));
+  if(a2>0){const lp=pr(LEGS[0][0],LEGS[0][1]);const cx=Math.min(W-250,lp[0]+60),cy=Math.max(210,lp[1]-170);
+    glass(cx,cy,226,84,a2);E.text('OBSTACLE',cx+22,cy+26,14,`rgb(${ACC})`,{alpha:a2*0.9,weight:400,spacing:5,align:'left'});E.text('避障 · 2 cm',cx+22,cy+56,28,'#f4f8ff',{alpha:a2,weight:300,spacing:2,align:'left'});
+    leader(cx+30,cy+84,lp[0],lp[1]-4,a2);}
+  // ③ 覆盖率卡 + 小进度条
+  const a3=smooth(4.3,4.8,t)*(1-smooth(6.3,6.6,t));
+  glass(40,186,330,92,a3);
+  if(a3>0){const pc=Math.round(clamp(s/sRows,0,1)*100);E.text('COVERAGE',92,216,15,`rgb(${ACC})`,{alpha:a3*0.9,weight:400,spacing:5,align:'left'});E.text('清扫覆盖 '+pc+'%',92,248,27,'#f4f8ff',{alpha:a3,weight:300,spacing:2,align:'left'});
+    ctx.save();ctx.globalAlpha=a3;ctx.fillStyle='rgba(255,255,255,0.14)';ctx.fillRect(92,264,252,2);ctx.fillStyle=`rgb(${ACC})`;ctx.fillRect(92,264,252*clamp(s/sRows,0,1),2);ctx.restore();}
+  // ④ 名字
+  const nt=smooth(6.85,7.5,t);
+  if(nt>0){E.text('N O V A   S W E E P',W/2,1010,50,'#f4f8ff',{alpha:nt,weight:300,shadow:`rgba(${ACC},0.45)`,blur:22});
+    ctx.fillStyle=`rgba(${ACC},${0.8*nt})`;ctx.fillRect(W/2-70*nt,1046,140*nt,1.5);
+    E.text('路线规划  ·  自动避障  ·  回座充电',W/2,1086,22,'#cfe6ee',{alpha:0.9*nt,weight:300,spacing:5});}
+  E.vignette(0.38);
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

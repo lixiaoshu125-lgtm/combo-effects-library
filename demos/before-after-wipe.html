@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>前后对比划屏 · 示意</title></head>
+<body>
+<!-- 视频体积：噪点是固定噪点图平移（每 0.25 秒换一个固定偏移，不每帧随机），出片后不再另行压缩；若超过 4MB，可用 ffmpeg -crf 27 重压一次。 -->
+<script src="engine.js"></script>
+<script>
+// 前后对比划屏：又暗又糊的夜景人像（之前）→ 手机滑入、指尖点「一键增强」→ 一条亮线从左划到右，划过的地方变成清晰明亮（之后）→ 停中间来回拖 → 画面缩回手机屏里，名字
+// 「之后」是代码画的夜景人像；「之前」是同一张图再加暗、加糊、加噪点（固定噪点图平移，不每帧随机）。手机屏幕中间是一个「窗」，窗里看到的就是同一张图。
+const {clamp,smooth,lerp,track,rng,ease,easeOut}=E;
+const TAU=Math.PI*2, W=E.W, H=E.H, ACC='#ffcf9a', ACC2='255,207,154';
+const D={
+  title:'前后对比划屏', dur:8,
+  segs:[
+    {t0:0,  t1:2,   label:'① 之前 · 暗糊噪点 + 点一下', parts:'运镜库 · 固定机位 · 声音库 · 轻点触控音'},
+    {t0:2,  t1:4.5, label:'② 亮线划过 · 变清楚', parts:'转场库 · 划屏 + 光晕 · 声音库 · 扫光上扬'},
+    {t0:4.5,t1:6,   label:'③ 来回拖动对比', parts:'运镜库 · 固定机位 · 声音库 · 轻滑动音'},
+    {t0:6,  t1:8,   label:'④ 缩回手机屏 · 名字', parts:'转场库 · 缩放吸入 · 声音库 · 标题淡入'},
+  ],
+  beats:[2.0,4.5,6.0],
+};
+// ---------- 画「之后」----------
+function paintAfter(c){
+  const r=rng(21);
+  // 天空
+  let g=c.createLinearGradient(0,0,0,820);g.addColorStop(0,'#0a0f28');g.addColorStop(0.5,'#2b2658');g.addColorStop(0.85,'#8e4270');g.addColorStop(1,'#f08f62');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // 远景楼
+  function skyline(y0,hmin,hmax,col,wa,seed){const rr=rng(seed);let x=-10;while(x<W+10){const w=26+rr()*44,h=hmin+rr()*(hmax-hmin);c.fillStyle=col;c.fillRect(x,y0-h,w,h+260);
+      for(let wy=y0-h+8;wy<y0-4;wy+=11)for(let wx=x+4;wx<x+w-5;wx+=9)if(rr()<wa){c.fillStyle=`rgba(255,${200+Math.floor(rr()*40)},${130+Math.floor(rr()*50)},${0.5+rr()*0.4})`;c.fillRect(wx,wy,4,6);}
+      x+=w+rr()*6;}}
+  skyline(760,70,230,'#1b1d45',0.18,3);skyline(790,90,300,'#10132f',0.22,5);
+  // 两侧高楼
+  for(const [x0,x1,top] of[[-10,190,260],[540,W+10,330]]){const g2=c.createLinearGradient(x0,0,x1,0);g2.addColorStop(0,'#0b0e24');g2.addColorStop(1,'#151a3a');c.fillStyle=g2;c.fillRect(x0,top,x1-x0,H-top);
+    const rr=rng(Math.floor(x0)+40);for(let wy=top+16;wy<820;wy+=20)for(let wx=x0+10;wx<x1-10;wx+=18)if(rr()<0.35){c.fillStyle=`rgba(255,${190+Math.floor(rr()*50)},${120+Math.floor(rr()*60)},${0.45+rr()*0.45})`;c.fillRect(wx,wy,9,12);}}
+  // 路面 + 湿地反光
+  g=c.createLinearGradient(0,800,0,H);g.addColorStop(0,'#1c1b36');g.addColorStop(1,'#07080f');c.fillStyle=g;c.fillRect(0,800,W,H-800);
+  c.save();c.globalCompositeOperation='lighter';for(let i=0;i<22;i++){const x=r()*W,col=['79,215,232','255,166,96','255,111,168'][i%3],h=120+r()*220;const gg=c.createLinearGradient(0,800,0,800+h);gg.addColorStop(0,`rgba(${col},0.28)`);gg.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gg;c.fillRect(x-6,800,12+r()*14,h);}c.restore();
+  // 霓虹牌
+  c.save();c.globalCompositeOperation='lighter';
+  for(const [x,y,w,h,col] of[[606,400,22,230,'79,215,232'],[70,520,170,20,'255,150,90'],[110,570,110,14,'255,111,168']]){const gg=c.createRadialGradient(x+w/2,y+h/2,0,x+w/2,y+h/2,Math.max(w,h)*0.9);gg.addColorStop(0,`rgba(${col},0.55)`);gg.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gg;c.fillRect(x-200,y-200,w+400,h+400);
+    c.fillStyle=`rgba(${col},0.95)`;c.beginPath();c.roundRect(x,y,w,h,Math.min(w,h)/2);c.fill();}
+  c.restore();
+  // 散景光斑
+  c.save();c.globalCompositeOperation='lighter';
+  for(let i=0;i<54;i++){const x=r()*W,y=430+r()*470,rad=12+r()*40,col=['79,215,232','255,166,96','255,111,168','255,235,200'][Math.floor(r()*4)],al=0.18+r()*0.35;
+    const gg=c.createRadialGradient(x,y,rad*0.2,x,y,rad);gg.addColorStop(0,`rgba(${col},${al*0.6})`);gg.addColorStop(0.85,`rgba(${col},${al})`);gg.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gg;c.beginPath();c.arc(x,y,rad,0,TAU);c.fill();}
+  c.restore();
+  // 人：肩 + 颈 + 头（平滑剪影 + 左青右橙的轮廓光）
+  const cx=362;
+  const jacket=()=>{c.beginPath();c.moveTo(cx-250,H+10);c.bezierCurveTo(cx-262,960,cx-210,760,cx-92,708);c.lineTo(cx-40,688);c.quadraticCurveTo(cx,716,cx+40,688);c.lineTo(cx+92,708);c.bezierCurveTo(cx+210,760,cx+262,960,cx+250,H+10);c.closePath();};
+  jacket();let jg=c.createLinearGradient(cx-250,0,cx+250,0);jg.addColorStop(0,'#232a36');jg.addColorStop(0.5,'#171b25');jg.addColorStop(1,'#10131c');c.fillStyle=jg;c.fill();
+  // 衣领 / 拉链细节
+  c.strokeStyle='rgba(120,140,170,0.35)';c.lineWidth=3;c.beginPath();c.moveTo(cx-40,688);c.lineTo(cx-20,900);c.moveTo(cx+40,688);c.lineTo(cx+22,900);c.stroke();
+  c.strokeStyle='rgba(15,18,26,0.8)';c.lineWidth=2;c.beginPath();c.moveTo(cx,716);c.lineTo(cx,1100);c.stroke();
+  // 脖子
+  let ng=c.createLinearGradient(cx-40,0,cx+40,0);ng.addColorStop(0,'#7e5040');ng.addColorStop(1,'#3a2420');c.fillStyle=ng;c.beginPath();c.moveTo(cx-44,600);c.lineTo(cx-48,700);c.quadraticCurveTo(cx,730,cx+48,700);c.lineTo(cx+44,600);c.closePath();c.fill();
+  c.fillStyle='rgba(20,10,10,0.35)';c.beginPath();c.moveTo(cx-44,600);c.quadraticCurveTo(cx,650,cx+44,600);c.lineTo(cx+44,640);c.quadraticCurveTo(cx,690,cx-44,640);c.closePath();c.fill();
+  // 头：不画五官，只有侧逆光下柔和的明暗（左侧受青光、右侧受橙光、正面偏暗）
+  const hy=486,hrx=86,hry=108;
+  let hg=c.createRadialGradient(cx-8,hy+10,10,cx,hy,150);hg.addColorStop(0,'#7a4e40');hg.addColorStop(0.55,'#47292a');hg.addColorStop(1,'#1c1014');c.fillStyle=hg;c.beginPath();c.ellipse(cx,hy,hrx,hry,0,0,TAU);c.fill();
+  c.save();c.beginPath();c.ellipse(cx,hy,hrx,hry,0,0,TAU);c.clip();
+  let sl=c.createLinearGradient(cx-hrx,0,cx-hrx+50,0);sl.addColorStop(0,'rgba(110,225,245,0.55)');sl.addColorStop(1,'rgba(110,225,245,0)');c.fillStyle=sl;c.fillRect(cx-hrx,hy-hry,60,hry*2);
+  let sr=c.createLinearGradient(cx+hrx,0,cx+hrx-54,0);sr.addColorStop(0,'rgba(255,170,100,0.6)');sr.addColorStop(1,'rgba(255,170,100,0)');c.fillStyle=sr;c.fillRect(cx+hrx-60,hy-hry,60,hry*2);
+  let cg=c.createRadialGradient(cx+4,hy+30,0,cx+4,hy+30,70);cg.addColorStop(0,'rgba(210,140,110,0.2)');cg.addColorStop(1,'rgba(220,150,115,0)');c.fillStyle=cg;c.fillRect(cx-hrx,hy-hry,hrx*2,hry*2);
+  // 鼻梁高光、鼻侧阴影、眼窝、下颌阴影（柔光，不画五官）
+  c.save();c.beginPath();c.ellipse(cx,hy,hrx,hry,0,0,TAU);c.clip();c.filter='blur(6px)';c.lineCap='round';
+  c.strokeStyle='rgba(255,190,150,0.38)';c.lineWidth=13;c.beginPath();c.moveTo(cx+8,hy-48);c.lineTo(cx+6,hy+22);c.stroke();
+  c.strokeStyle='rgba(12,4,8,0.42)';c.lineWidth=12;c.beginPath();c.moveTo(cx-17,hy-30);c.lineTo(cx-15,hy+28);c.stroke();
+  c.fillStyle='rgba(12,4,8,0.34)';for(const sx of[-1,1]){c.beginPath();c.ellipse(cx+sx*35,hy-20,21,9,0,0,TAU);c.fill();}
+  c.fillStyle='rgba(255,180,140,0.16)';for(const sx of[-1,1]){c.beginPath();c.ellipse(cx+sx*44,hy+14,16,12,0,0,TAU);c.fill();}
+  let jg2=c.createRadialGradient(cx+6,hy+hry-6,6,cx+6,hy+hry-6,76);jg2.addColorStop(0,"rgba(8,3,6,0.62)");jg2.addColorStop(1,"rgba(8,3,6,0)");c.fillStyle=jg2;c.fillRect(cx-hrx,hy+20,hrx*2,hry);
+  c.strokeStyle='rgba(255,200,160,0.22)';c.lineWidth=7;c.beginPath();c.moveTo(cx-48,hy+70);c.quadraticCurveTo(cx+4,hy+92,cx+56,hy+66);c.stroke();
+  c.restore();
+  c.restore();
+  // 头发：压在头顶，侧分 + 发丝高光
+  c.fillStyle='#1a1018';c.beginPath();c.moveTo(cx-hrx-6,hy+10);c.bezierCurveTo(cx-hrx-16,hy-100,cx-60,hy-148,cx+10,hy-146);c.bezierCurveTo(cx+80,hy-144,cx+hrx+18,hy-90,cx+hrx+6,hy+10);
+  c.bezierCurveTo(cx+hrx-4,hy-40,cx+50,hy-74,cx-10,hy-82);c.bezierCurveTo(cx-54,hy-80,cx-hrx+6,hy-40,cx-hrx-6,hy+10);c.closePath();c.fill();
+  c.strokeStyle='rgba(255,220,180,0.4)';c.lineWidth=2;c.lineCap='round';for(let k=0;k<8;k++){c.beginPath();c.moveTo(cx-60+k*16,hy-134+Math.abs(k-4)*5);c.quadraticCurveTo(cx-40+k*14,hy-110,cx-70+k*18,hy-86);c.stroke();}
+  // 轮廓光
+  c.save();c.shadowBlur=18;c.lineCap='round';
+  c.strokeStyle='rgba(120,235,250,0.95)';c.shadowColor='rgba(79,215,232,0.9)';c.lineWidth=4;c.beginPath();c.moveTo(cx-hrx-16,hy-60);c.bezierCurveTo(cx-hrx-16,hy-120,cx-70,hy-146,cx-10,hy-147);c.stroke();
+  c.beginPath();c.moveTo(cx-250,H+10);c.bezierCurveTo(cx-262,960,cx-210,760,cx-92,708);c.stroke();
+  c.strokeStyle='rgba(255,176,110,0.95)';c.shadowColor='rgba(255,150,80,0.9)';c.beginPath();c.moveTo(cx+hrx+14,hy-60);c.bezierCurveTo(cx+hrx+14,hy-100,cx+70,hy-140,cx+20,hy-146);c.stroke();
+  c.beginPath();c.moveTo(cx+250,H+10);c.bezierCurveTo(cx+262,960,cx+210,760,cx+92,708);c.stroke();
+  c.restore();
+  // 脸侧受光
+  c.save();c.globalCompositeOperation='lighter';let fl=c.createRadialGradient(cx-70,hy,0,cx-70,hy,150);fl.addColorStop(0,'rgba(79,215,232,0.07)');fl.addColorStop(1,'rgba(79,215,232,0)');c.fillStyle=fl;c.fillRect(0,0,W,H);
+  fl=c.createRadialGradient(cx+80,hy+10,0,cx+80,hy+10,150);fl.addColorStop(0,'rgba(255,160,90,0.07)');fl.addColorStop(1,'rgba(255,160,90,0)');c.fillStyle=fl;c.fillRect(0,0,W,H);c.restore();
+  // 前景虚化的光点（光晕）
+  c.save();c.globalCompositeOperation='lighter';c.filter='blur(5px)';for(let i=0;i<7;i++){const x=r()*W,y=980+r()*250,rad=26+r()*30;const gg=c.createRadialGradient(x,y,0,x,y,rad);gg.addColorStop(0,'rgba(255,200,150,0.22)');gg.addColorStop(1,'rgba(255,200,150,0)');c.fillStyle=gg;c.beginPath();c.arc(x,y,rad,0,TAU);c.fill();}c.restore();
+}
+// ---------- 由「之后」得到「之前」----------
+function makeBefore(A){
+  const B=document.createElement('canvas');B.width=W;B.height=H;const c=B.getContext('2d');
+  c.filter='blur(7px) brightness(0.36) contrast(0.82) saturate(0.45)';c.drawImage(A,-16,-16,W+32,H+32);c.filter='none';
+  c.globalAlpha=0.35;c.drawImage(B,6,3);c.globalAlpha=1;           // 一点手抖重影
+  c.fillStyle='rgba(70,78,92,0.20)';c.fillRect(0,0,W,H);           // 黑位发灰
+  // 固定噪点（亮度噪点 + 一点彩色噪点）
+  const id=c.getImageData(0,0,W,H),d=id.data,r=rng(5);
+  for(let i=0;i<d.length;i+=4){const n=(r()-0.5)*40,cr=(r()-0.5)*14,cb=(r()-0.5)*14;d[i]=clamp(d[i]+n+cr,0,255);d[i+1]=clamp(d[i+1]+n,0,255);d[i+2]=clamp(d[i+2]+n+cb,0,255);}
+  c.putImageData(id,0,0);
+  return B;
+}
+const AFTER=document.createElement('canvas');AFTER.width=W;AFTER.height=H;paintAfter(AFTER.getContext('2d'));
+const BEFORE=makeBefore(AFTER);
+// 会动的颗粒：固定噪点图平移（每 1/12 秒换一个固定偏移）
+const NZ=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),id=x.createImageData(256,256),r=rng(77);for(let i=0;i<id.data.length;i+=4){const v=r()<0.5?0:255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=r()*46;}x.putImageData(id,0,0);return c;})();
+const NZP=E.ctx.createPattern(NZ,'repeat');
+// ---------- 手机 ----------
+const PWID=400,PHGT=860,PLEFT=(W-PWID)/2;
+const phoneTop=track([[0,H+30],[0.7,H+30],[1.5,560],[6.0,560],[6.7,190],[8,190]]);
+function winRect(top){return {x:PLEFT+24,y:top+94,w:352,h:400};}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+// 线的位置（占宽度比例）
+const lineT=track([[2.0,-0.04],[2.5,0.06],[3.6,0.5],[4.5,0.5],[4.9,0.31],[5.3,0.68],[5.6,0.55],[6.0,1.06]]);
+const frac=t=>t<2?-0.05:lineT(t);
+function drawPhoto(c,t,rect,src,radius,noNoise){
+  const f=frac(t);c.save();rr(c,rect.x,rect.y,rect.w,rect.h,radius);c.clip();
+  c.drawImage(BEFORE,src.x,src.y,src.w,src.h,rect.x,rect.y,rect.w,rect.h);
+  // 之前部分的活噪点：固定图平移
+  const k=Math.floor(t*4);if(!noNoise){c.save();c.translate((k*53)%256,(k*97)%256);c.fillStyle=NZP;c.globalAlpha=0.3;c.fillRect(rect.x-256-0,rect.y-256,rect.w+512,rect.h+512);c.restore();}
+  const lx=rect.x+rect.w*f;
+  if(f>0){c.save();c.beginPath();c.rect(rect.x,rect.y,Math.min(rect.w*f,rect.w),rect.h);c.clip();c.drawImage(AFTER,src.x,src.y,src.w,src.h,rect.x,rect.y,rect.w,rect.h);c.restore();}
+  c.restore();
+  return lx;
+}
+function drawLine(c,x,t,hy){
+  if(x<-30||x>W+30)return;
+  const a=1;c.save();
+  // 光晕
+  let g=c.createLinearGradient(x-46,0,x+46,0);g.addColorStop(0,'rgba(255,225,190,0)');g.addColorStop(0.5,`rgba(255,235,210,0.34)`);g.addColorStop(1,'rgba(255,225,190,0)');c.fillStyle=g;c.fillRect(x-46,0,92,H);
+  c.fillStyle='rgba(255,248,236,0.95)';c.fillRect(x-1,0,2.2,H);
+  c.shadowColor='rgba(255,210,150,0.9)';c.shadowBlur=18;c.fillStyle='rgba(255,252,244,0.9)';c.fillRect(x-0.6,0,1.2,H);c.shadowBlur=0;
+  // 把手
+  c.beginPath();c.arc(x,hy,27,0,TAU);c.fillStyle='rgba(20,18,16,0.55)';c.fill();c.strokeStyle='rgba(255,248,236,0.95)';c.lineWidth=2;c.stroke();
+  c.fillStyle='rgba(255,248,236,0.95)';for(const s of[-1,1]){c.beginPath();c.moveTo(x+s*6,hy-9);c.lineTo(x+s*16,hy);c.lineTo(x+s*6,hy+9);c.closePath();c.fill();}
+  c.restore();
+}
+function drawPhone(c,t,top,sh){ // 机身 + 带「窗」的屏幕（窗里露出后面的照片）
+  const wr=winRect(top);
+  c.save();
+  // 窗里没盖到照片的地方：屏幕底色
+  c.fillStyle='#0b0f15';rr(c,wr.x,wr.y,wr.w,wr.h,18);c.fill();
+  c.restore();
+  return wr;
+}
+function phoneOverlay(c,t,top,srcWin){
+  const wr=winRect(top),x=PLEFT,y=top;
+  // 机身阴影
+  c.save();c.fillStyle='#05070a';rr(c,x+4,y+8,PWID,PHGT,56);c.fill();c.restore();
+  // 机身 + 屏幕，窗挖空
+  c.save();c.beginPath();c.roundRect(x,y,PWID,PHGT,56);c.roundRect(wr.x,wr.y,wr.w,wr.h,18);
+  const g=c.createLinearGradient(x,0,x+PWID,0);g.addColorStop(0,'#232932');g.addColorStop(0.5,'#10141b');g.addColorStop(1,'#1c222b');c.fillStyle=g;c.fill('evenodd');c.restore();
+  // 屏幕黑底（机身内一圈比机身更深）——只填窗外的屏幕区域
+  c.save();c.beginPath();c.roundRect(x+10,y+10,PWID-20,PHGT-20,46);c.roundRect(wr.x,wr.y,wr.w,wr.h,18);c.fillStyle='#0b0f15';c.fill('evenodd');c.restore();
+  c.strokeStyle='rgba(210,225,245,0.45)';c.lineWidth=1.5;rr(c,x,y,PWID,PHGT,56);c.stroke();
+  // 窗里始终是缩略图（和大图同一张、同一条划线进度）
+  c.fillStyle='#0b0f15';rr(c,wr.x-6,wr.y-6,wr.w+12,wr.h+12,22);c.fill();
+  {const lx2=drawPhoto(c,t,wr,srcWin,18);if(t>2&&lx2>wr.x&&lx2<wr.x+wr.w){c.save();rr(c,wr.x,wr.y,wr.w,wr.h,18);c.clip();c.fillStyle='rgba(255,246,232,0.9)';c.fillRect(lx2-0.8,wr.y,1.6,wr.h);c.restore();}}
+  // 界面
+  E.text('9:41',x+60,y+34,15,'rgba(220,232,248,0.8)',{weight:500});
+  c.fillStyle='#02040a';c.beginPath();c.roundRect(x+PWID/2-46,y+18,92,24,12);c.fill();
+  c.strokeStyle='rgba(230,240,252,0.85)';c.lineWidth=2.5;c.lineCap='round';c.beginPath();c.moveTo(x+46,y+70);c.lineTo(x+38,y+78);c.lineTo(x+46,y+86);c.stroke();
+  E.text('编辑',x+PWID/2,y+78,20,'rgba(235,243,252,0.95)',{weight:500});
+  c.strokeStyle=`rgba(${ACC2},0.5)`;c.lineWidth=1.5;rr(c,wr.x-1,wr.y-1,wr.w+2,wr.h+2,19);c.stroke();
+  // 按钮
+  const press=smooth(1.72,1.8,t)*(1-smooth(1.9,2.05,t)),done=smooth(2.1,2.4,t);
+  const by=wr.y+wr.h+68,bw=250,bh=58,s=1-0.05*press;
+  c.save();c.translate(x+PWID/2,by);c.scale(s,s);
+  c.shadowColor=`rgba(${ACC2},${0.5+0.3*press})`;c.shadowBlur=16+10*press;
+  rr(c,-bw/2,-bh/2,bw,bh,29);c.fillStyle=done>0.5?'rgba(255,207,154,0.22)':ACC;c.fill();c.shadowBlur=0;
+  if(done>0.5){c.strokeStyle=ACC;c.lineWidth=2;c.stroke();}
+  const label=done>0.5?'✓ 已增强':'✦ 一键增强';E.text(label,0,1,22,done>0.5?ACC:'#2a1a08',{weight:600,spacing:2});
+  c.restore();
+  // 按下的涟漪
+  const rp=clamp((t-1.75)/0.6,0,1);if(rp>0&&rp<1){c.save();c.strokeStyle=`rgba(${ACC2},${0.7*(1-rp)})`;c.lineWidth=2;c.beginPath();c.arc(x+PWID/2,by,20+90*rp,0,TAU);c.stroke();c.restore();}
+  E.text('夜景  ·  自动',x+PWID/2,by+58,14,'rgba(190,210,235,0.55)',{weight:400,spacing:4});
+  c.fillStyle='rgba(230,240,252,0.5)';rr(c,x+PWID/2-60,y+PHGT-34,120,5,3);c.fill();
+}
+function finger(c,t,top){
+  const by=winRect(top).y+winRect(top).h+68,tx=PLEFT+PWID/2+10,ty=by+6;
+  const k=easeOut(smooth(1.15,1.7,t))*(1-smooth(2.0,2.4,t));if(k<=0.01)return;
+  const press=smooth(1.72,1.8,t)*(1-smooth(1.9,2.05,t));
+  const ox=(1-k)*160+press*4,oy=(1-k)*190+press*6;
+  c.save();c.globalAlpha=1;c.lineCap='round';
+  const x0=tx+ox,y0=ty+oy;
+  c.strokeStyle='rgba(0,0,0,0.25)';c.lineWidth=60;c.beginPath();c.moveTo(x0+4,y0+8);c.lineTo(x0+74,y0+160);c.stroke();
+  let g=c.createLinearGradient(x0-30,y0,x0+60,y0+150);g.addColorStop(0,'#efc09f');g.addColorStop(1,'#b98062');
+  c.strokeStyle=g;c.lineWidth=54;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+70,y0+156);c.stroke();
+  c.strokeStyle='rgba(255,238,224,0.55)';c.lineWidth=18;c.beginPath();c.moveTo(x0-4,y0-4);c.lineTo(x0+4,y0+14);c.stroke();
+  c.restore();
+}
+// ---------- 画面 ----------
+D.draw=function(t){
+  const ctx=E.ctx;
+  // 背景（缩回阶段能看见）
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#07090e');bg.addColorStop(1,'#10151d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const gl=ctx.createRadialGradient(W/2,H*0.45,0,W/2,H*0.45,520);gl.addColorStop(0,'rgba(255,190,130,0.12)');gl.addColorStop(1,'rgba(255,190,130,0)');ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
+  const top=phoneTop(t),wr=winRect(top);
+  drawPhone(ctx,t,top);
+  // 照片：全屏 → 缩进窗
+  const p=ease(smooth(6.75,7.7,t));
+  const full={x:0,y:0,w:W,h:H};
+  const asp=wr.w/wr.h,sh=W/asp,sy=(H-sh)*0.22;const srcWin={x:0,y:sy,w:W,h:sh},srcFull={x:0,y:0,w:W,h:H};
+  const rect={x:lerp(0,wr.x,p),y:lerp(0,wr.y,p),w:lerp(W,wr.w,p),h:lerp(H,wr.h,p)};
+  const src={x:0,y:lerp(0,sy,p),w:W,h:lerp(H,sh,p)};
+  const lx=drawPhoto(ctx,t,rect,src,lerp(0,18,p));
+  if(p<0.01&&t>2)drawLine(ctx,lx,t,H*0.34);
+  // 之前/之后 标签（左上角，HUD 说明条下面）
+  const tagAfter=lx>110, tk=1-smooth(6.0,6.5,t);
+  if(tk>0.01){const tx=44,ty=188;ctx.save();ctx.globalAlpha=tk;ctx.beginPath();ctx.roundRect(tx-14,ty-20,tagAfter?106:106,40,20);ctx.fillStyle='rgba(10,12,16,0.5)';ctx.fill();ctx.strokeStyle=tagAfter?`rgba(${ACC2},0.8)`:'rgba(200,205,215,0.4)';ctx.lineWidth=1.2;ctx.stroke();
+    ctx.fillStyle=tagAfter?ACC:'rgba(200,205,215,0.85)';ctx.beginPath();ctx.arc(tx+2,ty,4,0,TAU);ctx.fill();
+    E.text(tagAfter?'之后':'之前',tx+18,ty+1,22,tagAfter?ACC:'rgba(210,214,222,0.9)',{align:'left',weight:500,spacing:4});ctx.restore();}
+  phoneOverlay(ctx,t,top,srcWin);
+  finger(ctx,t,top);
+  // 缩回：大图渐渐盖到手机前面（0.35 秒内由淡到实），平滑缩小，最后和屏幕窗对齐
+  const fa=smooth(6.75,6.95,t);if(p>0.001&&fa>0.001){ctx.save();ctx.globalAlpha=fa;drawPhoto(ctx,t,rect,src,lerp(0,18,p),true);ctx.restore();}
+  // 名字
+  const nt=smooth(7.45,7.95,t);
+  if(nt>0){E.text('L U M E N   S H O T',W/2,H*0.895,38,'#fff4e6',{alpha:nt,weight:300,shadow:`rgba(${ACC2},0.5)`,blur:20});
+    ctx.fillStyle=`rgba(${ACC2},${0.85*nt})`;ctx.fillRect(W/2-55*nt,H*0.895+30,110*nt,1.5);
+    E.text('ONE TAP   ·   CLEARER  NIGHTS',W/2,H*0.895+54,15,'rgba(255,225,195,0.85)',{alpha:nt,weight:300,spacing:5});}
+  E.vignette(0.45);
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

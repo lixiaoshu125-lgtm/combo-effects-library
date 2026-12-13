@@ -7717,5 +7717,2905 @@
   "subject": [
    "场景空间"
   ]
+ },
+ {
+  "id": "mode-transform",
+  "name_cn": "一机多形态切换",
+  "name_en": "Product mode transformation",
+  "aliases": [
+   "折叠展示",
+   "形态变换",
+   "Transform sequence",
+   "Fold-unfold demo"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "电商",
+   "品牌片"
+  ],
+  "mood": [
+   "精巧",
+   "工艺感",
+   "清晰"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "同一台产品在画面里连续变成三种样子：先展开环绕，再沿关节折叠，再竖起拉杆被推着走，最后三种形态并排。每换一种，旁边的细线卡片就换一句信息。",
+  "why": "观众一次看懂「这东西能变、变完能干什么」；关节运动连续，看得出结构是真的，不是特效；卡片把功能和数字（如 32 cm）直接钉在对应形态上。",
+  "use_when": "折叠轮椅、折叠自行车、可变形家具、多模式小家电这类「形态就是卖点」的产品；官网首屏、电商主图视频。",
+  "avoid_when": "产品只有一种形态；结构太复杂、折叠动作做不出连续感（AI 容易凭空变形）；需要讲很多参数的片子。",
+  "key": [
+   "折叠要沿真实关节走：靠背先放倒、座板再竖起、前轮最后收拢，三步错开 0.3–0.5 秒，每个关节亮一下，观众才信。",
+   "卡片永远跟着当前形态换字，细线从卡片牵到正在变的部位；折叠完马上出尺寸线和数字。",
+   "最后三形态并排时用同一镜头高度、同一光，第三种是前面镜头的延续（拉远即可），不要重新起一个镜头。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "深灰背景，一侧轮廓光。展开的产品缓慢环绕，左上细线卡片淡入「展开 · 行驶模式」，引线牵到靠背。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-orbit",
+      "name": "环绕",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-orbit"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "毛玻璃细线信息卡 + 引线",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-190c53fb",
+      "name": "低音马林巴单音（柔和界面音）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "一道扫光掠过，车架沿关节平滑折叠，关节处依次亮一下；卡片换成「折叠 · 32 cm」，画出细尺寸线。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "尺寸标注线",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-9b4d860a",
+      "name": "磁吸咔哒：Switch Flip #2",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "镜头转到侧面，折好的产品竖起、拉杆抽出，被一只手拉着走，轮子转动，卡片「拉杆 · 随身带走」。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-follow",
+      "name": "跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-follow"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "手只画局部",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-f46a222b",
+      "name": "磁吸咔哒：Satisfying Plastic Handle Unlock",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     9
+    ],
+    "what": "镜头拉远，三种形态并排成一行（各带编号和名字），底部淡入产品名和一句话。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "分 3–4 段各出 3–5 秒，用同一张产品三视图（展开 / 折叠 / 拉杆）当首尾帧，段与段用「首尾帧」衔接；卡片、尺寸线、并排页用后期做。",
+   "segments": "4 段（环绕 / 折叠 / 竖起走 / 拉远），每段 3–5 秒",
+   "steps": [
+    "先出三张产品静图：展开、折叠、竖起拉杆，保证是同一台（颜色、轮子、扶手位置一致）。",
+    "折叠那段用「展开图 → 折叠图」做首尾帧，提示词写清先后顺序和关节。",
+    "后期加卡片、引线、尺寸线、最后的并排页和名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "展开环绕",
+     "cn": "深灰渐变背景，一侧轮廓光，一台折叠电动轮椅完整展开，镜头缓慢环绕，金属管材和黑色软垫质感，高级产品广告。",
+     "en": "Dark grey gradient backdrop with rim light; a foldable electric wheelchair fully unfolded, camera slowly orbiting, brushed metal tubing and black cushions, premium product commercial."
+    },
+    {
+     "seg": "沿关节折叠",
+     "cn": "一道柔和扫光掠过，轮椅靠背先向前放倒，座板向上竖起，前轮向后收拢，每个关节处亮一下，动作连续平滑，最终变成紧凑的一叠。",
+     "en": "A soft light sweep passes; the backrest folds forward first, the seat plate rises, the front wheel tucks back, each hinge glowing briefly, continuous smooth motion ending in a compact stack."
+    },
+    {
+     "seg": "竖起拉杆",
+     "cn": "侧面镜头，折叠好的轮椅竖起，拉杆从靠背顶端抽出，一只手握住拉杆拉着它向前走，只拍手和手臂，轮子转动。",
+     "en": "Side view; the folded wheelchair stands upright, a telescoping handle extends from the top, one hand grips it and pulls it along, only hand and forearm visible, wheels rolling."
+    },
+    {
+     "seg": "三形态并排",
+     "cn": "镜头拉远，三种形态的同一台轮椅并排成一行，光线一致，背景深灰。",
+     "en": "Camera pulls back to reveal the same wheelchair in three forms side by side, consistent lighting, dark grey background."
+    }
+   ],
+   "pitfalls": [
+    "折叠过程最容易「凭空变形」：零件消失又出现、轮子数量变化。务必用首尾帧，并把折叠拆成两三个小动作分别写。",
+    "模型常把整台车换一个款式（扶手、轮子样式变），三段之间要逐帧对比外形。",
+    "手握拉杆那一段容易多指少指、手穿过管子，只拍局部、少于 2 秒，必要时用后期叠。",
+    "尺寸数字和卡片文字 AI 写不准，一律后期加。"
+   ],
+   "code_alt": "用 2D 正向运动学（每个关节一个角度）做侧视动画，远近两侧车架错位模拟环绕；或 Blender 里做带骨骼的车架，动画只改关节角度。"
+  },
+  "demo": {
+   "video": "media/mode-transform.mp4",
+   "poster": "media/mode-transform.jpg",
+   "note": "代码示意（产品是自己设计的通用造型，名字虚构，非真实品牌）。源文件 demos/mode-transform.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Foldable electric wheelchair（美国专利，说明折叠关节怎么联动）",
+    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12370102",
+    "note": "拿来核对关节联动的真实顺序；只看了搜索结果，没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到具体的折叠产品动态广告成片，只有专利和商品页。",
+  "related": [
+   "exploded-assembly",
+   "product-hero-spin",
+   "pull-out-transition"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "揭示亮相"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "motion-path-ghost",
+  "name_cn": "运动轨迹演示",
+  "name_en": "Motion path with ghost trail",
+  "aliases": [
+   "轨迹残影",
+   "路径可视化",
+   "Ghost trail",
+   "Stroboscopic path"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "科普解说",
+   "汽车"
+  ],
+  "mood": [
+   "清晰",
+   "科技感",
+   "有条理"
+  ],
+  "duration": "7–9 秒",
+  "oneliner": "俯视偏斜的干净地面上，产品一路走一路留下发光轨迹线和频闪式残影，遇到障碍时轨迹绕开并弹出细线标注，镜头慢慢升高，轨迹铺满整个空间，扫过的地方变亮，最后回到起点出名字。",
+  "why": "「会自己走、走得聪明」是看不见的功能。轨迹线把它画出来，残影让人看清速度和姿态，标注把卖点（避障 2 cm）钉在发生的瞬间；升高的镜头把单点变成整体策略。",
+  "use_when": "扫地机器人、割草机、配送机器人、无人机、自动驾驶；任何「路径 / 覆盖 / 避障」是卖点的产品。",
+  "avoid_when": "产品不会移动；路径没有规律、画出来只是乱线；已经有很强的实拍使用场景可用。",
+  "key": [
+   "轨迹线细（1–2px 等效）、发光但不刺眼；残影按固定时间间隔取（约每 0.13 秒），旧的更淡，最多留 8 个。",
+   "避障标注只在绕开的那一下出现，约 1.2 秒，细线牵到障碍物，别一直挂着。",
+   "升高时比例连续变（缩小 + 压扁比例变大），路径要整齐往返；地面「变亮」用叠加光做，表示干净。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "斜 45° 俯视，机器人从角落充电座出发，身后一条发光细轨迹线，每隔一小段一个半透明残影。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-ang11-birdseye",
+      "name": "顶视俯拍（上帝视角）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang11-birdseye"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-echo-trails",
+      "name": "残影",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-echo-trails"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "发光轨迹线",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4
+    ],
+    "what": "遇到桌腿，轨迹线绕开，弹出细线标注「避障 · 2 cm」，虚线圈出桌腿。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-zoom-callout",
+      "name": "放大标注",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-zoom-callout"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "毛玻璃标注卡 + 引线",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-0489f6f5",
+      "name": "两音上行轻提示",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4,
+     6.5
+    ],
+    "what": "镜头慢慢升高，机器人加速，轨迹线铺满整个房间形成整齐的往返路线，扫过的地面变亮，卡片显示覆盖率。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-pull-rise",
+      "name": "拉升",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "覆盖率进度条",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "机器人回到充电座，轨迹线整体亮一下后淡去，名字淡入。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 视频很难画出准确的路径线，建议用「产品实拍 / 生成 + 后期叠轨迹」：先生成机器人在家里走一圈的俯视镜头，轨迹线、残影、标注全部后期加。",
+   "segments": "2 段：出发绕障 + 升高全景，每段 4–5 秒",
+   "steps": [
+    "生成斜俯视的家居空间，机器人从角落走到桌腿旁。",
+    "跟踪机器人位置（或手动关键帧）画出发光轨迹线和残影。",
+    "第二段生成镜头缓升的全景，路径用后期铺满，地面用提亮遮罩做「变干净」。"
+   ],
+   "prompts": [
+    {
+     "seg": "出发",
+     "cn": "斜 45° 俯视的干净家居木地板，一台圆形扫地机器人从墙角充电座出发缓缓前进，沙发和桌腿用柔和阴影表示，镜头稳定。",
+     "en": "A clean wooden living-room floor seen from a 45-degree overhead angle; a round robot vacuum leaves its dock in the corner and moves steadily, sofa and table legs as soft shadows, stable camera."
+    },
+    {
+     "seg": "绕障",
+     "cn": "机器人靠近桌腿，平滑地绕开桌腿继续前进，动作自然，镜头略微跟随。",
+     "en": "The robot approaches a table leg and smoothly steers around it, continuing forward, natural motion, camera following slightly."
+    },
+    {
+     "seg": "升高全景",
+     "cn": "镜头缓缓升高，整个房间进入画面，机器人沿整齐的往返路线清扫，扫过的地面更干净明亮。",
+     "en": "Camera slowly rises to reveal the whole room as the robot sweeps in neat back-and-forth lines, cleaned floor looking brighter."
+    },
+    {
+     "seg": "回座",
+     "cn": "机器人回到充电座，指示灯亮起，画面稳定。",
+     "en": "The robot returns to its dock, indicator light turns on, steady frame."
+    }
+   ],
+   "pitfalls": [
+    "模型画不出整齐的往返路线，机器人会乱转或穿过家具，路线只能后期画。",
+    "机器人形状会漂（变成方形、多出刷头），要用首帧图锁定。",
+    "镜头升高时地面木纹比例容易跳变，需要检查前后一致。",
+    "轨迹线要贴着真实位置，AI 视频里机器人位置难跟踪，必要时用手动关键帧对齐。"
+   ],
+   "code_alt": "把房间坐标（米）用一个仿射矩阵投到屏幕：圆自动变椭圆，升高镜头就是改缩放和压扁比例；路径用折线加平滑，遇到障碍把点推出安全半径。"
+  },
+  "demo": {
+   "video": "media/motion-path-ghost.mp4",
+   "poster": "media/motion-path-ghost.jpg",
+   "note": "代码示意（产品是自己设计的通用造型，名字虚构，非真实品牌）。源文件 demos/motion-path-ghost.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Method and device for displaying motion path of robot（专利，说明清扫路径与辅助路径的画法）",
+    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11132002",
+    "note": "只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Robot Vacuum Navigation: How Smart Systems Plan, Avoid, and Clean Efficiently（Narwal）",
+    "url": "https://us.narwal.com/blogs/product/robot-vacuum-navigation-guide",
+    "note": "厂商科普，路径与避障的说法只当参考；只看了搜索结果。"
+   }
+  ],
+  "refs_missing": "没找到具体的「轨迹残影」动态广告成片。",
+  "related": [
+   "fpv-oner",
+   "time-freeze-walk",
+   "hyperlapse-city"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "role": [
+   "讲功能 / 使用"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "knolling-assemble",
+  "name_cn": "平铺整理到组装",
+  "name_en": "Knolling to assembly",
+  "aliases": [
+   "整齐平铺",
+   "Knolling",
+   "零件平铺再组装",
+   "Flat lay to build"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "品牌片",
+   "电商",
+   "科普解说"
+  ],
+  "mood": [
+   "工艺感",
+   "秩序",
+   "精致"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "正俯拍一张深色台面，产品的全部零件横平竖直地铺开，逐件亮起、旁边出细标签；镜头倾斜到 45°，零件有先后地沿弧线飞起，按真实顺序叠成成品，每装一件轻亮一下，成品缓转，出名字。",
+  "why": "整齐平铺本身就是「讲究」的视觉信号，标签让人看到零件有多少、是什么；之后的组装让零件各归其位，观众自己把「12 个零件」和「一个成品」联系起来。",
+  "use_when": "耳机、手表、相机、小家电等零件多、做工是卖点的产品；工艺 / 材料 / 拆解类介绍。",
+  "avoid_when": "零件少于 5 个（铺不满画面）；产品是一整块没有内部结构的东西；节奏需要很快的片子。",
+  "key": [
+   "平铺阶段零件间距相等、朝向横平竖直，亮起顺序要有节奏（约每 0.17 秒一件），标签用小字、字距大。",
+   "倾斜到 45° 要慢（约 1 秒）且只做一次，之后零件才飞；飞起有先后、走弧线、带一点自旋，不要同时飞。",
+   "装配顺序必须符合真实结构（底座 → 电路板 → 电池 → 喇叭 → 外壳合上 → 入盒 → 盒盖），每装一件一下很轻的光（不闪白）。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "正俯拍深色台面，12 个零件整齐铺开，逐个亮起，旁边出现编号和小标签；左上卡片「12 件零件」。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-ang11-birdseye",
+      "name": "顶视俯拍（上帝视角）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang11-birdseye"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细线标签 + 台面网格",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-190c53fb",
+      "name": "低音马林巴单音（柔和界面音）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     3.5
+    ],
+    "what": "镜头从顶拍缓缓倾斜到 45°，网格随之透视变化，零件露出厚度。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-tilt",
+      "name": "俯仰摇（上下摇）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-tilt"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "台面网格",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     3.5,
+     7
+    ],
+    "what": "零件按顺序沿弧线飞起，在中心叠成耳机；每装一件轻亮一下、卡片换步骤；耳机落进充电盒，盒盖合上。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-echo-trails",
+      "name": "残影",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-echo-trails"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "落位光圈 + 步骤卡",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-9b4d860a",
+      "name": "磁吸咔哒：Switch Flip #2",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-f46a222b",
+      "name": "磁吸咔哒：Satisfying Plastic Handle Unlock",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     7,
+     9
+    ],
+    "what": "成品居中缓转，底部淡入名字和一句话。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-turntable",
+      "name": "转台展示（主体自转）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-turntable"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 很难让十几个零件按顺序飞起，推荐「平铺静图 + 分件抠图 + 后期关键帧」；AI 只负责出平铺图和成品旋转镜头。",
+   "segments": "平铺静图 1 张 + 成品旋转 1 段（4 秒）",
+   "steps": [
+    "用生图模型出一张正俯拍的整齐平铺图（要求横平竖直、间距相等），或自己拍 / 渲染分件图。",
+    "把零件抠成透明图层，在剪辑软件里做关键帧飞入和台面倾斜。",
+    "成品段用产品图做首帧，生成缓慢转台镜头，最后叠名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "顶拍平铺",
+     "cn": "正俯拍，深色台面上一副无线耳机和充电盒的全部零件整齐平铺：外壳两半、电池、电路板、喇叭单元、硅胶耳塞、磁铁、螺丝，横平竖直、间距相等，柔和顶光，高级产品广告。",
+     "en": "Top-down shot of a dark surface with every part of a wireless earbud and charging case laid out in a neat knolling grid: shell halves, battery, circuit board, speaker driver, silicone tip, magnets, screws; right-angled, evenly spaced, soft overhead light, premium commercial."
+    },
+    {
+     "seg": "倾斜",
+     "cn": "镜头缓缓从顶拍倾斜到 45 度，零件保持原位，露出厚度和阴影。",
+     "en": "The camera slowly tilts from top-down to 45 degrees while the parts stay in place, revealing thickness and shadows."
+    },
+    {
+     "seg": "组装",
+     "cn": "零件依次飞起，沿弧线落到画面中心，按电路板、电池、喇叭、外壳的顺序叠合，每合上一件有一下很轻的光，最后耳机落进充电盒，盒盖合上。",
+     "en": "Parts lift off one after another along arcs and land at the center in order: circuit board, battery, speaker, shell; a soft glow on each fit; finally the earbud drops into the charging case and the lid closes."
+    },
+    {
+     "seg": "成品",
+     "cn": "充电盒居中缓慢旋转，深色背景，轮廓光，产品干净。",
+     "en": "The charging case rotates slowly at center, dark background, rim light, clean product."
+    }
+   ],
+   "pitfalls": [
+    "零件飞起时数量和形状会变（多一个少一个、变成别的东西），一旦飞起就很难锁住，所以组装段用后期关键帧更稳。",
+    "平铺图里 AI 常摆得不整齐、间距不等、零件互相重叠，要挑图或手工对齐。",
+    "模型会自己把零件拼成「看起来像」但结构不对的耳机，顺序必须自己控制。",
+    "标签文字 AI 写不准，一律后期加。"
+   ],
+   "code_alt": "2D 台面坐标 + 倾角投影（y 乘 cos 倾角，高度 z 乘 sin 抬起），零件按关键帧沿弧线飞行；厚度用叠几层暗色轮廓表示。Blender 里做零件刚体 + 倾斜摄像机也行。"
+  },
+  "demo": {
+   "video": "media/knolling-assemble.mp4",
+   "poster": "media/knolling-assemble.jpg",
+   "note": "代码示意（产品是自己设计的通用造型，名字虚构，非真实品牌）。源文件 demos/knolling-assemble.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "openmotion flat lay product（俯拍平铺产品视频模板说明）",
+    "url": "https://open-design.ai/skills/openmotion-flat-lay-product/",
+    "note": "只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "How to Show Product Assembly and Setup in 30-Second Videos（CapCut）",
+    "url": "https://www.capcut.com/create/product-assembly-video-30-second-setup-tips",
+    "note": "俯拍与零件位置一致的建议；只看了搜索结果。"
+   },
+   {
+    "type": "例子",
+    "title": "Sudio E2 video design（Designrush，近景到零件慢慢合成整机）",
+    "url": "https://www.designrush.com/best-designs/video/sudio-e2-video-design",
+    "note": "只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "exploded-assembly",
+   "xray-cutaway",
+   "product-hero-spin"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "role": [
+   "讲构造 / 工艺",
+   "讲功能 / 使用"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "product-anchor-scenes",
+  "name_cn": "产品锚点换场景",
+  "name_en": "Product-anchored scene swap",
+  "aliases": [
+   "产品不动换背景",
+   "定产品换场景",
+   "Anchor swap",
+   "Scene swap with fixed product"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "品牌片",
+   "电商",
+   "短视频"
+  ],
+  "mood": [
+   "轻快",
+   "清晰",
+   "生活化"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "产品始终钉在画面正中，大小角度几乎不变，只在慢慢自转；身后的场景一个接一个换，每次一道竖光扫过，光到之处背景换成下一个场景，产品里的功能界面也被这道光重写。最后背景退成纯色，功能图标围成一圈。",
+  "why": "「产品不动、世界在变」让观众把注意力钉在产品上，又一口气看到它在书桌、街头、会议、夜跑里都有用；竖光既是转场，又是换内容的动作，节奏整齐。",
+  "use_when": "智能眼镜、手表、耳机、手机、随身设备等「在不同场景都能用」的产品；多功能罗列的短视频、发布片。",
+  "avoid_when": "产品只有一个核心功能；场景之间没有对比（换了等于没换）；产品需要靠大角度展示外形的片子。",
+  "key": [
+   "产品位置、大小、角度几乎不变，只允许很慢的小幅自转；变化全部发生在背景和产品上的界面。",
+   "每次换场一道竖光从左扫到右，背景按「光到哪换到哪」切，镜片里的界面在光到镜片前淡出、光过去后浮出；每个场景 1.5–2 秒。",
+   "背景始终浅景深虚化，色温跟场景走（清晨暖、街道金灰、会议冷白、夜晚蓝），让切换一眼可辨。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "清晨书桌（暖色虚化），眼镜居中缓转，镜片浮出「翻译」界面：外文逐字变成中文。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-static",
+      "name": "固定镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-static"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-turntable",
+      "name": "转台展示（主体自转）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-turntable"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "镜片内小界面",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4
+    ],
+    "what": "一道竖光从左扫到右，背景换成街道，镜片里换成导航箭头和距离。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-wipe",
+      "name": "擦除（划像）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-light-leak-transition",
+      "name": "漏光转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-light-leak-transition"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-60419f61",
+      "name": "界面圆润弹出",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4,
+     6
+    ],
+    "what": "竖光再扫一次，换成冷白会议室，镜片里浮出「记录中」红点和波形。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-wipe",
+      "name": "擦除（划像）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "波形界面",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-0489f6f5",
+      "name": "两音上行轻提示",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     7.5
+    ],
+    "what": "再扫一次，换成蓝色夜晚跑道，镜片里浮出心率数字和心电线。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-wipe",
+      "name": "擦除（划像）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-22471f5b",
+      "name": "心跳：Single Heartbeat Clean HQ_BeatSmith",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     7.5,
+     9
+    ],
+    "what": "背景退成纯色，四个功能图标绕眼镜排一圈，细线连向眼镜，淡入名字。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细线图标环 + 细字标题",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "最稳的做法是「产品抠图固定 + 分别生成 4 个背景 + 后期做竖光和界面」：产品图层全程不变，AI 只负责背景。",
+   "segments": "4 个背景（各 2 秒）+ 后期合成",
+   "steps": [
+    "用产品渲染图抠出透明图层（可预先做几个角度），放在画面正中。",
+    "每个场景生成一段浅景深背景视频或静图（镜头固定），色温按场景定。",
+    "后期用遮罩做竖光扫过换景，镜片界面用图层动画，最后加图标环和名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "书桌",
+     "cn": "清晨的书桌，暖色阳光从窗口照进来，背景强烈虚化，浅景深，笔记本电脑和杯子在焦外，镜头固定。",
+     "en": "An early-morning desk with warm sunlight from a window, strongly blurred background, shallow depth of field, laptop and mug out of focus, locked-off camera."
+    },
+    {
+     "seg": "街道",
+     "cn": "傍晚的城市街道，金灰色调，车灯形成虚化光斑，背景强烈虚化，镜头固定。",
+     "en": "A city street at golden hour, golden-grey tones, car lights as bokeh, strongly blurred background, locked-off camera."
+    },
+    {
+     "seg": "会议室",
+     "cn": "冷白色调的会议室，大屏幕发光，人物剪影在焦外，背景强烈虚化。",
+     "en": "A cool-white meeting room, a large glowing display, people as out-of-focus silhouettes, strongly blurred background."
+    },
+    {
+     "seg": "夜跑",
+     "cn": "夜晚的田径跑道，蓝色调，体育场灯光形成大光斑，背景强烈虚化，镜头固定。",
+     "en": "A track at night in blue tones, stadium lights as large bokeh, strongly blurred background, locked-off camera."
+    }
+   ],
+   "pitfalls": [
+    "如果让 AI 把产品和背景一起生成，产品会在每个场景里变形、换款，必须抠图固定。",
+    "镜片里的界面文字 AI 写不准，要后期叠；要跟着眼镜的自转做仿射变换，不然会像贴在屏幕上。",
+    "背景虚化程度要一致，否则换场时像换了镜头；色温差要大到一眼可辨。",
+    "竖光不要变成大面积闪白，亮度控制在中等并有宽度。"
+   ],
+   "code_alt": "眼镜用一组 3D 点按偏航角投影；镜片界面用「镜片平面的仿射变换」画上去，跟着转；背景在 blur 滤镜里画纯色块和光斑；换场用竖直裁剪区 + 一条叠加光带。"
+  },
+  "demo": {
+   "video": "media/product-anchor-scenes.mp4",
+   "poster": "media/product-anchor-scenes.jpg",
+   "note": "代码示意（产品是自己设计的通用造型，名字虚构，非真实品牌）。源文件 demos/product-anchor-scenes.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Meta Ray-Ban smart glasses Super Bowl ads（Fast Company 报道）",
+    "url": "https://www.fastcompany.com/91274990/meta-ray-ban-smart-glasses-super-bowl-ads",
+    "note": "眼镜在多种生活场景里的广告；只看了搜索结果，没打开核对，没有确认镜头是否「产品钉住」。"
+   }
+  ],
+  "refs_missing": "没找到明确采用「产品固定、背景光扫换场」手法的成片，参考只有同类产品的广告报道。",
+  "related": [
+   "cover-transform",
+   "match-cut-chain",
+   "rack-focus-reveal"
+  ],
+  "user_notes": [],
+  "origin": [
+   "短视频爆款",
+   "广告大片"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "换场串场"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "feature-callouts",
+  "name_cn": "功能点逐个标注",
+  "name_en": "Sequential feature callouts",
+  "aliases": [
+   "功能点标注",
+   "产品特性标注",
+   "Feature callouts",
+   "Spec callouts",
+   "Hotspot callouts"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "电商",
+   "科普解说",
+   "汽车"
+  ],
+  "mood": [
+   "科技",
+   "清晰",
+   "高级"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "深色背景里一台产品缓慢自转，镜头依次游到三个部位：推近、背景虚掉，从该部位拉出一条细线，写功能名和一个数字，旁边出一个小示意；最后拉开，三条标注留在机身上，成一张功能地图。",
+  "why": "观众不用读参数表，镜头带着眼睛一处一处看，每一处都是「部位 + 名字 + 数字 + 小动画」，信息一层层加，最后一眼收成整张地图，记得住。",
+  "use_when": "介绍有几个卖点的硬件（无人机、耳机、手表、轮椅、家电）；发布会里讲功能；电商详情页的动态主图。",
+  "avoid_when": "产品只有一个核心卖点（用揭示亮相更好）；产品是软件、没有可指的部位（用界面浮出层叠）；标注字多到要停下来读。",
+  "key": [
+   "标注线必须「钉」在部位上：产品转，线跟着转。先画点（0.3 秒），再画线（0.5 秒），最后字淡入，顺序不能乱。",
+   "每次推近都配浅景深：被讲的部位清楚，别处虚掉，眼睛才不会乱跑；一处讲 1.5–2 秒，数字用大号细字，功能名用小字、字距大。",
+   "右侧的小示意要演出这个功能（变焦就放大、转动就画弧线、避障就扫扇形），不要只放图标；最后拉开时三条标注同时留下，再出名字。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.5
+    ],
+    "what": "深色背景，产品缓慢自转，边缘一圈青色轮廓光。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-orbit",
+      "name": "环绕",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-orbit"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-5940b0de",
+      "name": "轻柔暖色科技讲解（无鼓）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     1.5,
+     3.5
+    ],
+    "what": "镜头推近相机部位，别处虚掉；点、线、字依次出现，右侧小画框里的景物被放大。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-push-in",
+      "name": "推镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-push-in"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-zoom-callout",
+      "name": "放大标注",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-zoom-callout"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-1a56b41d",
+      "name": "界面轻点（木质 tick）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     3.5,
+     5.5
+    ],
+    "what": "镜头横移到旋翼，细线引出「低噪」和数字，旋翼外画一圈转动的细弧线。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-truck",
+      "name": "横移",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-truck"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细线标注（点 + 线 + 小字，青色单色）",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-60419f61",
+      "name": "界面圆润弹出",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     7.5
+    ],
+    "what": "镜头压低到机底，一束扇形扫描线向下扫开，标出「全向避障」。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-push-rise",
+      "name": "推升",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-push-rise"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "扇形扫描线",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-87b31c54",
+      "name": "界面轻点（很轻）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     7.5,
+     9
+    ],
+    "what": "镜头拉开回到整机，三条标注全部保留成功能地图，名字细字淡入。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-c2709cf6",
+      "name": "标题重击",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 只负责「产品自转 + 镜头游到各部位」这几段空镜；细线、数字、小示意一律后期用图形软件（或代码）叠加，因为 AI 画不准字，也钉不住线。",
+   "segments": "整机缓转 1 段、每个部位 1 段（共 3 段）、拉开 1 段，每段 3–5 秒，共 5 段，后期拼起来。",
+   "steps": [
+    "用同一张产品图做每一段的首帧，保证外形一致；提示词只写镜头怎么游、焦点在哪，不写字。",
+    "每段出来后，在剪辑或后期软件里用跟踪点把标注线钉到部位上（或者产品自转用 3D 渲染，线直接绑在模型上）。",
+    "小示意（变焦框、弧线、扫描扇形）单独做成小动画，用毛玻璃卡片叠到右侧；最后拉开段把三条标注叠回，加名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "整机缓转",
+     "cn": "深色背景，一台白灰色四旋翼无人机悬停在画面中央，缓慢顺时针自转，边缘有青色轮廓光，镜头固定，高级发布会质感。",
+     "en": "Dark background, a white-grey quadcopter drone hovering at center and rotating slowly clockwise, cyan rim light on its edges, locked-off camera, premium product launch look."
+    },
+    {
+     "seg": "推到相机",
+     "cn": "镜头缓慢推近无人机下方的云台相机，背景和旋翼逐渐虚化，相机镜头清晰对焦，无人机几乎不动，不要切镜头。",
+     "en": "The camera slowly pushes in toward the gimbal camera under the drone, background and rotors fading into shallow depth of field, lens in sharp focus, drone nearly still, no cuts."
+    },
+    {
+     "seg": "推到旋翼",
+     "cn": "镜头平滑横移到一个旋翼上，旋翼清晰、其余虚化，旋翼桨叶缓慢转动，轮廓光保持不变。",
+     "en": "The camera glides sideways to one rotor, rotor in focus and everything else blurred, blades turning slowly, rim light unchanged."
+    },
+    {
+     "seg": "推到机底",
+     "cn": "镜头降到无人机腹部下方，微微仰视，机底的传感器窗口清晰，其余虚化，不要出现任何文字。",
+     "en": "The camera lowers below the drone's belly with a slight upward tilt, the underside sensor windows in focus, everything else soft, no text anywhere."
+    },
+    {
+     "seg": "拉开",
+     "cn": "镜头平稳后拉，露出完整的无人机，继续缓慢自转，背景保持深色。",
+     "en": "The camera pulls back smoothly to reveal the whole drone, still rotating slowly, background staying dark."
+    }
+   ],
+   "pitfalls": [
+    "模型会自己在画面里写乱码文字、画假标注线，提示词要写 no text, no graphics，字和线全部后期加。",
+    "镜头游动时产品外形会变：旋翼数量、云台位置漂移。必须用同一张产品图做首帧，并逐段检查。",
+    "推近时模型容易同时「自转加速」或切到另一个角度，让部位对不上提前做好的标注位置；要把自转速度写成 very slow。",
+    "AI 视频里的浅景深常常糊过头、把要讲的部位也虚掉，要写 the feature stays in sharp focus。"
+   ],
+   "code_alt": "Blender：产品建模，在部位上放空物体，标注线绑在空物体上，镜头沿路径游动；After Effects：3D 跟踪或空对象，线绑定后自动跟随。本库示意片就是用代码把线绑在三维点上。"
+  },
+  "demo": {
+   "video": "media/feature-callouts.mp4",
+   "poster": "media/feature-callouts.jpg",
+   "note": "代码示意（无人机是通用造型，名字虚构）。源文件 demos/feature-callouts.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "How to Create a Callout Graphic in After Effects（PremiumBeat）",
+    "url": "https://www.premiumbeat.com/blog/create-callout-graphic-after-effects/",
+    "note": "点 + 线 + 字，再跟踪到运动物体上；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Animated product callout（Adobe Stock）",
+    "url": "https://helpx.adobe.com/stock/how-to/animated-product-callout.html",
+    "note": "产品标注模板的用法；只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "xray-cutaway",
+   "exploded-assembly",
+   "pull-out-transition"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到具体某条发布会成片的链接，只有标注做法的教程。",
+  "role": [
+   "讲功能 / 使用",
+   "讲构造 / 工艺"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "ui-float-layers",
+  "name_cn": "界面浮出层叠",
+  "name_en": "Floating UI layer breakdown",
+  "aliases": [
+   "界面分层",
+   "UI 爆炸图",
+   "界面层叠",
+   "Exploded UI layers",
+   "UI layer stack"
+  ],
+  "level": "进阶",
+  "genres": [
+   "App / 软件",
+   "产品发布",
+   "科普解说"
+  ],
+  "mood": [
+   "科技",
+   "清晰",
+   "高级"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "手机斜放在暗桌面上，镜头推近抬高；界面的几层从屏幕里依次浮起、沿 Z 轴拉开成一摞玻璃板，每层侧面一条细线写名字；镜头绕着转约 40°，其中一层演示功能；最后层层落回屏幕合成完整界面。",
+  "why": "一个界面一眼看过去是「一张图」，拆成层之后，观众明白它是怎么搭起来的、哪一层干什么；一层演示功能比整屏动画更集中，落回去的那一下又给一个「原来如此」。",
+  "use_when": "介绍 App 或软件的结构、新功能；讲「数据 → 内容 → 操作」这类分层逻辑；发布会讲产品界面。",
+  "avoid_when": "界面本身很简单、没有层次可拆；功能是一个连续流程（用「按下出效果」或界面录屏更清楚）；要讲硬件构造（用爆炸装配）。",
+  "key": [
+   "每层要有厚度感：边缘一条亮线、淡淡的玻璃填充，层与层之间用细虚线连四角；层间距拉开到能看到后面一层，但别拉到出画面。",
+   "先推近抬高再浮起：镜头抬到斜上方 45° 左右，层才拉得开；浮起要有先后（底层先、上层后，间隔约 0.15 秒），落回时反过来。",
+   "演示功能时别的层变虚变暗，只有这一层亮；标注线钉在层的边上、跟着转，文字小而细，用毛玻璃卡片，强调色只用一种。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "手机斜放在暗桌面上，屏幕亮着，镜头缓慢推近并抬到斜上方。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-mockup-orbit",
+      "name": "设备样机环绕",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-mockup-orbit"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-push-in",
+      "name": "推镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-push-in"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-5940b0de",
+      "name": "轻柔暖色科技讲解（无鼓）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4
+    ],
+    "what": "界面分三层依次浮起，沿 Z 轴拉开，每层侧面细线标注：数据层、内容卡片、操作。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-iso-tilt",
+      "name": "界面三维倾斜悬浮",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-iso-tilt"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "层浮起 + 侧面细线标注",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-0489f6f5",
+      "name": "两音上行轻提示",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4,
+     6.5
+    ],
+    "what": "镜头绕层转约 40°，中间那层卡片展开，图表自己画出来，别的层变虚。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-orbit",
+      "name": "环绕",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-orbit"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "卡片展开 + 图表描线",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-1a56b41d",
+      "name": "界面轻点（木质 tick）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     9
+    ],
+    "what": "三层依次落回屏幕，一道光扫过合成的界面，镜头拉回，名字淡入。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-b9f38faa",
+      "name": "卡片卡进位置的短塑料 tick",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 做不好「同一个界面拆层」。推荐：界面在 Figma 里分好层导出，再用 After Effects 或 Blender 放进 3D 空间做浮起和环绕；AI 只用来做手机和桌面的空镜背景。",
+   "segments": "背景空镜 1 段（手机斜放、缓推），层动画整段后期做。",
+   "steps": [
+    "在设计软件里把界面按「背景、内容、操作」分成 3 张透明图；",
+    "在 3D 或后期软件里把三张图放到同一个位置，再沿法线方向错开，加镜头抬高和环绕；",
+    "卡片展开和图表描线是界面动画，在设计软件里做好导成视频，贴到那一层上；落回时反向。"
+   ],
+   "prompts": [
+    {
+     "seg": "手机推近",
+     "cn": "一台深色手机斜放在暗色桌面上，屏幕亮着一个简洁的数据应用界面，镜头缓慢推近并抬高到斜上方，桌面有细微反光，高级发布会质感。",
+     "en": "A dark smartphone lying at an angle on a dark desk, screen lit with a clean data app interface, the camera slowly pushing in and rising to a high angle, subtle desk reflections, premium launch look."
+    },
+    {
+     "seg": "界面浮起",
+     "cn": "手机屏幕上的界面分成几层半透明玻璃板，依次从屏幕里浮起并沿垂直方向拉开，每层边缘有一条细亮线，镜头不动。",
+     "en": "The interface on the phone screen splits into several translucent glass layers that float up one after another and spread apart vertically, a thin bright edge line on each layer, camera still."
+    },
+    {
+     "seg": "绕层",
+     "cn": "镜头围绕这摞半透明界面层缓慢环绕约 40 度，中间一层的卡片展开，里面的折线图自己画出来，其他层变暗虚化。",
+     "en": "The camera slowly orbits about 40 degrees around the stack of translucent interface layers; the card on the middle layer expands and its line chart draws itself while the other layers dim and blur."
+    },
+    {
+     "seg": "落回",
+     "cn": "各层依次落回屏幕，合成完整界面，一道柔光从屏幕上扫过，镜头缓慢拉回。",
+     "en": "The layers settle back one by one into the screen forming the full interface, a soft light sweeping across it, the camera slowly pulling back."
+    }
+   ],
+   "pitfalls": [
+    "模型生成界面里的字全是乱码，而且每帧在变；界面内容必须自己做，不要让模型画字。",
+    "「分层」模型理解不了：层数会变、层会互相穿插、浮起后再也合不回原界面，落回这一段几乎做不出来。",
+    "手机外形和界面比例在环绕时会漂；整段做成真 3D 或后期合成，不要整段让模型生成。"
+   ],
+   "code_alt": "Blender：每层一张带透明通道的平面，沿法线错开，摄像机路径环绕；After Effects：3D 图层 + 摄像机，层 Z 位置做关键帧；本库示意片是用仿射变换把 2D 界面贴到 3D 位置。"
+  },
+  "demo": {
+   "video": "media/ui-float-layers.mp4",
+   "poster": "media/ui-float-layers.jpg",
+   "note": "代码示意（手机和界面都是自己设计的通用造型，名字虚构）。源文件 demos/ui-float-layers.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Rotato：Figma 图层爆炸视图",
+    "url": "https://rotato.app/help/figma-layer-exploded-view",
+    "note": "把界面各层沿 Z 轴拉开的做法；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "How To Create Apple-Style UI Animations in After Effects（60 分钟教程摘要）",
+    "url": "https://recapio.com/digest/how-to-create-apple-style-ui-animations-in-after-effects-full-60-min-guide-by-yoar7",
+    "note": "苹果风界面动画的做法；只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "exploded-assembly",
+   "into-the-screen",
+   "feature-callouts"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "refs_missing": "没找到具体某条发布片的链接，只有界面分层的做法教程。",
+  "role": [
+   "讲功能 / 使用"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "hud-overlay-demo",
+  "name_cn": "场景叠识别框",
+  "name_en": "HUD recognition overlay",
+  "aliases": [
+   "识别框叠加",
+   "视觉识别演示",
+   "HUD 叠层",
+   "Object detection overlay",
+   "Scene scan HUD"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "汽车",
+   "App / 软件",
+   "科普解说"
+  ],
+  "mood": [
+   "科技",
+   "清晰",
+   "紧张"
+  ],
+  "duration": "8–10 秒",
+  "oneliner": "从产品外部（车的挡风玻璃、眼镜边框）推进去，变成它的视角；画面里的东西依次被细线框套住、弹出标签；危险出现时框变亮、数据条上画出减速曲线；最后拉回产品外，HUD 收成一个小图标。",
+  "why": "观众亲眼看到「它看见了什么、怎么判断」，比一句「智能感知」有说服力；框钉在物体上、危险时变色，是一个完整的小故事。",
+  "use_when": "汽车辅助驾驶、智能眼镜、扫地机器人、安防摄像头这类有「识别」功能的产品；软件的目标检测演示。",
+  "avoid_when": "产品没有识别或感知功能；没有真实场景可叠（框飘着就穿帮）；要讲外观或材质。",
+  "key": [
+   "先有「从外到内」的一步：窗框、顶部传感器，再推进到第一视角，观众才知道这是产品的眼睛；HUD 在到位后 0.3 秒再开机（四角框 + 一道扫线）。",
+   "框必须钉在物体上，跟着物体走；先从比物体大 40 像素的地方收拢，再出标签；颜色分级：普通目标用冷色细线，危险目标用强调色，危险时加粗、淡填充、轻微脉动。",
+   "数据条在危险前一拍浮出；曲线一边走一边画；结尾 HUD 元素向中心收拢成小图标，再拉回产品外，名字出现。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "画面是挡风玻璃和顶部传感器，向前推进，框飞出画面，变成车的视角。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-car-hood-mount",
+      "name": "车载固定机位",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-car-hood-mount"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-zoom-through",
+      "name": "缩放穿越",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-zoom-through"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-4f413a93",
+      "name": "车内：Car interior driving slow speed summer night",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "视野四角框和扫线开机，行人、自行车、红灯、前车依次被框住，弹出标签。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-spotlight",
+      "name": "聚光强调",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-spotlight"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "识别框 + 标签（四角收拢）",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-1a56b41d",
+      "name": "界面轻点（木质 tick）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "行人走进车道，框变橙色、变亮；下方数据条浮出，速度下降、减速曲线画出。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "数据条 + 减速曲线",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-0489f6f5",
+      "name": "两音上行轻提示",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "画面拉回车外，场景略虚，HUD 收成一个小图标，名字淡入。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-c2709cf6",
+      "name": "标题重击",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 出第一视角的街景空镜（行人慢慢走进车道）；识别框、标签、数据条全部后期叠加，因为框要钉在物体上，而且字要准。",
+   "segments": "从车外推进 1 段，街景第一视角 1 段（约 6 秒），拉回 1 段；框和 HUD 在后期做。",
+   "steps": [
+    "先出第一视角街景，物体运动要慢、轨迹要简单（行人从路边走向车道）；",
+    "用跟踪或手动关键帧把框套到每个目标上；标签文字、距离数字自己写；",
+    "数据条和减速曲线单独做，危险一刻才亮；最后叠回车外画面和小图标。"
+   ],
+   "prompts": [
+    {
+     "seg": "车外推进",
+     "cn": "黄昏城市路口，镜头从汽车挡风玻璃外的角度缓慢推进到驾驶位视角，仪表台上方有一个小传感器，画面平稳。",
+     "en": "Dusk city intersection; the camera pushes slowly from outside the windshield into the driver's point of view, a small sensor module above the dashboard, smooth steady motion."
+    },
+    {
+     "seg": "第一视角",
+     "cn": "汽车前视视角，黄昏的城市路口，前方有一辆红色尾灯的车、一个骑自行车的人、路边的行人，红灯亮着，镜头平稳向前缓慢行驶。",
+     "en": "Front-facing car point of view at a dusk city intersection, a car with red taillights ahead, a cyclist, a pedestrian on the sidewalk, red traffic light, the camera moving forward slowly and steadily."
+    },
+    {
+     "seg": "危险",
+     "cn": "路边的行人缓缓走向车道中间，车辆缓慢减速，镜头保持稳定。",
+     "en": "The pedestrian slowly walks toward the middle of the lane while the car decelerates gently, camera steady."
+    },
+    {
+     "seg": "拉回",
+     "cn": "镜头平稳后拉，从车内视角退回到车外，露出挡风玻璃和车头，画面微虚。",
+     "en": "The camera pulls back smoothly from the driver's view to outside the car, revealing the windshield and front end, slightly soft focus."
+    }
+   ],
+   "pitfalls": [
+    "模型会在画面里自己画出假的识别框和乱码标签，提示词要写 no overlays, no text。",
+    "行人的走位模型控不住：可能突然停下、穿过车、人数变化；要多出几条挑，或用 3D 场景。",
+    "推进穿过挡风玻璃这一步，模型常把玻璃当成实物挡住镜头，或者直接切镜头。",
+    "框要钉在物体上：如果生成视频本身有抖动或形变，后期跟踪会滑，框会飘。"
+   ],
+   "code_alt": "后期：用 After Effects 跟踪点或 Mocha 跟踪每个目标，四角框绑定；真实产品可直接把检测结果（框坐标）导出，渲染成叠层。本库示意片里的框每帧用同一套投影算出，所以钉得住。"
+  },
+  "demo": {
+   "video": "media/hud-overlay-demo.mp4",
+   "poster": "media/hud-overlay-demo.jpg",
+   "note": "代码示意（街景、车和名字都是虚构的通用造型）。源文件 demos/hud-overlay-demo.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Tesla 自动辅助驾驶「看到的画面」报道（Electrek）",
+    "url": "https://electrek.co/2018/06/18/what-tesla-autopilot-see-understand/",
+    "note": "黑客把识别结果叠到车载画面上；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "例子",
+    "title": "Tesla FSD 可视化各元素含义（Not a Tesla App）",
+    "url": "https://www.notateslaapp.com/tesla-reference/636/",
+    "note": "官方风格识别可视化的各种元素；只看了搜索结果，网址结尾可能不完整，没核对。"
+   }
+  ],
+  "related": [
+   "into-the-screen",
+   "follow-to-pov",
+   "feature-callouts"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "refs_missing": "没找到某个具体的品牌广告成片链接，参考的是识别可视化的报道。",
+  "role": [
+   "讲功能 / 使用"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "before-after-wipe",
+  "name_cn": "前后对比划屏",
+  "name_en": "Before / after wipe reveal",
+  "aliases": [
+   "前后对比",
+   "划屏对比",
+   "滑块对比",
+   "Before after slider",
+   "Split wipe comparison"
+  ],
+  "level": "入门",
+  "genres": [
+   "App / 软件",
+   "产品发布",
+   "电商",
+   "美妆 / 香水 / 护肤"
+  ],
+  "mood": [
+   "清晰",
+   "爽快",
+   "可信"
+  ],
+  "duration": "6–8 秒",
+  "oneliner": "先给「之前」：又暗又糊又噪的画面；手机滑入、指尖点一下功能按钮；一条带光晕的亮线从左到右划过，划过的地方变成「之后」；亮线停在中间来回拖一下让人对比，再划到最右；画面缩回手机屏里。",
+  "why": "功能好不好，一次对比比十句形容更有说服力；划线像一次「变清楚」的动作，观众的眼睛被线带着走，两边差别一目了然。",
+  "use_when": "修图、降噪、夜景、画质增强类 App；美妆前后对比；清洁、修复类产品；任何「用了之后变好」的功能。",
+  "avoid_when": "前后差别很小（看不出）；「之前」画面做得太假；功能是流程性的（用「按下出效果」更好）。",
+  "key": [
+   "「之前」要真的差：暗、糊、有噪点；「之后」要清楚、亮、颜色干净，两边是同一张图，只改画质，别换构图。",
+   "先点后划：手机滑入、指尖点一下，隔 0.2 秒线才出发；线本身带细微光晕和小把手，划得先快后慢，停在中间。",
+   "留一拍给观众对比：线停在中间，左右各拖 15–20% 再回来；左上角标签跟着线变（之前 → 之后）；结尾把画面缩进手机屏，才知道这是一个功能。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "全屏「之前」：暗、糊、噪点；手机从下方滑入一半，指尖点「一键增强」。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-static",
+      "name": "固定镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-static"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "暗糊噪点画面 + 手机滑入",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-ff7be659",
+      "name": "开关按下（点击加亮音）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "一条亮线从左划到中间，划过的地方变清楚；亮线有光晕和小把手。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-wipe",
+      "name": "擦除（划像）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-91dfbc9b",
+      "name": "上升音：impact riser 01",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6
+    ],
+    "what": "亮线在中间来回轻拖，让人对比，随后划到最右；标签变成「之后」。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-split-screen",
+      "name": "分屏",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-split-screen"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-87b31c54",
+      "name": "界面轻点（很轻）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "画面缩回手机屏里，手机移到中间，名字淡入。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-zoom-through",
+      "name": "缩放穿越",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-zoom-through"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-c2709cf6",
+      "name": "标题重击",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 只出前后两张图或两段视频：用同一张原图让它「变差」和「变好」，对比必须是同一构图；划线、手机、点按在后期做。",
+   "segments": "图 2 张（之前、之后）或同一镜头的两版视频，手机和划线在后期。",
+   "steps": [
+    "用图像编辑模型：以「之后」为基准，让它加噪、加暗、加糊得到「之前」；保证位置、人物完全一致。",
+    "在剪辑软件里把两层对齐，用线性擦除（Wipe）做划屏，给擦除边缘加一条亮线和光晕。",
+    "手机滑入、指尖点按另做一层（或用模板），最后缩回手机屏。"
+   ],
+   "prompts": [
+    {
+     "seg": "之前",
+     "cn": "夜景人像照片，很暗、轻微失焦、满是噪点，城市灯光糊成一团，人物轮廓不清。",
+     "en": "A night portrait photo, very dark, slightly out of focus, heavy noise, city lights smeared together, the person's outline unclear."
+    },
+    {
+     "seg": "之后",
+     "cn": "同一张夜景人像，同样的构图，画面明亮清晰、噪点消失，城市灯光有柔和的光晕，人物轮廓清楚，色彩干净。",
+     "en": "The same night portrait, identical composition, bright and sharp, noise gone, city lights with soft glow, the person's outline crisp, clean colors."
+    },
+    {
+     "seg": "手机点按",
+     "cn": "一只手的食指轻点手机屏幕上的「一键增强」按钮，手机从画面下方滑入一半，背景虚化。",
+     "en": "A finger taps a one-tap enhance button on a smartphone screen, the phone sliding in from the bottom of the frame to half height, background softly blurred."
+    }
+   ],
+   "pitfalls": [
+    "图像模型常常「顺手改构图」：之后的人脸、位置、灯光和之前对不上，一划就穿帮；要用图像编辑（给原图做加噪加暗）而不是重新生成。",
+    "划线别让模型生成：它画不出一条稳定、垂直、速度均匀的线，用后期擦除。",
+    "「之前」不能做得太假（加了个明显的灰色滤镜），要有真实的噪点和糊。",
+    "手机屏幕里的字模型会写乱码，界面自己做。"
+   ],
+   "code_alt": "Premiere：两层视频，上层加「线性擦除」，用关键帧推 Wipe 的完成度，另加一条细白线图层；CapCut 等有现成的前后对比模板。"
+  },
+  "demo": {
+   "video": "media/before-after-wipe.mp4",
+   "poster": "media/before-after-wipe.jpg",
+   "note": "代码示意（照片、手机、名字都是自己画的通用造型）。源文件 demos/before-after-wipe.html。这条的原型短视频模板不带震动，示意片也没放。"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "How To Create A Before / After Wipe in Premiere Pro（Motion Array）",
+    "url": "https://motionarray.com/learn/premiere-pro/premiere-pro-before-after-wipe/",
+    "note": "复制素材，上层加擦除；只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Creating a Before and After Wipe Effect in Premiere Pro（Lensvid）",
+    "url": "https://lensvid.com/photo-editing/creating-a-before-and-after-wipe-effect-in-premiere-pro/",
+    "note": "摄影师做的前后对比擦除；只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "split-screen-sync",
+   "cover-transform",
+   "mirror-transition"
+  ],
+  "user_notes": [],
+  "origin": [
+   "短视频爆款",
+   "广告大片"
+  ],
+  "role": [
+   "讲功能 / 使用"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "inner-flow-xray",
+  "name_cn": "内部流动可视化",
+  "name_en": "Internal flow visualization",
+  "aliases": [
+   "气流透视",
+   "外壳变透明看内部",
+   "Airflow cutaway",
+   "Inside-the-product flow"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "科普解说",
+   "汽车"
+  ],
+  "mood": [
+   "科技",
+   "干净",
+   "高级"
+  ],
+  "duration": "8 秒",
+  "oneliner": "深色背景里一台竖长的净化器，外壳渐渐变半透明；镜头跟着一股灰浊的气流往上走，穿过三层滤网，颗粒一层层被拦下、颜色越来越干净，细线标注出滤网名字；气流过风扇被拉成线，从顶部吹出成淡蓝弧线；外壳恢复，房间从发灰变通透，出名字。",
+  "why": "「过滤很强」是一句空话。看着脏东西被一层层拦住、气流慢慢变干净，观众自己得出结论。镜头跟着气流走，等于带观众坐了一趟机器内部的旅程。",
+  "use_when": "内部有「流程」的产品：净化器、净水器、风扇、吸尘器、发动机进气、散热系统；要讲清「一步步处理」的功能片。",
+  "avoid_when": "产品没有清楚的内部流程（衣服、杯子）；层数超过 4 层、标注太多会乱；外壳本来就是透明的，没有「变透明」的反差。",
+  "key": [
+   "镜头必须跟着气流走（从底部一路升到顶部），每过一层滤网镜头停半拍，让观众看清这一层拦了什么。",
+   "颜色是信息：进来是灰褐、出去是淡蓝，中间每层变干净一点；大颗粒停在第一层，小颗粒停在后面，不要全都一路穿过去。",
+   "风扇处把颗粒拉成线（加速感），出口用淡蓝细弧线展开；最后外壳恢复时，背景同步从灰霾变通透，这一下是收尾的「结论」。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.5
+    ],
+    "what": "深色背景里整机站着，一道细扫描光从下往上扫过，外壳变成半透明，只剩轮廓线和淡淡的面。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-push-in",
+      "name": "推镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-push-in"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-wipe",
+      "name": "擦除（划像）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细线轮廓（1–2px 青色）",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     1.5,
+     4.5
+    ],
+    "what": "镜头跟着灰色颗粒往上走，依次穿过初效、HEPA、活性炭三层滤网，颗粒被拦、颜色变干净，每层旁弹出细线标注。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-follow",
+      "name": "跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-follow"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-slow-digital-push",
+      "name": "缓慢数字推近",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细线标注 + 毛玻璃卡片",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-806b788d",
+      "name": "柔和界面点击（无音高）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6
+    ],
+    "what": "气流穿过风扇，颗粒拉成细长的线，从顶部吹出，在机器两侧展开成柔和的淡蓝弧线。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-pull-rise",
+      "name": "拉升",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "粒子拉成流线",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-3f282511",
+      "name": "三秒上升音",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "外壳从下往上恢复不透明，房间背景从发灰变通透，镜头拉开，细字名字淡入。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-493d017a",
+      "name": "成功提示（两音上行）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 视频很难一镜到底地跟着流动走。分段做：先用同一台产品的 3D 渲染出「实体外壳」和「半透明内部（滤网、风扇位置固定）」两套静图，再做首尾帧过渡；气流粒子和标注后期叠。",
+   "segments": "4 段：外壳变透明（2 秒）、跟气流上升（3 秒）、风扇加速吹出（2 秒）、外壳恢复 + 名字（2 秒）。",
+   "steps": [
+    "用同一个 3D 模型渲染：外壳实体图、半透明内部图（滤网三层、风扇、出风口位置固定），机位一致。",
+    "第一段首帧实体、尾帧半透明；第二段首帧用半透明图，提示词写镜头向上跟着一束粒子。",
+    "颗粒颜色变化、滤网标注、数字都用后期叠，别让模型生成文字。",
+    "第四段把第一段倒放，再接拉远和名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "外壳变透明",
+     "cn": "深色背景，一台竖长的白色空气净化器居中，一道细光从下往上扫过，外壳变成半透明，露出里面三层滤网和风扇，产品外形不变，不要出现文字。",
+     "en": "On a dark background a tall white air purifier stands centered; a thin light sweeps upward and the shell turns translucent, revealing three filter layers and a fan inside; the product shape does not change; no text."
+    },
+    {
+     "seg": "跟着气流",
+     "cn": "镜头缓慢向上跟随一股灰色颗粒穿过三层滤网，每过一层颗粒变得更干净、颜色更浅，镜头平稳不抖，浅景深。",
+     "en": "The camera slowly rises following a stream of gray particles through three filter layers; after each layer the particles get lighter and cleaner; smooth camera, shallow depth of field."
+    },
+    {
+     "seg": "风扇吹出",
+     "cn": "颗粒经过风扇被拉成细长光线，从顶部吹出，在机器两侧展开成淡蓝色柔和弧线，镜头略微拉升。",
+     "en": "Particles stretch into thin streaks through the fan and blow out the top, fanning into soft pale-blue arcs on both sides; the camera lifts slightly."
+    },
+    {
+     "seg": "恢复与名字",
+     "cn": "外壳从下往上恢复成不透明白色，房间背景从灰雾变得通透明亮，镜头缓慢拉开，产品居中。",
+     "en": "The shell becomes opaque white again from bottom to top, the room haze clears to a bright transparent atmosphere, camera slowly pulls back with the product centered."
+    }
+   ],
+   "pitfalls": [
+    "模型在外壳变透明时常把机器内部换成另一套结构，每次滤网层数、风扇位置不一样；要用首尾帧锁住。",
+    "「跟着颗粒走」时容易中途切镜头或变成穿墙乱飞，提示词写 one continuous camera move, no cut。",
+    "颗粒变干净这种颜色渐变，模型一般做不出来，常常整团一个颜色；放后期用粒子层做。",
+    "滤网上会长出乱码标签，标注一律后期加。"
+   ],
+   "code_alt": "AE：灰色粒子 + 按 Y 位置的颜色渐变（Particular 或表达式），滤网用带图层蒙版的细线；C4D / Blender：用粒子系统做气流，外壳材质 alpha 做关键帧。本库示意片是 Canvas 手绘：粒子颜色按高度计算，被拦的大颗粒停在对应滤网上。"
+  },
+  "demo": {
+   "video": "media/inner-flow-xray.mp4",
+   "poster": "media/inner-flow-xray.jpg",
+   "note": "代码示意（净化器是通用造型，名字虚构）。源文件 demos/inner-flow-xray.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Dyson Purifier Cool 产品视频（Dyson 官网）",
+    "url": "https://www.dyson.com/videos/air-purifiers/purifier-cool-video",
+    "note": "搜索结果说它有放大看滤网内部纤维、烟雾清除的演示，不是跟着气流的整镜；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "LG：空气净化器如何净化空气（内部过滤与气流图示）",
+    "url": "https://www.lg.com/sg/lg-experience/helpful-hints/how-does-an-air-purifier-clean-your-air/",
+    "note": "是静态图示，可当「多级滤网」讲法的参考；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到「镜头跟着气流穿过滤网」的具体广告成片，只找到官网介绍视频和图示。",
+  "related": [
+   "xray-cutaway",
+   "macro-to-reveal",
+   "exploded-assembly"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "讲构造 / 工艺"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "isometric-feature-world",
+  "name_cn": "等距微缩功能世界",
+  "name_en": "Isometric feature diorama",
+  "aliases": [
+   "等距小岛",
+   "微缩场景讲功能",
+   "Isometric diorama",
+   "Tilt-shift mini world"
+  ],
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "App / 软件",
+   "产品发布",
+   "地产 / 城市"
+  ],
+  "mood": [
+   "可爱",
+   "清晰",
+   "科技"
+  ],
+  "duration": "9 秒",
+  "oneliner": "等距视角（45° 俯视、没有透视变形）的微缩小岛，中间是一台放大的智能音箱，四角是家、车、办公室、花园，细线连着中心。镜头不转角度，沿线一处处滑过去：灯亮、车开、日历翻页，每处弹一张功能卡片；最后拉远，四处同时联动，线一起亮，出名字。",
+  "why": "一个产品有好几个功能时，一个个讲会散。把功能做成一座小世界，观众先看到全景，再跟着镜头逐个了解，最后又回到「全部连在一起」的整体印象，结构很清楚。",
+  "use_when": "一个产品要讲 3–5 个场景或功能：智能家居、App 的各个模块、平台型产品、园区或城市服务。",
+  "avoid_when": "功能只有一个、卖点要靠质感（珠宝、汽车）；功能超过 5 个会挤；要用真实环境说服观众（比如装修案例）。",
+  "key": [
+   "视角全程锁定等距，镜头只平移和缩放，不转角度，这样观众不会迷路，画面像一件精致的玩具。",
+   "每个功能区只演一个动作（灯亮 / 车开 / 日历翻页 / 洒水），小卡片出现在动作开始后，文字不超过 6 个字。",
+   "颜色克制：低饱和底色 + 一个强调色（线、光、卡片用同一个色），最后拉远时所有线一起亮是全片的高潮。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.5
+    ],
+    "what": "全景：小岛、中心音箱、四个功能区一件件从地面长出来，细线连着中心。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-zoom-out-grid",
+      "name": "拉远揭示便当格",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-zoom-out-grid"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "等距微缩场景（逐件弹出）",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-806b788d",
+      "name": "柔和界面点击（无音高）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     1.5,
+     3.5
+    ],
+    "what": "镜头沿线平滑滑到「家」，放大一点；灯一盏盏亮，弹出「灯光」卡片。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-canvas-pan",
+      "name": "画布平移跳转",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-canvas-pan"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "毛玻璃功能卡片",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-ff7be659",
+      "name": "开关按下（点击加亮音）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     3.5,
+     5.5
+    ],
+    "what": "滑到「车」：路线画出来，小车沿路开，弹出「导航」卡片。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-canvas-pan",
+      "name": "画布平移跳转",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-canvas-pan"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "路线线稿 + 图钉",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-806b788d",
+      "name": "柔和界面点击（无音高）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     7
+    ],
+    "what": "滑到「办公室」：日历翻页、提醒小点冒出，弹出「日程」卡片。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-canvas-pan",
+      "name": "画布平移跳转",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-canvas-pan"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "日历翻页",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-f84bed8f",
+      "name": "柔和提示（低音马林巴）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     7,
+     9
+    ],
+    "what": "镜头拉远回到全景，四个区同时动起来（含花园洒水），所有线一起亮，细字名字淡入。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-493d017a",
+      "name": "成功提示（两音上行）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "把场景拆成「一张等距全景图 + 四张各区特写图」，同一风格同一视角出图；视频模型分别做每个区的小动作，拼接后用后期做平移和卡片。整镜让模型一次生成很容易乱。",
+   "segments": "5 段：全景生长（2 秒）、家（2 秒）、车（2 秒）、办公室（2 秒）、拉远联动（2–3 秒），每段单独生成再剪。",
+   "steps": [
+    "先用生图模型出一张等距小岛全景（提示词锁定 isometric、45 度、无透视），再基于它裁出各区特写。",
+    "每段首帧用对应图，提示词只写一个动作；镜头固定，平移在后期做更稳。",
+    "功能卡片、连线、名字全部后期画，保证字不乱码。",
+    "拉远段用全景图做首帧，让所有区的动作循环叠加。"
+   ],
+   "prompts": [
+    {
+     "seg": "全景",
+     "cn": "等距视角的微缩小岛，中间是一台圆柱形智能音箱，四角分别是小房子、小汽车、办公楼、花园，低饱和柔和配色，柔和阴影，深蓝背景，固定镜头，不要文字。",
+     "en": "Isometric miniature island diorama, a cylindrical smart speaker in the center, a small house, a car, an office building and a garden at the four corners, soft muted palette, soft shadows, deep blue background, locked camera, no text."
+    },
+    {
+     "seg": "家",
+     "cn": "等距视角不变，镜头平滑滑向小房子并略微放大，房子的窗户和落地灯依次亮起暖光。",
+     "en": "Isometric view unchanged, camera glides toward the small house and zooms in slightly; the windows and floor lamp light up warmly one by one."
+    },
+    {
+     "seg": "车",
+     "cn": "镜头平滑滑到小汽车，路面上一条发光路线延伸，小汽车沿路缓缓驶向终点。",
+     "en": "Camera glides to the small car, a glowing route extends along the road and the car drives slowly toward the destination."
+    },
+    {
+     "seg": "办公室",
+     "cn": "镜头滑到办公楼，门前的小日历翻页，几个提醒小光点冒出。",
+     "en": "Camera glides to the office building, a small calendar in front flips pages and a few reminder dots pop up."
+    },
+    {
+     "seg": "拉远",
+     "cn": "镜头拉远回到整座小岛，四个区域同时有动作：灯亮、车开、日历翻页、喷头洒水，连线一起发光。",
+     "en": "Camera pulls back to the whole island; all four zones animate at once, lights, car, calendar, sprinkler, and the connecting lines glow together."
+    }
+   ],
+   "pitfalls": [
+    "等距视角最容易被模型悄悄改成透视，提示词必须写 isometric, orthographic, no perspective distortion。",
+    "同一栋房子在不同段里长得不一样，各区特写要从同一张全景图裁出来再生成。",
+    "模型在一个小场景里常给所有东西都加动作，要明确写「只有 X 在动，其他静止」。",
+    "卡片文字、日历数字会乱码，后期加。"
+   ],
+   "code_alt": "Blender：正交相机做等距场景，用相机平移关键帧；AE：把等距插画拆图层，做视差平移；Figma + Lottie 也能做轻量版。本库示意片是 Canvas 手绘的等距投影。"
+  },
+  "demo": {
+   "video": "media/isometric-feature-world.mp4",
+   "poster": "media/isometric-feature-world.jpg",
+   "note": "代码示意（智能音箱和小场景都是通用造型，名字虚构）。源文件 demos/isometric-feature-world.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "VIVID MOTION × VeSync：Connected Smart Home（Behance）",
+    "url": "https://behance.net/gallery/141740433/VeSync-Connected-Smart-Home",
+    "note": "搜索结果称是 CES 2022 的智能家居宣传，里面有等距小屋；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "例子",
+    "title": "LUMI 3D 图形视频（advids）",
+    "url": "https://advids.co/video/3d-graphics-video-by-lumi",
+    "note": "搜索结果称用等距「爆开的房子」讲模块系统；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到完全符合「镜头沿线逐区滑动」的知名品牌成片，上面两条只是风格相近。",
+  "related": [
+   "scale-pullback-reveal",
+   "exploded-assembly",
+   "pull-out-transition"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "表现规模 / 氛围"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "press-to-effect",
+  "name_cn": "按下即触发",
+  "name_en": "Press-to-effect one-take",
+  "aliases": [
+   "一键降噪",
+   "按下后世界变安静",
+   "Touch-to-calm",
+   "One-press transformation"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "电商",
+   "App / 软件",
+   "品牌片"
+  ],
+  "mood": [
+   "安静",
+   "高级",
+   "科技"
+  ],
+  "duration": "8 秒",
+  "oneliner": "嘈杂的地铁车厢光斑里，一副降噪耳机悬浮在画面中央偏下。镜头缓慢推近并小幅环绕；耳罩侧面出现一个小圆点，一条细引线从画外指向它，标「轻触」；圆点被按下（缩小），一圈光环亮起；光环扩成柔和的球形波，波过之处抖动的声波线被抚平成细线、光斑变柔、背景变暗变虚，浮出「一键降噪」，镜头缓缓拉远，出名字。全程一个镜头，不切。",
+  "why": "功能的卖点是「按一下，世界就变了」。不用人和手，让产品自己的触控点给出反馈（亮点、被按下、亮环），再用一道波把变化推出去，观众看到因果，主角始终是产品。",
+  "use_when": "一个动作就能改变环境或状态的功能：降噪、开启护眼模式、一键清洁、一键锁定；耳机、手机、智能灯、门锁。",
+  "avoid_when": "功能没有明显的「前后对比」（比如只是增加一个选项）；操作要好几步；镜头中途必须交代太多信息。",
+  "key": [
+   "「按」和「变」在同一个镜头里连续发生：圆点被按下、光环亮起后零点几秒内光波就扩出去，中间不切镜头。",
+   "耳机全程占画面宽度约六成、悬浮居中偏下，用缓慢推近 + 小幅环绕给产品照式的质感；不推成微距、不让耳罩占满屏。",
+   "变化用「波」表示：波扫过的地方才变（线被抚平、光斑变柔、变暗变虚）；前半嘈杂暖色杂光，后半安静冷色留白，中段出现一行细字说明功能。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "暗调地铁车厢（虚焦光斑 + 抖动声波线），一副耳机悬浮在中央偏下；镜头缓慢推近，耳罩侧面出现一个小圆点，细引线从画外指向它，标「轻触」。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-push-in",
+      "name": "推镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-push-in"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "抖动声波线 + 杂乱光斑",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-52c08058",
+      "name": "甩镜嗖声 A（轻快空气声）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     3.5
+    ],
+    "what": "镜头小幅环绕；圆点被按下（缩小），一圈青色光环亮起。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-orbit-pullback",
+      "name": "环绕拉远",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-orbit-pullback"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "触控点反馈 + 细引线标注",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-ff7be659",
+      "name": "开关按下（点击加亮音）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     3.5,
+     6
+    ],
+    "what": "光环向外扩成球形波，波过之处声波线被一根根抚平、光斑变柔、背景变暗变虚，画面一下子安静。",
+    "parts": [
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-ripple",
+      "name": "水波纹",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-ripple"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-blur-transition",
+      "name": "模糊转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-blur-transition"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "声波线被抚平 + 降饱和",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-3f282511",
+      "name": "三秒上升音",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "镜头缓缓拉远，耳机保持居中，安静的环境里先有细字「一键降噪」，再出名字。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "细字标题（大字距）",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-493d017a",
+      "name": "成功提示（两音上行）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "不要指望模型一镜完成。先出「嘈杂版」和「安静版」两张同机位的耳机产品图（悬浮、3/4 侧面）作首尾帧，让模型做「触控点亮起 + 光波扩散」；缓慢推近和拉远分开生成；声波线、光环、引线和字用后期叠最稳。",
+   "segments": "3–4 段：嘈杂环境 + 触控点出现（2 秒）、点按下亮环（1.5 秒）、光波扩散变安静（2–3 秒）、缓缓拉远（2 秒）。",
+   "steps": [
+    "用生图或 3D 出两张机位一致的耳机产品图：嘈杂（暖色杂光背景）和安静（冷色、变暗变虚）。",
+    "第二段首帧用耳机图，提示词写耳罩侧面一个小圆点被按下、亮起一圈光环；引线和「轻触」字后期加。",
+    "第三段首帧嘈杂、尾帧安静，提示词写光波从耳罩向外扩散；声波线用后期做。",
+    "第四段首帧用安静图，做缓慢拉远，再接名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "嘈杂环境",
+     "cn": "一副黑色头戴降噪耳机悬浮在画面中央偏下，3/4 侧面，一侧暖光一侧冷色轮廓光，背景是虚化的地铁车厢闪烁光斑，镜头缓慢推近，浅景深，不要出现人。",
+     "en": "A pair of black over-ear noise-cancelling headphones floating center-low in frame, three-quarter side view, warm light on one side and cool rim light on the other, blurred flickering subway carriage lights behind, slow push-in, shallow depth of field, no people."
+    },
+    {
+     "seg": "点按亮环",
+     "cn": "耳罩侧面的一个小圆点被按下并缩小，随后亮起一圈青色光环，镜头小幅环绕，耳机外形不变。",
+     "en": "A small dot on the side of the ear cup is pressed and shrinks, then a ring of cyan light glows around it; the camera orbits slightly; the headphone shape does not change."
+    },
+    {
+     "seg": "光波扩散",
+     "cn": "光环向外扩散成一道柔和的球形光波，光波经过的地方背景的杂乱光斑变柔、变暗、变虚，画面变得安静，饱和度降低，耳机保持不动。",
+     "en": "The ring expands into a soft spherical light wave; where it passes, the busy background lights soften, darken and blur, the scene becomes quiet and desaturated; the headphones stay still."
+    },
+    {
+     "seg": "拉远",
+     "cn": "镜头平稳缓慢拉远，耳机居中悬浮，背景安静留白，不要出现文字。",
+     "en": "Camera pulls back smoothly and slowly, headphones floating centered, calm background with negative space, no text."
+    }
+   ],
+   "pitfalls": [
+    "模型常在「按下」那一下切镜头，或把耳机换成另一个款式；要用首帧锁定，提示词写 one continuous shot, same product。",
+    "触控点的亮环容易变成整只耳机一起发光，或多出一个按钮；要在首帧图里就画好那个小圆点。",
+    "「世界变安静」模型只会做成整体变暗，做不出「波扫过才变」的先后，要靠后期做遮罩。",
+    "耳机悬浮时容易自己旋转或变形，提示词写 headphones stay still，环绕交给镜头。"
+   ],
+   "code_alt": "AE：圆形形状层扩散做遮罩，遮罩内应用降低饱和度 + 模糊 + 压暗；声波线用波形图层加 Wiggle 表达式，遮罩内振幅归零。本库示意片是 Canvas 手绘：每条线按到波心的距离决定振幅。"
+  },
+  "demo": {
+   "video": "media/press-to-effect.mp4",
+   "poster": "media/press-to-effect.jpg",
+   "note": "代码示意（耳机是通用造型，名字虚构；不画人和手）。源文件 demos/press-to-effect.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Apple「Quiet the Noise」AirPods Pro 2 广告（9to5Mac 报道）",
+    "url": "https://9to5mac.com/2023/03/15/apples-clever-new-airpods-pro-2-ad/",
+    "note": "噪音被消除、再恢复的对比做法相近，但不是「按下触发」的一镜；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "例子",
+    "title": "Bose「Focus. On.」广告（LBB 报道）",
+    "url": "https://lbbonline.com/news/distractions-magically-vanish-soothing-ads-for-bose-headphones",
+    "note": "干扰物消失的同类创意；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到「指尖按下 → 光波扩散抚平噪音」的具体成片，上面是同类创意。",
+  "related": [
+   "macro-to-reveal",
+   "into-the-screen",
+   "rack-focus-reveal"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "role": [
+   "讲功能 / 使用"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "map-network-grow",
+  "name_cn": "产品长出网络地图",
+  "name_en": "Product-to-network map growth",
+  "aliases": [
+   "一台变一张网",
+   "设备铺满城市",
+   "Network expansion map",
+   "Product to city-scale network"
+  ],
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "地产 / 城市",
+   "产品发布",
+   "App / 软件"
+  ],
+  "mood": [
+   "宏大",
+   "科技",
+   "清晰"
+  ],
+  "duration": "8 秒",
+  "oneliner": "深色背景里一台屏幕亮着的充电桩近景，一道细光顺着桩身钻进地面；镜头往后、往上拉，地面变成城市街道线稿，光沿街道在路口分叉、点亮一个个同样的小充电桩（越来越多、越来越快）；整座城市布满发光节点、一跳一跳地亮，角上数字滚动到「12,000+ 站点」；地图倾斜成 3D，节点长出光柱，名字在中央。",
+  "why": "网络型产品的价值在「到处都有」。从一台设备开始、让它自己长成一张网，观众先认识产品，再被规模震到，比直接给一张地图有说服力。",
+  "use_when": "有网点、有覆盖的产品：充电桩、共享设备、门店、快递柜、基站、智能门锁；融资和品牌发布里讲规模。",
+  "avoid_when": "产品只有一两个点位；没有真实的覆盖数据（数字别虚报）；要讲单个产品的细节而不是网络。",
+  "key": [
+   "先让观众认出单个产品（屏幕亮着、有细节），之后每个节点都是同一个小图标，观众才知道「长出来的是它的复制」。",
+   "光是主角：沿街道走、在路口分叉，速度越来越快（慢 → 快），节点越来越多，节奏本身就在讲「扩张」。",
+   "数字滚动要和点亮的节点同步，最后一两秒地图倾斜、节点长出光柱，把平面地图变成有体量的 3D。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "充电桩近景，屏幕亮着；一道青色细光顺着桩身往下，钻进地面，地面泛起涟漪。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-push-in",
+      "name": "推镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-push-in"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-water-drop",
+      "name": "水滴扩散",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-water-drop"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "光线钻入地面 + 涟漪",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-ff7be659",
+      "name": "开关按下（点击加亮音）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "镜头往后往上拉，地面显出街道线稿，光沿街道前进、在路口分叉，一个个小充电桩图标依次亮起。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-pull-rise",
+      "name": "拉升",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam44-droneriseup",
+      "name": "垂直升空",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam44-droneriseup"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "街道线稿 + 光点逐个点亮",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-3f282511",
+      "name": "三秒上升音",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "镜头继续升高，整座城市布满节点和连线，一跳一跳地亮，角上数字滚动到「12,000+ 站点」。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-dji-dronie",
+      "name": "后拉升空",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-dji-dronie"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-glow",
+      "name": "发光（柔光）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "节点脉冲 + 滚动数字",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-806b788d",
+      "name": "柔和界面点击（无音高）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "地图稍稍倾斜成 3D，节点长出光柱，毛玻璃卡片里淡入名字。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-ang11-birdseye",
+      "name": "顶视俯拍（上帝视角）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang11-birdseye"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-fade-in-out",
+      "name": "淡入 / 淡出",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "毛玻璃标题卡 + 细字",
+      "url": ""
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "tpl-493d017a",
+      "name": "成功提示（两音上行）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "分两部分：产品近景段用视频模型生成（首帧充电桩，做光线下钻）；地图段用后期或代码做，因为「路网上的光分叉、节点逐个亮」模型很难控制。最后把两段用「向上拉升」接起来。",
+   "segments": "3 段：产品近景（2–3 秒）、地图生长（3–4 秒，后期做）、倾斜 + 名字（2 秒）。",
+   "steps": [
+    "用生图出充电桩近景首帧，让视频模型做光线沿桩身下钻、地面涟漪。",
+    "地图用设计图或 GIS 数据做成线稿，节点图标用同一个充电桩小图标。",
+    "在 AE 里让光沿路径生长（描边修剪路径），节点用分层逐个点亮，数字用表达式滚动。",
+    "最后给地图加轻微透视倾斜和光柱，叠毛玻璃名字卡。"
+   ],
+   "prompts": [
+    {
+     "seg": "产品近景",
+     "cn": "深色背景，一台小型充电桩的近景，屏幕亮着显示充电进度，一道青色细光顺着桩身向下流动，钻进地面，地面泛起一圈涟漪，浅景深。",
+     "en": "Dark background, close-up of a small EV charger with a glowing screen showing charging progress; a thin cyan light flows down its body into the ground, a ripple spreading on the floor, shallow depth of field."
+    },
+    {
+     "seg": "拉高成地图",
+     "cn": "镜头向后并向上拉高，地面变成深色城市街道线稿地图，一条青色光线沿街道延伸并在路口分叉，路口依次亮起同样的小充电桩图标。",
+     "en": "The camera pulls back and rises; the ground becomes a dark line-art city street map, a cyan light travels along streets and splits at intersections, lighting identical tiny charger icons one by one."
+    },
+    {
+     "seg": "全城网络",
+     "cn": "镜头继续升高，整座城市地图布满发光节点和连线，像神经网络一样依次闪亮，不要出现文字。",
+     "en": "The camera keeps rising; the whole city map is covered with glowing nodes and links pulsing like a neural network, no text."
+    },
+    {
+     "seg": "倾斜成3D",
+     "cn": "地图稍稍倾斜成3D视角，每个节点长出一道细光柱，画面中央留白。",
+     "en": "The map tilts slightly into a 3D view, each node grows a thin light column, empty space in the center of the frame."
+    }
+   ],
+   "pitfalls": [
+    "模型做地图时会乱生成街道文字、地名，提示词要写 no labels, no text。",
+    "光线分叉和节点逐个亮的顺序模型控制不了，容易整张图一起亮，这段用后期做。",
+    "节点图标前后不一致（有的像图钉、有的像圆点），要用同一个图标图层。",
+    "拉高的镜头容易中途「切」到另一张地图，尽量用同一张图做首帧、分段连续生成。"
+   ],
+   "code_alt": "AE：描边图层 + 修剪路径做光沿街道生长，节点用形状层按距离延迟点亮，数字滚动用表达式；也可用 Mapbox / deck.gl 加动画。本库示意片是 Canvas 的真透视镜头：路网是一张图，光按到充电桩的路径距离前进。"
+  },
+  "demo": {
+   "video": "media/map-network-grow.mp4",
+   "poster": "media/map-network-grow.jpg",
+   "note": "代码示意（充电桩是通用造型，名字和数字虚构）。源文件 demos/map-network-grow.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Tesla Supercharger 网络增长时间轴动画（Teslarati 报道）",
+    "url": "https://www.teslarati.com/time-lapse-animation-of-tesla-supercharger-network-growth",
+    "note": "是网点增长的数据动画，和这条「长出网络」的节奏相近；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "例子",
+    "title": "Tesla Supercharger 网络增长实时地图（CleanTechnica）",
+    "url": "https://cleantechnica.com/2014/10/09/tesla-supercharger-network-growth-real-time-watch-growth-interactive-map/",
+    "note": "可看节点逐步铺开的效果；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到「从充电桩近景钻进地面再拉成全城地图」的具体广告成片。",
+  "related": [
+   "cosmic-zoom",
+   "pull-out-transition",
+   "hyperlapse-city"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "role": [
+   "表现规模 / 氛围",
+   "讲功能 / 使用"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
  }
 ]
