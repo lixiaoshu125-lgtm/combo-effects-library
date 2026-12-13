@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>产品擦过换场 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 产品擦过换场：产品自己贴着镜头滑过，当「划像」用。咖啡店看视频 → 擦过 → 飞机上打字 → 擦过 → 客厅手写 → 擦过 → 产品居中 + 三个场景缩成卡片 + 名字。
+// 做法：旧场景整幅画好，新场景只在「产品尾边之后」那一块露出来，产品盖住中间；产品虚一点、带方向模糊；三个场景的亮度和色温不同（暖 / 冷 / 中性）。
+const {clamp,smooth,lerp,track,rng}=E;
+const W=E.W,H=E.H,TAU=Math.PI*2;
+const D={
+  title:'产品擦过换场', dur:8,
+  segs:[
+    {t0:0,  t1:2,   label:'① 咖啡店 · 看视频', parts:'声音库 · 咖啡馆氛围 · 声音库 · 界面轻点'},
+    {t0:2,  t1:2.4, label:'② 产品擦过镜头 · 换场', parts:'运镜库 · 穿过前景 · 转场库 · 擦除（划像）'},
+    {t0:2.4,t1:4.4, label:'③ 飞机上 · 打字', parts:'声音库 · 笔记本打字 · 运镜库 · 固定镜头'},
+    {t0:4.4,t1:4.8, label:'④ 再擦过 · 换场', parts:'运镜库 · 遮挡转场 · 声音库 · 甩镜重嗖声'},
+    {t0:4.8,t1:6.4, label:'⑤ 客厅 · 手写', parts:'声音库 · 界面轻点（很轻） · 运镜库 · 缓慢数字推近'},
+    {t0:6.4,t1:8,   label:'⑥ 产品居中 · 三场景卡片 · 名字', parts:'转场库 · 淡入淡出 · 声音库 · Logo 落版音'},
+  ],
+  beats:[2.2,4.6,6.4],
+};
+const ACC='#7fe3ff';
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function glow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();}
+function bokeh(c,seed,n,cols,y0,y1,t,rmin,rmax){const R=rng(seed);c.save();c.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){const x=R()*W,y=y0+R()*(y1-y0),r=rmin+R()*(rmax-rmin),col=cols[Math.floor(R()*cols.length)],a=0.10+R()*0.16;glow(c,x+Math.sin(t*0.3+i)*6,y,r,col,a);}c.restore();}
+function chip(c,x,y,w,h,a){c.save();c.globalAlpha=a;rr(c,x,y,w,h,h/2);c.fillStyle='rgba(10,20,34,0.6)';c.fill();c.strokeStyle='rgba(127,227,255,0.6)';c.lineWidth=1.4;c.stroke();c.restore();}
+function label(c,txt,t,t0,t1){const a=smooth(t0,t0+0.3,t)*(1-smooth(t1-0.25,t1,t));if(a<=0.01)return;
+  c.font='700 38px "Microsoft YaHei",sans-serif';const w=c.measureText(txt).width+56;chip(c,W/2-w/2,196,w,64,a);E.text(txt,W/2,229,38,'#ffffff',{alpha:a,weight:700});}
+
+// ---------- 平板（正面）----------
+function tabletFront(c,cx,cy,w,h,rot,screenFn,o){o=o||{};
+  c.save();c.translate(cx,cy);c.rotate(rot||0);
+  if(!o.noShadow){c.save();c.filter='blur(14px)';c.fillStyle='rgba(0,0,0,0.35)';rr(c,-w/2+10,-h/2+26,w,h,w*0.06);c.fill();c.restore();}
+  const bg=c.createLinearGradient(-w/2,-h/2,w/2,h/2);bg.addColorStop(0,'#d9dee4');bg.addColorStop(0.5,'#a9b1bb');bg.addColorStop(1,'#7f8995');
+  rr(c,-w/2,-h/2,w,h,w*0.06);c.fillStyle=bg;c.fill();
+  const bz=w*0.03;rr(c,-w/2+bz*0.6,-h/2+bz*0.6,w-bz*1.2,h-bz*1.2,w*0.05);c.fillStyle='#07090d';c.fill();
+  const sw=w-bz*3.2,sh=h-bz*3.2;
+  c.save();rr(c,-sw/2,-sh/2,sw,sh,w*0.035);c.clip();screenFn(c,sw,sh);
+  const gl=c.createLinearGradient(-sw/2,-sh/2,sw*0.2,sh*0.2);gl.addColorStop(0,'rgba(255,255,255,0.18)');gl.addColorStop(0.45,'rgba(255,255,255,0.03)');gl.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gl;c.fillRect(-sw/2,-sh/2,sw,sh);
+  c.restore();c.restore();}
+// 平板背面（擦过时用）：银灰金属、一个相机模组
+function tabletBack(c,cx,cy,w,h,rot,tint){c.save();c.translate(cx,cy);c.rotate(rot);
+  const R=Math.min(w,h)*0.07;
+  // 金属背板：斜向渐变 + 一道柔和反光带
+  const bg=c.createLinearGradient(-w/2,-h/2,w/2,h/2);bg.addColorStop(0,'#e6eaef');bg.addColorStop(0.3,'#aab2bc');bg.addColorStop(0.5,'#cfd5dc');bg.addColorStop(0.75,'#97a0ab');bg.addColorStop(1,'#7c8591');
+  rr(c,-w/2,-h/2,w,h,R);c.fillStyle=bg;c.fill();
+  c.save();rr(c,-w/2,-h/2,w,h,R);c.clip();
+  const rf=c.createLinearGradient(-w*0.1,-h/2,w*0.25,h/2);rf.addColorStop(0,'rgba(255,255,255,0)');rf.addColorStop(0.5,'rgba(255,255,255,0.38)');rf.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rf;c.fillRect(-w/2,-h/2,w,h);
+  c.fillStyle=`rgba(${tint[0]},${tint[1]},${tint[2]},0.20)`;c.fillRect(-w/2,-h/2,w,h);
+  // 天线带 + 一排小孔（扬声器）
+  c.fillStyle='rgba(60,68,80,0.25)';c.fillRect(-w/2,h*0.30,w,h*0.012);
+  c.fillStyle='rgba(40,46,56,0.45)';for(let i=0;i<14;i++){c.beginPath();c.arc(-w*0.18+i*w*0.028,h*0.44,w*0.006,0,TAU);c.fill();}
+  c.restore();
+  // 圆角边框：外亮线 + 内暗线（倒角）
+  c.lineWidth=7;c.strokeStyle='rgba(255,255,255,0.75)';rr(c,-w/2+4,-h/2+4,w-8,h-8,R);c.stroke();
+  c.lineWidth=3;c.strokeStyle='rgba(40,48,60,0.35)';rr(c,-w/2+14,-h/2+14,w-28,h-28,R*0.9);c.stroke();
+  // 摄像头模组：圆角底座 + 两个镜头圆点 + 闪光灯点（放在画面里看得到的位置）
+  const mx=-w*0.2,my=-h*0.2,k=Math.min(w,h)/1000;
+  rr(c,mx-110*k,my-110*k,230*k,230*k,52*k);c.fillStyle='#2a2f38';c.fill();c.lineWidth=5;c.strokeStyle='rgba(255,255,255,0.5)';c.stroke();
+  for(const [dx,dy] of [[-40,-40],[40,40]]){c.fillStyle='#0f1218';c.beginPath();c.arc(mx+dx*k,my+dy*k,48*k,0,TAU);c.fill();
+    c.strokeStyle='rgba(190,200,215,0.8)';c.lineWidth=5;c.beginPath();c.arc(mx+dx*k,my+dy*k,48*k,0,TAU);c.stroke();
+    c.fillStyle='#34476b';c.beginPath();c.arc(mx+dx*k,my+dy*k,26*k,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,0.55)';c.beginPath();c.arc(mx+(dx-10)*k,my+(dy-10)*k,8*k,0,TAU);c.fill();}
+  c.fillStyle='#e9e3d0';c.beginPath();c.arc(mx+45*k,my-45*k,14*k,0,TAU);c.fill();
+  c.restore();}
+// 方向模糊：多取样、平均叠加，不出条纹
+const bcv=document.createElement('canvas');bcv.width=W;bcv.height=H;const bx=bcv.getContext('2d');
+function mblur(c,amount,angle){if(amount<2)return;bx.setTransform(1,0,0,1,0,0);bx.clearRect(0,0,W,H);bx.drawImage(c.canvas,0,0);
+  const n=Math.min(56,Math.ceil(amount/2.5)+3);c.save();c.clearRect(0,0,W,H);
+  for(let i=0;i<n;i++){const kk=(i/(n-1)-0.5)*amount;c.globalAlpha=1/(i+1);c.drawImage(bcv,Math.cos(angle)*kk,Math.sin(angle)*kk);}c.restore();}
+
+// ---------- 屏幕内容 ----------
+function screenVideo(c,sw,sh,t){ // 彩色色块示意的视频：日落、山、流动的光
+  const g=c.createLinearGradient(0,-sh/2,0,sh/2);g.addColorStop(0,'#ff7a59');g.addColorStop(0.55,'#ffc86b');g.addColorStop(1,'#5b3a8a');c.fillStyle=g;c.fillRect(-sw/2,-sh/2,sw,sh);
+  c.fillStyle='#fff3c9';c.beginPath();c.arc(sw*0.12+Math.sin(t*0.5)*10,-sh*0.12,sw*0.13,0,TAU);c.fill();
+  for(let L=0;L<3;L++){c.fillStyle=['#8a4a8f','#5b3274','#2b1a4a'][L];c.beginPath();c.moveTo(-sw/2,sh/2);
+    for(let x=-sw/2;x<=sw/2+1;x+=18)c.lineTo(x,sh*(0.12+L*0.12)+Math.sin((x+t*(30+L*20))*0.02+L)*sh*0.05+Math.sin((x*0.05)+L*2)*sh*0.03);
+    c.lineTo(sw/2,sh/2);c.closePath();c.fill();}
+  c.fillStyle='rgba(0,0,0,0.35)';c.fillRect(-sw/2,sh/2-46,sw,46);
+  c.fillStyle='rgba(255,255,255,0.35)';c.fillRect(-sw/2+16,sh/2-24,sw-32,4);c.fillStyle='#ff5a7a';c.fillRect(-sw/2+16,sh/2-24,(sw-32)*clamp((t%8)/8,0,1),4);
+  c.fillStyle='#fff';c.beginPath();c.moveTo(-sw/2+18,sh/2-38);c.lineTo(-sw/2+18,sh/2-14);c.lineTo(-sw/2+36,sh/2-26);c.closePath();c.fill();}
+function screenDoc(c,sw,sh,t,t0){ // 文档 + 光标在走
+  c.fillStyle='#f5f7fb';c.fillRect(-sw/2,-sh/2,sw,sh);
+  c.fillStyle='#2b3a55';c.fillRect(-sw/2+26,-sh/2+26,sw*0.42,12);c.fillStyle='#c5cdd9';c.fillRect(-sw/2+26,-sh/2+50,sw*0.2,6);
+  const chars=Math.max(0,(t-t0)*40);const LW=34,LH=24;let left=chars;let cx=0,cy=0;
+  for(let i=0;i<8;i++){const row=-sh/2+86+i*LH;const n=clamp(left,0,LW);left-=LW;if(n<=0&&i>0){}
+    const full=(i===0?0.95:0.9)*(sw-52);c.fillStyle='#8c97a8';if(n>0)c.fillRect(-sw/2+26,row,full*(n/LW)*(i===7?0.6:1),7);
+    if(n>0&&n<=LW){cx=-sw/2+26+full*(n/LW);cy=row;}}
+  if(Math.floor(t*2.4)%2===0&&chars>0){c.fillStyle='#3a7bff';c.fillRect(cx+2,cy-6,3,20);}
+  c.fillStyle='rgba(58,123,255,0.10)';c.fillRect(-sw/2,sh/2-34,sw,34);}
+function screenHero(c,sw,sh,t){ // 主屏：渐变壁纸 + 三块组件 + 底部 dock
+  const g=c.createLinearGradient(-sw/2,-sh/2,sw/2,sh/2);g.addColorStop(0,'#2a5bd7');g.addColorStop(0.55,'#7a4ad8');g.addColorStop(1,'#e0509a');c.fillStyle=g;c.fillRect(-sw/2,-sh/2,sw,sh);
+  glow(c,sw*0.2,-sh*0.25,sw*0.7,'255,255,255',0.18);
+  rr(c,-sw/2+22,-sh/2+26,sw*0.56,sh*0.26,22);c.fillStyle='rgba(255,255,255,0.20)';c.fill();
+  rr(c,-sw/2+22+sw*0.56+14,-sh/2+26,sw-44-sw*0.56-14,sh*0.26,22);c.fillStyle='rgba(255,255,255,0.14)';c.fill();
+  rr(c,-sw/2+22,-sh/2+26+sh*0.26+14,sw-44,sh*0.22,22);c.fillStyle='rgba(255,255,255,0.14)';c.fill();
+  const cols=['#ff7a59','#ffd24a','#4fe6ff','#b6ff4a','#fff'];
+  for(let i=0;i<5;i++){c.fillStyle=cols[i];rr(c,-sw/2+36+i*(sw-72)/5,sh/2-78,(sw-72)/5-14,(sw-72)/5-14,14);c.fill();}}
+
+// ---------- 三个场景（只画景，不画字；亮度和色温各不同）----------
+function sceneCafe(c,t){ // 暖：咖啡店桌面，平板竖放在支架上看视频
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2c1a10');g.addColorStop(0.58,'#6a3e22');g.addColorStop(1,'#3b2212');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // 窗光 + 货架
+  c.save();c.filter='blur(18px)';c.fillStyle='rgba(255,214,150,0.55)';rr(c,40,60,250,430,14);c.fill();rr(c,330,90,160,300,14);c.fill();c.restore();
+  c.fillStyle='rgba(30,16,8,0.6)';c.fillRect(500,160,200,10);c.fillRect(500,300,200,10);for(let i=0;i<6;i++){c.fillStyle=['#caa17a','#8d6642','#e2cdb0'][i%3];c.fillRect(512+i*30,125-(i%3)*6,22,35+(i%3)*6);c.fillRect(516+i*30,262-(i%2)*8,22,38+(i%2)*8);}
+  bokeh(c,11,18,['255,200,120','255,170,90'],80,640,t,24,70);
+  // 桌面
+  const tg=c.createLinearGradient(0,770,0,H);tg.addColorStop(0,'#9a6540');tg.addColorStop(1,'#4b2c18');c.fillStyle=tg;c.fillRect(0,770,W,H-770);
+  c.strokeStyle='rgba(0,0,0,0.14)';c.lineWidth=2;for(let i=0;i<6;i++){c.beginPath();c.moveTo(0,800+i*90);c.lineTo(W,800+i*90+12);c.stroke();}
+  // 屏幕的光洒在桌面上
+  c.save();c.globalCompositeOperation='lighter';glow(c,360,830,300,'255,170,110',0.28);c.restore();
+  // 支架 + 平板（竖放）
+  c.fillStyle='#262a31';c.beginPath();c.moveTo(250,830);c.lineTo(470,830);c.lineTo(440,790);c.lineTo(280,790);c.closePath();c.fill();
+  tabletFront(c,360,545,360,500,0,(cc,sw,sh)=>screenVideo(cc,sw,sh,t));
+  // 咖啡杯（右前，略虚）
+  c.save();c.filter='blur(2px)';c.fillStyle='rgba(0,0,0,0.3)';c.beginPath();c.ellipse(580,905,92,22,0,0,TAU);c.fill();
+  c.fillStyle='#ece3d4';c.beginPath();c.ellipse(580,892,82,20,0,0,TAU);c.fill();c.fillStyle='#f7f1e6';c.beginPath();c.moveTo(535,840);c.lineTo(625,840);c.lineTo(612,890);c.lineTo(548,890);c.closePath();c.fill();
+  c.fillStyle='#3a2012';c.beginPath();c.ellipse(580,842,45,10,0,0,TAU);c.fill();c.restore();
+  c.save();c.filter='blur(7px)';c.strokeStyle='rgba(255,255,255,0.22)';c.lineWidth=10;c.lineCap='round';for(let i=0;i<2;i++){c.beginPath();c.moveTo(560+i*30,820);c.bezierCurveTo(560+i*30+14*Math.sin(t*1.2+i),780,560+i*30-14*Math.sin(t*1.1+i),750,560+i*30+8,712);c.stroke();}c.restore();
+  // 小植物（左前，虚）
+  c.save();c.filter='blur(5px)';c.fillStyle='#35502f';for(let i=0;i<5;i++){c.beginPath();c.ellipse(110+i*10,820-i*24,16,52,-0.6+i*0.3,0,TAU);c.fill();}c.fillStyle='#7b5236';c.fillRect(90,850,70,60);c.restore();
+  // 色温：偏暖
+  c.fillStyle='rgba(255,140,50,0.08)';c.fillRect(0,0,W,H);}
+function sceneFlight(c,t){ // 冷：飞机小桌板，平板横放 + 键盘
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#27364c');g.addColorStop(0.6,'#4d6584');g.addColorStop(1,'#2a3647');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // 舷窗
+  c.save();rr(c,90,150,200,300,100);c.fillStyle='#10161f';c.fill();rr(c,104,164,172,272,86);c.clip();
+  const sg=c.createLinearGradient(0,164,0,436);sg.addColorStop(0,'#8fc4ff');sg.addColorStop(1,'#e9f4ff');c.fillStyle=sg;c.fillRect(100,160,180,280);
+  c.fillStyle='rgba(255,255,255,0.9)';for(let i=0;i<4;i++){const x=((i*90+t*20)%360)-60;c.beginPath();c.ellipse(x,330+i*22,70,22,0,0,TAU);c.fill();}c.restore();
+  // 座椅靠背与顶柜（虚）
+  c.save();c.filter='blur(6px)';c.fillStyle='rgba(20,28,40,0.7)';rr(c,360,120,330,520,40);c.fill();c.fillStyle='rgba(180,200,225,0.25)';rr(c,0,0,W,70,0);c.fill();c.restore();
+  bokeh(c,23,10,['170,210,255','210,230,255'],60,600,t,26,60);
+  // 小桌板
+  const tg=c.createLinearGradient(0,740,0,H);tg.addColorStop(0,'#e2e7ee');tg.addColorStop(1,'#a9b2bf');c.fillStyle=tg;c.beginPath();c.moveTo(0,745);c.lineTo(W,745);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();
+  c.fillStyle='rgba(0,0,0,0.18)';c.fillRect(0,745,W,6);
+  c.fillStyle='rgba(60,70,86,0.25)';c.beginPath();c.ellipse(120,1010,54,22,0,0,TAU);c.fill();
+  // 平板（横放，立在键盘上）
+  tabletFront(c,360,555,520,330,0,(cc,sw,sh)=>screenDoc(cc,sw,sh,t,2.6));
+  // 键盘（梯形，键帽网格，打字时个别键亮一下）
+  c.fillStyle='#2b313b';c.beginPath();c.moveTo(150,742);c.lineTo(570,742);c.lineTo(640,900);c.lineTo(80,900);c.closePath();c.fill();
+  const R=rng(Math.floor(t*10)+3);const hot=[Math.floor(R()*4),Math.floor(R()*12)];
+  for(let r=0;r<4;r++)for(let k=0;k<12;k++){const yA=750+r*36,yB=750+(r+1)*36-5;const xa=lambda(r,k,yA),xb=lambda(r,k+1,yA)-6,xc=lambda(r,k+1,yB)-6,xd=lambda(r,k,yB);
+    c.fillStyle=(t>2.6&&hot[0]===r&&hot[1]===k)?'#7fe3ff':'#444d5b';c.beginPath();c.moveTo(xa,yA);c.lineTo(xb,yA);c.lineTo(xc,yB);c.lineTo(xd,yB);c.closePath();c.fill();}
+  function lambda(r,k,y){const f=(y-742)/158;const L=lerp(150,80,f),Rr=lerp(570,640,f);return L+(Rr-L)*k/12;}
+  // 色温：偏冷、略暗
+  c.fillStyle='rgba(70,120,200,0.10)';c.fillRect(0,0,W,H);}
+// 客厅：平板平放在地毯上，手写笔在屏幕上画线（只画笔尖，不画手）
+const PAD={tl:[210,640],tr:[510,640],br:[590,930],bl:[130,930]};
+function uv(u,v){const a=[lerp(PAD.tl[0],PAD.tr[0],u),lerp(PAD.tl[1],PAD.tr[1],u)],b=[lerp(PAD.bl[0],PAD.br[0],u),lerp(PAD.bl[1],PAD.br[1],u)];return [lerp(a[0],b[0],v),lerp(a[1],b[1],v)];}
+function strokePt(u){return [0.08+0.84*u, 0.52+0.26*Math.sin(u*TAU*1.25)*(1-0.3*u)-0.05*u];}
+function sceneLiving(c,t){
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bdb7ae');g.addColorStop(0.5,'#a49e95');g.addColorStop(1,'#6f6a62');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // 墙、沙发（虚）、落地灯
+  c.save();c.filter='blur(10px)';c.fillStyle='#7d8790';rr(c,20,330,430,250,50);c.fill();rr(c,-20,250,150,330,40);c.fill();c.fillStyle='#4f5a64';rr(c,40,500,400,110,30);c.fill();c.restore();
+  c.save();c.filter='blur(4px)';c.strokeStyle='#5a5148';c.lineWidth=8;c.beginPath();c.moveTo(600,170);c.lineTo(600,600);c.stroke();c.fillStyle='#e9d7b0';c.beginPath();c.moveTo(560,170);c.lineTo(640,170);c.lineTo(660,260);c.lineTo(540,260);c.closePath();c.fill();c.restore();
+  c.save();c.globalCompositeOperation='lighter';glow(c,600,230,260,'255,226,170',0.30);c.restore();
+  bokeh(c,31,8,['255,240,210'],80,560,t,20,50);
+  // 地毯：米色编织纹（透视）
+  const cg=c.createLinearGradient(0,600,0,H);cg.addColorStop(0,'#cdbfa6');cg.addColorStop(1,'#a8987d');c.fillStyle=cg;c.fillRect(0,600,W,H-600);
+  c.strokeStyle='rgba(90,74,52,0.20)';c.lineWidth=2;for(let i=0;i<22;i++){const y=610+Math.pow(i/22,1.6)*680;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+  for(let i=-10;i<=10;i++){c.beginPath();c.moveTo(360+i*20,600);c.lineTo(360+i*70,H);c.stroke();}
+  c.strokeStyle='rgba(255,255,255,0.18)';c.lineWidth=6;c.beginPath();c.moveTo(0,1030);c.lineTo(W,1070);c.stroke();
+  // 平板（平放，梯形）
+  c.save();c.filter='blur(12px)';c.fillStyle='rgba(0,0,0,0.35)';c.beginPath();[PAD.tl,PAD.tr,PAD.br,PAD.bl].forEach((p,i)=>i?c.lineTo(p[0]+14,p[1]+24):c.moveTo(p[0]+14,p[1]+24));c.closePath();c.fill();c.restore();
+  const poly=(p,col)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=col;c.fill();};
+  poly([PAD.tl,PAD.tr,PAD.br,PAD.bl],'#a4acb6');
+  const m=0.045;poly([uv(m,m*1.1),uv(1-m,m*1.1),uv(1-m,1-m*1.1),uv(m,1-m*1.1)],'#06080c');
+  const m2=0.07;poly([uv(m2,m2*1.2),uv(1-m2,m2*1.2),uv(1-m2,1-m2*1.2),uv(m2,1-m2*1.2)],'#fbfbf6');
+  // 画布：淡淡的点阵 + 笔迹
+  c.fillStyle='rgba(120,130,150,0.35)';for(let i=1;i<10;i++)for(let j=1;j<6;j++){const p=uv(0.07+i*0.086,0.09+j*0.15);c.beginPath();c.arc(p[0],p[1],1.6,0,TAU);c.fill();}
+  const pu=smooth(5.0,5.9,t);const N=60;
+  c.save();c.lineCap='round';c.lineJoin='round';
+  for(const [lw,col,al] of [[11,'rgba(58,123,255,0.18)',1],[5.5,'#2f6bff',1]]){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();
+    for(let i=0;i<=N;i++){const u=pu*i/N,s=strokePt(u),p=uv(s[0],s[1]);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.stroke();}
+  c.restore();
+  // 笔：笔尖落在笔迹末端，笔身向右上斜出画面；笔尖一点青光
+  const e=strokePt(pu),tip=uv(e[0],e[1]);
+  c.save();c.translate(tip[0],tip[1]);c.rotate(-0.95);
+  c.fillStyle='rgba(0,0,0,0.25)';rr(c,6,6,330,16,8);c.fill();
+  const pg=c.createLinearGradient(0,-8,0,8);pg.addColorStop(0,'#fafbfd');pg.addColorStop(1,'#aeb6c2');c.fillStyle=pg;rr(c,10,-8,320,16,8);c.fill();
+  c.fillStyle='#3a414c';c.beginPath();c.moveTo(0,0);c.lineTo(22,-7);c.lineTo(22,7);c.closePath();c.fill();c.restore();
+  if(pu>0&&pu<1){c.save();c.globalCompositeOperation='lighter';glow(c,tip[0],tip[1],26,'127,227,255',0.8);c.restore();}
+  // 色温：中性、略灰
+  c.fillStyle='rgba(120,130,140,0.06)';c.fillRect(0,0,W,H);}
+// 收尾：纯色背景 + 产品居中 + 三个场景缩成卡片
+function sceneHero(c,t){
+  c.fillStyle='#10151d';c.fillRect(0,0,W,H);
+  c.save();c.globalCompositeOperation='lighter';glow(c,360,380,520,'60,110,200',0.30);c.restore();
+  tabletFront(c,360,380,320,430,0,(cc,sw,sh)=>screenHero(cc,sw,sh,t));
+  // 产品边缘一圈青色轮廓光 + 扫光
+  c.save();c.strokeStyle='rgba(127,227,255,0.55)';c.lineWidth=2;c.shadowColor=ACC;c.shadowBlur=18;rr(c,200,165,320,430,20);c.stroke();c.restore();
+  const sw=smooth(6.4,7.4,t);if(sw>0&&sw<1){c.save();rr(c,200,165,320,430,20);c.clip();c.globalCompositeOperation='lighter';const px=200-80+sw*(320+160);const gg=c.createLinearGradient(px-50,0,px+50,0);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(0.5,'rgba(255,255,255,0.28)');gg.addColorStop(1,'rgba(255,255,255,0)');c.translate(360,380);c.rotate(-0.3);c.translate(-360,-380);c.fillStyle=gg;c.fillRect(px-50,0,100,H);c.restore();}
+}
+// ---------- 擦过的产品 ----------
+const WIPES=[
+  {t0:2.0,t1:2.4,dir:'L',from:sceneCafe,to:sceneFlight,tintA:[255,170,100],tintB:[110,150,220]},
+  {t0:4.4,t1:4.8,dir:'U',from:sceneFlight,to:sceneLiving,tintA:[110,150,220],tintB:[150,150,150]},
+  {t0:6.0,t1:6.4,dir:'R',from:sceneLiving,to:sceneHero,tintA:[150,150,150],tintB:[30,40,60]},
+];
+function drawWipe(c,t,Wp){
+  const p=clamp((t-Wp.t0)/(Wp.t1-Wp.t0),0,1),e=E.ease(p);
+  const horiz=Wp.dir!=='U';const w=horiz?600:610,h=horiz?860:450;       // 擦过的产品比画面大（贴着镜头）
+  Wp.from(c,t);
+  let clipRect,cx,cy;
+  if(Wp.dir==='L'){cx=lerp(W/2+W/2+w/2,W/2-W/2-w/2,e);cy=H/2;clipRect=[cx+w/2,0,W-(cx+w/2),H];}
+  else if(Wp.dir==='R'){cx=lerp(W/2-W/2-w/2,W/2+W/2+w/2,e);cy=H/2;clipRect=[0,0,cx-w/2,H];}
+  else{cx=W/2;cy=lerp(H/2+H/2+h/2,H/2-H/2-h/2,e);clipRect=[0,cy+h/2,W,H-(cy+h/2)];}
+  if(clipRect[2]>0&&clipRect[3]>0){c.save();c.beginPath();c.rect(clipRect[0],clipRect[1],clipRect[2],clipRect[3]);c.clip();Wp.to(c,t);c.restore();}
+  // 产品：略虚、略斜
+  const tint=Wp.tintA.map((v,i)=>Math.round(lerp(v,Wp.tintB[i],e)));
+  c.save();c.filter='blur(22px)';c.fillStyle='rgba(0,0,0,0.45)';rr(c,cx-w/2+14,cy-h/2+30,w,h,w*0.07);c.fill();c.restore();
+  c.save();c.filter='blur(0.8px)';tabletBack(c,cx,cy,w,h,horiz?0.04:-0.03,tint);c.restore();
+  // 产品投在新旧画面上的一道暗边（前缘）
+  c.save();const edge=Wp.dir==='L'?cx-w/2:Wp.dir==='R'?cx+w/2:cy-h/2;
+  const g=horiz?c.createLinearGradient(edge-60*(Wp.dir==='L'?1:-1),0,edge,0):c.createLinearGradient(0,edge-60,0,edge);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.30)');c.fillStyle=g;
+  if(horiz){c.fillRect(Math.min(edge,edge-60*(Wp.dir==='L'?1:-1)),0,60,H);}else c.fillRect(0,edge-60,W,60);c.restore();
+  // 方向模糊：最快的一瞬最强
+  const sp=Math.abs(6*e*(1-e)*2/1.5)*1;  // 用 e 的导数近似：中间最大
+  return {speed:clamp(12*p*p*(1-p)*(1-p)*4.2/1.0,0,1),horiz};}
+
+D.draw=function(t){
+  const c=E.ctx;
+  let W0=WIPES.find(w=>t>=w.t0&&t<=w.t1),info=null;
+  if(W0){info=drawWipe(c,t,W0);}
+  else{ if(t<2.0)sceneCafe(c,t);else if(t<4.4)sceneFlight(c,t);else if(t<6.0)sceneLiving(c,t);else sceneHero(c,t);}
+  if(info){const p=(t-W0.t0)/(W0.t1-W0.t0);const v=Math.pow(Math.sin(Math.PI*p),1.5);mblur(c,55*v,info.horiz?0:Math.PI/2);}
+  // 功能字（场景里的，擦过时随画面一起被擦掉：只在没有擦过时画）
+  if(!W0){label(c,'4K 画面 · 一屏看够',t,0.35,1.95);label(c,'接上键盘 · 立刻办公',t,2.8,4.35);label(c,'手写笔 · 落笔即出线',t,4.95,5.95);}
+  // ---------- 第 ⑥ 段：三个场景卡片 + 名字 ----------
+  const a1=smooth(6.55,7.1,t),a2=smooth(6.9,7.4,t),a3=smooth(7.1,7.7,t);
+  if(t>=6.0){
+    const cards=[[sceneCafe,1.5,'追剧'],[sceneFlight,3.8,'办公'],[sceneLiving,5.9,'手写']];
+    cards.forEach((cd,i)=>{const cw=200,chh=240,x=60+i*(cw+20),y=668+(1-E.easeOut(a1))*40;
+      c.save();c.globalAlpha=a1*smooth(6.55+i*0.12,7.0+i*0.12,t);
+      c.save();c.filter='blur(10px)';c.fillStyle='rgba(0,0,0,0.4)';rr(c,x+4,y+12,cw,chh,18);c.fill();c.restore();
+      c.save();rr(c,x,y,cw,chh,18);c.clip();c.translate(x+cw/2,y+chh/2);c.scale(0.278,0.278);c.translate(-W/2,-640);cd[0](c,cd[1]);c.restore();
+      c.strokeStyle='rgba(127,227,255,0.6)';c.lineWidth=1.4;rr(c,x,y,cw,chh,18);c.stroke();
+      c.restore();
+      E.text(cd[2],x+cw/2,y+chh+28,26,'#ffffff',{alpha:a1*smooth(6.9+i*0.12,7.3+i*0.12,t),weight:500,spacing:4});});
+  }
+  if(a2>0)E.text('到哪都是工作台',W/2,1022,40,'#ffffff',{alpha:a2,weight:600,spacing:3,shadow:'rgba(0,10,30,0.8)',blur:10});
+  if(a3>0){E.text('NOVA  PAD',W/2,1096,60,'#ffffff',{alpha:a3,weight:300,spacing:12,shadow:'rgba(120,220,255,0.6)',blur:20});}
+  E.vignette(0.28);
+};
+E.start(D);
+</script>
+</body></html>

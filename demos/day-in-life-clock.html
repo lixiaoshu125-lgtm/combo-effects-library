@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>一天时间线 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 一天时间线：机位完全不动，窗边一个角落，窗外的光、墙上的窗格影子、室内的灯都由同一个「时刻 T」算出来，所以连续平滑；
+// 顶部一条时间轴上的光点跟着 T 走，每到一个时刻，音箱做一件事（光环 + 一张功能卡）；卡片用完飞到时间轴下排成一行，最后出名字。
+const {clamp,smooth,lerp,track,easeOut,ease}=E;
+const W=E.W,H=E.H,ctx=E.ctx,TAU=Math.PI*2, FONT='"Microsoft YaHei","PingFang SC",sans-serif';
+const D={
+  title:'一天时间线', dur:9,
+  segs:[
+    {t0:0,  t1:2,   label:'① 07:00 清晨 · 唤醒', parts:'包装 · 时间轴光点 · 声音库 · 轻柔铃音'},
+    {t0:2,  t1:4,   label:'② 12:30 中午 · 播放', parts:'包装 · 声波弧线 · 光色渐变 · 声音库 · 午间音乐'},
+    {t0:4,  t1:6,   label:'③ 18:00 傍晚 · 提醒', parts:'包装 · 功能卡片 · 转场库 · 光色渐变'},
+    {t0:6,  t1:7.5, label:'④ 22:30 夜晚 · 晚安', parts:'包装 · 室内灯渐暗 · 声音库 · 夜晚底噪'},
+    {t0:7.5,t1:9,   label:'⑤ 功能卡片一行 · 名字', parts:'转场库 · 叠化 · 细字标题'},
+  ],
+  beats:[2.0,4.0,6.0,7.5],
+};
+// ---------- 时刻 T（小时）随时间走：关键时刻附近放慢，中间平滑过渡 ----------
+const Tt=track([[0,7.0],[0.9,7.15],[2.0,12.5],[3.0,15.2],[4.0,18.0],[5.0,20.3],[6.0,22.5],[7.5,22.95],[9,23.0]]);
+const ACCS=['255,196,120','127,227,255','255,170,90','150,170,255'];
+const ACCH=['#ffc478','#7fe3ff','#ffaa5a','#96aaff'];
+// ---------- 颜色按 T 在关键点之间插值 ----------
+const KT=[7,12.5,18,20.5,22.5];
+function hex(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255];}
+function colAt(T,vals){let i=0;while(i<KT.length-2&&T>KT[i+1])i++;const u=clamp((T-KT[i])/(KT[i+1]-KT[i]),0,1),a=hex(vals[i]),b=hex(vals[i+1]),e=u*u*(3-2*u);return`rgb(${Math.round(lerp(a[0],b[0],e))},${Math.round(lerp(a[1],b[1],e))},${Math.round(lerp(a[2],b[2],e))})`;}
+const SKYT=['#f2a971','#78b9ee','#ee8548','#2b2f5c','#0b1124'];
+const SKYB=['#ffe0a8','#d6edff','#ffc27d','#6a4b7a','#131b35'];
+const WALL=['#dcc3a9','#ece9e2','#cc9c84','#4b4b66','#272d46'];
+const FLOOR=['#8b6b55','#a58a70','#7a5547','#2e2a3a','#191b29'];
+// ---------- 布局 ----------
+const WIN={x:50,y:470,w:310,h:390}, SILL=860, SPK={x:205,w:112,top:668};
+const AX={x0:60,x1:660,y:206};
+const axX=T=>AX.x0+(T-7)/16*(AX.x1-AX.x0);
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function fmtT(T){const m=Math.floor(T*60+0.5),h=Math.floor(m/60)%24,mm=m%60;return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');}
+// ---------- 房间 ----------
+function drawRoom(t,T){
+  const e=Math.max(0,Math.sin(Math.PI*(T-6)/13)), a=clamp((T-12.5)/6.5,-1,1);
+  const sun=smooth(6.2,7.4,T)*(1-smooth(18.6,20.0,T));
+  const lamp=smooth(18.2,20.6,T)*(1-0.5*smooth(6.0,6.9,t));
+  // 墙 + 地
+  ctx.fillStyle=colAt(T,WALL);ctx.fillRect(0,0,W,1012);
+  const fg=ctx.createLinearGradient(0,1012,0,H);fg.addColorStop(0,colAt(T,FLOOR));fg.addColorStop(1,'#0c0e14');ctx.fillStyle=fg;ctx.fillRect(0,1012,W,H-1012);
+  ctx.fillStyle='rgba(0,0,0,0.25)';ctx.fillRect(0,1008,W,8);
+  // 窗玻璃：天空 + 太阳 / 月亮 / 星
+  ctx.save();rr(WIN.x,WIN.y,WIN.w,WIN.h,4);ctx.clip();
+  const sg=ctx.createLinearGradient(0,WIN.y,0,WIN.y+WIN.h);sg.addColorStop(0,colAt(T,SKYT));sg.addColorStop(1,colAt(T,SKYB));ctx.fillStyle=sg;ctx.fillRect(WIN.x,WIN.y,WIN.w,WIN.h);
+  const sunA=1-smooth(18.6,20,T);
+  if(sunA>0){const px=lerp(WIN.x+30,WIN.x+WIN.w-30,clamp((T-6.5)/13,0,1)),py=lerp(WIN.y+WIN.h-20,WIN.y+70,Math.sin(Math.PI*clamp((T-6.5)/13,0,1)));
+    const g=ctx.createRadialGradient(px,py,4,px,py,150);g.addColorStop(0,`rgba(255,${Math.round(lerp(150,250,e))},${Math.round(lerp(80,220,e))},${0.95*sunA})`);g.addColorStop(0.15,`rgba(255,220,160,${0.55*sunA})`);g.addColorStop(1,'rgba(255,220,160,0)');ctx.fillStyle=g;ctx.fillRect(WIN.x,WIN.y,WIN.w,WIN.h);}
+  const nA=smooth(19.2,21.5,T);
+  if(nA>0){for(let i=0;i<22;i++){const sx=WIN.x+((i*97)%WIN.w),sy=WIN.y+((i*53)%(WIN.h*0.7));ctx.fillStyle=`rgba(255,255,255,${0.7*nA*(0.4+0.6*((i*37)%10)/10)})`;ctx.fillRect(sx,sy,2,2);}
+    ctx.fillStyle=`rgba(245,240,215,${0.95*nA})`;ctx.beginPath();ctx.arc(WIN.x+240,WIN.y+90,22,0,TAU);ctx.fill();ctx.fillStyle=colAt(T,SKYT);ctx.beginPath();ctx.arc(WIN.x+250,WIN.y+84,20,0,TAU);ctx.fill();}
+  ctx.restore();
+  // 窗框 + 窗格条
+  ctx.strokeStyle='#2b2a2e';ctx.lineWidth=10;rr(WIN.x,WIN.y,WIN.w,WIN.h,4);ctx.stroke();ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(WIN.x+WIN.w/2,WIN.y);ctx.lineTo(WIN.x+WIN.w/2,WIN.y+WIN.h);
+  ctx.moveTo(WIN.x,WIN.y+WIN.h/3);ctx.lineTo(WIN.x+WIN.w,WIN.y+WIN.h/3);ctx.moveTo(WIN.x,WIN.y+WIN.h*2/3);ctx.lineTo(WIN.x+WIN.w,WIN.y+WIN.h*2/3);ctx.stroke();
+  // 窗台
+  ctx.fillStyle=colAt(T,['#c9b49c','#e2dccf','#b8876f','#3b3c55','#20263d']);ctx.fillRect(WIN.x-24,SILL,WIN.w+48,22);ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(WIN.x-24,SILL+22,WIN.w+48,6);
+  // 墙上的窗格影子（右侧墙面）：T 决定位置 / 长短 / 歪斜 / 颜色
+  if(sun>0.01){
+    ctx.save();ctx.beginPath();ctx.rect(392,400,W-392,612);ctx.clip();
+    const Wp=250*(1+0.9*(1-e)), Hp=300*(0.7+0.45*e), X0=545+120*a-30*(1-e)*0, Y0=720-70*e, sh=0.65*a, col=T<10?'255,205,140':T<16?'255,252,238':'255,150,80';
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<2;i++)for(let j=0;j<3;j++){
+      const u0=i/2+0.03,u1=(i+1)/2-0.03,v0=j/3+0.03,v1=(j+1)/3-0.03;
+      const P=(u,v)=>[X0+(u-0.5)*Wp+sh*(v-0.5)*Hp*1.4,Y0+(v-0.5)*Hp];
+      const p=[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)];
+      ctx.beginPath();p.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=`rgba(${col},${(0.20+0.12*e)*sun})`;ctx.fill();}
+    ctx.restore();}
+  // 窗光的暖晕（从窗口往室内）
+  const wg=ctx.createRadialGradient(WIN.x+WIN.w/2,WIN.y+WIN.h/2,30,WIN.x+WIN.w/2,WIN.y+WIN.h/2,420);wg.addColorStop(0,`rgba(255,235,200,${0.20*sun})`);wg.addColorStop(1,'rgba(255,235,200,0)');ctx.fillStyle=wg;ctx.fillRect(0,400,W,620);
+  // 落地灯（右侧）：关着是淡色，晚上亮成暖色，22:30 跟着音箱调暗
+  const LX=640,shadeTop=770,shadeBot=850;
+  ctx.fillStyle='#34343a';ctx.fillRect(LX-3,shadeBot,6,1170-shadeBot);ctx.beginPath();ctx.ellipse(LX,1172,42,9,0,0,TAU);ctx.fill();
+  if(lamp>0.01){ctx.save();ctx.globalCompositeOperation='lighter';const lg=ctx.createRadialGradient(LX,shadeBot-10,10,LX,shadeBot-10,420);lg.addColorStop(0,`rgba(255,190,110,${0.55*lamp})`);lg.addColorStop(1,'rgba(255,190,110,0)');ctx.fillStyle=lg;ctx.fillRect(0,400,W,800);ctx.restore();}
+  ctx.beginPath();ctx.moveTo(LX-30,shadeTop);ctx.lineTo(LX+30,shadeTop);ctx.lineTo(LX+48,shadeBot);ctx.lineTo(LX-48,shadeBot);ctx.closePath();
+  ctx.fillStyle=`rgb(${Math.round(lerp(196,255,lamp))},${Math.round(lerp(190,214,lamp))},${Math.round(lerp(180,150,lamp))})`;ctx.fill();
+  // 夜晚整体变暗层（在音箱之前，让音箱的光环更亮）
+  const nd=smooth(19.5,22.5,T)*0.22;ctx.fillStyle=`rgba(14,26,70,${nd})`;ctx.fillRect(0,400,W,880);
+}
+// ---------- 智能音箱 ----------
+function drawSpeaker(t,T){
+  const x=SPK.x,w=SPK.w,top=SPK.top,bot=SILL;
+  // 影子
+  ctx.save();ctx.filter='blur(8px)';ctx.fillStyle='rgba(10,12,20,0.4)';ctx.beginPath();ctx.ellipse(x+10,bot+4,w*0.62,9,0,0,TAU);ctx.fill();ctx.restore();
+  // 圆柱身：横向渐变 + 编织纹
+  rr(x-w/2,top,w,bot-top,34);const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,'#15181e');g.addColorStop(0.3,'#3a3f49');g.addColorStop(0.6,'#292d35');g.addColorStop(1,'#0f1116');ctx.fillStyle=g;ctx.fill();
+  ctx.save();rr(x-w/2,top,w,bot-top,34);ctx.clip();ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;for(let y=top+14;y<bot;y+=7){ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x+w/2,y);ctx.stroke();}ctx.restore();
+  // 窗光勾边（朝窗那一侧；白天亮、夜里转暖）
+  const day=1-smooth(18.5,21,T);ctx.save();ctx.beginPath();ctx.rect(x-w/2-4,top-4,w*0.5,bot-top+8);ctx.clip();rr(x-w/2,top,w,bot-top,34);ctx.strokeStyle=`rgba(255,${Math.round(lerp(190,245,day))},${Math.round(lerp(130,225,day))},${0.35+0.35*day})`;ctx.lineWidth=2.2;ctx.stroke();ctx.restore();
+  { const lampR=smooth(18.2,20.6,T)*(1-0.4*smooth(6.0,6.9,t));if(lampR>0.01){ctx.save();ctx.beginPath();ctx.rect(x+4,top-4,w/2+8,bot-top+8);ctx.clip();rr(x-w/2,top,w,bot-top,34);ctx.strokeStyle=`rgba(255,185,105,${0.85*lampR})`;ctx.lineWidth=3;ctx.shadowColor='rgba(255,170,90,0.8)';ctx.shadowBlur=10;ctx.stroke();ctx.restore();}}
+  // 顶部光环：每个时刻一种颜色 + 动作
+  const rings=[{a:smooth(0.3,0.9,t)*(1-smooth(1.9,2.3,t)),c:0,breathe:0.75+0.25*Math.sin(t*4)},
+               {a:smooth(2.0,2.4,t)*(1-smooth(3.7,4.1,t)),c:1,breathe:0.8+0.2*Math.sin(t*9)},
+               {a:smooth(4.0,4.3,t)*(1-smooth(5.7,6.0,t)),c:2,breathe:t<4.7?1-0.5*Math.abs(Math.sin((t-4.0)*6)):0.8},
+               {a:smooth(6.0,6.4,t),c:3,breathe:1-0.35*smooth(6.2,7.4,t)}];
+  let ra=0,rc=0,rb=1;for(const r of rings){if(r.a>ra){ra=r.a;rc=r.c;rb=r.breathe;}}
+  // 淡色底环（始终在）
+  ctx.strokeStyle='rgba(180,190,205,0.25)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,top+8,w/2-8,12,0,0,TAU);ctx.stroke();
+  if(ra>0.01){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${ACCS[rc]},${0.95*ra*rb})`;ctx.lineWidth=3.2;ctx.shadowColor=`rgba(${ACCS[rc]},1)`;ctx.shadowBlur=22;ctx.beginPath();ctx.ellipse(x,top+8,w/2-8,12,0,0,TAU);ctx.stroke();
+    const hg=ctx.createRadialGradient(x,top,5,x,top,150);hg.addColorStop(0,`rgba(${ACCS[rc]},${0.35*ra*rb})`);hg.addColorStop(1,`rgba(${ACCS[rc]},0)`);ctx.shadowBlur=0;ctx.fillStyle=hg;ctx.fillRect(x-170,top-150,340,300);ctx.restore();}
+  // 12:30 声波：两侧各三道弧向外扩
+  const wa=smooth(2.1,2.4,t)*(1-smooth(3.6,4.0,t));
+  if(wa>0.01){ctx.save();ctx.strokeStyle=`rgba(${ACCS[1]},1)`;ctx.lineWidth=2.2;ctx.lineCap='round';
+    for(const side of[-1,1])for(let k=0;k<3;k++){const ph=((t*0.9+k/3)%1),r=70+ph*90,al=wa*(1-ph)*0.8;ctx.globalAlpha=al;ctx.beginPath();ctx.arc(x,(top+bot)/2-10,r,side<0?Math.PI*0.82:-Math.PI*0.18,side<0?Math.PI*1.18:Math.PI*0.18);ctx.stroke();}
+    ctx.restore();}
+}
+// ---------- 时间轴 ----------
+function drawAxis(t,T){
+  ctx.fillStyle='rgba(12,16,26,0.78)';ctx.fillRect(0,0,W,396);ctx.fillStyle='rgba(255,255,255,0.12)';ctx.fillRect(0,396,W,1);
+  // 当前时刻读数
+  const key=[[0,'07:00'],[2,'12:30'],[4,'18:00'],[6,'22:30']];
+  E.text(fmtT(T),W-36,160,46,'#ffffff',{weight:300,align:'right',spacing:4});
+  // 轴
+  ctx.strokeStyle='rgba(255,255,255,0.28)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(AX.x0,AX.y);ctx.lineTo(AX.x1,AX.y);ctx.stroke();
+  const px=axX(T);ctx.strokeStyle='rgba(255,200,130,0.9)';ctx.beginPath();ctx.moveTo(AX.x0,AX.y);ctx.lineTo(px,AX.y);ctx.stroke();
+  for(const[h,lab]of[[7,'07:00'],[12.5,'12:30'],[18,'18:00'],[22.5,'22:30']]){const x=axX(h),on=T>=h-0.01;ctx.fillStyle=on?'#ffd9a0':'rgba(255,255,255,0.4)';ctx.fillRect(x-1,AX.y-8,2,16);
+    E.text(lab,x,AX.y+30,24,on?'#ffe6c4':'rgba(255,255,255,0.55)',{weight:500});}
+  // 光点
+  const sun=1-smooth(18.6,20,T);const dc=sun>0.5?'255,210,140':'170,190,255';
+  const g=ctx.createRadialGradient(px,AX.y,0,px,AX.y,26);g.addColorStop(0,`rgba(${dc},0.9)`);g.addColorStop(1,`rgba(${dc},0)`);ctx.fillStyle=g;ctx.fillRect(px-30,AX.y-30,60,60);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px,AX.y,6,0,TAU);ctx.fill();
+}
+// ---------- 功能卡片：先在音箱旁放大亮相，用完飞到时间轴下的一行 ----------
+const CARDS=[{t:'闹钟',s:'轻柔唤醒',b:0.5},{t:'播放',s:'午间音乐',b:2.1},{t:'提醒',s:'买菜',b:4.1},{t:'晚安模式',s:'灯光渐暗',b:6.0}];
+const DOCK=[0,1,2,3].map(i=>[90+i*180,314]);
+const STAGE=[520,568], DOCKAT=[1.9,3.6,5.6,7.5];
+function drawCard(c,i,t){
+  if(t<c.b)return;
+  const a=smooth(c.b,c.b+0.35,t), u=ease(clamp((t-DOCKAT[i])/0.55,0,1));
+  const x=lerp(STAGE[0],DOCK[i][0],u),y=lerp(STAGE[1],DOCK[i][1],u),w=lerp(260,172,u),h=lerp(132,100,u);
+  const sc=lerp(0.92,1,easeOut(clamp((t-c.b)/0.4,0,1)));
+  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.globalAlpha=a;
+  rr(-w/2,-h/2,w,h,16);ctx.fillStyle='rgba(14,18,28,0.86)';ctx.fill();ctx.strokeStyle=`rgba(${ACCS[i]},0.85)`;ctx.lineWidth=1.6;ctx.stroke();
+  const tp=lerp(44,36,u),sp=lerp(28,22,u);
+  ctx.fillStyle=`rgb(${ACCS[i]})`;ctx.beginPath();ctx.arc(-w/2+22,-h/2+26,5,0,TAU);ctx.fill();
+  ctx.font=`600 ${tp}px ${FONT}`;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.t,0,-h*0.04);
+  ctx.font=`400 ${sp}px ${FONT}`;ctx.fillStyle=`rgb(${ACCS[i]})`;ctx.fillText(c.s,0,h*0.30);
+  ctx.restore();
+}
+D.draw=function(t){
+  const T=Tt(t);
+  drawRoom(t,T);drawSpeaker(t,T);
+  drawAxis(t,T);
+  CARDS.forEach((c,i)=>drawCard(c,i,t));
+  // 名字
+  const na=smooth(7.9,8.5,t);
+  if(na>0){ctx.save();ctx.globalAlpha=na;rr(70,1040,580,100,50);ctx.fillStyle='rgba(6,8,14,0.94)';ctx.fill();ctx.strokeStyle='rgba(255,196,120,0.6)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();E.text('A U R A   H O M E',W/2,1090,56,'#ffffff',{alpha:na,weight:400,shadow:'rgba(255,196,120,0.5)',blur:18});}
+  E.vignette(0.4);
+  ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
+};
+E.start(D);
+</script>
+</body></html>

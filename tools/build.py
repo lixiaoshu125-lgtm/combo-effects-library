@@ -75,7 +75,7 @@ for e in entries:
             if v not in ok:
                 problems.append(f"{e['id']}：{k} 里的「{v}」不在固定选项里")
     for k in ("id", "name_cn", "oneliner", "why", "timeline", "ai", "refs", "origin", "role", "subject"):
-        if not e.get(k):
+        if not e.get(k) and not (k == "refs" and e.get("refs_missing")):
             problems.append(f"{e['id']}：缺字段 {k}")
 
 txt = json.dumps(entries, ensure_ascii=False, indent=1)

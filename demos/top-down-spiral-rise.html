@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>顶拍螺旋上升 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 顶拍螺旋上升：正俯拍，镜头一边匀速转（整段约 90°）一边升高，始终以电动轮椅为圆心。
+// 广场地砖 → 环形小路 → 草坪和树冠 → 一圈圈街区屋顶 → 最高处是一张同心 + 放射的图案，轮椅处一个光圈标记。
+// 全 2D：世界按米摆好（轮椅 1.1 m 长，广场半径 19 m，街区到 300 m），镜头 = 旋转 + 缩放（px / 米）。
+const {clamp,smooth,lerp,track,rng}=E;
+const W=E.W,H=E.H,TAU=Math.PI*2;
+const D={
+  title:'顶拍螺旋上升', dur:8,
+  segs:[
+    {t0:0,  t1:2,   label:'① 顶拍近景 · 产品在圆心', parts:'运镜库 · 顶视俯拍 · 运镜库 · 呼吸感微动'},
+    {t0:2,  t1:5.5, label:'② 边转边升 · 环境一层层进来', parts:'运镜库 · 俯视旋转上升 · 运镜库 · 螺旋上升'},
+    {t0:5.5,t1:7,   label:'③ 最高处 · 同心图案 + 光圈标记', parts:'特效库 · 聚光强调 · 特效库 · 放大标注'},
+    {t0:7,  t1:8,   label:'④ 名字', parts:'转场库 · 淡入淡出 · 声音库 · Logo 落版音'},
+  ],
+  beats:[5.5],
+};
+const ACC='#7fe3ff';
+// ---------- 镜头 ----------
+const lnS=track([[0,Math.log(390)],[1,Math.log(330)],[2,Math.log(205)],[2.8,Math.log(105)],[3.6,Math.log(45)],[4.4,Math.log(18)],[5.0,Math.log(9.5)],[5.5,Math.log(5.6)],[6.3,Math.log(3.4)],[7.2,Math.log(2.9)],[8,Math.log(2.8)]]);
+const TH=track([[0,0],[0.8,0.09],[7.2,1.48],[8,1.5708]]);     // 整段约 90°，匀速
+// ---------- 世界里的东西（种子固定，每帧一样）----------
+const RINGS=[[70,26,18,26],[96,34,20,28],[124,44,22,30],[156,56,26,32],[190,70,28,34],[228,86,30,34],[268,100,34,36]]; // [半径, 个数, 进深, 最高]
+const PAL=['#cfc7b8','#b9b1a3','#d7d2c8','#a7a69e','#c4b9a6','#9ea5a8','#d9cfc0','#8f9aa0','#bfa795','#7f9a86'];
+const BLOCKS=(()=>{const R=rng(5),out=[];
+  RINGS.forEach((rg,ri)=>{const [rc,N,d,hm]=rg;
+    for(let i=0;i<N;i++){ if(i%Math.round(N/8)===0) continue; if(R()<0.3) continue;           // 留出 8 条放射大道
+      const a=i/N*TAU+ri*0.07, w=(TAU*rc/N)*(0.62+R()*0.22), dd=d*(0.7+R()*0.3), h=8+R()*(hm-8);
+      const roof=Math.floor(R()*3);const boxes=[];const nb=1+Math.floor(R()*3);
+      for(let k=0;k<nb;k++)boxes.push([(R()-0.5)*dd*0.6,(R()-0.5)*w*0.6,2+R()*3,2+R()*3]);
+      out.push({a,rc,w,d:dd,h,col:dark(PAL[Math.floor(R()*PAL.length)],0.78),roof,boxes,ring:ri});}});
+  return out;})();
+const TREES=(()=>{const R=rng(9),out=[];[[33,16],[41,22],[49,28]].forEach(([r,n],k)=>{for(let i=0;i<n;i++){const a=i/n*TAU+k*0.2;if(i%2===1&&k===0&&false)continue;out.push({a,r:r+(R()-0.5)*1.6,rad:2.4+R()*1.4,tone:R()});}});return out;})();
+const WALKERS=[{r:22.0,a:0.4,w:0.10,c:'#ff6b57'},{r:23.5,a:1.7,w:-0.085,c:'#ffd24a'},{r:22.6,a:2.9,w:0.12,c:'#f4f4f4'},{r:21.8,a:4.0,w:-0.1,c:'#4db6ff'},{r:23.8,a:5.1,w:0.09,c:'#b58cff'},{r:22.4,a:5.8,w:-0.07,c:'#ff9bd2'}];
+const OTHER_CHAIR={r:23.1,a:2.3,w:-0.065};
+
+function dark(h,k){const n=parseInt(h.slice(1),16);return `rgb(${Math.round((n>>16)*k)},${Math.round((n>>8&255)*k)},${Math.round((n&255)*k)})`;}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+// ---------- 电动轮椅（顶视，朝上，宽约 0.75 m）----------
+function drawChair(c,accent,s){
+  const lw=px=>px/s;
+  c.save();
+  // 地面投影
+  c.save();c.filter=s>40?'blur(6px)':'none';c.fillStyle='rgba(0,0,0,0.28)';rr(c,-0.30+0.06,-0.50+0.08,0.66,1.1,0.2);c.fill();c.restore();
+  // 后轮（大）
+  for(const sx of[-1,1]){
+    c.save();c.translate(sx*0.355,0.13);
+    rr(c,-0.065,-0.31,0.13,0.62,0.05);c.fillStyle='#16191f';c.fill();
+    if(s>60){c.strokeStyle='rgba(255,255,255,0.10)';c.lineWidth=lw(1);for(let k=-6;k<=6;k++){c.beginPath();c.moveTo(-0.06,k*0.045);c.lineTo(0.06,k*0.045+0.02);c.stroke();}}
+    rr(c,-0.03,-0.18,0.06,0.36,0.03);c.fillStyle='#2b313b';c.fill();
+    c.restore();}
+  // 前小轮 + 叉
+  for(const sx of[-1,1]){c.save();c.translate(sx*0.255,-0.40);rr(c,-0.035,-0.085,0.07,0.17,0.03);c.fillStyle='#16191f';c.fill();c.fillStyle='#6b7480';c.beginPath();c.arc(0,0,0.035,0,TAU);c.fill();c.restore();}
+  // 底盘 / 车身
+  const bg=c.createLinearGradient(-0.3,0,0.3,0);bg.addColorStop(0,'#f4f7fa');bg.addColorStop(0.5,'#dfe5eb');bg.addColorStop(1,'#bcc5cf');
+  rr(c,-0.27,-0.36,0.54,0.86,0.16);c.fillStyle=bg;c.fill();
+  c.strokeStyle='rgba(30,40,55,0.35)';c.lineWidth=lw(1.2);c.stroke();
+  // 踏板
+  rr(c,-0.14,-0.58,0.28,0.17,0.06);c.fillStyle='#2a2f38';c.fill();c.strokeStyle='rgba(255,255,255,0.18)';c.lineWidth=lw(1);c.stroke();
+  // 座垫
+  const sg=c.createLinearGradient(0,-0.12,0,0.28);sg.addColorStop(0,'#3a404b');sg.addColorStop(1,'#232830');
+  rr(c,-0.21,-0.13,0.42,0.42,0.07);c.fillStyle=sg;c.fill();
+  if(s>50){c.strokeStyle='rgba(255,255,255,0.16)';c.lineWidth=lw(1);c.setLineDash([lw(5),lw(4)]);rr(c,-0.18,-0.10,0.36,0.36,0.05);c.stroke();c.setLineDash([]);}
+  // 靠背（顶视只看到一条厚边）
+  rr(c,-0.23,0.28,0.46,0.12,0.05);c.fillStyle='#1d2128';c.fill();
+  rr(c,-0.16,0.30,0.32,0.05,0.025);c.fillStyle='#3b4250';c.fill();
+  // 扶手 + 强调色灯带
+  for(const sx of[-1,1]){rr(c,sx*0.25-0.04,-0.17,0.08,0.36,0.035);c.fillStyle='#2a2f38';c.fill();
+    c.strokeStyle=accent;c.lineWidth=lw(2);c.lineCap='round';c.beginPath();c.moveTo(sx*0.25,-0.13);c.lineTo(sx*0.25,0.15);c.stroke();}
+  // 控制摇杆（右扶手前端）
+  c.fillStyle='#0e1116';c.beginPath();c.arc(0.25,-0.20,0.034,0,TAU);c.fill();c.fillStyle='#5a6573';c.beginPath();c.arc(0.25,-0.20,0.018,0,TAU);c.fill();
+  // 车身侧边的强调色条 + 电量灯
+  c.strokeStyle=accent;c.lineWidth=lw(2.5);c.beginPath();c.moveTo(-0.20,0.43);c.lineTo(0.20,0.43);c.stroke();
+  c.fillStyle=accent;c.beginPath();c.arc(0,0.47,0.018,0,TAU);c.fill();
+  c.restore();
+}
+function drawPerson(c,col,s){c.save();c.fillStyle='rgba(0,0,0,0.25)';c.beginPath();c.ellipse(0.2,0.25,0.6,0.35,0,0,TAU);c.fill();
+  c.fillStyle=col;c.beginPath();c.ellipse(0,0,0.55,0.32,0,0,TAU);c.fill();c.fillStyle='#3a2a22';c.beginPath();c.arc(0,0,0.3,0,TAU);c.fill();c.restore();}
+
+// ---------- 世界 ----------
+function drawWorld(c,t,s){
+  const lw=px=>px/s, viewR=Math.hypot(360,640)/s+4;
+  // 底：街区的路面 + 草地
+  c.fillStyle='#343a43';c.beginPath();c.arc(0,0,Math.min(520,viewR+30),0,TAU);c.fill();
+  // 草坪（r 19–56）
+  const lawn=c.createRadialGradient(0,0,19,0,0,58);lawn.addColorStop(0,'#4f8352');lawn.addColorStop(1,'#3b6a43');
+  c.fillStyle=lawn;c.beginPath();c.arc(0,0,58,0,TAU);c.fill();
+  if(s>5){ // 修剪出的同心条纹
+    for(let r=20;r<57;r+=2.4){c.strokeStyle=(Math.round(r/2.4)%2)?'rgba(255,255,255,0.045)':'rgba(0,0,0,0.05)';c.lineWidth=1.2;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();}}
+  // 草坪上的放射小路（8 条）
+  c.save();c.fillStyle='#cfc8b6';for(let i=0;i<8;i++){c.save();c.rotate(i/8*TAU+TAU/16);c.fillRect(24,-1.4,33,2.8);c.restore();}c.restore();
+  // 街区外环路面的车道线（同心虚线）
+  c.save();c.strokeStyle='rgba(255,255,255,0.16)';c.lineWidth=lw(1.2);c.setLineDash([lw(10),lw(10)]);
+  for(let i=0;i<RINGS.length-1;i++){const r=(RINGS[i][0]+RINGS[i][2]/2+RINGS[i+1][0]-RINGS[i+1][2]/2)/2;if(r-6>viewR)continue;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();}
+  c.beginPath();c.arc(0,0,60,0,TAU);c.stroke();c.setLineDash([]);c.restore();
+  // 放射大道（街区里的空隙）
+  c.save();c.fillStyle='rgba(120,128,140,0.20)';for(let i=0;i<8;i++){c.save();c.rotate(i/8*TAU+0.0);c.fillRect(58,-3,260,6);c.restore();}c.restore();
+  // 环形小路 r 21–25
+  c.fillStyle='#4a505b';c.beginPath();c.arc(0,0,25,0,TAU);c.arc(0,0,21,0,TAU,true);c.fill('evenodd');
+  c.strokeStyle='rgba(255,255,255,0.45)';c.lineWidth=lw(1.4);c.setLineDash([lw(14),lw(12)]);c.beginPath();c.arc(0,0,23,0,TAU);c.stroke();c.setLineDash([]);
+  c.strokeStyle='rgba(255,255,255,0.20)';c.lineWidth=lw(1);c.beginPath();c.arc(0,0,21.2,0,TAU);c.stroke();c.beginPath();c.arc(0,0,24.8,0,TAU);c.stroke();
+  // 广场（r<19）
+  const pg=c.createRadialGradient(0,0,0,0,0,19);pg.addColorStop(0,'#ece7da');pg.addColorStop(1,'#d3ccba');
+  c.fillStyle=pg;c.beginPath();c.arc(0,0,19,0,TAU);c.fill();
+  c.strokeStyle='#8f8774';c.lineWidth=lw(2.5);c.beginPath();c.arc(0,0,19,0,TAU);c.stroke();
+  c.fillStyle='rgba(120,110,92,0.35)';c.beginPath();c.arc(0,0,16.6,0,TAU);c.arc(0,0,15.4,0,TAU,true);c.fill('evenodd');        // 深色嵌条
+  c.fillStyle='rgba(127,227,255,0.16)';c.beginPath();c.arc(0,0,7.6,0,TAU);c.arc(0,0,7.1,0,TAU,true);c.fill('evenodd');          // 一圈很淡的青色嵌线
+  // 深浅两色同心圈
+  for(let r=2;r<18;r+=2){c.fillStyle='rgba(96,84,64,0.26)';c.beginPath();c.arc(0,0,r+1,0,TAU);c.arc(0,0,r,0,TAU,true);c.fill('evenodd');}
+  // 地砖：同心圈 + 错缝放射线
+  const tileA=smooth(6,22,s);
+  if(tileA>0.01){c.save();c.globalAlpha=tileA;c.strokeStyle='rgba(80,72,58,0.30)';c.lineWidth=lw(1.1);c.beginPath();
+    for(let r=1;r<=18;r+=1){c.moveTo(r,0);c.arc(0,0,r,0,TAU);}
+    for(let r=0;r<18;r++){const n=Math.max(6,Math.round(TAU*(r+0.5)/1.05));const off=(r%2)*0.5;for(let i=0;i<n;i++){const a=(i+off)/n*TAU;c.moveTo(Math.cos(a)*r,Math.sin(a)*r);c.lineTo(Math.cos(a)*(r+1),Math.sin(a)*(r+1));}}
+    c.stroke();c.restore();}
+  // 广场中心圆盘
+  c.strokeStyle='rgba(110,100,80,0.45)';c.lineWidth=lw(2);c.beginPath();c.arc(0,0,2.1,0,TAU);c.stroke();c.lineWidth=lw(1);c.beginPath();c.arc(0,0,2.5,0,TAU);c.stroke();
+  // 长椅 + 路灯（环绕广场边）
+  if(s>3){for(let i=0;i<8;i++){const a=i/8*TAU+TAU/16;c.save();c.rotate(a);c.fillStyle='#7a5a3c';rr(c,16.6,-1.1,1.1,2.2,0.2);c.fill();c.restore();}
+    for(let i=0;i<8;i++){const a=i/8*TAU;c.save();c.rotate(a);c.fillStyle='#3b4048';c.beginPath();c.arc(18.2,0,0.28,0,TAU);c.fill();
+      const g=c.createRadialGradient(18.2,0,0,18.2,0,1.8);g.addColorStop(0,'rgba(255,220,150,0.5)');g.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=g;c.beginPath();c.arc(18.2,0,1.8,0,TAU);c.fill();c.restore();}}
+  // 树冠（带投影）
+  for(const T of TREES){const tk=7/(60+2400/s),x=Math.cos(T.a)*T.r*(1+tk),y=Math.sin(T.a)*T.r*(1+tk);if(Math.hypot(x,y)-T.rad>viewR)continue;
+    c.fillStyle='rgba(0,0,0,0.22)';c.beginPath();c.arc(x+1.6,y+2.2,T.rad,0,TAU);c.fill();
+    const g=c.createRadialGradient(x-T.rad*0.3,y-T.rad*0.3,T.rad*0.1,x,y,T.rad);g.addColorStop(0,T.tone<0.5?'#9bd067':'#86c46c');g.addColorStop(1,'#2f6a3a');c.fillStyle=g;c.beginPath();c.arc(x,y,T.rad,0,TAU);c.fill();}
+  // 街区屋顶：带高度。镜头越低，楼顶越往外「飘」得厉害（视差：近处楼顶比远处移动得快）；侧墙随旋转露出一面
+  const Hc=60+2400/s;
+  for(const B of BLOCKS){if(B.rc-B.d>viewR)continue;
+    const k=B.h/Hc,ca=Math.cos(B.a),sa=Math.sin(B.a),x=ca*B.rc,y=sa*B.rc,sh=B.h*0.12;
+    const cor=[[-1,-1],[1,-1],[1,1],[-1,1]].map(q=>{const lx=q[0]*B.d/2,ly=q[1]*B.w/2;return [x+lx*ca-ly*sa,y+lx*sa+ly*ca];});
+    c.save();c.translate(x+sh,y+sh*1.4);c.rotate(B.a);c.fillStyle='rgba(0,0,0,0.26)';c.fillRect(-B.d/2,-B.w/2,B.d,B.w);c.restore();
+    const roof=cor.map(p=>[p[0]*(1+k),p[1]*(1+k)]);
+    // 侧墙：四面都画，深浅按朝向，被屋顶盖住的自然看不见
+    for(let i=0;i<4;i++){const j=(i+1)%4;c.beginPath();c.moveTo(cor[i][0],cor[i][1]);c.lineTo(cor[j][0],cor[j][1]);c.lineTo(roof[j][0],roof[j][1]);c.lineTo(roof[i][0],roof[i][1]);c.closePath();
+      c.fillStyle=['#7d7a73','#a6a299','#68655f','#8f8b82'][i];c.fill();}
+    c.save();c.translate(x*(1+k),y*(1+k));c.rotate(B.a);c.scale(1+k,1+k);
+    c.fillStyle=B.col;c.fillRect(-B.d/2,-B.w/2,B.d,B.w);
+    c.fillStyle='rgba(255,255,255,0.14)';c.fillRect(-B.d/2,-B.w/2,B.d,B.w*0.12);
+    c.fillStyle='rgba(0,0,0,0.16)';c.fillRect(-B.d/2,B.w/2-B.w*0.1,B.d,B.w*0.1);          // 屋顶一侧阴影
+    if(B.roof===1){c.fillStyle='rgba(60,90,120,0.45)';c.fillRect(-B.d*0.3,-B.w*0.3,B.d*0.6,B.w*0.6);}
+    if(B.roof===2){c.strokeStyle='rgba(0,0,0,0.18)';c.lineWidth=lw(1);c.strokeRect(-B.d*0.4,-B.w*0.4,B.d*0.8,B.w*0.8);}
+    if(s>2.5){c.fillStyle='rgba(40,46,56,0.55)';for(const bx of B.boxes)c.fillRect(bx[0],bx[1],bx[2],bx[3]);}
+    c.restore();}
+  // 环路上的人和另一台轮椅
+  for(const P of WALKERS){const a=P.a+P.w*t*1.8,x=Math.cos(a)*P.r,y=Math.sin(a)*P.r;c.save();c.translate(x,y);c.rotate(a+(P.w>0?Math.PI/2:-Math.PI/2));drawPerson(c,P.c,s);c.restore();}
+  {const a=OTHER_CHAIR.a+OTHER_CHAIR.w*t*1.8,x=Math.cos(a)*OTHER_CHAIR.r,y=Math.sin(a)*OTHER_CHAIR.r;c.save();c.translate(x,y);c.rotate(a+(OTHER_CHAIR.w>0?Math.PI/2:-Math.PI/2));c.scale(1.5,1.5);drawChair(c,'#ff9f43',s*1.5);c.restore();}
+}
+// ---------- 区域标签：屏幕里固定朝向，随升高从圆心往里「滑」（小字 24px）----------
+const TAGS=[{r:14,txt:'广场  Ø 38 m',ang:-0.35,t0:2.2,t1:4.6},{r:23,txt:'环形小路',ang:-0.95,t0:3.2,t1:5.2},{r:42,txt:'草坪 · 树冠',ang:0.45,t0:3.9,t1:5.9},{r:100,txt:'街区',ang:-0.6,t0:4.6,t1:6.2}];
+function glassChip(x,y,w,h,a){const c=E.ctx;c.save();c.globalAlpha=a;rr(c,x,y,w,h,h/2);c.fillStyle='rgba(10,24,44,0.55)';c.fill();c.strokeStyle='rgba(127,227,255,0.55)';c.lineWidth=1.2;c.stroke();c.restore();}
+
+D.draw=function(t){
+  const ctx=E.ctx,s=Math.exp(lnS(t)),th=TH(t);
+  ctx.fillStyle='#2b3038';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(W/2,H/2);ctx.rotate(th);ctx.scale(s,s);
+  drawWorld(ctx,t,s);
+  drawChair(ctx,'#27d3ff',s);
+  ctx.restore();
+  // 高处一层薄雾：越高越淡蓝，拉开空间感
+  const hz=smooth(3,7,t)*0.14;ctx.fillStyle=`rgba(190,214,236,${hz})`;ctx.fillRect(0,0,W,H);
+  // 太阳光：屏幕左上来的柔光
+  ctx.save();ctx.globalCompositeOperation='lighter';const sg=ctx.createRadialGradient(80,120,0,80,120,820);sg.addColorStop(0,'rgba(255,236,200,0.20)');sg.addColorStop(1,'rgba(255,236,200,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);ctx.restore();
+  // 区域标签 + 同心细圈（升高时各自滑进画面）
+  for(const T of TAGS){const dpx=T.r*s;
+    const edge=smooth(60,110,dpx)*(1-smooth(250,310,dpx));
+    const a=smooth(T.t0,T.t0+0.35,t)*(1-smooth(T.t1-0.35,T.t1,t))*edge;if(a<=0.01)continue;
+    // 细圈（屏幕里画，随镜头转时它是圆，不用转）
+    ctx.save();ctx.globalAlpha=a*0.55;ctx.strokeStyle=ACC;ctx.lineWidth=1.2;ctx.setLineDash([6,8]);ctx.beginPath();ctx.arc(W/2,H/2,dpx,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+    const x=W/2+Math.cos(T.ang)*dpx,y=H/2+Math.sin(T.ang)*dpx;
+    ctx.save();ctx.globalAlpha=a;ctx.fillStyle=ACC;ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fill();ctx.restore();
+    ctx.font='600 30px "Microsoft YaHei",sans-serif';const w=ctx.measureText(T.txt).width+40;
+    const right=Math.cos(T.ang)>=0&&x+14+w<=696;const bx=right?x+14:Math.max(24,x-14-w);glassChip(bx,y-23,w,46,a);
+    E.text(T.txt,bx+w/2,y,30,'#ffffff',{alpha:a,weight:600});}
+  // ---------- 第 ③ 段：轮椅处的光圈标记 + 一行字 ----------
+  const m0=smooth(5.5,6.1,t),m1=smooth(6.0,6.6,t),m2=smooth(6.4,7.0,t);
+  if(m0>0){const pulse=(t*1.2)%1;
+    ctx.save();ctx.strokeStyle=ACC;ctx.shadowColor=ACC;ctx.shadowBlur=14;
+    ctx.globalAlpha=m0;ctx.lineWidth=2.5;const R0=lerp(110,26,E.easeOut(m0));ctx.beginPath();ctx.arc(W/2,H/2,R0,0,TAU);ctx.stroke();
+    ctx.shadowBlur=0;ctx.globalAlpha=m0*(1-pulse)*0.7;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(W/2,H/2,26+pulse*34,0,TAU);ctx.stroke();
+    ctx.globalAlpha=m0;ctx.lineWidth=2;for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.beginPath();ctx.moveTo(W/2+Math.cos(a)*34,H/2+Math.sin(a)*34);ctx.lineTo(W/2+Math.cos(a)*44,H/2+Math.sin(a)*44);ctx.stroke();}
+    ctx.restore();}
+  if(m1>0){ // 引线：斜线 + 横线，字放在横线上方
+    ctx.save();ctx.strokeStyle=ACC;ctx.lineWidth=1.6;ctx.globalAlpha=1;
+    const p0=[W/2+24,H/2-24],p1=[W/2+84,H/2-84],p2=[W/2+84+250*m1,H/2-84];
+    ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(lerp(p0[0],p1[0],Math.min(1,m1*2)),lerp(p0[1],p1[1],Math.min(1,m1*2)));if(m1>0.5)ctx.lineTo(p2[0],p2[1]);ctx.stroke();ctx.restore();}
+  if(m2>0){ctx.save();ctx.globalAlpha=m2;rr(ctx,W/2+92,H/2-150,212,58,12);ctx.fillStyle='rgba(10,24,44,0.55)';ctx.fill();ctx.strokeStyle='rgba(127,227,255,0.5)';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
+    E.text('去哪都行',W/2+198,H/2-121,44,'#ffffff',{alpha:m2,weight:700,spacing:2});}
+  // ---------- 第 ④ 段：名字 ----------
+  const n=smooth(7.0,7.6,t);
+  if(n>0){ctx.save();ctx.globalAlpha=n;rr(ctx,110,190,500,150,26);ctx.fillStyle='rgba(8,16,30,0.72)';ctx.fill();ctx.strokeStyle='rgba(127,227,255,0.5)';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
+    E.text('ROAM  R1',W/2,248,62,'#ffffff',{alpha:n,weight:500,spacing:12,shadow:'rgba(120,220,255,0.6)',blur:16});
+    ctx.fillStyle=`rgba(127,227,255,${0.9*n})`;ctx.fillRect(W/2-70*n,288,140*n,1.5);
+    E.text('电动轮椅',W/2,316,28,'#e6f6ff',{alpha:0.9*n,weight:400,spacing:8});}
+  E.vignette(0.45);
+};
+E.start(D);
+</script>
+</body></html>

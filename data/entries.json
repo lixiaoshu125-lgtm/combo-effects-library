@@ -7647,5 +7647,1842 @@
    "产品",
    "场景空间"
   ]
+ },
+ {
+  "id": "text-mask-reveal",
+  "name_cn": "大字透出画面",
+  "name_en": "Text mask reveal",
+  "aliases": [
+   "文字遮罩开场",
+   "镂空字开场",
+   "Zoom-through text",
+   "Text matte intro",
+   "Knockout text reveal"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "品牌片",
+   "活动 / 片头"
+  ],
+  "mood": [
+   "高级",
+   "克制",
+   "冲击"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "纯黑底上一个几乎占满宽度的粗体品牌名，字是镂空的，字里透出产品的运动画面、字外全黑；字缓慢放大、字距拉开，最后镜头扎进一个字母的笔画，笔画冲满画面，变成产品全屏，下面出一行功能和名字。",
+  "why": "字先把「名字」刻进观众脑子，字里的画面又先给一个产品的预告；推进字母时画面从「窗口」变成「整个世界」，是一个自带仪式感的开场，名字和产品被绑在一起记。",
+  "use_when": "产品发布片开场、品牌片片头、活动开幕；名字短（3–6 个字母）、产品有一段好看的运动画面可以放进字里。",
+  "avoid_when": "名字太长或笔画太细（透出的画面太少）；中文字笔画多而碎时效果差；产品画面本身暗、没有亮处，透不出来。",
+  "key": [
+   "字里的画面要比字外亮很多：字外纯黑，字里是亮背景加会动的产品，对比才强；字边缘用一圈很细的亮线收边，要干净锐利。",
+   "字和画面是两层：字放大，画面不跟着放大（画面在屏幕空间里自己转），才看得出是「透过字看到产品」；放大时字距同时略拉开，字不要出画。",
+   "推进挑一个笔画粗的字母（O 的左侧笔画最好），焦点对准笔画中线，约 1.5 秒从 1 倍推到 20 倍以上，笔画把整屏填满时用同一段画面接上，接缝处不留黑角；到位后产品停正，再出功能和名字，别在冲出时闪白。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "黑底，大字淡入，字里透出手表缓转的亮画面，字外全黑。",
+    "parts": [
+     "camera:adcam-static",
+     "fx:tf-fade-in-out",
+     "sound:tpl-652ad9f3"
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "字缓慢放大，字距略拉开，字里的画面继续动，一道斜光从字里扫过。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "fx:fx-glow",
+     "sound:tpl-3f282511"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6
+    ],
+    "what": "镜头推进字母 O 的笔画，笔画越来越大，边缘冲出画面，整个画面变成产品全屏。",
+    "parts": [
+     "camera:cm-hf-super-dolly-in",
+     "fx:tf-zoom-through",
+     "sound:tpl-c2709cf6"
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "产品停正；两条细线标注，下方一行功能，再出名字。",
+    "parts": [
+     "camera:adcam-static",
+     "pack:细线标注 + 细字名字（青色单色）",
+     "sound:tpl-fb531b59"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 只出「字里的那段产品画面」（亮背景里手表缓转）和一张产品停正的图；字、遮罩、放大、标注全部后期做（剪辑软件的轨道遮罩，或代码），因为 AI 写不准字也做不出干净的字形边缘。",
+   "segments": "产品运动画面 1 段 6–8 秒（要带停正的结尾），后期把字做遮罩套在上面；共 1 段生成加后期。",
+   "steps": [
+    "先出一段亮背景、产品缓慢自转的空镜，镜头固定，结尾产品转到正面并停住。",
+    "在后期里放一个粗体字图层，把它设为「轨道遮罩（Alpha）」套在这段画面上，字外保持纯黑。",
+    "给字图层做缩放关键帧：前半缓慢放大、字距拉开，后半对准 O 的笔画急推到 20 倍以上；画面层不放大。",
+    "笔画填满后画面层独立淡入到全屏，叠上标注和名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "产品运动画面",
+     "cn": "亮青色背景，柔和的光斑，一块白银色智能手表居中缓慢左右转动，表盘亮着彩色圆环，镜头固定，结尾转到正面停住，不要任何文字。",
+     "en": "Bright cyan background with soft bokeh, a silver smartwatch centered and slowly turning left and right, colorful activity rings lit on the dial, locked-off camera, ending frontal and still, no text anywhere."
+    },
+    {
+     "seg": "停正的产品",
+     "cn": "同一块手表正面特写，居中，亮背景柔和光斑，干净，适合叠字。",
+     "en": "Frontal close-up of the same smartwatch, centered, bright soft bokeh background, clean and ready for text overlay."
+    }
+   ],
+   "pitfalls": [
+    "让 AI 直接生成「字里有画面」的成片，字形会糊、会变形、会多出乱码字母，字必须后期做。",
+    "产品运动画面里模型常中途切镜头或让手表外形变，字里透出的部分对不上推进后的全屏画面；要用同一段画面同时做字里和全屏。",
+    "画面太暗时透字效果出不来，提示词要写 bright background。"
+   ],
+   "code_alt": "After Effects：字图层放在画面上方、画面层选「Alpha 遮罩」，字层缩放加 3D 摄像机推进；或 Premiere 里用字幕当轨道遮罩。本库示意片用画布的 destination-in 合成实现。"
+  },
+  "demo": {
+   "video": "media/text-mask-reveal.mp4",
+   "poster": "media/text-mask-reveal.jpg",
+   "note": "代码示意（手表是通用造型，名字 ORBIT 虚构）。源文件 demos/text-mask-reveal.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Create a Zoom-Through Text Intro Transition With After Effects CC（tutvid）",
+    "url": "https://tutvid.com/after-effects/zoom-text-intro-transition-effect-effects-cc/",
+    "note": "只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Matte text animations in After Effects（PremiumBeat）",
+    "url": "https://www.premiumbeat.com/blog/matte-text-animations-in-after-effects/",
+    "note": "只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "title-fly-through",
+   "into-the-screen",
+   "hero-entrance"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "refs_missing": "没找到具体某条发布会成片的链接，只有做法教程。",
+  "role": [
+   "开场 / 片头",
+   "揭示亮相"
+  ],
+  "subject": [
+   "文字 / 标志",
+   "产品"
+  ]
+ },
+ {
+  "id": "top-down-spiral-rise",
+  "name_cn": "顶拍螺旋上升",
+  "name_en": "Top-down spiral rise",
+  "aliases": [
+   "俯拍旋转升空",
+   "垂直俯拍螺旋",
+   "Nadir spiral rise",
+   "Overhead spiral ascent"
+  ],
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "地产 / 城市",
+   "产品发布",
+   "电商"
+  ],
+  "mood": [
+   "大气",
+   "规整",
+   "高级"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "正俯拍，镜头一边匀速慢转、一边升高：开头只看到产品顶部和地砖纹，然后广场、环路、绿地、街区屋顶一层层进入，始终以产品为圆心，升到最高成一张同心加放射的图案，产品处一个光圈标记加一行字，最后出名字。",
+  "why": "每升一段就多交代一层环境（产品在广场 → 在城里），观众一边看图案一边明白「这个产品放在什么世界里」；匀速转加圆心构图让画面像一张精致的地图，很稳、很高级。",
+  "use_when": "户外或要说明使用环境的实体产品（轮椅、车、无人机、户外设备）、园区和地产片、品牌片的开场；产品能放在场景正中间。",
+  "avoid_when": "产品本身没有好看的顶视轮廓；场景杂乱、没有环形或规整的结构（升起来只是一团乱）；室内小空间。",
+  "key": [
+   "构图始终以产品为圆心，场景要有同心 / 放射的结构（环路、树环、街区环），升起来才成图案；旋转整段约 90°，匀速，不晃。",
+   "升高用对数速度：前 2 秒慢（还看得清产品），中段快（环境一层层进），最后 1.5 秒收慢停在最高点；每层环境进来时配一个很小的名字标签，字 ≥22px。",
+   "最高点用一个小光圈加细线标出产品，字写使用承诺（去哪都行）；产品、标记、名字三样不重叠。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "正俯拍，轮椅在圆心，只见顶部轮廓和同心地砖纹，镜头已经开始慢转慢升。",
+    "parts": [
+     "camera:seedcam-ang11-birdseye",
+     "camera:cm-subtle-drift",
+     "sound:tpl-5940b0de"
+    ]
+   },
+   {
+    "t": [
+     2,
+     5.5
+    ],
+    "what": "边转边升：广场、环形小路、草坪和树冠、一圈圈街区屋顶依次进入，各出一个小标签。",
+    "parts": [
+     "camera:cm-overhead-spin-rise",
+     "camera:cm-dji-helix",
+     "sound:tpl-3f282511"
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     7
+    ],
+    "what": "升到最高，画面是同心加放射的图案；轮椅处出光圈标记，引线引出「去哪都行」。",
+    "parts": [
+     "fx:fx-spotlight",
+     "fx:fx-zoom-callout",
+     "sound:own-60419f61"
+    ]
+   },
+   {
+    "t": [
+     7,
+     8
+    ],
+    "what": "画面下方压暗，名字细字淡入。",
+    "parts": [
+     "fx:tf-fade-in-out",
+     "sound:tpl-fb531b59"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 出「顶拍旋转上升」的空镜，产品和场景用同一张顶视首帧锁住；标记、引线、字全部后期叠，地图式的标签也后期做。",
+   "segments": "近景 1 段（产品在圆心，3 秒）、升起 1–2 段（各 4–5 秒），后期用拉远加叠化接成连续一条；共 2–3 段。",
+   "steps": [
+    "先做一张顶视首帧：产品在圆形广场正中，周围有环路、树环、街区。",
+    "用首帧出「镜头垂直升高同时慢转」的视频，旋转角度写清（90 度以内）。",
+    "每段末帧当下一段首帧，保证圆心不漂；后期叠标记和字。"
+   ],
+   "prompts": [
+    {
+     "seg": "近景",
+     "cn": "正俯拍，一台白色电动轮椅停在圆形广场正中，地面是同心圆地砖，镜头缓慢旋转并缓慢升高，产品始终在画面中心，不要文字。",
+     "en": "Straight top-down shot, a white electric wheelchair at the center of a circular plaza with concentric paving, the camera slowly rotating while rising, product always at frame center, no text."
+    },
+    {
+     "seg": "升起",
+     "cn": "镜头继续垂直升高并匀速旋转，露出环形小路、草坪、树冠和一圈圈街区屋顶，轮椅始终在圆心，构图呈同心圆图案，不要切镜头。",
+     "en": "The camera keeps rising vertically with steady rotation, revealing a ring path, lawn, tree canopies and concentric city blocks, the wheelchair always at the center, concentric composition, no cuts."
+    }
+   ],
+   "pitfalls": [
+    "模型旋转会忽快忽慢、甚至中途变成斜俯拍，圆心就漂了；提示词写 constant slow rotation、strictly top-down。",
+    "升高到远处时产品会被画没或变形，需要首尾帧都含产品。",
+    "环境结构不规整时模型会乱补建筑，图案出不来；最好先用 3D 或图做一张规整的首帧。"
+   ],
+   "code_alt": "Blender 或 Unreal：顶视正交或长焦镜头，绕世界原点旋转并沿 Z 轴升高；本库示意片用 2D 画布把世界按米摆好，镜头只做旋转加缩放。"
+  },
+  "demo": {
+   "video": "media/top-down-spiral-rise.mp4",
+   "poster": "media/top-down-spiral-rise.jpg",
+   "note": "代码示意（轮椅与城市都是通用造型，名字 ROAM 虚构）。源文件 demos/top-down-spiral-rise.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "How do I use the Spiral Cineshot?（Parrot）",
+    "url": "https://www.parrot.com/en/support/anafi/how-do-i-use-the-spiral-cineshot",
+    "note": "只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "例子",
+    "title": "Drone top-down rises above surfer（Storyblocks）",
+    "url": "https://www.storyblocks.com/video/stock/drone-top-down-rises-above-surfer-paddling-above-reef-351695002",
+    "note": "只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "hyperlapse-city",
+   "scale-pullback-reveal",
+   "pull-out-transition"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "refs_missing": "没找到具体某条品牌广告成片，只有航拍螺旋上升的说明和素材页。",
+  "role": [
+   "开场 / 片头",
+   "揭示亮相"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "object-wipe-transition",
+  "name_cn": "产品擦过换场",
+  "name_en": "Product wipe transition",
+  "aliases": [
+   "物体划像",
+   "自然擦除",
+   "遮挡转场（产品版）",
+   "Object wipe",
+   "Natural wipe"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "电商",
+   "品牌片"
+  ],
+  "mood": [
+   "利落",
+   "节奏感",
+   "清爽"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "一台平板在咖啡店里放视频，然后它贴着镜头从右往左一扫而过，扫过之后变成飞机上打字；再从下往上擦一次，变成客厅手写；第三次之后平板停在正中，三个场景缩成小卡片排在下面，出名字。",
+  "why": "产品自己就是换场的道具：每次擦过都换一个使用场合，观众不用看参数就知道「到哪都能用」；擦过只有零点几秒，节奏快，又让产品一直是主角。",
+  "use_when": "一个产品多个使用场合的功能片、电商短视频、发布会里串几段使用场景；产品有一面大而平（平板、手机、笔记本、箱包）。",
+  "avoid_when": "产品太小或形状不规则，擦过时盖不住画面；场景之间亮度色温差不多（换场看不出）；只有一个场景。",
+  "key": [
+   "擦过要快（约 0.3–0.4 秒）、近大远小、略虚、带方向模糊；产品比画面大，能在中间那一瞬完整盖住画面，换场就藏在这一瞬。",
+   "旧场景在产品前缘之前、新场景只在产品后缘之后露出，不能提前露；每次换场换方向（右到左、下到上、左到右），节奏才不单调。",
+   "三个场景的亮度和色温要拉开（暖 / 冷 / 中性），每个场景里产品都在做不同的事（看、打字、写），最后用小卡片收成一句话。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "咖啡店桌面，平板竖放在支架上播放视频，暖色，浅景深。",
+    "parts": [
+     "camera:adcam-static",
+     "sound:tpl-b573e6d2",
+     "sound:own-1a56b41d"
+    ]
+   },
+   {
+    "t": [
+     2,
+     2.4
+    ],
+    "what": "平板贴着镜头从右往左滑过，近大略虚、带方向模糊，盖住画面的一瞬换成下一个场景。",
+    "parts": [
+     "camera:cm-foreground-pass",
+     "fx:tf-wipe",
+     "sound:tpl-7f170136"
+    ]
+   },
+   {
+    "t": [
+     2.4,
+     4.4
+    ],
+    "what": "飞机小桌板，冷色，平板横放配键盘，屏幕里光标在走。",
+    "parts": [
+     "camera:adcam-static",
+     "sound:own-56aa3ff1",
+     "sound:tpl-652ad9f3"
+    ]
+   },
+   {
+    "t": [
+     4.4,
+     4.8
+    ],
+    "what": "平板从下往上再擦过一次，换成客厅。",
+    "parts": [
+     "camera:cm-occlusion-transition",
+     "fx:tf-whip-post",
+     "sound:tpl-02a47a82"
+    ]
+   },
+   {
+    "t": [
+     4.8,
+     6.4
+    ],
+    "what": "客厅地毯，中性色，手写笔在屏幕上画出一条线（只画笔尖）。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "sound:own-87b31c54"
+    ]
+   },
+   {
+    "t": [
+     6.4,
+     8
+    ],
+    "what": "第三次擦过后平板停在画面正中，三个场景缩成小卡片排在下方，一行功能，名字。",
+    "parts": [
+     "fx:tf-fade-in-out",
+     "pack:场景卡片（毛玻璃边框 + 小字）",
+     "sound:tpl-fb531b59"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 分别出三个场景的空镜（每个里产品在做一件事）和三段「产品贴镜头擦过」的短镜头，后期把擦过的瞬间对齐剪接；卡片和字后期叠。",
+   "segments": "场景 3 段（各约 2 秒）、擦过 3 段（各约 0.5 秒，要包含完全盖住画面的一帧）、收尾 1 段，共 7 段。",
+   "steps": [
+    "三个场景都用同一张产品图做首帧，保证外形、颜色一致。",
+    "擦过段：产品从镜头边缘滑进、盖满画面、再滑出，背景分别接上一场景末帧和下一场景首帧，擦过本身不要带别的东西。",
+    "剪辑时在盖满画面的那一帧切换，方向用转场或 3 段不同方向的素材；做完加方向模糊。",
+    "收尾用同一产品图加三个场景截图缩成卡片。"
+   ],
+   "prompts": [
+    {
+     "seg": "擦过",
+     "cn": "一台银灰色平板电脑背面贴近镜头，从画面右侧快速滑向左侧，占满整个画面后滑出，近大远小，轻微失焦，带运动模糊，不要切镜头。",
+     "en": "The back of a silver-grey tablet very close to the lens sweeps quickly from right to left, filling the entire frame before exiting, large and slightly out of focus with motion blur, no cuts."
+    },
+    {
+     "seg": "咖啡店",
+     "cn": "咖啡店木桌上，平板竖放在支架上播放一段日落视频，暖色光，浅景深，镜头固定。",
+     "en": "On a wooden cafe table a tablet stands upright on a stand playing a sunset video, warm light, shallow depth of field, locked-off camera."
+    },
+    {
+     "seg": "飞机上",
+     "cn": "飞机小桌板上平板横放配键盘，屏幕里文档光标在走，冷色光，舷窗在背景。",
+     "en": "A tablet with a keyboard on an airplane tray table, a document cursor moving on screen, cool light, a window in the background."
+    }
+   ],
+   "pitfalls": [
+    "模型常把擦过的物体画成别的东西（变成手、变成墙），或擦过时中途换了产品外形；要写清是同一台平板的背面。",
+    "擦过那一帧如果没有完全盖住画面，切换处会穿帮；多出几帧余量。",
+    "三个场景里平板的颜色、边框会漂，必须同一张首帧图，并逐段对照。"
+   ],
+   "code_alt": "After Effects / 剪辑软件：旧场景在下、新场景在上，用产品的形状做遮罩手动关键帧，加方向模糊；本库示意片用画布裁剪实现。"
+  },
+  "demo": {
+   "video": "media/object-wipe-transition.mp4",
+   "poster": "media/object-wipe-transition.jpg",
+   "note": "代码示意（平板是通用造型，名字 NOVA PAD 虚构）。源文件 demos/object-wipe-transition.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "How to create a moving object transition in Premiere Pro（PremiumBeat）",
+    "url": "https://www.premiumbeat.com/blog/create-moving-object-premiere-pro",
+    "note": "只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Wipers au Naturel（Videomaker）",
+    "url": "https://www.videomaker.com/article/f5/12726-wipers-au-naturel/",
+    "note": "只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "What is a natural wipe in video editing?（Adobe）",
+    "url": "https://adobe.com/creativecloud/video/hub/ideas/what-is-natural-wipe-in-video-editing.html",
+    "note": "只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "whip-chain",
+   "match-cut-chain",
+   "product-anchor-scenes"
+  ],
+  "user_notes": [],
+  "origin": [
+   "短视频爆款",
+   "广告大片"
+  ],
+  "refs_missing": "没找到某条用平板做擦除的具体成片链接，只有自然擦除的通用教程。",
+  "role": [
+   "换场串场",
+   "讲功能 / 使用"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "grid-to-hero",
+  "name_cn": "多款网格收成一款",
+  "name_en": "Grid collapse to hero",
+  "aliases": [
+   "网格聚焦主款",
+   "矩阵推进",
+   "Grid to hero",
+   "Grid zoom reveal"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "电商",
+   "时尚 / 服饰",
+   "品牌片"
+  ],
+  "mood": [
+   "规整",
+   "高级",
+   "节奏感"
+  ],
+  "duration": "6–10 秒",
+  "oneliner": "画面分成 4×6 整齐网格，每格是同一款运动鞋的不同配色，在轻轻地动；格子按节拍从左上到右下一波波亮起，然后镜头推进中心那一格，周围变暗、变虚、缝隙变宽散开，中心格涨满全屏成主视觉，缓转加轮廓光，最后弹出三条细线标注和名字。",
+  "why": "先用一整面网格告诉观众「这是一个系列、有很多选择」，再把注意力一镜收到主推款上；整齐的网格和按拍亮起的节奏自带设计感，推进是连续的，不是硬切。",
+  "use_when": "一个系列多个配色或多个款式的发布（鞋、耳机、手机壳、服饰）；电商首屏动效；要从「全系」落到「主推一款」。",
+  "avoid_when": "只有一个款式；各格里的产品差别太小、看不出是不同款；格子数太多导致单格里什么都看不清。",
+  "key": [
+   "网格必须对齐整齐（缝隙一致）；亮起用对角线一波一波，对着音乐重拍，每个格子里的产品都有一点点动（转、晃、扫光、浮动），不能是死图。",
+   "推进是一个连续镜头：缩放加平移，中心格居中放大，周围格子同时变暗、变虚、往外散（缝隙变宽），不切镜头；中心格的颜色涨满整个画面当主视觉背景。",
+   "主视觉里产品缓转、一圈轮廓光，标注一次出一条、各占一块地方、线拐弯不交叉，字 ≥36px，名字最后出。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "4×6 网格，每格一款配色的鞋在轻微地动；格子按节拍从左上到右下对角线一波波亮起。",
+    "parts": [
+     "fx:tf-window-slices",
+     "fx:fx-split-screen",
+     "sound:own-b9f38faa"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "镜头推进中心那一格，周围格子变暗、虚化、往外散，缝隙变宽，中心格涨满全屏。",
+    "parts": [
+     "camera:adcam-push-in",
+     "fx:tf-blur-transition",
+     "sound:tpl-3f282511"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "中心格成主视觉：橙色背景，鞋缓转，一圈青色轮廓光，一道扫光。",
+    "parts": [
+     "camera:cm-hf-super-dolly-in",
+     "fx:fx-glow",
+     "sound:tpl-a66ac721"
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "三条细线标注依次弹出（网面、重量、中底），最后出名字。",
+    "parts": [
+     "fx:fx-zoom-callout",
+     "pack:细线标注（点 + 线 + 大字 + 小字）",
+     "sound:tpl-fb531b59"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 出主推款的主视觉（缓转）和各配色的单图；网格排版、亮起节奏、推进、标注全部后期（或代码）做，因为 24 格的整齐对位 AI 做不准。",
+   "segments": "主视觉缓转 1 段 4–5 秒；配色图 11–23 张静图（或每张 2 秒小动图）；后期合成网格并推进。",
+   "steps": [
+    "用同一张鞋的 3D 或设计图，出 12 个配色，每个先做静图，再按需做 2 秒微动。",
+    "在剪辑软件或后期里排成 4×6 网格（可重复），做对角线亮起和推进关键帧。",
+    "中心格单独出一段高质量缓转视频，推进到位时无缝接上。",
+    "标注和名字后期叠。"
+   ],
+   "prompts": [
+    {
+     "seg": "主视觉缓转",
+     "cn": "橙色渐变背景，一双橙色运动鞋居中，侧面，缓慢小幅度转动，青色轮廓光，干净的棚拍质感，镜头固定。",
+     "en": "Orange gradient background, a pair of orange running shoes centered in side view, slowly turning a few degrees, cyan rim light, clean studio look, locked-off camera."
+    },
+    {
+     "seg": "配色图",
+     "cn": "同一款运动鞋，蓝色配色，侧面，深色背景，棚拍，与主视觉同一角度。",
+     "en": "The same running shoe in cobalt blue, side view, dark background, studio shot, same angle as the hero."
+    }
+   ],
+   "pitfalls": [
+    "让 AI 一次生成整个 4×6 网格，格子大小不齐、鞋款会互相变形；网格要后期拼。",
+    "各配色图里鞋的形状会漂，必须同一张底图换色。",
+    "推进段如果用 AI 生成，会在中途换鞋或糊掉；推进用后期缩放更稳。"
+   ],
+   "code_alt": "After Effects：网格用预合成排好，整体缩放加位置关键帧推进，周围格子用透明度加模糊；本库示意片用画布把格子按镜头变换绘制。"
+  },
+  "demo": {
+   "video": "media/grid-to-hero.mp4",
+   "poster": "media/grid-to-hero.jpg",
+   "note": "代码示意（运动鞋是通用造型，名字 AERO RUN 虚构）。源文件 demos/grid-to-hero.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "How to create grid transitions with AI（invideo）",
+    "url": "https://invideo.io/blog/how-to-create-grid-transitions-with-ai/",
+    "note": "只看了搜索结果，没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Zoom-out to a grid of clips（Creative COW 论坛）",
+    "url": "https://creativecow.net/?p=1838526",
+    "note": "只看了搜索结果，没打开核对。"
+   }
+  ],
+  "related": [
+   "morph-lineup",
+   "split-screen-sync",
+   "product-hero-spin"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "refs_missing": "没找到具体某条品牌成片链接，只有网格转场的通用教程。",
+  "role": [
+   "揭示亮相",
+   "换场串场"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "scale-compare",
+  "name_cn": "尺寸对比衬托",
+  "name_en": "Size comparison reveal",
+  "aliases": [
+   "大小对比",
+   "参照物对比",
+   "一手握住",
+   "Scale reference"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "电商",
+   "科普解说"
+  ],
+  "mood": [
+   "干净",
+   "高级",
+   "轻快"
+  ],
+  "duration": "8 秒",
+  "oneliner": "浅色台面上一台小投影仪先被拍得占满画面，看不出多大；镜头拉远，硬币、杯子、手机一样一样滑进来，每样配一对横虚线和竖箭头，上方清单写「比杯子还矮 1 cm」；参照物退场，掌心大小的虚线框（角上一个小手掌图标）亮起，产品升起落进框里，标「一手握住」；最后出名字和重量。",
+  "why": "产品小不小，参数表说不清，放在熟悉的东西旁边一眼就懂。先把产品拍得「看不出大小」，再用参照物一样一样揭开，观众自己得出「原来这么小」的结论，比直接写尺寸有记忆点。",
+  "use_when": "体积或重量是卖点的产品：便携投影、迷你音箱、耳机、相机、折叠设备；电商首图视频；科普里讲「到底有多大」。",
+  "avoid_when": "产品本身大小不是卖点；参照物选得不熟悉（观众没概念）；一次放太多参照物，画面变成对比表。",
+  "key": [
+   "开场先拍特写、占满画面但四周留边，让人看不出大小；拉远要连续，产品比例不跳变。",
+   "参照物一样一样进来，间隔约 0.8 秒，每样一对横虚线 + 竖箭头 + 编号，上方清单同编号，对应关系一眼能看懂；同一时刻只有一样在动。",
+   "收尾用「手」这个人人都有的尺子：只画虚线框和一个线性手掌图标，让产品自己落进去，不画细节，也不画手指动作。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "产品正面特写占满画面，顶光，一道扫光掠过机身，看不出多大。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "fx:fx-glow",
+     "pack:机身扫光",
+     "sound:own-87b31c54"
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "镜头拉远，硬币、杯子、手机依次滑进来；每样一对横虚线、竖箭头和编号，上方清单逐行出现。",
+    "parts": [
+     "camera:cm-hf-super-dolly-out",
+     "pack:对比虚线 + 竖箭头 + 编号清单",
+     "sound:own-1a56b41d"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "参照物退场，掌心虚线框亮起，产品升起落进框里，浮出「一手握住」。",
+    "parts": [
+     "pack:掌心虚线框 + 手掌图标",
+     "camera:adcam-push-in",
+     "sound:tpl-03166813"
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "手掌淡出，产品悬在原位，出名字和重量数字。",
+    "parts": [
+     "fx:tf-cross-dissolve",
+     "pack:细字标题 + 重量数字"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 做不准尺寸比例，别让模型自己「摆参照物」。产品和参照物分别出同机位、同光的静图（或 3D 渲染），按真实尺寸在后期合成；只让模型做特写缓拉和产品落进手掌一段。对比线、箭头、清单全在后期叠。",
+   "segments": "3 段：产品特写（2 秒）、拉远（2.5 秒，可用后期缩放代替）、落进掌心（2 秒）。",
+   "steps": [
+    "按真实尺寸（厘米）画一张对比图：产品 + 硬币 + 杯子 + 手机，机位光线一致。",
+    "特写段用产品单图做缓慢推近，不用模型生成。",
+    "拉远用后期缩放，参照物用滑入动画逐个进场。",
+    "手掌段用手持产品的真实照片 / 渲染做末帧，首帧用悬空产品，让模型做落下。",
+    "虚线、箭头、清单、重量字全部后期。"
+   ],
+   "prompts": [
+    {
+     "seg": "产品特写",
+     "cn": "小型便携投影仪的正面特写，圆角方盒，深灰金属，浅灰干净台面，柔和顶光，一道缓慢的扫光掠过机身，镜头缓慢推近，不要出现人和文字。",
+     "en": "Close-up front view of a small portable projector, rounded square body, dark graphite metal, light grey clean tabletop, soft overhead light, a slow light sweep glides across the body, slow push-in, no people, no text."
+    },
+    {
+     "seg": "拉远",
+     "cn": "镜头平稳拉远，露出旁边的一枚硬币、一个白瓷杯、一部手机，投影仪位置不变，浅色台面，光线一致。",
+     "en": "Camera pulls back smoothly to reveal a coin, a white ceramic mug and a smartphone beside the projector, projector stays in place, light tabletop, consistent lighting."
+    },
+    {
+     "seg": "落进掌心",
+     "cn": "一只张开的手掌从上方降到产品下方，产品轻轻落在掌心，正好被手掌托住，浅灰背景，不要出现手指特写。",
+     "en": "An open palm lowers from above under the projector, the projector settles gently in the palm, light grey background, no finger close-ups."
+    }
+   ],
+   "pitfalls": [
+    "模型会悄悄把产品变大变小，拉远前后不是同一个尺寸，所以尺寸一定用后期合成来保证。",
+    "参照物容易被画成带品牌的真实物件（硬币 / 手机上出现商标），提示词要写通用造型。",
+    "手掌常画成多指畸形或和产品穿插；示意里只用剪影，真做建议用真实手模拍摄或 3D。",
+    "一镜头里让模型同时进场多个参照物，会同时乱动；要分开出、后期逐个进。"
+   ],
+   "code_alt": "AE：产品和参照物各一层，按厘米换算成像素，摄像机层做缩放；虚线用形状层的虚线描边加 Trim Paths 画出来。本库示意片是 Canvas 手绘，世界单位直接用厘米。"
+  },
+  "demo": {
+   "video": "media/scale-compare.mp4",
+   "poster": "media/scale-compare.jpg",
+   "note": "代码示意（产品、硬币、杯子、手机都是通用造型，名字虚构；手只用线性图标）。源文件 demos/scale-compare.html"
+  },
+  "refs": [],
+  "refs_missing": "没找到「特写占满画面 → 拉远 → 参照物逐个进场」的具体广告成片；这是产品发布和电商视频里常见的做法，没有可核对的链接。",
+  "related": [
+   "scale-pullback-reveal",
+   "feature-callouts",
+   "knolling-assemble"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "揭示亮相"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "spec-number-build",
+  "name_cn": "参数数字成型",
+  "name_en": "Kinetic spec numbers",
+  "aliases": [
+   "参数墙",
+   "数字老虎机",
+   "Spec wall",
+   "Number roll-in"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "汽车",
+   "电商",
+   "App / 软件"
+  ],
+  "mood": [
+   "科技",
+   "干净",
+   "有节奏"
+  ],
+  "duration": "8 秒",
+  "oneliner": "深色背景，一台笔记本半开，屏幕光照着键盘。四个参数数字依次从屏幕里飞到上方空处，像老虎机一样滚动后在拍点上定格，每次定格一道扫光掠过，下面一行细字说明：18 小时续航、1.2 kg、4K 屏幕、0.8 秒唤醒。四个数字排成 2×2 的参数墙，笔记本合上又秒开，参数墙收成一行，出名字。",
+  "why": "参数是发布会最枯燥的部分。让数字自己有动作（飞出、滚动、定格），并且定格卡在拍点上，参数就变成节奏的一部分；最后排成对齐的墙，观众记住的是整体印象。「合上又秒开」让其中一个参数用产品自己演出来。",
+  "use_when": "有好几个硬指标要一次讲清的发布片：笔记本、手机、汽车、相机；App 的数据亮点。",
+  "avoid_when": "只有一两个参数（直接大字更好）；参数没有说服力；一屏塞太多数字，沦为参数表。",
+  "key": [
+   "数字用细而高的字体、大字距，白色加一点强调色，不用粗黑体堆满屏；每个数字下面只配一行 36px 以上的说明。",
+   "一次只飞一个：飞出约 0.6 秒、滚动到定格，定格点对在音乐拍点上，约每 0.9 秒一个；定格时一道扫光，别用闪白。",
+   "参数墙要对齐（2×2 网格，可加极淡的对齐线）；至少有一个参数用产品自己演出来（合上又秒开）。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.5
+    ],
+    "what": "深色背景，笔记本半开，屏幕光洒在键盘上，缓慢推近。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "fx:fx-glow",
+     "pack:屏幕光照键盘"
+    ]
+   },
+   {
+    "t": [
+     1.5,
+     5
+    ],
+    "what": "四个数字依次从屏幕飞到上方空处，滚动后在拍点定格，每个定格一道扫光，下面浮出一行说明。",
+    "parts": [
+     "pack:数字滚动 + 定格扫光",
+     "fx:fx-light-leak",
+     "sound:own-87b31c54",
+     "sound:own-1a56b41d"
+    ]
+   },
+   {
+    "t": [
+     5,
+     6.5
+    ],
+    "what": "四个数字排成对齐的 2×2 参数墙；笔记本合上又打开，屏幕瞬间亮起，对应「0.8 秒唤醒」。",
+    "parts": [
+     "pack:2×2 参数墙 + 对齐线",
+     "fx:fx-glow",
+     "sound:own-60419f61"
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "参数墙收拢成一行，出名字。",
+    "parts": [
+     "fx:tf-cross-dissolve",
+     "pack:细字标题（大字距）"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "数字、滚动、扫光、参数墙全部用后期做（AE / 代码），模型只负责笔记本的镜头：半开推近、合上再打开。数字字体和对齐比生成更重要，别让模型生成含文字的画面。",
+   "segments": "2 段需要模型：笔记本半开推近（2 秒）、合上又打开（2 秒）；其余后期。",
+   "steps": [
+    "出一张笔记本半开、屏幕亮着、深色背景的产品图，屏幕内容尽量简单。",
+    "用它做首帧，生成缓慢推近。",
+    "另做一段合上再打开（屏幕黑 → 亮）。",
+    "后期：数字从屏幕位置飞出，做滚动和扫光，卡音乐拍点。",
+    "参数墙对齐用网格，收拢成一行再加名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "半开推近",
+     "cn": "一台深灰色笔记本半开放在深色背景上，屏幕发出柔和的冷色光照亮键盘，镜头缓慢推近，产品外形保持不变，不要文字。",
+     "en": "A dark grey laptop half open on a dark background, its screen casts a soft cool glow over the keyboard, slow push-in, keep the product shape unchanged, no text."
+    },
+    {
+     "seg": "合上再打开",
+     "cn": "笔记本平稳合上，停一下，再迅速打开，屏幕瞬间亮起，机身外形和机位保持不变。",
+     "en": "The laptop closes smoothly, pauses, then opens quickly and the screen lights up instantly; body shape and camera position stay unchanged."
+    }
+   ],
+   "pitfalls": [
+    "模型生成的数字和文字常常错字、乱码，数字一定后期加。",
+    "合上再打开时，模型容易把屏幕换成另一台，或让盖子穿过机身；要用首尾帧约束。",
+    "屏幕内容太复杂，模型会让它闪烁变形；屏幕用简单渐变。",
+    "一次让多个数字同时飞，会乱；逐个出、逐个定格。"
+   ],
+   "code_alt": "AE：每个数字一个文字层，用「源文字」表达式或 Slot 动画做滚动，定格后用 CC Light Sweep 扫光；参数墙用 2×2 参考线对齐。本库示意片：每位数字是一列 0–9 竖滚，逐位停下。"
+  },
+  "demo": {
+   "video": "media/spec-number-build.mp4",
+   "poster": "media/spec-number-build.jpg",
+   "note": "代码示意（笔记本是通用造型，名字虚构；不画人）。源文件 demos/spec-number-build.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Apple MacBook Air 产品页（18 小时续航等参数的呈现）",
+    "url": "https://www.apple.com/lae/macbook-air/",
+    "note": "页面是参数呈现的参考，不是「数字滚动定格」的视频；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到「数字从屏幕飞出、滚动定格、卡拍点」的具体广告成片，这是发布片常见手法。",
+  "related": [
+   "feature-callouts",
+   "hud-overlay-demo",
+   "title-fly-through"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "卡节奏 / 冲击"
+  ],
+  "subject": [
+   "产品",
+   "文字 / 标志"
+  ]
+ },
+ {
+  "id": "day-in-life-clock",
+  "name_cn": "一天时间线",
+  "name_en": "Day-in-the-life timeline",
+  "aliases": [
+   "一天的使用场景",
+   "同一机位过一天",
+   "Time-of-day montage"
+  ],
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "产品发布",
+   "App / 软件",
+   "电商"
+  ],
+  "mood": [
+   "温暖",
+   "日常",
+   "高级"
+  ],
+  "duration": "9 秒",
+  "oneliner": "机位不动，窗边一个角落，窗台上放着一台智能音箱。顶部一条细时间轴，光点从 07:00 走到 23:00；窗外的光从清晨暖金、中午白亮、傍晚橙红变成深蓝夜晚，墙上的窗格影子跟着平移拉长。到 07:00、12:30、18:00、22:30 四个时刻，音箱各做一件事（闹钟、播放、提醒、晚安，灯随它调暗），每件事浮出一张功能卡；最后四张卡排成一行，出名字。",
+  "why": "功能讲成「一天里的四个瞬间」比列清单好记：观众顺着时间看到自己的生活。光影是同一个时刻参数算出来的，所以连续平滑，不靠切镜头；卡片一张张飞到时间轴下，最后自然成了功能总览。",
+  "use_when": "全天候使用的产品：智能音箱、智能灯、手环、家电、App；品牌片想讲「陪你一整天」。",
+  "avoid_when": "产品只在某一个场合用；一天里没有四件能区分的事；时间线上塞太多时刻。",
+  "key": [
+   "机位完全不动，只让光变：天空、太阳 / 月亮、墙上窗格影子、室内灯都由同一个时刻 T 算出来，变化才连续。",
+   "每个时刻只做一件事：光环换颜色 + 一张功能卡，卡停留 1.4 秒以上；用完飞到时间轴下排成一行。",
+   "夜晚的收尾要有动作：室内灯随音箱一起调暗，观众一眼看到「晚安模式」的效果。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "07:00 清晨，暖金色的光，音箱顶部光环亮起，浮出「闹钟 · 轻柔唤醒」。",
+    "parts": [
+     "camera:adcam-static",
+     "pack:时间轴光点 + 光环 + 功能卡",
+     "sound:own-87b31c54"
+    ]
+   },
+   {
+    "t": [
+     2,
+     4
+    ],
+    "what": "12:30 中午，光变白亮、窗格影子上移变短；光环转青色，两侧声波，浮出「播放 · 午间音乐」。",
+    "parts": [
+     "fx:fx-glow",
+     "pack:声波弧线 + 光色渐变",
+     "sound:own-60419f61"
+    ]
+   },
+   {
+    "t": [
+     4,
+     6
+    ],
+    "what": "18:00 傍晚，光变橙红、影子拉长，落地灯亮起；光环闪两下，浮出「提醒 · 买菜」。",
+    "parts": [
+     "fx:tf-cross-dissolve",
+     "pack:光色渐变 + 功能卡",
+     "sound:ov-fr-5bd0a0ca"
+    ]
+   },
+   {
+    "t": [
+     6,
+     7.5
+    ],
+    "what": "22:30 夜晚，深蓝窗外有月亮，室内落地灯随音箱调暗，浮出「晚安模式」。",
+    "parts": [
+     "pack:室内灯渐暗",
+     "fx:fx-glow",
+     "sound:ov-fr-a1863e63"
+    ]
+   },
+   {
+    "t": [
+     7.5,
+     9
+    ],
+    "what": "四张功能卡在时间轴下排成一行，出名字。",
+    "parts": [
+     "fx:tf-cross-dissolve",
+     "pack:细字标题（大字距）"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "AI 很难保证「同一个角落、只有光在变」。做法：同一张房间图用图像模型改成清晨、中午、傍晚、夜晚四张（同机位、同构图、同产品），用它们做关键帧，在后期做平滑过渡；光点、时间轴、功能卡、光环都后期叠。",
+   "segments": "4 张关键帧图 + 过渡；也可以用代码 / 3D 直接算光。",
+   "steps": [
+    "先定一张房间图：窗、窗台、音箱、落地灯，机位固定。",
+    "同一张图分别改成四个时刻的光，音箱外形、位置不许变。",
+    "相邻两张做首尾帧过渡（光色渐变），或后期叠化 + 调色。",
+    "时间轴光点、功能卡、光环用后期做，光点位置对应画面时刻。",
+    "夜晚段落灯变暗用调色曲线和局部遮罩。"
+   ],
+   "prompts": [
+    {
+     "seg": "清晨",
+     "cn": "窗边的一个角落，窗台上放着一台圆柱形智能音箱，清晨暖金色阳光从窗外斜照进来，墙上有长长的窗格影子，机位固定，不要出现人。",
+     "en": "A corner by the window, a cylindrical smart speaker on the windowsill, warm golden morning sunlight slanting in, long window-pane shadows on the wall, locked-off camera, no people."
+    },
+    {
+     "seg": "中午到傍晚",
+     "cn": "同一个角落，光线从白亮的中午慢慢变成橙红色的傍晚，墙上的窗格影子平移并拉长，机位、音箱、窗户都不变。",
+     "en": "The same corner, light shifts slowly from bright white noon to orange sunset, window shadows slide and lengthen on the wall, camera, speaker and window unchanged."
+    },
+    {
+     "seg": "夜晚",
+     "cn": "同一个角落，窗外是深蓝夜晚和月亮，室内落地灯的暖光慢慢调暗，音箱顶部光环亮着，机位不变。",
+     "en": "The same corner at night, deep blue sky and moon outside, the warm floor lamp slowly dims, the speaker's top ring glows, camera unchanged."
+    }
+   ],
+   "pitfalls": [
+    "模型每次出图窗户、音箱、家具位置都会漂，不能一镜到底靠生成；必须用同一张图逐张改光。",
+    "光变化容易在中途「闪」（亮度跳变）；用后期调色做平滑过渡更稳。",
+    "音箱外形和灯环会变；用首尾帧和固定的产品参考图锁住。",
+    "时间轴和字不要让模型生成，必错字。"
+   ],
+   "code_alt": "AE：一张房间图 + 调整图层，关键帧控制色温、曝光、墙上窗格影子（形状层 + 变换 + 羽化）；时间轴用线条形状层 + 小圆点路径动画。本库示意片是 Canvas 手绘，所有光影由同一个时刻 T 算出。"
+  },
+  "demo": {
+   "video": "media/day-in-life-clock.mp4",
+   "poster": "media/day-in-life-clock.jpg",
+   "note": "代码示意（音箱、房间都是通用造型，名字虚构；不画人）。源文件 demos/day-in-life-clock.html"
+  },
+  "refs": [],
+  "refs_missing": "没找到「同机位过一天、时间轴光点 + 功能卡」的具体广告成片，这是智能家居发布片和品牌片常见的手法。",
+  "related": [
+   "day-to-night-lights",
+   "hyperlapse-city",
+   "feature-callouts"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "换场串场"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "stress-test-slowmo",
+  "name_cn": "耐用测试慢动作",
+  "name_en": "Durability test slow-motion",
+  "aliases": [
+   "三防测试",
+   "跌落浇水冰冻",
+   "Torture test",
+   "Rugged test montage"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "电商",
+   "运动",
+   "汽车"
+  ],
+  "mood": [
+   "硬朗",
+   "可靠",
+   "冲击"
+  ],
+  "duration": "8 秒",
+  "oneliner": "深灰实验室背景，硬朗侧光。一部边角带护角的三防手机，三次测试连成一条：从 1.5 m 落下，落地瞬间进入超慢动作（×0.1），护角压扁、扬起一点灰，屏幕完好；一股水从上方浇下，水花在慢动作里包住手机，屏幕亮着显示「IP68」；手机在冰霜画面里，边缘结霜，温度从 25° 滚到 -20°，屏幕照常亮；最后三项数据排成三行，出名字。测试之间用一道冷白光边斜扫换场。",
+  "why": "耐用不能靠形容词，要靠看得见的苦头。三次测试各用一个具体数字（1.5 m、IP68、-20°C），每次的冲击点放进慢动作里，观众看到的是「它扛住了」而不是「它说它扛得住」。不画人手，让产品自己的反馈（护角压缩、屏幕不灭）当主角。",
+  "use_when": "强调可靠性的产品：三防手机、运动相机、户外手表、工业设备、车载设备；电商里的耐用卖点。",
+  "avoid_when": "产品其实不耐用（会穿帮）；测试项目太多、每项都只有一闪；没有能放进慢动作的冲击点。",
+  "key": [
+   "三次测试各占约 2 秒，每次有一个慢动作的「冲击点」：落地、水花包住、结霜；右上角标倍速（×0.1），告诉观众这是慢放。",
+   "每次测试给一个数字（1.5 m / IP68 / -20°C），最后一次性排成三行；字 36px 以上，数据用强调色。",
+   "换场用一道带冷白亮边的斜线扫过，新场景在后面露出，不用整屏闪白；整条主角始终是同一部手机，屏幕始终亮着。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "左边刻度尺标 1.5 m，手机从上方落下，落地瞬间 ×0.1 超慢动作：护角压扁、扬灰，屏幕完好。",
+    "parts": [
+     "camera:adcam-static",
+     "pack:刻度尺 + ×0.1 标记 + 灰尘粒子",
+     "sound:tpl-03166813"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "冷白光边扫过换场；一股水浇在手机上，水花慢动作里包住机身，屏幕显示「IP68」。",
+    "parts": [
+     "fx:tf-wipe",
+     "fx:fx-light-leak",
+     "pack:水花粒子 + 水膜",
+     "sound:tpl-1841267a"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "换场到冰霜画面，边缘结霜，温度数字从 25° 滚到 -20°，屏幕照常亮。",
+    "parts": [
+     "fx:tf-wipe",
+     "pack:结霜 + 温度读数 + 温度计",
+     "sound:ov-fr-44d91ff5"
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "冷白光边换场，手机上方悬着，三项数据排成三行，出名字。",
+    "parts": [
+     "fx:tf-wipe",
+     "fx:tf-cross-dissolve",
+     "pack:三行数据 + 细字标题"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "每次测试单独出一段，用手机产品图做首帧锁外形；冲击点（落地、水花、结霜）用模型做慢动作，刻度尺、倍速标记、温度数字、数据行全部后期。换场用后期的光边扫屏。",
+   "segments": "3 段模型镜头（各 2 秒）+ 一段后期的数据页。",
+   "steps": [
+    "出一张三防手机产品图（深灰背景、侧光），作三段的首帧。",
+    "跌落段：首帧在空中，提示词写落地瞬间慢动作、护角压缩、灰尘。",
+    "浇水段：首帧手机站立，提示词写水从上方浇下、水花包住、屏幕仍亮。",
+    "低温段：首帧同图，提示词写边缘结霜、冷蓝光；温度数字后期。",
+    "后期：刻度尺、×0.1 标记、数据行、冷白光边换场。"
+   ],
+   "prompts": [
+    {
+     "seg": "跌落",
+     "cn": "一部带橙色护角的三防手机从上方落下，边角着地的瞬间进入超慢动作，护角微微压缩，地面扬起一点灰，屏幕完好，深灰实验室背景，侧光，机位固定。",
+     "en": "A rugged phone with orange corner bumpers falls from above; at the moment a corner hits the floor it goes into extreme slow motion, the bumper compresses slightly, a puff of dust rises, screen intact, dark grey lab background, hard side light, locked camera."
+    },
+    {
+     "seg": "浇水",
+     "cn": "一股水从上方浇在直立的三防手机上，水花在慢动作里包住机身，屏幕依然亮着，机身外形不变。",
+     "en": "A stream of water pours onto an upright rugged phone from above, splashes wrap around the body in slow motion, the screen stays lit, the phone shape does not change."
+    },
+    {
+     "seg": "低温",
+     "cn": "同一部手机放在冰霜里，画面边缘慢慢结霜，蓝色冷光，屏幕依然亮着，手机不动。",
+     "en": "The same phone in an icy environment, frost slowly creeps in from the frame edges, blue cold light, screen stays lit, phone stays still."
+    }
+   ],
+   "pitfalls": [
+    "落地瞬间模型常让手机「弹跳变形」或屏幕裂开，提示词写 screen intact，必要时多抽卡。",
+    "水花容易变成整只手机被水淹没、屏幕变糊；要写 screen stays lit 并控制水量。",
+    "结霜容易盖住手机本身；写 frost only at the frame edges。",
+    "三段里手机的护角颜色、外形常漂，所以每段用同一张首帧锁定。",
+    "画面上的数字和 IP68 必错字，后期加。"
+   ],
+   "code_alt": "AE：速度重映射做慢动作（落地前快、落地后 10%）；水花、灰尘用粒子插件；结霜用霜纹素材 + 遮罩从边缘往里长；换场用斜向渐变遮罩 + 辉光。本库示意片是 Canvas 手绘，落地时把手机在地面「切平」并压扁护角表示冲击。"
+  },
+  "demo": {
+   "video": "media/stress-test-slowmo.mp4",
+   "poster": "media/stress-test-slowmo.jpg",
+   "note": "代码示意（手机是通用造型，名字虚构；不画人）。源文件 demos/stress-test-slowmo.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Digital Trends：Apple iPhone 12 Ceramic Shield 广告（结尾慢动作落地）",
+    "url": "https://www.digitaltrends.com/?p=2642241",
+    "note": "广告结尾用慢动作展示手机落地，是同类手法；只看了搜索结果、没打开核对，链接出自搜索摘要，未确认是同一篇。"
+   }
+  ],
+  "refs_missing": "没找到「跌落 + 浇水 + 低温」三连测试的具体成片，这是三防产品广告的常见套路。",
+  "related": [
+   "speed-ramp-hit",
+   "liquid-splash-freeze",
+   "particle-burst-slowmo"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "卡节奏 / 冲击"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "terrain-cross-section",
+  "name_cn": "剖面地形穿越",
+  "name_en": "Side-section terrain run",
+  "aliases": [
+   "横剖面跟拍",
+   "地形剖面",
+   "Side-scroll terrain cutaway",
+   "Cross-section tracking"
+  ],
+  "level": "进阶",
+  "genres": [
+   "产品发布",
+   "汽车",
+   "运动",
+   "科普解说"
+  ],
+  "mood": [
+   "清晰",
+   "可靠",
+   "科技"
+  ],
+  "duration": "9 秒",
+  "oneliner": "像把地面切开看侧面：上面是天空和城市，下面露出土层剖面。一台电动轮椅从左往右走，镜头横向跟拍；依次过平路、5 cm 路沿（前轮抬起，细线标注，悬挂弹簧压缩）、12° 坡（角度弧线，车速不变）、碎石路（小曲线对比：地面抖、车身稳），到平台时天色转傍晚、大灯亮，名字出现。",
+  "why": "移动类产品的卖点是「什么路都能走」。用剖面把路况画成一条看得见的赛道，每一段只证明一件事（越障、爬坡、减震），观众不用读参数就信了。",
+  "use_when": "轮椅、代步车、电动滑板车、婴儿车、越野车、机器人底盘；要证明通过性、爬坡、减震的发布片。",
+  "avoid_when": "产品不靠底盘性能卖；真实路况数据不支撑（5 cm、12° 要是真的）；想拍人和情绪而不是性能。",
+  "key": [
+   "镜头横移跟拍，产品始终在画面中偏左（留出右边放标注），地形从右往左流过来，速度恒定，观众才感到「它没减速」。",
+   "每一段只标一件事，标注放右上角、用细线引到出事的那个点；同一时刻最多一张卡片，停留 1.7 秒以上。",
+   "车身姿态要合理：前轮先抬、后轮跟上、再回平；弹簧和车身有一点滞后，减震那段用「地面 / 车身」两条小曲线直接对比。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.5
+    ],
+    "what": "平整人行道，镜头横向跟拍，剖面露出路面和三层土壤；车轮在转。",
+    "parts": [
+     "camera:adcam-truck",
+     "camera:adcam-follow",
+     "pack:剖面地层 + 视差天际线",
+     "sound:ov-fr-a84312e6"
+    ]
+   },
+   {
+    "t": [
+     1.5,
+     3.5
+    ],
+    "what": "前轮碰到 5 cm 路沿抬起，后轮跟上；右上角卡片「越障 5 cm」，细线引到路沿，另一条小标签指向压缩的悬挂弹簧。",
+    "parts": [
+     "camera:cm-truck-pan",
+     "fx:fx-zoom-callout",
+     "pack:细线标注 + 弹簧压缩",
+     "sound:own-60419f61"
+    ]
+   },
+   {
+    "t": [
+     3.5,
+     5.5
+    ],
+    "what": "12° 坡：坡脚画出虚线基准和角度弧线，卡片「12° 爬坡 · 车速不变」，车身随坡抬起。",
+    "parts": [
+     "camera:seedcam-cam11-trackingside",
+     "pack:角度弧线 + 速度读数",
+     "sound:ov-fr-a84312e6"
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     7.5
+    ],
+    "what": "碎石路：地面颗粒起伏，车身只轻微晃；卡片「减震」里两条曲线，地面抖、车身稳。",
+    "parts": [
+     "camera:adcam-truck",
+     "pack:地面 / 车身对比曲线",
+     "sound:own-1a56b41d"
+    ]
+   },
+   {
+    "t": [
+     7.5,
+     9
+    ],
+    "what": "到达平台，天色从下午渐变到傍晚，大灯亮起照出一道光，名字和一句三个词的总结淡入。",
+    "parts": [
+     "camera:adcam-follow",
+     "fx:fx-glow",
+     "fx:tf-fade-in-out",
+     "sound:tpl-fb531b59"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "分两部分：用生图出剖面赛道的长图（一张横向的长条图，含各段地形），产品用同一视角单独出一张透明背景图；视频模型只做轮子转动和轻微车身起伏。标注、角度弧线、对比曲线用后期叠，别让模型生成文字。",
+   "segments": "5 段，每段 1.5–2 秒。最稳的做法是赛道长图加后期平移，产品抠图叠上去，车身俯仰用关键帧做。",
+   "steps": [
+    "生图：横向剖面长图，上面天空城市，下面分层土壤，地形依次是平路、路沿、坡、碎石、平台。",
+    "生图：同视角的轮椅侧面图，背景透明（或抠图）。",
+    "AE：赛道图匀速横移，轮椅固定在画面偏左，按地形高度给轮椅位置和俯仰角打关键帧，轮子做旋转表达式。",
+    "叠标注：细线、角度弧线、卡片，对比曲线用图表动画；天色和大灯用调色和发光层。"
+   ],
+   "prompts": [
+    {
+     "seg": "平路",
+     "cn": "横向剖面视角，扁平渐变风，上方是城市天际线，下方是分层土壤剖面，一台电动轮椅从左往右平稳行驶，侧面镜头横向跟拍，轮子转动。",
+     "en": "Flat gradient side cross-section view, city skyline above and layered soil below, an electric wheelchair rolling left to right, side tracking shot, wheels turning, no text."
+    },
+    {
+     "seg": "越障",
+     "cn": "轮椅前轮抬起越过一道低矮路沿，后轮随后跟上，车身姿态自然，悬挂有轻微压缩，镜头保持横向跟拍。",
+     "en": "The wheelchair front wheels lift over a low curb, rear wheels follow, natural body pitch, slight suspension compression, side tracking camera stays level, no text."
+    },
+    {
+     "seg": "碎石",
+     "cn": "轮椅驶过碎石路面，轮子随碎石起伏，车身几乎平稳，傍晚暖光。",
+     "en": "The wheelchair rolls over gravel, wheels bounce on stones while the body stays steady, warm dusk light, no text."
+    }
+   ],
+   "pitfalls": [
+    "模型会在中途切镜头或换视角，剖面一变成透视就破功；用长图平移最稳。",
+    "轮椅外形前后不一致（扶手、轮子数量变），产品抠图要固定用同一张。",
+    "模型画出来的路沿高度、坡角不准，标注的数字对不上；数字要由后期标，地形按数字做。",
+    "车身和地形穿模（轮子陷进地里或悬空），要按地形高度逐段手调。"
+   ],
+   "code_alt": "本库示意片是 Canvas 的二维画法：先算地形高度表，轮子沿真实地形接触，车架俯仰和弹簧压缩用一个小弹簧阻尼模型预先算好；AE 里用形状层做地层，轮椅用位置和旋转关键帧加表达式。"
+  },
+  "demo": {
+   "video": "media/terrain-cross-section.mp4",
+   "poster": "media/terrain-cross-section.jpg",
+   "note": "代码示意（轮椅是通用造型，名字、5 cm、12° 都是虚构数据）。源文件 demos/terrain-cross-section.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "美国 Access Board：人行道横坡对轮椅的影响（线稿图）",
+    "url": "https://webarchive.library.unt.edu/eot2008/20090813072003/http:/access-board.gov/prowac/guide/figure8.htm",
+    "note": "只是静态线稿，说明路况怎样影响轮椅；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到「横剖面赛道式」的轮椅或代步车广告成片；这种画法更像游戏侧滚关卡加产品发布的混合，建议用户自己提供参考。",
+  "related": [
+   "xray-cutaway",
+   "feature-callouts",
+   "hyperlapse-city"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "表现规模 / 氛围"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "data-stream-process",
+  "name_cn": "数据流进出处理",
+  "name_en": "Data stream processing visual",
+  "aliases": [
+   "信息汇入芯片",
+   "输入输出处理",
+   "Data in, results out",
+   "Input-process-output animation"
+  ],
+  "level": "进阶",
+  "genres": [
+   "App / 软件",
+   "产品发布",
+   "科普解说",
+   "品牌片"
+  ],
+  "mood": [
+   "科技",
+   "清晰",
+   "有序"
+  ],
+  "duration": "8 秒",
+  "oneliner": "深色背景，中央一枚立体小芯片。语音波形、照片、文档、表格从四周飞来，化成细细的光粒子流沿弧线汇入；芯片顶面的电路由外到内一层层点亮，脚下一圈细环转动表示处理中；然后芯片前沿依次滑出三张整齐的单色卡片（纪要、图表、翻译），排成一列，名字。输入多色杂乱，输出单色整齐。",
+  "why": "软件和智能功能看不见摸不着。把「乱进、整齐出」画成一条流水线，对比本身就是卖点，观众一眼明白这东西帮他做了什么。",
+  "use_when": "会议纪要、翻译、整理、搜索、自动化类 App 或硬件的功能介绍；融资和发布片里讲核心能力。",
+  "avoid_when": "产品只是一个小功能、没有明显的输入输出；输出结果本身不好看（卡片里没有东西可展示）。",
+  "key": [
+   "输入一定要乱：不同颜色、不同形状、不同方向、先后错开；输出一定要齐：同一种颜色、同样大小、对齐成一列。对比越强，效果越成立。",
+   "处理那段要有「在想」的感觉：电路由外圈、中圈到核心分三层点亮，加一圈慢转的细环，让人等得住，不要一下全亮。",
+   "输出一张张滑出，每张出来后里面的内容再自己长出来（要点一行行出现、曲线自己画、译文出现），别一次全给。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2.5
+    ],
+    "what": "十个多色小图标（波形、照片、文档、表格）从四周淡入，依次化成光粒子，沿弧线汇向芯片，粒子颜色逐渐变成统一的青色。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "fx:fx-echo-trails",
+     "pack:多色粒子流 + 弧线汇入",
+     "sound:ov-fr-965004c3"
+    ]
+   },
+   {
+    "t": [
+     2.5,
+     4.5
+    ],
+    "what": "芯片顶面的电路从外圈、中圈到核心一层层亮起，小光点沿线流动；脚下细圆环转动，标「处理中」。",
+    "parts": [
+     "camera:adcam-push-in",
+     "fx:fx-glow",
+     "pack:电路逐层点亮 + 环形进度",
+     "sound:ov-fr-98ac9bcc"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "三张卡片依次从芯片前沿滑出落位：会议纪要 · 3 条要点、图表自动生成、翻译一句到位，内容在卡片里自己长出来。",
+    "parts": [
+     "fx:tf-cover",
+     "pack:单色玻璃卡片 + 内容生长",
+     "sound:own-956044bc",
+     "sound:own-b9f38faa"
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "卡片排成整齐的一列，左边一条竖线串起三个对勾，一道光从上扫到下，顶部淡入名字和口号。",
+    "parts": [
+     "fx:fx-spotlight",
+     "fx:tf-fade-in-out",
+     "pack:竖线 + 对勾 + 扫光",
+     "sound:tpl-fb531b59"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "芯片和卡片用生图出静帧，汇入和点亮这类「按规则走」的动效用后期做（AE 粒子沿路径、描边修剪路径）；视频模型很难控制每个粒子的去向，容易糊成一团。",
+   "segments": "4 段：汇入（2.5 秒）、点亮（2 秒）、出卡片（2 秒）、收尾（1.5 秒）。",
+   "steps": [
+    "生图：深色背景上的立体芯片（等距视角，顶面有电路纹路）。",
+    "设计：输入图标四类、输出卡片三张，输出统一用同一套单色样式。",
+    "AE：粒子用路径动画加拖尾，电路用描边修剪路径分三组错开点亮，卡片用位置加缩放关键帧滑出。",
+    "加光：芯片辉光随汇入量变强，最后一道扫光和名字。"
+   ],
+   "prompts": [
+    {
+     "seg": "汇入",
+     "cn": "深色背景，一枚立体小芯片居中，四周飞来语音波形、照片、文档、表格的小图标，化成细细的彩色光粒子沿弧线汇入芯片，不要文字。",
+     "en": "Dark background, a small 3D isometric chip at the center, voice waveforms, photos, documents and spreadsheets fly in from all sides and dissolve into thin colorful light particle streams curving into the chip, no text."
+    },
+    {
+     "seg": "处理",
+     "cn": "芯片顶面半透明，内部电路由外到内一层层亮起青色光，脚下一圈细圆环缓慢转动。",
+     "en": "The chip top is translucent, circuit traces light up cyan from outside to inside in layers, a thin ring rotates slowly under it."
+    },
+    {
+     "seg": "输出",
+     "cn": "芯片前方依次滑出三张整齐的深色玻璃卡片，青色细边，排成一列。",
+     "en": "Three neat dark glass cards slide out in front of the chip one by one, thin cyan borders, lined up in a column."
+    }
+   ],
+   "pitfalls": [
+    "模型会把粒子画成一团烟雾，看不出「各自汇入」；粒子要后期做。",
+    "卡片里的文字会乱码，字要后期叠，模型只出空卡片。",
+    "芯片中途变形、尺寸跳变；用同一张静帧做首帧并锁定。",
+    "输入图标颜色不够杂、输出又带了杂色，对比就没了；提示词里分别写清「多色杂乱」和「单色整齐」。"
+   ],
+   "code_alt": "AE：粒子沿路径用 Trapcode Particular 或形状层复制器；电路用描边修剪路径错开；卡片用 Motion 的 Position + Scale 关键帧。本库示意片是 Canvas 二维画法，芯片用等距投影。"
+  },
+  "demo": {
+   "video": "media/data-stream-process.mp4",
+   "poster": "media/data-stream-process.jpg",
+   "note": "代码示意（芯片是通用造型，名字虚构）。源文件 demos/data-stream-process.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "Apple 发布 Apple Intelligence（官方新闻稿，含发布片）",
+    "url": "https://apple.com/in/newsroom/2024/06/introducing-apple-intelligence-for-iphone-ipad-and-mac",
+    "note": "发布片里有类似「个人信息汇入、结果输出」的表现，但没搜到具体画面描述；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到「数据化成粒子汇入芯片再滑出卡片」的具体广告成片，建议用户给一个想要的参考。",
+  "related": [
+   "inner-flow-xray",
+   "ui-float-layers",
+   "map-network-grow"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "role": [
+   "讲功能 / 使用",
+   "讲构造 / 工艺"
+  ],
+  "subject": [
+   "产品"
+  ]
+ },
+ {
+  "id": "screen-spill-ar",
+  "name_cn": "屏幕内容溢出到现实",
+  "name_en": "Screen-to-world spill (AR)",
+  "aliases": [
+   "界面里的东西长到现实",
+   "AR 落地",
+   "3D model spills out of screen",
+   "App to real room"
+  ],
+  "level": "高级",
+  "genres": [
+   "App / 软件",
+   "产品发布",
+   "电商",
+   "品牌片"
+  ],
+  "mood": [
+   "温暖",
+   "科技",
+   "惊喜"
+  ],
+  "duration": "8 秒",
+  "oneliner": "暖色客厅，茶几上斜放一台平板，屏幕里是家装 App 的 3D 椅子。线框从屏幕里伸出来，填上材质和颜色，落到地毯上变成真实大小（落地一圈定位环和影子，屏幕显示「已放置」）；平板上点色块，现实里的椅子颜色从一侧扫过去，换两次；镜头绕椅子转一小段，平板在前景虚化，名字。",
+  "why": "AR 类功能最怕「看着像特效」。让界面里的东西真的长到房间里，光影一致、大小真实，观众立刻懂「买之前能看到放在家里的样子」。",
+  "use_when": "家装、家具、汽车选配、服饰试穿、电商 AR 预览；任何「先在屏幕上看，再放到现实里」的功能。",
+  "avoid_when": "没有真实尺寸和光影一致的能力（会显得假）；产品只是屏幕里的内容，和现实无关；和「穿屏进入界面」同条片里别叠用，方向相反会乱。",
+  "key": [
+   "先让观众认出屏幕里的就是那把椅子，再让它离开屏幕：线框先出来（有「正在生成」的感觉），再填材质，最后落地变成真实大小，每一步 0.5–1 秒。",
+   "落地要有交代：地上一圈定位环、一点影子、屏幕同步变成「已放置」，把虚和实接上。",
+   "换色先在屏幕上有反馈（色块高亮、涟漪，不画手），隔 0.3 秒现实里的椅子从一侧扫色；镜头最后绕椅子转，平板留在前景虚化，证明光影和房间一致。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "暖色客厅浅景深，镜头近景对着平板缓推，屏幕里一把 3D 椅子慢慢转，下面有三个色块和「放置到房间」。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "fx:fx-vignette",
+     "pack:App 界面 + 小标题",
+     "sound:own-87b31c54"
+    ]
+   },
+   {
+    "t": [
+     2,
+     4
+    ],
+    "what": "椅子线框从屏幕里伸出、沿弧线飞向地毯，镜头同时拉远升高；线框边填上材质和颜色，落地时一圈定位环、一点影子，屏幕变「已放置」。",
+    "parts": [
+     "camera:cm-pull-rise",
+     "fx:fx-glow",
+     "pack:线框 + 材质生长 + 定位环",
+     "sound:tpl-03166813"
+    ]
+   },
+   {
+    "t": [
+     4,
+     6
+    ],
+    "what": "屏幕上点一下色块（高亮 + 涟漪），0.3 秒后椅子颜色从一侧扫过去；再点一次，再换一色。",
+    "parts": [
+     "camera:cm-locked-on",
+     "fx:tf-wipe",
+     "pack:色块点按 + 扫色",
+     "sound:own-ff7be659"
+    ]
+   },
+   {
+    "t": [
+     6,
+     8
+    ],
+    "what": "镜头绕着椅子转一小段，平板被带到前景并虚化，名字淡入。",
+    "parts": [
+     "camera:cm-orbit-pullback",
+     "camera:seedcam-cam24-shortarc",
+     "fx:tf-fade-in-out",
+     "sound:tpl-fb531b59"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "客厅和椅子各自单独出：客厅用生图出首帧，椅子用 3D 模型或多角度生图；「长出来」和「扫色」用后期做（线框用描边，扫色用遮罩），视频模型很难保证椅子落地后大小和透视一致。",
+   "segments": "4 段：平板近景（2 秒）、长出落地（2 秒）、换色（2 秒）、环绕（2 秒）。",
+   "steps": [
+    "生图：暖色客厅 + 平板的首帧，平板屏幕留空。",
+    "做椅子：简单 3D 模型（Blender 或生成式 3D），导出线框和三种颜色的渲染图。",
+    "AE：屏幕里叠 App 界面和旋转椅子；椅子从屏幕位置沿路径飞到地毯，缩放到真实大小；落地叠定位环和影子。",
+    "换色：同一张椅子三个颜色的图层，用从一侧扫过的遮罩切换；最后用 3D 相机做环绕，平板加景深虚化。"
+   ],
+   "prompts": [
+    {
+     "seg": "近景",
+     "cn": "暖色客厅，浅景深，茶几上斜放着一台平板，屏幕里是家装应用，显示一把 3D 椅子，镜头缓慢推近，不要多余文字。",
+     "en": "Warm cozy living room, shallow depth of field, a tablet leaning on a coffee table showing a furniture app with a 3D chair, slow push-in, no extra text."
+    },
+    {
+     "seg": "长出",
+     "cn": "一把椅子的线框从平板屏幕里长出来飞向地毯，填上布面和木腿材质，落地后变成真实大小，地上出现一圈细定位环和柔和影子。",
+     "en": "A wireframe chair grows out of the tablet screen and flies to the rug, fills with fabric and wood materials, lands at real size with a thin locator ring and soft shadow."
+    },
+    {
+     "seg": "换色",
+     "cn": "椅子的布面颜色从一侧扫过去变成另一种颜色，房间光线保持不变。",
+     "en": "The chair upholstery color sweeps from one side into another color, room lighting stays consistent."
+    }
+   ],
+   "pitfalls": [
+    "模型会在椅子落地时改变椅子外形或颜色，换色后木腿也变色；用分层图加遮罩做换色。",
+    "椅子大小和房间透视对不上（像贴上去的），要用 3D 相机而不是 2D 缩放。",
+    "平板屏幕里的字会乱码；界面要后期贴。",
+    "画手去点屏幕很容易变形，用界面自己的高亮和涟漪代替。"
+   ],
+   "code_alt": "AE：Element 3D 或 Cinema 4D 导入椅子，3D 相机环绕；扫色用形状遮罩做颜色切换；本库示意片是 Canvas 真透视镜头，屏幕界面用仿射变换贴在平板四角。"
+  },
+  "demo": {
+   "video": "media/screen-spill-ar.mp4",
+   "poster": "media/screen-spill-ar.jpg",
+   "note": "代码示意（平板、椅子、名字都是虚构；椅子由方块拼成，质感只是示意）。源文件 demos/screen-spill-ar.html"
+  },
+  "refs": [
+   {
+    "type": "例子",
+    "title": "IKEA Place：把家具虚拟摆进房间的 AR 应用（官方新闻）",
+    "url": "https://ikea.com/global/en/newsroom/innovation/ikea-launches-ikea-place-a-new-app-that-allows-people-to-virtually-place-furniture-in-their-home-170912/",
+    "note": "功能原型，不是广告成片；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到「线框从屏幕长出落到地毯」的具体广告成片，上面只是同类功能的来源。",
+  "related": [
+   "into-the-screen",
+   "ui-float-layers",
+   "press-to-effect"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片",
+   "短视频爆款"
+  ],
+  "role": [
+   "讲功能 / 使用"
+  ],
+  "subject": [
+   "产品",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "logo-from-lines",
+  "name_cn": "线条汇成标志",
+  "name_en": "Line-draw logo resolve",
+  "aliases": [
+   "线稿变 Logo",
+   "蓝图线稿片头",
+   "Blueprint to logo",
+   "Line-art logo reveal"
+  ],
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "活动 / 片头",
+   "产品发布"
+  ],
+  "mood": [
+   "精致",
+   "科技",
+   "克制"
+  ],
+  "duration": "7 秒",
+  "oneliner": "深色蓝图底，一架无人机用细亮线一笔笔画出来；线条一根根从轮廓上剥离，像丝带在空中转弯流动、从左上扫到右下，汇到画面中心拼成「圆环 + 斜切」的标志；线条变粗变实，表面扫过一道光，光环扩散；品牌名的字母依次淡入，一句口号。",
+  "why": "先让观众看清产品，再把产品「拆成」品牌符号，产品和品牌就连在一起了。线条流动的过程本身好看，又给收尾片头留了足够的仪式感。",
+  "use_when": "发布片、品牌片的结尾或片头；产品有鲜明轮廓、标志是几何形的时候；需要「从产品过渡到品牌」。",
+  "avoid_when": "标志太复杂（细节会糊）；产品轮廓线稿画出来不好认；片子节奏很快，没有 5 秒以上留给收尾。",
+  "key": [
+   "线条要有先后：从一个角扫向另一个角，每根线开始剥离的时间错开 0.85 秒，不能同时动；单根线头先走、尾巴拖着，才像丝带。",
+   "线要有粗细变化：飞的时候中间粗两头细，到位后统一变粗，叠成标志的厚度，再用实心标志盖住接缝。",
+   "成型那一下给一个信号：光环扩散、一道扫光，同时镜头稍稍稳住；字母再依次淡入，别和标志同时出。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     2
+    ],
+    "what": "蓝图网格底，十字定位线和角标；无人机用细亮线一笔笔画出来，笔尖带一点光。",
+    "parts": [
+     "camera:cm-slow-digital-push",
+     "pack:蓝图线稿 + 笔尖光",
+     "sound:own-87b31c54"
+    ]
+   },
+   {
+    "t": [
+     2,
+     4.5
+    ],
+    "what": "线条一根根从轮廓剥离，飞行中变粗、转弯，汇向中心，从左上到右下依次出发；背后柔光渐亮。",
+    "parts": [
+     "fx:fx-echo-trails",
+     "fx:tf-wind",
+     "pack:丝带流动 + 先后错开",
+     "sound:own-52c08058",
+     "sound:tpl-3f282511"
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     5.8
+    ],
+    "what": "线条拼成圆环加斜切，变成实心，一道光从左扫到右，一圈光环扩散。",
+    "parts": [
+     "fx:fx-glow",
+     "fx:tf-light-leak-transition",
+     "pack:实心化 + 扫光 + 光环",
+     "sound:tpl-fb531b59"
+    ]
+   },
+   {
+    "t": [
+     5.8,
+     7
+    ],
+    "what": "标志下方品牌名的字母逐个淡入上升，一道细线展开，口号淡入。",
+    "parts": [
+     "fx:tf-fade-in-out",
+     "pack:字母依次淡入",
+     "sound:own-87b31c54"
+    ]
+   }
+  ],
+  "ai": {
+   "method": "线稿一笔笔画出来、丝带汇聚这两段模型做不准（线条数量、去向控制不了），用后期做：产品线稿用矢量图加描边修剪路径，丝带用路径加拖尾。视频模型只适合做背景光和最后的扫光。",
+   "segments": "4 段：画线（2 秒）、汇聚（2.5 秒）、成型（1.3 秒）、名字（1.2 秒）。",
+   "steps": [
+    "把产品画成矢量线稿（或让生图出线稿再描成矢量），分成 40–60 条折线。",
+    "标志做成矢量，分成几段路径，每段对应一批线条。",
+    "AE：线稿用修剪路径错开画出；每根线用路径动画加变宽描边飞向标志对应位置，出发时间从一角向另一角错开。",
+    "到位后切换为实心标志，加扫光、光环；字母逐个淡入。"
+   ],
+   "prompts": [
+    {
+     "seg": "画线",
+     "cn": "深色蓝图背景，一架无人机的细亮线稿正在被一笔笔画出来，笔尖有微光，线条干净，不要文字。",
+     "en": "Dark blueprint background, a thin glowing line drawing of a drone being drawn stroke by stroke, soft light at the pen tip, clean lines, no text."
+    },
+    {
+     "seg": "汇聚",
+     "cn": "线稿的线条一根根脱离轮廓，像发光丝带在空中流动转弯，汇聚到画面中心。",
+     "en": "Lines peel off the drone outline one by one like glowing ribbons, flowing and curving through the air, converging to the center."
+    },
+    {
+     "seg": "成型",
+     "cn": "丝带汇成一个简洁的几何标志，圆环加一道斜切，变成实心，表面扫过一道光。",
+     "en": "The ribbons merge into a clean geometric logo, a ring with a diagonal slash, turning solid with a light sweep across it."
+    }
+   ],
+   "pitfalls": [
+    "模型做「线条汇聚」会变成一团乱线或烟雾，最后拼不出清晰标志；标志一定要用矢量后期拼。",
+    "产品线稿前后不一致，线数量、位置会跳；用同一份矢量。",
+    "线条同时出发会像「爆炸」，要有先后；提示词里写不出来，只能后期控制。",
+    "标志的粗细、圆环的缺口不准，要用矢量保证。"
+   ],
+   "code_alt": "AE：描边图层 + 修剪路径（Trim Paths）做画线；丝带用路径动画加 Taper 或变宽描边（Stroke Taper）；本库示意片是 Canvas 二维画法：每根线 44 个点，头先到、尾巴拖着走。"
+  },
+  "demo": {
+   "video": "media/logo-from-lines.mp4",
+   "poster": "media/logo-from-lines.jpg",
+   "note": "代码示意（无人机和标志、名字 KITE 都是虚构）。源文件 demos/logo-from-lines.html"
+  },
+  "refs": [
+   {
+    "type": "教程",
+    "title": "Adobe：用 Trim Paths 做多线条图案动画（After Effects 教程）",
+    "url": "https://helpx.adobe.com/si/after-effects/how-to/animate-multiline-patterns.html",
+    "note": "说明线条逐批出现的做法，不是汇成标志本身；只看了搜索结果、没打开核对。"
+   },
+   {
+    "type": "教程",
+    "title": "Adobe：Write-on 手写效果（Trim Paths）",
+    "url": "https://www.adobe.com/learn/after-effects/web/write-on-effect",
+    "note": "线稿一笔笔画出来的基础做法；只看了搜索结果、没打开核对。"
+   }
+  ],
+  "refs_missing": "没找到「产品线稿拆成丝带汇成标志」的具体广告成片，只找到做法教程。",
+  "related": [
+   "morph-lineup",
+   "title-fly-through",
+   "motion-path-ghost"
+  ],
+  "user_notes": [],
+  "origin": [
+   "广告大片"
+  ],
+  "role": [
+   "开场 / 片头",
+   "揭示亮相"
+  ],
+  "subject": [
+   "文字 / 标志",
+   "产品"
+  ]
  }
 ]

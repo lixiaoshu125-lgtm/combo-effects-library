@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>多款网格收成一款 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 多款网格收成一款：4×6 网格，每格一款配色的同一双鞋 → 按拍对角线亮起 → 镜头推进中心那一格，周围的格子变暗、变虚、缝隙变宽往外散 → 中心格占满全屏成主视觉（轮廓光缓转）→ 三条细线标注 + 名字。
+// 全程只有一个连续的镜头（缩放 + 平移），没有切。
+const {clamp,smooth,lerp,track,rng}=E;
+const W=E.W,H=E.H,TAU=Math.PI*2;
+const D={
+  title:'多款网格收成一款', dur:8,
+  segs:[
+    {t0:0,  t1:2.5, label:'① 4×6 网格 · 按拍对角线亮起', parts:'转场库 · 窗格切换 · 声音库 · 卡片落位轻响'},
+    {t0:2.5,t1:4.5, label:'② 推进中心格 · 周围散开', parts:'运镜库 · 推镜头 · 特效库 · 模糊'},
+    {t0:4.5,t1:6.5, label:'③ 中心格成主视觉 · 缓转', parts:'运镜库 · 产品旋转展示 · 声音库 · 产品亮相闪光'},
+    {t0:6.5,t1:8,   label:'④ 标注 + 名字', parts:'特效库 · 放大标注 · 声音库 · Logo 落版音'},
+  ],
+  beats:[0.6,1.2,1.8,2.5,4.5],
+};
+const ACC='#7fe3ff';
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function hex(h){const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255];}
+function mix(a,b,k){const A=hex(a),B=hex(b);return `rgb(${Math.round(A[0]+(B[0]-A[0])*k)},${Math.round(A[1]+(B[1]-A[1])*k)},${Math.round(A[2]+(B[2]-A[2])*k)})`;}
+function rgba(h,a){const A=hex(h);return `rgba(${A[0]},${A[1]},${A[2]},${a})`;}
+// ---------- 网格 ----------
+const GX=16,GY=41,CW=166,CH=193,GAP=8,ROWS=6,COLS=4;
+const HR=2,HC=1;                                   // 中心格（离网格中心最近的一格）
+const cellC=(r,c)=>[GX+c*(CW+GAP)+CW/2, GY+r*(CH+GAP)+CH/2];
+const HERO_COL={up:'#ff6a2b',ac:'#14161c',sole:'#f7f3ea'};
+const COLWAYS=[
+  {up:'#2f6bff',ac:'#ffffff',sole:'#eef1f5'},{up:'#b6e03a',ac:'#1b2a10',sole:'#f4f4ee'},{up:'#8a5bff',ac:'#ffd24a',sole:'#f1eefb'},{up:'#ececec',ac:'#2f6bff',sole:'#ffffff'},
+  {up:'#23262d',ac:'#ff4d6d',sole:'#e9eaee'},{up:'#ff7fb5',ac:'#ffffff',sole:'#fff3f8'},{up:'#ffd23a',ac:'#23262d',sole:'#fffaf0'},{up:'#17c3b2',ac:'#ffffff',sole:'#eefaf8'},
+  {up:'#e63946',ac:'#ffffff',sole:'#f6eeee'},{up:'#1d3a8a',ac:'#7fe3ff',sole:'#e9edf7'},{up:'#7fe3c0',ac:'#14332a',sole:'#f1faf6'},{up:'#c9ccd2',ac:'#ff6a2b',sole:'#ffffff'},
+];
+const CELLS=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const i=r*COLS+c;const hero=(r===HR&&c===HC);
+  CELLS.push({r,c,hero,col:hero?HERO_COL:COLWAYS[(i+(i>=HR*COLS+HC?-1:0))%COLWAYS.length],type:hero?1:i%4,ph:(i*1.7)%TAU,base:[-0.32,0.1,-0.15,0.28,0.0,-0.25][(i*5)%6],flip:hero?1:(((i*7)%3===0)?-1:1),tw:0.25+(r+c)*0.27});}
+// ---------- 鞋（侧视，鞋头朝右，宽约 300）----------
+function upperPath(c){c.beginPath();c.moveTo(-144,36);c.bezierCurveTo(-152,10,-152,-22,-146,-44);c.bezierCurveTo(-140,-54,-122,-56,-108,-52);c.bezierCurveTo(-92,-48,-78,-40,-70,-44);
+  c.lineTo(-62,-78);c.bezierCurveTo(-52,-84,-38,-78,-30,-66);c.bezierCurveTo(-10,-52,20,-40,56,-28);c.bezierCurveTo(92,-20,130,-8,148,18);c.bezierCurveTo(156,28,156,36,148,38);c.closePath();}
+function solePath(c){c.beginPath();c.moveTo(-154,30);c.lineTo(150,28);c.bezierCurveTo(172,28,178,58,152,72);c.lineTo(-132,84);c.bezierCurveTo(-158,84,-164,52,-154,30);c.closePath();}   // 厚中底
+const MESH=(()=>{const p=document.createElement('canvas');p.width=10;p.height=10;const g=p.getContext('2d');g.fillStyle='rgba(255,255,255,0.20)';g.beginPath();g.arc(2.5,2.5,1.5,0,TAU);g.fill();g.beginPath();g.arc(7.5,7.5,1.5,0,TAU);g.fill();return p;})();
+function drawShoe(c,col,o){o=o||{};
+  c.save();
+  // 3/4 视角：对侧的鞋底和鞋面露出一圈暗边（在近侧后面，向左上错开）
+  c.save();c.translate(-9,-7);solePath(c);c.fillStyle=mix(col.sole,'#000000',0.45);c.fill();upperPath(c);c.fillStyle=mix(col.up,'#000000',0.55);c.fill();c.restore();
+  // 中底（厚）：渐变 + 侧面压纹 + 彩条 + 气垫窗 + 黑色大底带花纹
+  solePath(c);const sg=c.createLinearGradient(0,28,0,84);sg.addColorStop(0,col.sole);sg.addColorStop(1,mix('#ffffff','#7d8492',0.6));c.fillStyle=sg;c.fill();
+  c.save();solePath(c);c.clip();
+  c.fillStyle=col.ac;c.fillRect(-170,36,340,4);
+  c.fillStyle='rgba(20,22,28,0.92)';c.fillRect(-170,76,340,12);                                        // 大底
+  c.fillStyle='rgba(255,255,255,0.20)';for(let x=-150;x<150;x+=14)c.fillRect(x,76,7,12);                 // 大底花纹
+  c.fillStyle=rgba('#9fd8ff',0.85);rr(c,-96,48,78,16,8);c.fill();c.fillStyle='rgba(255,255,255,0.65)';rr(c,-90,50,40,4,2);c.fill();      // 气垫窗
+  c.strokeStyle='rgba(0,0,0,0.14)';c.lineWidth=1.5;for(let x=-20;x<140;x+=22){c.beginPath();c.moveTo(x,42);c.lineTo(x+8,74);c.stroke();}    // 中底压纹
+  c.restore();
+  // 鞋面
+  upperPath(c);const ug=c.createLinearGradient(0,-80,0,40);ug.addColorStop(0,mix(col.up,'#ffffff',0.22));ug.addColorStop(0.55,col.up);ug.addColorStop(1,mix(col.up,'#000000',0.35));c.fillStyle=ug;c.fill();
+  c.save();upperPath(c);c.clip();
+  c.fillStyle=c.createPattern(MESH,'repeat');c.fillRect(-160,-90,330,140);
+  // 鞋头：橡胶包头（白）+ 鞋头顶面高光
+  c.fillStyle=col.sole;c.beginPath();c.moveTo(112,38);c.bezierCurveTo(116,10,134,6,152,22);c.lineTo(152,40);c.closePath();c.fill();
+  c.fillStyle='rgba(255,255,255,0.22)';c.beginPath();c.ellipse(96,-12,44,13,0.28,0,TAU);c.fill();
+  // 后跟：后跟片 + 上沿护垫
+  c.fillStyle=col.ac;c.beginPath();c.moveTo(-160,-62);c.lineTo(-108,-62);c.lineTo(-94,42);c.lineTo(-160,42);c.closePath();c.fill();
+  c.fillStyle='rgba(255,255,255,0.14)';c.beginPath();c.ellipse(-124,-46,26,8,-0.2,0,TAU);c.fill();
+  // 侧板：一块弯曲的强调色皮，加缝线
+  c.fillStyle=col.ac;c.beginPath();c.moveTo(-74,36);c.bezierCurveTo(-52,6,-14,-14,22,-34);c.lineTo(44,-30);c.bezierCurveTo(12,-8,-14,18,-36,38);c.closePath();c.globalAlpha=0.92;c.fill();c.globalAlpha=1;
+  c.strokeStyle='rgba(255,255,255,0.55)';c.lineWidth=1.4;c.setLineDash([5,4]);c.beginPath();c.moveTo(-68,34);c.bezierCurveTo(-48,8,-12,-12,20,-30);c.stroke();c.setLineDash([]);
+  if(o.sweep!=null){const px=lerp(-200,200,o.sweep);const g=c.createLinearGradient(px-40,0,px+40,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(255,255,255,0.42)');g.addColorStop(1,'rgba(255,255,255,0)');c.save();c.rotate(-0.4);c.fillStyle=g;c.fillRect(px-40,-200,80,400);c.restore();}
+  c.restore();
+  // 领口内衬（深色）+ 鞋舌（带护垫和小标）
+  c.fillStyle='#14161c';c.beginPath();c.moveTo(-108,-52);c.bezierCurveTo(-92,-48,-78,-40,-70,-44);c.lineTo(-66,-52);c.bezierCurveTo(-84,-58,-98,-58,-108,-52);c.closePath();c.fill();
+  c.fillStyle=mix(col.up,'#000000',0.5);c.beginPath();c.moveTo(-72,-44);c.lineTo(-64,-86);c.bezierCurveTo(-52,-94,-34,-86,-26,-68);c.lineTo(-40,-54);c.closePath();c.fill();
+  c.fillStyle='rgba(255,255,255,0.18)';c.beginPath();c.moveTo(-62,-80);c.bezierCurveTo(-52,-88,-38,-82,-32,-70);c.lineTo(-46,-72);c.closePath();c.fill();
+  c.fillStyle=col.sole;rr(c,-58,-78,14,5,2);c.fill();
+  // 鞋带孔（金属圈）+ 鞋带
+  for(let i=0;i<6;i++){const x=-46+i*17,y=-62+i*5.4;c.fillStyle='#14161c';c.beginPath();c.arc(x-7,y+6,3.2,0,TAU);c.fill();c.strokeStyle='rgba(255,255,255,0.6)';c.lineWidth=1.2;c.stroke();}
+  c.strokeStyle='rgba(255,255,255,0.94)';c.lineWidth=5;c.lineCap='round';for(let i=0;i<5;i++){const x=-44+i*17,y=-61+i*5.6;c.beginPath();c.moveTo(x-6,y+8);c.lineTo(x+6,y-6);c.stroke();}
+  c.beginPath();c.moveTo(34,-40);c.quadraticCurveTo(52,-60,60,-40);c.quadraticCurveTo(50,-34,38,-38);c.stroke();                  // 蝴蝶结
+  // 后跟拉环
+  c.fillStyle=col.ac;rr(c,-156,-60,16,10,4);c.fill();c.strokeStyle='rgba(255,255,255,0.5)';c.lineWidth=1;c.stroke();
+  if(o.rim){c.save();c.lineJoin='round';upperPath(c);c.strokeStyle='rgba(127,227,255,0.85)';c.lineWidth=2.6;c.shadowColor=ACC;c.shadowBlur=18;c.stroke();c.restore();}
+  c.restore();
+}
+// ---------- 一格 ----------
+function cellState(C,t){ // 每格里的产品轻微地动：有的转、有的晃、有的扫光、有的浮动
+  let sx=C.flip,rot=C.base,dy=0,sw=null;
+  if(C.type===0){const cs=Math.cos(C.ph+t*1.3);sx=C.flip*(cs<0?-1:1)*Math.max(0.42,Math.abs(cs));}
+  else if(C.type===1){rot=C.base+0.12*Math.sin(t*1.4+C.ph);}
+  else if(C.type===2){sw=((t*0.5+C.ph/TAU)%1);}
+  else {dy=Math.sin(t*1.8+C.ph)*5;}
+  return {sx,rot,dy,sw};
+}
+function drawCell(c,C,t,cx,cy,k,L,o){o=o||{};
+  c.save();c.translate(cx,cy);c.scale(k,k);
+  if(o.card!==false){
+    const bgDark='#0f1219',bgLit=mix(C.col.up,'#0c0e13',0.78);
+    rr(c,-CW/2,-CH/2,CW,CH,14);const g=c.createLinearGradient(0,-CH/2,0,CH/2);g.addColorStop(0,mix(bgDark,bgLit,L));g.addColorStop(1,mix('#0b0d12',mix(C.col.up,'#0c0e13',0.9),L));c.fillStyle=g;c.fill();
+    c.lineWidth=1.2/k;c.strokeStyle=rgba('#7fe3ff',0.10+0.55*L*Math.exp(-Math.max(0,t-C.tw-0.15)/0.5));c.stroke();
+    // 地面上一圈柔光（亮起时）
+    if(L>0.01){c.save();rr(c,-CW/2,-CH/2,CW,CH,14);c.clip();c.globalCompositeOperation='lighter';const rg=c.createRadialGradient(0,0,0,0,0,CW*0.7);rg.addColorStop(0,rgba(C.col.up,0.30*L));rg.addColorStop(1,rgba(C.col.up,0));c.fillStyle=rg;c.fillRect(-CW/2,-CH/2,CW,CH);c.restore();}
+  }
+  if(o.shoe!==false){
+    const st=cellState(C,t);
+    c.save();c.translate(0,(o.lift||0)/k+st.dy);c.globalAlpha=0.12+0.88*L;
+    // 投影
+    c.fillStyle='rgba(0,0,0,0.35)';c.beginPath();c.ellipse(0,40,58,8,0,0,TAU);c.fill();
+    c.rotate(st.rot);c.scale(0.45*st.sx,0.45);c.translate(-4,-6);
+    drawShoe(c,C.col,{sweep:st.sw,rim:o.rim});
+    c.restore();}
+  c.restore();
+}
+// ---------- 镜头 ----------
+const lnS=track([[0,0],[2.5,0],[3.2,0.45],[3.9,1.05],[4.5,1.30],[5.3,1.32],[8,1.32]]);
+const camK=t=>E.ease(smooth(2.5,4.1,t));
+const GCEN=[W/2,H/2],HCEN=cellC(HR,HC);
+const nc=document.createElement('canvas');nc.width=W;nc.height=H;const nx=nc.getContext('2d');
+
+function callout(c,anchor,elbow,end,key,sub,a,align){
+  c.save();c.globalAlpha=a;c.strokeStyle=ACC;c.fillStyle=ACC;c.lineWidth=1.6;
+  const q=Math.min(1,a*1.6);
+  c.beginPath();c.arc(anchor[0],anchor[1],5,0,TAU);c.fill();c.beginPath();c.arc(anchor[0],anchor[1],11,0,TAU);c.globalAlpha=a*0.5;c.stroke();c.globalAlpha=a;
+  c.beginPath();c.moveTo(anchor[0],anchor[1]);c.lineTo(lerp(anchor[0],elbow[0],q),lerp(anchor[1],elbow[1],q));if(q>0.55)c.lineTo(lerp(elbow[0],end[0],(q-0.55)/0.45),lerp(elbow[1],end[1],(q-0.55)/0.45));c.stroke();c.restore();
+  const tx=align==='right'?end[0]:end[0];
+  E.text(key,tx,end[1]-34,40,'#ffffff',{align,alpha:a,weight:700,shadow:'rgba(0,10,30,0.8)',blur:8});
+  E.text(sub,tx,end[1]+24,24,'#cfeaff',{align,alpha:a,weight:500,spacing:1});
+}
+
+D.draw=function(t){
+  const c=E.ctx,s=Math.exp(lnS(t)),k=camK(t);
+  const f=[lerp(GCEN[0],HCEN[0],k),lerp(GCEN[1],HCEN[1],k)];
+  const ge=1+0.4*smooth(2.5,4.1,t);                         // 缝隙变宽：周围的格子往外散
+  const L=C=>smooth(C.tw,C.tw+0.28,t);
+  const beat=(()=>{let p=0;for(const b of D.beats){if(t>=b&&t<b+0.5)p=Math.max(p,Math.exp(-(t-b)/0.12));}return p;})();
+  c.fillStyle='#07090d';c.fillRect(0,0,W,H);
+  // 1. 周围的格子（离屏：整体虚化 + 变暗）
+  const dim=1-smooth(3.0,4.2,t);
+  if(dim>0.01){
+    nx.setTransform(1,0,0,1,0,0);nx.clearRect(0,0,W,H);
+    for(const C of CELLS){if(C.hero)continue;
+      const wc=cellC(C.r,C.c),wx=HCEN[0]+(wc[0]-HCEN[0])*ge,wy=HCEN[1]+(wc[1]-HCEN[1])*ge;
+      const sx=W/2+(wx-f[0])*s,sy=H/2+(wy-f[1])*s;
+      if(sx<-CW*s||sx>W+CW*s||sy<-CH*s||sy>H+CH*s)continue;
+      const l=L(C)*(1+0.15*beat);drawCell(nx,C,t,sx,sy,s,clamp(l,0,1),{});}
+    c.save();c.filter=`blur(${(10*smooth(2.6,4.2,t)).toFixed(1)}px) brightness(${0.55+0.45*dim})`;c.globalAlpha=dim;c.drawImage(nc,0,0);c.restore();c.filter='none';
+  }
+  // 2. 中心格：卡片
+  const H0=CELLS.find(x=>x.hero);const hx=W/2+(HCEN[0]-f[0])*s,hy=H/2+(HCEN[1]-f[1])*s;
+  const hl=Math.max(L(H0),smooth(2.5,3.2,t));
+  drawCell(c,H0,t,hx,hy,s,hl,{shoe:false});
+  // 3. 主视觉背景：中心格的颜色涨满整个画面
+  const bk=smooth(3.3,4.5,t);
+  if(bk>0){c.save();c.globalAlpha=bk;const g=c.createRadialGradient(W/2,560,10,W/2,560,820);g.addColorStop(0,'#ff8a45');g.addColorStop(0.35,'#c2461a');g.addColorStop(0.75,'#3a1608');g.addColorStop(1,'#0b0a0c');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='rgba(255,255,255,0.05)';c.fillRect(0,820,W,H-820);                       // 一点点地面的感觉
+    c.restore();}
+  // 4. 中心格的鞋：缓转 + 轮廓光；落位时一圈淡光（不闪白）
+  const lift=-70*smooth(4.5,5.6,t),yaw=0.5*Math.sin(0.9*Math.max(0,t-3.6));
+  const stH=cellState(H0,t);
+  c.save();
+  if(bk>0.01){c.save();c.globalAlpha=bk;c.fillStyle='rgba(0,0,0,0.35)';c.beginPath();c.ellipse(hx,hy+lift+62*s*0.45*1.0+8,70*s*0.45*2.1,10*s*0.45*1.6,0,0,TAU);c.fill();c.restore();}
+  c.translate(hx,hy+lift);
+  const hold=smooth(3.4,4.4,t);                                                        // 之后进入「缓转」：只轻轻左右转一点，鞋头朝右
+  const sxh=lerp(stH.sx,Math.max(0.78,Math.cos(yaw)),hold),rot=lerp(stH.rot,-0.05+0.03*Math.sin(t*0.8),hold),dyh=lerp(stH.dy,3*Math.sin(t*1.1),hold);
+  c.translate(0,dyh*s*0.45);c.rotate(rot);c.scale(0.45*s*sxh,0.45*s);c.translate(-4,-6);
+  drawShoe(c,H0.col,{sweep:t>4.4&&t<6.0?smooth(4.4,6.0,t):(t<=4.4?stH.sw:null),rim:bk>0.3});
+  c.restore();
+  const pk=Math.exp(-Math.pow((t-4.5)/0.2,2));
+  if(pk>0.01){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(W/2,560,0,W/2,560,520);g.addColorStop(0,`rgba(255,200,150,${0.22*pk})`);g.addColorStop(1,'rgba(255,200,150,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();}
+  // 5. 标注：三条细线（一次一条，各占一块地方，不互相压）+ 名字
+  // 鞋中心约 (W/2-4*0.9, 560+...)；局部点 → 屏幕：x = 360 + (lx-4)*2*sx, y = 490 + (ly-6)*2
+  const SC=0.45*s;const P=(lx,ly)=>[W/2+(lx-4)*SC*sxh,H/2+lift+(ly-6)*SC+0];
+  const aA=smooth(5.7,6.1,t),aB=smooth(5.9,6.3,t),aC=smooth(6.1,6.5,t),aN=smooth(6.3,6.8,t);
+  if(aA>0){const p=P(40,-40);callout(c,p,[p[0]+30,300],[p[0]+30+230,300],'透气网面','单层编织 · 贴脚',aA,'right');}
+  if(aB>0){const p=P(-125,-10);callout(c,p,[p[0]-30,418],[40,418],'238 g','单只重量',aB,'left');}
+  if(aC>0){const p=P(10,58);callout(c,p,[p[0]-40,830],[p[0]-40+230,830],'回弹中底','能量回馈',aC,'right');}
+  if(aN>0){const g=c.createLinearGradient(0,940,0,H);g.addColorStop(0,'rgba(8,8,10,0)');g.addColorStop(1,`rgba(8,8,10,${0.7*aN})`);c.fillStyle=g;c.fillRect(0,940,W,H-940);
+    E.text('AERO  RUN',W/2,1050,62,'#ffffff',{alpha:aN,weight:300,spacing:12,shadow:'rgba(255,140,80,0.6)',blur:20});}
+  E.vignette(0.4);
+};
+E.start(D);
+</script>
+</body></html>
