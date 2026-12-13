@@ -10,6 +10,7 @@
 - 爆款视频库是**整条成片**（找参考片）。看到一条爆款里有某个炫技效果，来这里找它的拆法。
 
 ## 怎么查
+- 插件（2026-12-12 注册到用户级，工具名前缀 `mcp__combo-effects-library__`）：`search_combos`（关键词 + 作用 / 片种筛选）、`get_combo`、`combos_using_part`、`list_facets`。没插件时用下面的命令行。
 - 命令行：`python -I -X utf8 tools/search.py 环绕 慢动作`；`--get <卡号>` 取全文；`--part <零件卡号>` 查哪些组合用到了某个零件。
 - 直接读 `library.json`。字段：`timeline[].t`（起止秒）、`timeline[].what`（画面）、`timeline[].parts`（零件，`lib` 是 camera / fx / sound / scale / pack）、`key`（让它成立的关键）、`ai.method / steps / prompts / pitfalls / code_alt`、`refs`、`user_notes`（用户原话，和别的内容冲突时以它为准）。
 - `role`（作用，这个效果在片子里干什么，可多选，固定 8 个）：开场 / 片头、揭示亮相、讲构造 / 工艺、讲功能 / 使用、换场串场、表现规模 / 氛围、卡节奏 / 冲击、情绪转折。`subject`（主角，可多选）：产品、人、场景空间、文字 / 标志。帮人挑效果先按这两个筛（用户 12-12 说原来的分类不好挑）；新条目必须填，build 会核。
