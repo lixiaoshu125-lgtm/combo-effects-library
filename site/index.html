@@ -89,10 +89,11 @@ footer{color:var(--dim);font-size:12px;margin-top:30px}
 const L=window.LIB, $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LIBN={camera:'运镜',fx:'转场',sound:'声音',scale:'尺度',pack:'包装'};
-let sel={origin:null,genres:null,mood:null,level:null};
-function facet(key){const c={};L.forEach(e=>[].concat(e[key]).forEach(v=>c[v]=(c[v]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]);}
+let sel={role:null,subject:null,origin:null,genres:null,mood:null,level:null};
+const ORDER={role:['开场 / 片头','揭示亮相','讲构造 / 工艺','讲功能 / 使用','换场串场','表现规模 / 氛围','卡节奏 / 冲击','情绪转折'],subject:['产品','人','场景空间','文字 / 标志']};
+function facet(key){const c={};L.forEach(e=>[].concat(e[key]).forEach(v=>c[v]=(c[v]||0)+1));const o=ORDER[key];return Object.entries(c).filter(([v,n])=>key!=='mood'||n>=3).sort((a,b)=>o?o.indexOf(a[0])-o.indexOf(b[0]):b[1]-a[1]);}
 function drawFilters(){
-  const F=[['origin','出处'],['level','难度'],['genres','片种'],['mood','情绪']];
+  const F=[['role','作用'],['subject','主角'],['origin','出处'],['level','难度'],['genres','片种'],['mood','情绪（常用的）']];
   $('#filters').innerHTML=F.map(([k,n])=>`<div class="f"><b>${n}</b>${facet(k).map(([v,c])=>`<span data-k="${k}" data-v="${esc(v)}" class="${sel[k]===v?'on':''}">${esc(v)} ${c}</span>`).join('')}</div>`).join('');
   document.querySelectorAll('.f span').forEach(s=>s.onclick=()=>{const k=s.dataset.k,v=s.dataset.v;sel[k]=sel[k]===v?null:v;drawFilters();drawGrid();});
 }
@@ -113,7 +114,7 @@ function open(id){const e=L.find(x=>x.id===id);if(!e)return;
   if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
   const a=e.ai;
   $('#box').innerHTML=`<button class="x" onclick="closeD()">关闭</button>
-  <h2>${esc(e.name_cn)}</h2><div class="en">${esc(e.name_en)} · 出处：${esc([].concat(e.origin||[]).join(' / '))} · ${esc(e.level)} · ${esc(e.duration)} · 也叫：${e.aliases.map(esc).join('、')}</div>
+  <h2>${esc(e.name_cn)}</h2><div class="en">${esc(e.name_en)} · 作用：${esc([].concat(e.role||[]).join('、'))} · 主角：${esc([].concat(e.subject||[]).join('、'))} · 出处：${esc([].concat(e.origin||[]).join(' / '))} · ${esc(e.level)} · ${esc(e.duration)} · 也叫：${e.aliases.map(esc).join('、')}</div>
   <div class="cols"><div><div class="vid"><video id="dv" src="${e.demo.video}" controls muted loop playsinline autoplay></video><div class="note">${esc(e.demo.note)}。点右边时间轴的某一段，视频跳到那一段。</div></div></div>
   <div>
    <div class="lead">${esc(e.oneliner)}</div>

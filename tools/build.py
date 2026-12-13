@@ -10,6 +10,10 @@
 """
 import json, pathlib, sys
 
+# 作用、主角：固定选项（2026-12-12 用户：「在分类上不太好分，或者说没有做好分类」）
+ROLES = ["开场 / 片头", "揭示亮相", "讲构造 / 工艺", "讲功能 / 使用", "换场串场", "表现规模 / 氛围", "卡节奏 / 冲击", "情绪转折"]
+SUBJECTS = ["产品", "人", "场景空间", "文字 / 标志"]
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPOS = ROOT.parent
 SITE = "https://lixiaoshu125-lgtm.github.io/combo-effects-library/"
@@ -66,7 +70,11 @@ for e in entries:
         problems.append(f"{e['id']}：示意片还没有 site/{v}")
     if any(p.get("id") == "fx-shake" for seg in e["timeline"] for p in seg["parts"]):
         problems.append(f"{e['id']}：用了画面抖动 fx-shake（用户说俗套，换成光 / 粒子 / 声音）")
-    for k in ("id", "name_cn", "oneliner", "why", "timeline", "ai", "refs", "origin"):
+    for k, ok in (("role", ROLES), ("subject", SUBJECTS)):
+        for v in e.get(k, []):
+            if v not in ok:
+                problems.append(f"{e['id']}：{k} 里的「{v}」不在固定选项里")
+    for k in ("id", "name_cn", "oneliner", "why", "timeline", "ai", "refs", "origin", "role", "subject"):
         if not e.get(k):
             problems.append(f"{e['id']}：缺字段 {k}")
 
@@ -86,6 +94,7 @@ lines = [
     f"- 看板（人看）：{SITE} ，单条：{SITE}#<卡号>",
     "- 每条的 timeline[].parts 里的零件带 url，点过去是运镜库 / 转场特效库 / 声音库里的那一条，具体提示词、各模型写法、ffmpeg 配方在那边。",
     "- ai.prompts 里的提示词都没有在视频模型上试过；ai.pitfalls 是按通行经验和我们遇到过的情况写的。",
+    "- role（作用，这个效果在片子里干什么）：" + "、".join(ROLES) + "。subject（主角）：" + "、".join(SUBJECTS) + "。帮人挑效果时先按这两个筛，比如拍轮椅讲功能就看 role=讲功能 / 使用、subject=产品。",
     "- origin（出处）：广告大片 / 电影手法 / 短视频爆款。用户要「高级」「大片感」时优先挑广告大片、电影手法。",
     "- 用途：给产品、品牌、功能介绍做片，不是给人物拍大片；数字人口播片不用这些效果。优先挑主角是产品 / 场景、一层层加信息的条目（用户 2026-12-12）。",
     "- 口味：画面震动、重闪白这类十几年前流行的做法，在宣传广告里显俗套，冲击感优先交给光、粒子、节奏和声音（用户 2026-12-11）。",
@@ -94,7 +103,7 @@ lines = [
     "## 条目",
 ]
 for e in entries:
-    lines.append(f"- {e['id']}：{e['name_cn']}（{e['name_en']}）[{' / '.join(e.get('origin', []))}] — {e['oneliner']}")
+    lines.append(f"- {e['id']}：{e['name_cn']}（{e['name_en']}）[作用：{'、'.join(e.get('role', []))}｜主角：{'、'.join(e.get('subject', []))}｜{' / '.join(e.get('origin', []))}] — {e['oneliner']}")
 (ROOT / "site" / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 print(f"条目 {len(entries)} 条；问题 {len(problems)} 条")
