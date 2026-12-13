@@ -2,6 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><title>伪长镜头 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
 const {clamp:_c}=E;
 // ---------- 共用小工具（每个示意片自带一份）----------
@@ -164,18 +165,38 @@ const person={fy:t=>t<7.3?FY:lerp(FY,FY+190,smooth(7.3,10,t)),h:t=>t<7.3?PHT:ler
 function drawPerson(t){
   const c=E.ctx,sc=scene(t),walk=t<8.2?1:1-smooth(8.2,9.2,t);
   const night=sc===2?smooth(6.3,7.0,t):0;
-  figure(c,PXS,person.fy(t),person.h(t),{ph:0.93*t,st:walk,coat:'#e0642f',coatG:['#f58a48','#b4401c'],pants:'#1b1c2a',skin:'#c99a74',hem:0.4,flow:0.6*walk,
-    rim:'rgba(255,214,160,1)',rimA:(sc===0?0.35:0.28)+0.4*night,rimDx:sc===2?3:-2.5,glow:sc===2?12:6});
+  const pose=FIG.mix(FIG.stand(),FIG.walk(0.93*t),walk);
+  FIG.draw(c,{x:PXS,y:person.fy(t),scale:person.h(t),view:'side',facing:1,pose,fill:['#f58a48','#b4401c'],pants:'#1b1c2a',hair:'short',skin:'#8a6246',shirt:'#f3e6d4',
+    rim:sc===2?'#c4d0ff':'#ffd6a0',rimMix:sc===0?0.7:(sc===1?0.35:-0.5),warm:sc===2?'#ffb070':null});
   // 人脚下地面一点暗影
   c.save();c.globalAlpha=0.35;c.fillStyle='#000';c.beginPath();c.ellipse(PXS,person.fy(t)+2,120*person.h(t)/PHT,10,0,0,TAU);c.fill();c.restore();
 }
 function occluder(t,kind,tc){ // 前景遮挡物从右往左扫过：柱子 / 外套
   const x0=W-3200*(t-tc),wd=1200;if(x0>W||x0+wd<0)return;
   const c=E.ctx;
-  if(kind===0){let g=c.createLinearGradient(x0,0,x0+wd,0);g.addColorStop(0,'#b9aab0');g.addColorStop(0.03,'#8d8290');g.addColorStop(0.3,'#605a6c');g.addColorStop(0.7,'#443f4f');g.addColorStop(1,'#2a2733');c.fillStyle=g;c.fillRect(x0,0,wd,H);
-    c.fillStyle='rgba(255,255,255,0.20)';c.fillRect(x0+wd*0.16,0,6,H);c.fillStyle='rgba(255,255,255,0.09)';c.fillRect(x0+wd*0.22,0,40,H);
-    c.fillStyle='rgba(0,0,0,0.28)';for(let k=0;k<7;k++)c.fillRect(x0,150+k*165,wd,4);
-    c.fillStyle='rgba(255,255,255,0.05)';for(let i=0;i<40;i++)c.fillRect(x0+hash(i,2)*wd,hash(i,6)*H,2+hash(i,3)*30,2);}
+  if(kind===0){
+    // 前景混凝土方柱：左侧受橱窗暖光、右侧背光；竖向圆角渐变 + 模板接缝 + 拉杆孔 + 柱脚台阶（有透视收窄）
+    const top=24; // 柱顶略收窄：上宽下窄的透视感
+    const px=(x,y)=>x+(y<H/2?(1-y/(H/2))*-24:0);
+    let g=c.createLinearGradient(x0,0,x0+wd,0);
+    g.addColorStop(0,'#d8c9bd');g.addColorStop(0.015,'#a89a94');g.addColorStop(0.06,'#7c7480');g.addColorStop(0.35,'#5c5766');g.addColorStop(0.7,'#3c3846');g.addColorStop(0.93,'#25222e');g.addColorStop(1,'#15131c');
+    c.fillStyle=g;c.fillRect(x0,0,wd,H);
+    // 竖向圆角（倒角）：左右各一条细高光和暗边
+    c.fillStyle='rgba(255,236,210,0.35)';c.fillRect(x0+wd*0.035,0,5,H);c.fillStyle='rgba(0,0,0,0.3)';c.fillRect(x0+wd*0.045,0,18,H);
+    c.fillStyle='rgba(0,0,0,0.35)';c.fillRect(x0+wd-26,0,26,H);
+    // 模板接缝：水平，右侧更暗，每条下方有一道投影
+    for(let k=0;k<6;k++){const y=130+k*200;c.fillStyle='rgba(0,0,0,0.45)';c.fillRect(x0,y,wd,3);c.fillStyle='rgba(255,236,210,0.12)';c.fillRect(x0,y+3,wd,2);
+      const sg=c.createLinearGradient(0,y+5,0,y+38);sg.addColorStop(0,'rgba(0,0,0,0.22)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;c.fillRect(x0,y+5,wd,33);
+      // 拉杆孔（成对）
+      for(const hx of [0.22,0.58,0.84]){const cxh=x0+wd*hx,cyh=y+100;const hg=c.createRadialGradient(cxh-3,cyh-3,1,cxh,cyh,13);hg.addColorStop(0,'#1c1a22');hg.addColorStop(1,'#4a4552');c.fillStyle=hg;c.beginPath();c.arc(cxh,cyh,12,0,TAU);c.fill();c.strokeStyle='rgba(255,236,210,0.25)';c.lineWidth=2;c.stroke();}}
+    // 水渍和颗粒
+    for(let i=0;i<14;i++){const sx=x0+hash(i,8)*wd,sw=10+hash(i,9)*26,sh=200+hash(i,10)*500,sy=hash(i,11)*(H-sh);const sg=c.createLinearGradient(0,sy,0,sy+sh);sg.addColorStop(0,'rgba(0,0,0,0)');sg.addColorStop(0.5,'rgba(0,0,0,0.12)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;c.fillRect(sx,sy,sw,sh);}
+    c.fillStyle='rgba(255,255,255,0.06)';for(let i=0;i<160;i++)c.fillRect(x0+hash(i,2)*wd,hash(i,6)*H,2+hash(i,3)*6,2);
+    // 柱脚：台阶 + 倒角 + 脚下落影
+    c.fillStyle='#4a4552';c.fillRect(x0-46,1004,wd+92,H-1004);const bg=c.createLinearGradient(0,1004,0,1060);bg.addColorStop(0,'rgba(255,236,210,0.45)');bg.addColorStop(1,'rgba(255,236,210,0)');c.fillStyle=bg;c.fillRect(x0-46,1004,wd+92,56);
+    c.fillStyle='rgba(0,0,0,0.5)';c.fillRect(x0-46,1004,wd+92,3);const fg=c.createLinearGradient(x0-46,0,x0+wd+46,0);fg.addColorStop(0,'rgba(255,214,150,0.18)');fg.addColorStop(1,'rgba(0,0,0,0.35)');c.fillStyle=fg;c.fillRect(x0-46,1007,wd+92,H);
+    // 暖色门店光斜着扫在柱面上（不是光晕，是一条受光带）
+    const wg=c.createLinearGradient(x0,0,x0+wd*0.22,0);wg.addColorStop(0,'rgba(255,196,120,0.28)');wg.addColorStop(1,'rgba(255,196,120,0)');c.fillStyle=wg;c.fillRect(x0,0,wd*0.22,1004);}
   else{let g=c.createLinearGradient(x0,0,x0+wd,0);g.addColorStop(0,'#2e3140');g.addColorStop(0.08,'#161824');g.addColorStop(0.4,'#10121c');g.addColorStop(0.7,'#1a1c2a');g.addColorStop(1,'#0b0c14');c.fillStyle=g;c.fillRect(x0,0,wd,H);
     // 布料褶皱 + 缝线 + 纽扣
     for(let i=0;i<9;i++){const fx=x0+80+i*135+hash(i,5)*40;const fg=c.createLinearGradient(fx-40,0,fx+40,0);fg.addColorStop(0,'rgba(255,255,255,0)');fg.addColorStop(0.5,i%2?'rgba(120,130,170,0.10)':'rgba(0,0,0,0.25)');fg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=fg;c.fillRect(fx-40,0,80,H);}

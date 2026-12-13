@@ -2,8 +2,9 @@
 <html lang="zh"><head><meta charset="utf-8"><title>主角登场环绕 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
-// 主角登场环绕：低机位倒退着拍他走过来 → 镜头绕他转一圈 + 慢动作 → 停步那一下音乐重拍 → 推近亮名字
+// 主角登场环绕：低机位倒退拍他走过来 → 镜头绕他转近两圈（先快后慢）+ 慢动作 → 停在四分之三正面 → 重拍：两侧灯阵一排排点亮 + 镜头轻推 + 他整理袖口抬头
 const {clamp,smooth,lerp,track,rng}=E;
 const TAU=Math.PI*2;
 const BEAT=6.6;
@@ -11,66 +12,92 @@ const D={
   title:'主角登场环绕', dur:10,
   segs:[
     {t0:0,  t1:3,   label:'① 低机位倒退跟拍', parts:'运镜库 · 稳定器倒拍迎面 + 低角度仰拍'},
-    {t0:3,  t1:6.6, label:'② 转成环绕 + 慢动作', parts:'运镜库 · 跟拍转环绕 · 慢动作（升格）'},
-    {t0:6.6,t1:8,   label:'③ 停步 · 重拍落下', parts:'声音库 · 史诗重击 · 身后逆光炸开 · 画面不抖'},
-    {t0:8,  t1:10,  label:'④ 推近 · 亮名字', parts:'运镜库 · 推到特写 · 包装 · 名字条'},
+    {t0:3,  t1:6.6, label:'② 转成环绕 + 慢动作', parts:'运镜库 · 跟拍转环绕（近两圈）· 慢动作（升格）'},
+    {t0:6.6,t1:8,   label:'③ 停步 · 重拍 · 灯阵点亮', parts:'声音库 · 史诗重击 · 灯阵一排排亮起 · 画面不抖'},
+    {t0:8,  t1:10,  label:'④ 推近 · 亮名字', parts:'运镜库 · 推到近景 · 包装 · 名字条'},
   ],
   beats:[BEAT],
 };
-// 他走了多远（米）：前 3 秒正常步速，环绕时慢下来（慢动作），重拍时站定
-const dist=track([[0,0],[3,4.2],[6.4,5.3],[6.8,5.42],[10,5.42]]);
-const theta=track([[0,0],[3,0],[6.6,TAU],[10,TAU]]);         // 镜头绕他转的角度
-const radius=track([[0,4.2],[3,3.5],[6.6,3.1],[8,3.0],[10,1.9]]);
-const camH=track([[0,0.42],[3,0.5],[5,0.9],[6.6,0.55],[10,0.95]]);
-const lookH=track([[0,1.45],[6.6,1.45],[10,1.62]]);
-const crowd=(()=>{const r=rng(3),a=[];for(const side of[-1,1])for(let z=-14;z<22;z+=0.9){a.push([side*(3.1+r()*1.2),z+r()*0.5,0.55+r()*0.35,r()]);}return a;})();
-const flashes=(()=>{const r=rng(9),a=[];for(let i=0;i<70;i++)a.push([r()*10,Math.floor(r()*crowd.length)]);return a;})();
+const ZC=5.42;                                   // 舞台中心（他最后站的位置）
+const dist=track([[0,0],[3,4.2],[6.4,5.3],[6.8,ZC],[10,ZC]]);
+const DEG=Math.PI/180;
+// 镜头绕他转的角度：0 = 正面；总共 675° ≈ 1.9 圈，先快后慢，停在四分之三正面（-45° ≡ 675°）
+const theta=track([[0,0],[3,0],[3.3,8*DEG],[4.0,250*DEG],[5.0,520*DEG],[6.0,650*DEG],[6.6,675*DEG],[10,675*DEG]]);
+const radius=track([[0,4.4],[3,3.9],[6.6,3.3],[8,3.15],[10,2.8]]);
+const camH=track([[0,0.45],[3,0.5],[5,0.75],[6.6,0.62],[10,0.85]]);
+const lookH=track([[0,1.0],[6.6,1.0],[10,1.0]]);
+// 灯阵：一圈 28 根灯柱，每根 8 盏灯；重拍后一排排（从下往上）点亮，各柱之间有一点先后
+const NC=28,ROWS=8,RR=10;
+const cols=[];for(let i=0;i<NC;i++){const a=i/NC*TAU;cols.push({a,x:Math.cos(a)*RR,z:ZC+Math.sin(a)*RR});}
+const rowY=k=>0.7+0.58*k;
+// 远处观众席：虚化光点
+const br=rng(21),bokeh=[];
+for(let i=0;i<190;i++){const a=br()*TAU,r=15+br()*6;bokeh.push({x:Math.cos(a)*r,z:ZC+Math.sin(a)*r,y:0.5+br()*3.2,s:0.28+br()*0.5,c:br()<0.55?'255,236,205':(br()<0.5?'255,190,120':'170,200,255'),ph:br()*TAU,sp:0.6+br()*1.4});}
+const mixc=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);const f=(sh)=>Math.round(lerp(A>>sh&255,B>>sh&255,t));return `rgb(${f(16)},${f(8)},${f(0)})`;};
 
 D.draw=function(t){
-  const z0=dist(t);                       // 他在 z 方向的位置，朝 +z 走
-  const th=theta(t), R=radius(t);
-  const eye=[Math.sin(th)*R, camH(t), z0+Math.cos(th)*R];
-  E.camera(eye,[0,lookH(t),z0],52);
-  const ctx=E.ctx; ctx.save();
-  // 场馆背景：暗紫渐变 + 顶灯光柱
-  E.bg('#120a1e','#2a1430');
-  for(let i=0;i<5;i++){const x=E.W*(0.1+i*0.2)+Math.sin(th+i)*60;const g=ctx.createLinearGradient(x,0,x,E.H*0.7);g.addColorStop(0,'rgba(255,220,170,0.22)');g.addColorStop(1,'rgba(255,220,170,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-20,0);ctx.lineTo(x+20,0);ctx.lineTo(x+160,E.H*0.7);ctx.lineTo(x-160,E.H*0.7);ctx.fill();}
-  // 重拍后身后一圈光
-  const burst=smooth(BEAT,BEAT+0.3,t)*(1-smooth(BEAT+1.2,BEAT+2.5,t)*0.6);
-  if(burst>0){const p=E.P([0,1.3,z0-0.5]);ctx.save();ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<14;i++){const a=i/14*TAU+t*0.3;ctx.strokeStyle=`rgba(255,210,140,${0.18*burst})`;ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+Math.cos(a)*900,p.y+Math.sin(a)*900);ctx.stroke();}ctx.restore();}
-  // 地面 + 红毯（直接画，永远在最底下）
-  ctx.fillStyle='#1a1020';
-  for(let z=Math.floor(z0)-16;z<z0+24;z+=1){
-    const q=[[-1.25,0,z],[1.25,0,z],[1.25,0,z+1],[-1.25,0,z+1]].map(E.P);
-    if(q.some(p=>p.z<0.05))continue;
-    ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=(z%2?'#8e1424':'#9a1828');ctx.fill();
-  }
-  // 两边的围栏和人群剪影
-  for(const [x,z,h,k] of crowd){E.box([x,h,z],[0.42,h*2,0.3],k<0.5?'#2b2236':'#352a40');E.sphere([x,h*2+0.17,z],0.16,'#3a2e46');}
-  for(const s of[-1,1])for(let z=-14;z<22;z+=2)E.box([s*1.7,0.45,z],[0.06,0.9,0.06],'#c9a23a');
-  // 主角：深色西装，走路相位跟着走过的距离走（慢动作时步子也慢）
-  E.person([0,0,z0],0,'#1d2230',{walk:z0/1.4,stride:t<6.6?0.35:0.35*(1-smooth(6.4,6.9,t)),legColor:'#141822',skin:'#e2bd98'});
-  E.flush();
-  // 闪光灯：人群里随机亮起，重拍后更密
-  for(const [ft,ci] of flashes){const tt=ft<6.6?ft:ft; const k=1-Math.abs(t-tt)/0.12; const dense=t>BEAT&&t<BEAT+0.8;
-    if(k>0||(dense&&((ci*7+Math.floor(t*20))%9===0))){const c=crowd[ci];const p=E.P([c[0],c[2]*2,c[1]]);if(p.z<0.1)continue;
-      const r=Math.max(18,60*p.k/200)*Math.max(k,0.6);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,'rgba(255,255,255,0.95)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();}}
-  ctx.restore();
-  // 重拍：不抖不闪白，改成人物身后一团暖色逆光涨起来再慢慢收
-  const bl=smooth(BEAT,BEAT+0.25,t)*(1-0.55*smooth(BEAT+0.4,BEAT+1.6,t));
-  if(bl>0){const p=E.P([0,1.4,dist(t)-0.6]);ctx.save();ctx.globalCompositeOperation='lighter';
-    const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,520);g.addColorStop(0,`rgba(255,214,150,${0.55*bl})`);g.addColorStop(0.35,`rgba(255,170,90,${0.22*bl})`);g.addColorStop(1,'rgba(255,150,80,0)');
-    ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}
-  // 慢动作那段：画面加一点拖影感（帧混合的示意）
-  E.vignette(0.6);
-  // 电影黑边：环绕开始时压下来
-  const lb=smooth(2.8,3.6,t)*120; ctx.fillStyle='#000'; ctx.fillRect(0,0,E.W,lb); ctx.fillRect(0,E.H-lb,E.W,lb);
-  // 名字条
+  const ctx=E.ctx,W=E.W,H=E.H;
+  const z0=dist(t),th=theta(t),R=radius(t);
+  const eye=[Math.sin(th)*R,camH(t),z0+Math.cos(th)*R],tgt=[0,lookH(t),z0];
+  E.camera(eye,tgt,52);
+  const lit=(k,i)=>smooth(0,0.2,t-(BEAT+0.16*k+0.012*i));    // 第 k 排、第 i 根灯柱的亮度
+  // ---- 背景：暗舞台 ----
+  E.bg('#04050a','#0d0e18');
+  // 地平线
+  const fx=-eye[0],fz=z0-eye[2],fl=Math.hypot(fx,fz);
+  const hz=E.P([eye[0]+fx/fl*400,0,eye[2]+fz/fl*400]).y;
+  // 观众席虚化光点（地平线上方）
+  for(const b of bokeh){const p=E.P([b.x,b.y,b.z]);if(p.z<1)continue;
+    const r=Math.max(5,b.s*p.k*0.5);if(p.x<-r||p.x>W+r||p.y<-r||p.y>H+r)continue;
+    const base=0.1+0.2*smooth(BEAT,BEAT+1.2,t);const a=base*(0.65+0.35*Math.sin(t*b.sp+b.ph));
+    ctx.fillStyle=`rgba(${b.c},${a})`;ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();
+    ctx.strokeStyle=`rgba(${b.c},${a*0.9})`;ctx.lineWidth=1.5;ctx.stroke();}
+  // 灯柱（深色立杆）与灯
+  const drawLamp=(p,k,i,mirror)=>{ // p 为屏幕点
+    const L=lit(k,i);const w=0.62*p.k,h=0.15*p.k;
+    if(mirror){ if(L<=0)return; ctx.fillStyle=`rgba(255,214,150,${0.2*L})`; ctx.fillRect(p.x-w/2,p.y-h/2,w,h*1.6); return;}
+    ctx.fillStyle=mixc('#1c1f2c','#ffe3b0',L);ctx.beginPath();ctx.roundRect(p.x-w/2,p.y-h/2,w,h,Math.min(h*0.3,4));ctx.fill();
+    if(L>0.05){ctx.fillStyle=`rgba(255,250,235,${L*0.9})`;ctx.beginPath();ctx.roundRect(p.x-w*0.32,p.y-h*0.22,w*0.64,h*0.44,2);ctx.fill();}
+    else{ctx.strokeStyle='rgba(70,76,104,0.7)';ctx.lineWidth=1;ctx.stroke();}};
+  // 地面（带光泽）
+  {const g=ctx.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#0b0c14');g.addColorStop(0.5,'#14151f');g.addColorStop(1,'#07080d');ctx.fillStyle=g;ctx.fillRect(0,hz,W,H-hz);}
+  // 红毯 + 舞台圆台
+  {// 红毯：沿 z 切成小段逐段贴地画，近平面后的段跳过，避免四角被拉飞
+    for(let z=-4;z<ZC;z+=0.5){const q=[[-0.8,0,z],[0.8,0,z],[0.8,0,z+0.5],[-0.8,0,z+0.5]].map(E.P);
+      if(q.some(p=>p.z<0.3))continue;ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+      ctx.fillStyle=((Math.round(z*2)&1)?'#4a0e1a':'#541020');ctx.fill();}
+    ctx.save();ctx.lineWidth=2;
+    for(const [rr,a0] of[[3.2,0.5],[2.4,0.22],[1.6,0.15]]){
+      for(let k=0;k<72;k++){const A0=k/72*TAU,A1=(k+0.8)/72*TAU;
+        const L=rr>3?smooth(0,0.3,t-(BEAT+0.35+k*0.006)):0;
+        ctx.strokeStyle=rr>3?`rgba(${Math.round(lerp(60,255,L))},${Math.round(lerp(64,214,L))},${Math.round(lerp(84,150,L))},${lerp(0.6,1,L)})`:`rgba(120,130,170,${a0*0.4})`;
+        ctx.lineWidth=rr>3?3:1.5;E.line3([Math.cos(A0)*rr,0.005,ZC+Math.sin(A0)*rr],[Math.cos(A1)*rr,0.005,ZC+Math.sin(A1)*rr]);}}
+    ctx.restore();}
+  // 灯阵倒影 + 灯本身（先画远的）
+  for(let i=0;i<NC;i++){const c=cols[i];
+    for(let k=0;k<ROWS;k++){const pm=E.P([c.x,-rowY(k),c.z]);if(pm.z>1&&pm.y>hz)drawLamp(pm,k,i,true);}
+    // 立杆
+    const a=E.P([c.x,0,c.z]),b=E.P([c.x,rowY(ROWS-1)+0.3,c.z]);if(a.z>1&&b.z>1){ctx.strokeStyle='#0a0b12';ctx.lineWidth=Math.max(2,0.12*a.k);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+  for(let i=0;i<NC;i++){const c=cols[i];for(let k=0;k<ROWS;k++){const p=E.P([c.x,rowY(k),c.z]);if(p.z>1)drawLamp(p,k,i,false);}}
+  // ---- 主角 ----
+  const walkPh=z0/1.5;
+  let pose=FIG.mix(FIG.walk(walkPh),FIG.stand(),smooth(6.3,6.8,t));
+  const g1=smooth(7.0,7.6,t)*(1-smooth(8.0,8.5,t));
+  const gest=Object.assign(FIG.stand(),{rSh:0.5,rEl:1.6,rSAbd:0.04,lSh:0.3,lEl:0.75,lSAbd:0.04,headTilt:-0.05,lean:-0.025,headTurn:0.1});
+  pose=FIG.mix(pose,gest,g1);
+  const pf=E.P([0,0,z0]),ph=E.P([0,1.8,z0]);
+  const S=pf.y-ph.y;
+  // 逆光：光源在舞台后上方（世界 (-5,4,ZC+8)... 取屏幕上的左右位置决定亮边）
+  const Lp=E.P([6,3,z0-8]);const rimMix=clamp((Lp.x-pf.x)/260,-1,1)*(Lp.z>0?1:-1);
+  const litAll=smooth(BEAT,BEAT+1.4,t);
+  FIG.draw(ctx,{x:pf.x,y:pf.y,scale:S,yaw:-th,pose,coat:true,hair:'short',fill:['#272d40','#0d1018'],rim:mixc('#9fbaf0','#ffe2b6',litAll),rimMix,warm:'#ff9a55',reflect:0.3});
+  // ---- 后期 ----
+  E.vignette(0.55);
+  const lb=smooth(2.8,3.6,t)*90;ctx.fillStyle='#000';ctx.fillRect(0,0,W,lb);ctx.fillRect(0,H-lb,W,lb);
+  // 名字条（放在上方，不压人物）
   const nt=smooth(8,8.6,t);
-  if(nt>0){E.text('主 角 登 场',E.W/2,E.H*0.8,58,'#fff',{alpha:nt,shadow:'rgba(255,200,120,0.8)',blur:30});
-    ctx.fillStyle=`rgba(255,209,102,${nt})`;ctx.fillRect(E.W/2-140*nt,E.H*0.8+44,280*nt,3);}
+  if(nt>0){E.text('主 角 登 场',W/2,196,64,'#fff',{alpha:nt});
+    ctx.fillStyle=`rgba(255,209,102,${nt})`;ctx.fillRect(W/2-150*nt,196+46,300*nt,4);}
 };
 E.start(D);
 </script>

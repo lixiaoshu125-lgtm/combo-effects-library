@@ -83,10 +83,29 @@ function drawBackground(){
 }
 
 // ---------- 火箭（侧面剖视），E = 拆开程度，D = 仪器舱开门程度 ----------
+function hx(h){h=h.replace('#','');const n=parseInt(h,16);return [n>>16,n>>8&255,n&255];}
+function mixh(a,b,k){const A=hx(a),B=hx(b);return `rgb(${Math.round(A[0]+(B[0]-A[0])*k)},${Math.round(A[1]+(B[1]-A[1])*k)},${Math.round(A[2]+(B[2]-A[2])*k)})`;}
+// 金属圆柱：左暗、左三分之一一条高光、右侧反射、最右一条冷色逆光边；上下缘略暗
 function shadedBody(x,y,w,h,base,dark){
   const g=ctx.createLinearGradient(x,0,x+w,0);
-  g.addColorStop(0,dark); g.addColorStop(0.35,base); g.addColorStop(0.6,base); g.addColorStop(1,dark);
+  g.addColorStop(0,dark); g.addColorStop(0.14,mixh(base,dark,0.35)); g.addColorStop(0.3,mixh(base,'#ffffff',0.55)); g.addColorStop(0.42,base);
+  g.addColorStop(0.72,mixh(base,dark,0.45)); g.addColorStop(0.88,mixh(base,dark,0.2)); g.addColorStop(1,dark);
   ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
+  const v=ctx.createLinearGradient(0,y,0,y+h); v.addColorStop(0,'rgba(0,0,0,0.16)'); v.addColorStop(0.12,'rgba(0,0,0,0)'); v.addColorStop(0.88,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,0.22)');
+  ctx.fillStyle=v; ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='rgba(150,200,255,0.55)'; ctx.fillRect(x+w-px(2.2),y,px(2.2),h);   // 逆光边
+}
+function seam(x,y,w){ctx.fillStyle='rgba(10,14,26,0.75)';ctx.fillRect(x,y,w,px(2));ctx.fillStyle='rgba(255,255,255,0.35)';ctx.fillRect(x,y+px(2),w,px(1));}
+function rivets(x,y,w,n){ctx.fillStyle='rgba(70,80,100,0.8)';for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(x+w*(i+0.5)/n,y,0.14,0,6.283);ctx.fill();}}
+function drawFlame(len,k){
+  // 三层尾焰：外层橙、中层黄、芯白；有闪动
+  for(const x of [-3,0,3]){
+    const fl=len*(1+0.12*Math.sin(T*47+x*3)+0.06*Math.sin(T*83+x));
+    for(const [wd,ln,c0,c1] of [[1.7,1,'rgba(255,120,40,0.9)','rgba(255,90,30,0)'],[1.15,0.72,'rgba(255,200,90,0.95)','rgba(255,160,50,0)'],[0.55,0.45,'rgba(255,250,225,1)','rgba(255,235,190,0)']]){
+      const g=ctx.createLinearGradient(0,50,0,50+fl*ln); g.addColorStop(0,c0); g.addColorStop(1,c1);
+      ctx.globalAlpha=k; ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x-wd*0.5,50); ctx.quadraticCurveTo(x-wd*0.65,50+fl*ln*0.5,x,50+fl*ln); ctx.quadraticCurveTo(x+wd*0.65,50+fl*ln*0.5,x+wd*0.5,50); ctx.closePath(); ctx.fill();}
+  }
+  ctx.globalAlpha=1;
 }
 function drawFairingHalf(side, E){
   // side=-1 左半，+1 右半；整流罩 + 箭头，y -50 到 -24
@@ -97,9 +116,10 @@ function drawFairingHalf(side, E){
   if(side<0){ ctx.moveTo(0,-50); ctx.quadraticCurveTo(-5.5,-44,-5.5,-36); ctx.lineTo(-5.5,-24); ctx.lineTo(0,-24); }
   else      { ctx.moveTo(0,-50); ctx.quadraticCurveTo(5.5,-44,5.5,-36); ctx.lineTo(5.5,-24); ctx.lineTo(0,-24); }
   ctx.closePath();
-  const g=ctx.createLinearGradient(-5.5,0,5.5,0); g.addColorStop(0,'#9aa3b5'); g.addColorStop(0.45,'#f2f4f8'); g.addColorStop(1,'#8b93a6');
+  const g=ctx.createLinearGradient(-5.5,0,5.5,0); g.addColorStop(0,'#8c96ab'); g.addColorStop(0.3,'#ffffff'); g.addColorStop(0.55,'#d6dbe6'); g.addColorStop(1,'#7a8398');
   ctx.fillStyle=g; ctx.fill();
   ctx.strokeStyle='#5d6680'; ctx.lineWidth=px(1.5); ctx.stroke();
+  ctx.fillStyle='rgba(150,200,255,0.5)'; ctx.fillRect(side>0?5.5-px(2.2):-5.5,-36,px(2.2),12);
   // 内衬（拆开时看得到）
   if(E>0.02){ ctx.globalAlpha=E; ctx.beginPath(); ctx.moveTo(side*0.5,-47); ctx.lineTo(side*0.5,-24.5); ctx.strokeStyle='#c9a23a'; ctx.lineWidth=px(3); ctx.stroke(); ctx.globalAlpha=1; }
   ctx.restore();
@@ -117,19 +137,24 @@ function drawLowerStages(E){
   // 上面级贮箱 y -16 ~ 0
   ctx.save(); ctx.translate(0,E*7);
   shadedBody(-5,-16,10,16,'#eef1f6','#a4adbf');
-  rect(-5,-9,10,2,'#20263a');
+  seam(-5,-9,10); seam(-5,-3,10); rivets(-5,-15,10,12);
   screenText('上面级', 0,-12.5+E*7, 1.1, '#3a4258', 'center', 700);
   ctx.restore();
   // 级间段 + 一级 + 发动机
   ctx.save(); ctx.translate(0,E*14);
   shadedBody(-5,0,10,6,'#4a5163','#262b37');
+  seam(-5,0.4,10); seam(-5,5.6,10);
   shadedBody(-5,6,10,38,'#eef1f6','#a4adbf');
-  for(let y=10;y<42;y+=8){ rect(-5,y,5,4,'#20263a'); rect(0,y+4,5,4,'#20263a'); }
+  shadedBody(-5,15,10,7,'#2b3142','#12151e');          // 一条深色箭箍
+  for(const y of [11,26,31,36,41]) seam(-5,y,10);
+  rivets(-5,8.5,10,14); rivets(-5,24,10,14);
   // 尾翼和喷管
-  ctx.fillStyle='#2a3044';
-  ctx.beginPath(); ctx.moveTo(-5,34); ctx.lineTo(-8,46); ctx.lineTo(-5,44); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(5,34); ctx.lineTo(8,46); ctx.lineTo(5,44); ctx.fill();
-  for(const x of [-3,0,3]){ ctx.beginPath(); ctx.moveTo(x-0.8,44); ctx.lineTo(x+0.8,44); ctx.lineTo(x+1.4,50); ctx.lineTo(x-1.4,50); ctx.closePath(); ctx.fillStyle='#3b3f4a'; ctx.fill(); }
+  for(const sd of [-1,1]){const g=ctx.createLinearGradient(sd*5,0,sd*8,0);g.addColorStop(0,'#3a4258');g.addColorStop(1,'#1a1f2e');ctx.fillStyle=g;
+    ctx.beginPath(); ctx.moveTo(sd*5,34); ctx.lineTo(sd*8,46); ctx.lineTo(sd*5,44); ctx.fill();
+    ctx.strokeStyle='rgba(150,200,255,0.5)';ctx.lineWidth=px(1.2);ctx.beginPath();ctx.moveTo(sd*5,34);ctx.lineTo(sd*8,46);ctx.stroke();}
+  for(const x of [-3,0,3]){ const g=ctx.createLinearGradient(x-1.4,0,x+1.4,0); g.addColorStop(0,'#1c202a'); g.addColorStop(0.35,'#7b8296'); g.addColorStop(1,'#232733');
+    ctx.beginPath(); ctx.moveTo(x-0.8,44); ctx.lineTo(x+0.8,44); ctx.lineTo(x+1.4,50); ctx.lineTo(x-1.4,50); ctx.closePath(); ctx.fillStyle=g; ctx.fill(); }
+  drawFlame(9*(1-E*0.3),1-E*0.6);
   ctx.restore();
 }
 
@@ -170,8 +195,8 @@ const board=(()=>{const r=rng(42),traces=[],parts=[];
   return {traces,parts};})();
 function drawBoard(){
   if(S<35) return;
-  rect(-4,-22.8,8,5.6,'#0f5132');
-  ctx.strokeStyle='#c9a85a'; ctx.lineWidth=0.035; ctx.lineJoin='round';
+  rect(-4,-22.8,8,5.6,'#0b3038');
+  ctx.strokeStyle='#d9a441'; ctx.lineWidth=0.035; ctx.lineJoin='round';
   for(const pts of board.traces){ ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(const p of pts) ctx.lineTo(p[0],p[1]); ctx.stroke();
     ctx.fillStyle='#e8c870'; const e=pts[pts.length-1]; ctx.beginPath(); ctx.arc(e[0],e[1],0.06,0,6.283); ctx.fill(); }
   // 主芯片四周的扇出走线
@@ -179,7 +204,7 @@ function drawBoard(){
   for(let i=0;i<16;i++){ const o=-0.75+i*0.1;
     for(const [ax,ay,bx,by] of [[o,-20.8,o*1.8,-22.5],[o,-19.2,o*1.8,-17.5],[-0.8,-20+o,-2.6,-20+o*1.8],[0.8,-20+o,2.6,-20+o*1.8]]){ ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke(); } }
   for(const [x,y,w,h,k] of board.parts){
-    rect(x,y,w,h, k<0.5?'#1b1d22':(k<0.8?'#8a5a2b':'#c7ccd6'));
+    rect(x,y,w,h, k<0.5?'#14171f':(k<0.8?'#6e5428':'#aeb8c8'));
     if(k<0.5){ rect(x+w*0.1,y-0.02,w*0.8,0.02,'#c0c4cc'); rect(x+w*0.1,y+h,w*0.8,0.02,'#c0c4cc'); }
   }
   // 安装孔和丝印
@@ -213,13 +238,13 @@ function drawChip(){
 const dieParts=(()=>{const r=rng(99),a=[];for(let i=0;i<220;i++)a.push([r(),r(),r(),r()]);return a;})();
 function drawDie(){
   const x0=-0.45, y0=-20.45, w=0.9;
-  rect(x0,y0,w,w,'#17123a');
+  rect(x0,y0,w,w,'#0a1230');
   // 外圈 IO 焊盘
   ctx.fillStyle='#c9a23a';
   for(let i=0;i<24;i++){ const o=x0+0.03+i*0.0365; ctx.fillRect(o,y0+0.01,0.022,0.022); ctx.fillRect(o,y0+w-0.032,0.022,0.022); ctx.fillRect(x0+0.01,y0+0.03+i*0.0365,0.022,0.022); ctx.fillRect(x0+w-0.032,y0+0.03+i*0.0365,0.022,0.022); }
   // 周围的小核和缓存
-  const blocks=[[-0.4,-20.4,0.2,0.2,'#2f6fbf','小核'],[0.2,-20.4,0.2,0.2,'#2f6fbf','小核'],[-0.4,-19.8,0.2,0.2,'#2f6fbf','小核'],[0.2,-19.8,0.2,0.2,'#2f6fbf','小核'],
-                [-0.18,-20.4,0.36,0.2,'#7b3fa8','缓存'],[-0.18,-19.8,0.36,0.2,'#7b3fa8','缓存'],[-0.4,-20.18,0.2,0.36,'#2c8c7a','接口'],[0.2,-20.18,0.2,0.36,'#2c8c7a','电源']];
+  const blocks=[[-0.4,-20.4,0.2,0.2,'#1f4a82','小核'],[0.2,-20.4,0.2,0.2,'#1f4a82','小核'],[-0.4,-19.8,0.2,0.2,'#1f4a82','小核'],[0.2,-19.8,0.2,0.2,'#1f4a82','小核'],
+                [-0.18,-20.4,0.36,0.2,'#2a3b78','缓存'],[-0.18,-19.8,0.36,0.2,'#2a3b78','缓存'],[-0.4,-20.18,0.2,0.36,'#1a5f6e','接口'],[0.2,-20.18,0.2,0.36,'#1a5f6e','电源']];
   for(const [x,y,bw,bh,c,name] of blocks){
     ctx.globalAlpha=0.85; rect(x,y,bw,bh,c); ctx.globalAlpha=1;
     // 块内网格（放大到够大才淡入）
@@ -230,9 +255,9 @@ function drawDie(){
   }
   // 中间的主核：0.36 见方，8×8 个电路单元
   const cx0=-0.18, cy0=-20.18, cw=0.36;
-  const g=ctx.createLinearGradient(cx0,cy0,cx0+cw,cy0+cw); g.addColorStop(0,'#d7a93c'); g.addColorStop(1,'#a8742a');
-  ctx.fillStyle=g; ctx.fillRect(cx0,cy0,cw,cw);
-  screenText('主核', 0,-20, 0.05*(1-smooth(600,1500,cw*S)), 'rgba(40,24,0,0.85)', 'center', 800);
+  const g=ctx.createLinearGradient(cx0,cy0,cx0+cw,cy0+cw); g.addColorStop(0,'#1c3a70'); g.addColorStop(1,'#0e1d44');
+  ctx.fillStyle=g; ctx.fillRect(cx0,cy0,cw,cw); ctx.strokeStyle='rgba(240,184,74,0.85)'; ctx.lineWidth=px(2); ctx.strokeRect(cx0,cy0,cw,cw);
+  screenText('主核', 0,-20, 0.05*(1-smooth(600,1500,cw*S)), 'rgba(240,200,110,0.95)', 'center', 800);
   drawCoreCells(cx0,cy0,cw);
 }
 function drawCoreCells(cx0,cy0,cw){
@@ -245,27 +270,34 @@ function drawCoreCells(cx0,cy0,cw){
   const detailA=smooth(120,350,c*S);
   for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++){
     const x=cx0+i*c, y=cy0+j*c, h=((i*7+j*13)%5);
-    ctx.globalAlpha=gridA*0.9; rect(x,y,c,c,['#c79a33','#b98a2c','#d4ad4a','#a97d27','#c39234'][h]);
-    ctx.globalAlpha=gridA; ctx.strokeStyle='rgba(60,35,0,0.7)'; ctx.lineWidth=px(1.5); ctx.strokeRect(x,y,c,c);
+    ctx.globalAlpha=gridA*0.9; rect(x,y,c,c,['#122a56','#10264e','#16305e','#0e2247','#132b58'][h]);
+    ctx.globalAlpha=gridA; ctx.strokeStyle='rgba(240,184,74,0.45)'; ctx.lineWidth=px(1.5); ctx.strokeRect(x,y,c,c);
     if(detailA>0) drawCellDetail(x,y,c,detailA,i*31+j);
   }
   ctx.globalAlpha=1;
 }
+// 一个电路单元里的晶体管：三条硅鳍（青）、两道栅极横跨（琥珀）、源漏触点、上层金属线和通孔；斜向挤出，有厚度
+function ob(x,y,w,h,d,cT,cF,cS){const dx=d*0.7,dy=d*0.7;
+  ctx.fillStyle=cT;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w+dx,y-dy);ctx.lineTo(x+dx,y-dy);ctx.closePath();ctx.fill();
+  ctx.fillStyle=cS;ctx.beginPath();ctx.moveTo(x+w,y);ctx.lineTo(x+w+dx,y-dy);ctx.lineTo(x+w+dx,y+h-dy);ctx.lineTo(x+w,y+h);ctx.closePath();ctx.fill();
+  ctx.fillStyle=cF;ctx.fillRect(x,y,w,h);}
 function drawCellDetail(x,y,c,a,seed){
-  const r=rng(seed+5), m=10, sp=c/m;
-  ctx.globalAlpha=a;
-  // 底层：有源区
-  for(let k=0;k<3;k++){ rect(x+c*0.08,y+c*(0.1+k*0.3),c*0.84,c*0.16,'rgba(46,160,120,0.55)'); }
-  // 多晶硅栅极（竖线，红）
-  ctx.strokeStyle='rgba(214,64,64,0.95)'; ctx.lineWidth=sp*0.28; ctx.beginPath();
-  for(let k=1;k<m;k++){ ctx.moveTo(x+k*sp,y+c*0.05); ctx.lineTo(x+k*sp,y+c*0.95);} ctx.stroke();
-  // 金属层（横线，蓝，半透明）
-  ctx.strokeStyle='rgba(70,130,230,0.75)'; ctx.lineWidth=sp*0.35; ctx.beginPath();
-  for(let k=1;k<m;k++){ if(r()<0.65){ const a0=r()*0.4, a1=0.6+r()*0.4; ctx.moveTo(x+c*a0,y+k*sp); ctx.lineTo(x+c*a1,y+k*sp);} } ctx.stroke();
-  // 通孔
-  ctx.fillStyle='rgba(240,240,250,0.95)';
-  for(let k=0;k<26;k++){ const ix=1+Math.floor(r()*(m-1)), iy=1+Math.floor(r()*(m-1)); ctx.fillRect(x+ix*sp-sp*0.12,y+iy*sp-sp*0.12,sp*0.24,sp*0.24); }
-  ctx.globalAlpha=1;
+  ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.scale(c,c);
+  const u=1/(c*S);                     // 1 像素对应的单位
+  // 底：衬底 + 细网
+  ctx.fillStyle='#0b1636';ctx.fillRect(0,0,1,1);
+  ctx.strokeStyle='rgba(95,208,255,0.07)';ctx.lineWidth=u;for(let k=1;k<10;k++){ctx.beginPath();ctx.moveTo(k/10,0);ctx.lineTo(k/10,1);ctx.moveTo(0,k/10);ctx.lineTo(1,k/10);ctx.stroke();}
+  // 硅鳍
+  for(const fy of [0.2,0.46,0.72]) ob(0.07,fy,0.86,0.1,0.05,'#6fd6e2','#1f7d8e','#145664');
+  // 源 / 漏触点（琥珀）
+  for(const fy of [0.2,0.46,0.72]){ob(0.08,fy-0.02,0.1,0.14,0.05,'#ffe0a0','#d9a23c','#8c6218');ob(0.82,fy-0.02,0.1,0.14,0.05,'#ffe0a0','#d9a23c','#8c6218');}
+  // 栅极：跨过三条鳍，顶面亮、正面中、侧面暗
+  for(const gx of [0.34,0.58]) ob(gx,0.1,0.07,0.76,0.09,'#fff0c4','#e0a13a','#8a5c14');
+  // 上层金属线 + 通孔
+  for(const gx of [0.34,0.58]){for(const [vy,vc] of [[0.1,'#7fe3ff']]){ctx.fillStyle='#bfefff';ctx.beginPath();ctx.ellipse(gx+0.035,vy,0.026,0.02,0,0,6.283);ctx.fill();ctx.fillStyle='#4aa8c8';ctx.fillRect(gx+0.01,vy,0.05,-0.06);}}
+  ob(0.2,0.01,0.6,0.045,0.05,'#c8f3ff','#4fb6dc','#2a7a9a');
+  ob(0.2,0.93,0.6,0.045,0.05,'#c8f3ff','#4fb6dc','#2a7a9a');
+  ctx.restore();
 }
 
 // ---------- 拆解时的中轴虚线（爆炸图的标志） ----------
@@ -278,10 +310,10 @@ function drawAxis(E){
 }
 
 // ---------- 画面角上的说明 ----------
-const LABELS=[[0,3.1,'① 整枚火箭'],[3.1,5.7,'② 箭体拆开'],[5.7,7.8,'③ 仪器舱 · 飞控板'],[7.8,9.6,'④ 主控芯片'],[9.6,11.6,'⑤ 揭开封装 · 晶圆'],[11.6,99,'⑥ 核心电路']];
+const LABELS=[[0,3.1,'① 整枚火箭','50 m'],[3.1,5.7,'② 箭体拆开','5 m'],[5.7,7.8,'③ 仪器舱 · 飞控板','10 cm'],[7.8,9.6,'④ 主控芯片','1 cm'],[9.6,11.6,'⑤ 揭开封装 · 晶圆','1 mm'],[11.6,13.2,'⑥ 核心电路','10 µm'],[13.2,99,'⑦ 晶体管 · 栅极','10 nm']];
 function drawHud(){
   ctx.save(); ctx.setTransform(1,0,0,1,0,0);
-  for(const [a,b,txt] of LABELS){
+  let tag='';for(const [a,b,txt,sc] of LABELS){if(T>=a&&T<b)tag=sc;
     const al=smooth(a,a+0.35,T)*(1-smooth(b-0.25,b+0.1,T)); if(al<=0) continue;
     ctx.globalAlpha=al; ctx.font='700 46px "Microsoft YaHei", sans-serif'; ctx.textAlign='left'; ctx.textBaseline='top';
     ctx.fillStyle='rgba(0,0,0,0.45)'; const tw=ctx.measureText(txt).width; ctx.fillRect(56,90,tw+48,78);
@@ -290,9 +322,9 @@ function drawHud(){
   ctx.globalAlpha=1;
   const mag=S/16;
   const s= mag<10? mag.toFixed(1) : Math.round(mag).toString();
-  ctx.font='600 34px "Consolas", monospace'; ctx.textAlign='right'; ctx.textBaseline='bottom';
-  ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(W-330,H-150,280,64);
-  ctx.fillStyle='#9fe1ff'; ctx.fillText('放大 ×'+s, W-74, H-98);
+  ctx.font='600 24px "Consolas", monospace'; ctx.textAlign='right'; ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(W-380,H-120,330,38);
+  ctx.fillStyle='#9fe1ff'; ctx.fillText('×'+s+'  ·  尺度 ≈ '+tag, W-62, H-100);
   // 进度条：说明全程一个镜头
   ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fillRect(56,H-72,W-112,8);
   ctx.fillStyle='#9fe1ff'; ctx.fillRect(56,H-72,(W-112)*clamp(T/DUR,0,1),8);

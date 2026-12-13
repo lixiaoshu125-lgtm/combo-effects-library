@@ -84,7 +84,7 @@ function card(c,i,t){
   if(p<0.35)return;
   const q=clamp((t-c.t-0.55)/0.8,0,1),x0=CXL+26;
   E.text(c.title,x0,y+34,36,'#ffffff',{align:'left',weight:700,spacing:1});
-  if(i===0){for(let r=0;r<3;r++){const k=smooth(r*0.25,r*0.25+0.3,q),w=[300,250,190][r];ctx.fillStyle=`rgba(${ACC},${0.95*k})`;ctx.beginPath();ctx.arc(x0+5,y+76+r*24,4,0,TAU);ctx.fill();ctx.fillStyle=`rgba(190,205,220,${0.55*k})`;ctx.fillRect(x0+20,y+73+r*24,w*k,6);}}
+  if(i===0){for(let r=0;r<2;r++){const k=smooth(r*0.25,r*0.25+0.3,q),w=[300,230][r];ctx.fillStyle=`rgba(${ACC},${0.95*k})`;ctx.beginPath();ctx.arc(x0+5,y+80+r*28,5,0,TAU);ctx.fill();ctx.fillStyle=`rgba(190,205,220,${0.6*k})`;ctx.fillRect(x0+22,y+76+r*28,w*k,8);}}
   if(i===1){const pts=[0.15,0.35,0.28,0.55,0.5,0.8,0.7],n=pts.length-1,gx=x0+4,gw=CW-60,gy=y+CH-20,gh=70;
     ctx.save();ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
     ctx.strokeStyle=`rgb(${ACC})`;ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();const m=q*n;for(let k=0;k<=Math.floor(m);k++){const px=gx+gw*k/n,py=gy-gh*pts[k];k?ctx.lineTo(px,py):ctx.moveTo(px,py);}
@@ -111,32 +111,48 @@ D.draw=function(t){
     const pr=smooth(2.6,4.4,t),a0=t*1.6;ctx.strokeStyle=`rgb(${ACC})`;ctx.lineWidth=3;ctx.shadowColor=`rgba(${ACC},0.9)`;ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(ex,ey,rx,ry,0,a0,a0+TAU*0.12+TAU*0.55*pr);ctx.stroke();ctx.shadowBlur=0;
     ctx.strokeStyle=`rgba(${ACC},0.5)`;ctx.lineWidth=1.5;for(let k=0;k<36;k++){const a=k/36*TAU+a0*0.4;const c=Math.cos(a),s=Math.sin(a);ctx.beginPath();ctx.moveTo(ex+c*(rx+8),ey+s*(ry+4));ctx.lineTo(ex+c*(rx+(k%3?14:22)),ey+s*(ry+(k%3?8:12)));ctx.stroke();}
     ctx.restore();E.text('处理中',ex,ey+ry+36,26,`rgb(${ACC})`,{alpha:ra,weight:500,spacing:8});}
-  // 芯片本体：侧面
+  // 芯片本体：绿色基板（厚度 + 金色引脚）+ 顶面金色焊点；中央金属顶盖在电路之后画
   const A=iso(-1,-1),B=iso(1,-1),C=iso(1,1),Dd=iso(-1,1);
   const side=(P,Q,col1,col2)=>{const g=ctx.createLinearGradient(0,P[1],0,P[1]+TH);g.addColorStop(0,col1);g.addColorStop(1,col2);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(P[0],P[1]);ctx.lineTo(Q[0],Q[1]);ctx.lineTo(Q[0],Q[1]+TH);ctx.lineTo(P[0],P[1]+TH);ctx.closePath();ctx.fill();};
-  side(Dd,C,'#4a5a72','#1b2433');side(C,B,'#3b4a60','#141b27');
-  ctx.strokeStyle='rgba(235,245,255,0.8)';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(Dd[0],Dd[1]+TH);ctx.lineTo(C[0],C[1]+TH);ctx.lineTo(B[0],B[1]+TH);ctx.stroke();
-  // 引脚（侧面上的细竖条）
-  ctx.fillStyle='rgba(215,195,130,0.7)';for(let k=0;k<11;k++){const f=(k+0.5)/11;let P=[Dd[0]+(C[0]-Dd[0])*f,Dd[1]+(C[1]-Dd[1])*f];ctx.fillRect(P[0]-2,P[1]+12,4,TH-14);P=[C[0]+(B[0]-C[0])*f,C[1]+(B[1]-C[1])*f];ctx.fillRect(P[0]-2,P[1]+12,4,TH-14);}
-  // 顶面
-  const tg=ctx.createLinearGradient(0,A[1],0,C[1]);tg.addColorStop(0,'#3a4c66');tg.addColorStop(1,'#1d2837');
+  side(Dd,C,'#2b6a52','#0d2a20');side(C,B,'#1f5340','#091b14');
+  // 四边引脚：前两边伸出金色脚，侧面一排金色镀孔
+  ctx.save();ctx.lineCap='butt';
+  for(let k=0;k<13;k++){const f=(k+0.5)/13;
+    let P=[Dd[0]+(C[0]-Dd[0])*f,Dd[1]+(C[1]-Dd[1])*f+TH-2];ctx.strokeStyle='#e8c766';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(P[0],P[1]);ctx.lineTo(P[0]-13,P[1]+7.5);ctx.stroke();ctx.strokeStyle='rgba(255,245,200,0.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P[0],P[1]-1.5);ctx.lineTo(P[0]-13,P[1]+6);ctx.stroke();
+    P=[C[0]+(B[0]-C[0])*f,C[1]+(B[1]-C[1])*f+TH-2];ctx.strokeStyle='#e8c766';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(P[0],P[1]);ctx.lineTo(P[0]+13,P[1]+7.5);ctx.stroke();ctx.strokeStyle='rgba(255,245,200,0.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P[0],P[1]-1.5);ctx.lineTo(P[0]+13,P[1]+6);ctx.stroke();}
+  ctx.fillStyle='rgba(232,199,102,0.75)';for(let k=0;k<13;k++){const f=(k+0.5)/13;let P=[Dd[0]+(C[0]-Dd[0])*f,Dd[1]+(C[1]-Dd[1])*f];ctx.fillRect(P[0]-2,P[1]+8,4,TH-18);P=[C[0]+(B[0]-C[0])*f,C[1]+(B[1]-C[1])*f];ctx.fillRect(P[0]-2,P[1]+8,4,TH-18);}
+  ctx.restore();
+  // 顶面基板（绿）
+  const tg=ctx.createLinearGradient(A[0],A[1],C[0],C[1]);tg.addColorStop(0,'#2f7357');tg.addColorStop(0.5,'#1d4d3b');tg.addColorStop(1,'#123326');
   ctx.fillStyle=tg;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.lineTo(Dd[0],Dd[1]);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='rgba(235,245,255,0.95)';ctx.lineWidth=2.4;ctx.stroke();
-  // 顶面纹路：细斜线
-  ctx.save();ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.lineTo(Dd[0],Dd[1]);ctx.closePath();ctx.clip();
-  ctx.strokeStyle='rgba(255,255,255,0.035)';ctx.lineWidth=1;for(let k=-20;k<20;k++){const a=iso(-1,-1+k*0.1),b=iso(1,-1+k*0.1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}ctx.restore();
+  ctx.strokeStyle='rgba(240,225,170,0.9)';ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle='rgba(8,24,18,0.7)';ctx.lineWidth=1.2;{const i1=iso(-0.95,-0.95),i2=iso(0.95,-0.95),i3=iso(0.95,0.95),i4=iso(-0.95,0.95);ctx.beginPath();ctx.moveTo(i1[0],i1[1]);ctx.lineTo(i2[0],i2[1]);ctx.lineTo(i3[0],i3[1]);ctx.lineTo(i4[0],i4[1]);ctx.closePath();ctx.stroke();}
+  // 金色焊点：一圈
+  {const pad=(u,v)=>{const q=[iso(u-0.028,v-0.028),iso(u+0.028,v-0.028),iso(u+0.028,v+0.028),iso(u-0.028,v+0.028)];ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='#e9cc7a';ctx.fill();ctx.strokeStyle='rgba(120,90,20,0.6)';ctx.lineWidth=0.8;ctx.stroke();};
+   for(let k=0;k<14;k++){const o=-0.8+k*(1.6/13);pad(o,-0.88);pad(o,0.88);pad(-0.88,o);pad(0.88,o);}}
   // 电路：暗线（始终在）+ 亮线（逐层点亮）
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.strokeStyle='rgba(140,185,225,0.42)';ctx.lineWidth=1.5;for(const p of PATHS){pathAt(p,1);ctx.stroke();}
+  ctx.strokeStyle='rgba(225,205,130,0.38)';ctx.lineWidth=1.5;for(const p of PATHS){pathAt(p,1);ctx.stroke();}
+  // 第二层走线（更细、更暗，叠在下面）
+  ctx.strokeStyle='rgba(225,205,130,0.16)';ctx.lineWidth=1;for(let k=0;k<12;k++){const o=-0.66+k*0.12;for(const q of [[[o,-0.78],[o+0.05,-0.6]],[[o,0.78],[o-0.05,0.6]],[[-0.78,o],[-0.6,o+0.05]],[[0.78,o],[0.6,o-0.05]]]){const a1=iso(q[0][0],q[0][1]),b1=iso(q[1][0],q[1][1]);ctx.beginPath();ctx.moveTo(a1[0],a1[1]);ctx.lineTo(b1[0],b1[1]);ctx.stroke();}}
   for(const p of PATHS){const f=clamp((t-p.t0)/p.d,0,1);if(f<=0)continue;
     ctx.strokeStyle=`rgba(${ACC},1)`;ctx.lineWidth=3;ctx.shadowColor=`rgba(${ACC},1)`;ctx.shadowBlur=16;const L=pathAt(p,f);ctx.stroke();
     // 流动小光点
     if(f>=1&&proc>0.05){const ph=((t*0.9+hash(p.stage,p.len*50))%1);ctx.shadowBlur=0;const s=p.seg;let rem=ph*p.len,pt=null;for(let k=0;k<s.length;k++){if(rem<=s[k]){const a=p.pts[k],b=p.pts[k+1],q=rem/s[k];pt=iso(a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q);break;}rem-=s[k];}
       if(pt){ctx.fillStyle=`rgba(235,252,255,${0.9*proc})`;ctx.beginPath();ctx.arc(pt[0],pt[1],2.4,0,TAU);ctx.fill();}}}
   ctx.restore();
-  // 核心发亮
-  const cg=smooth(3.85,4.6,t);if(cg>0){const c0=iso(0,0);ctx.save();ctx.globalCompositeOperation='lighter';
-    const q=[iso(-0.3,-0.3),iso(0.3,-0.3),iso(0.3,0.3),iso(-0.3,0.3)];ctx.fillStyle=`rgba(${ACC},${(0.25+0.12*Math.sin(t*5))*cg*(1-smooth(5.4,6.6,t)*0.6)})`;ctx.beginPath();q.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.restore();}
+  // 中央核心：金属顶盖（拉丝 + 斜向反光）
+  {const LR2=0.27,LHT=16,q0=iso(-LR2,-LR2,LHT),q1=iso(LR2,-LR2,LHT),q2=iso(LR2,LR2,LHT),q3=iso(-LR2,LR2,LHT);
+   const f0=iso(-LR2,LR2,0),f1=iso(LR2,LR2,0),f2=iso(LR2,-LR2,0);
+   ctx.save();ctx.shadowColor='rgba(0,0,0,0.5)';ctx.shadowBlur=14;ctx.fillStyle='#000';ctx.beginPath();[iso(-LR2,-LR2,0),f2,f1,f0].forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.restore();
+   const sd=(P,Q,P2,Q2,c1,c2)=>{const g=ctx.createLinearGradient(0,P2[1],0,P[1]);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(P[0],P[1]);ctx.lineTo(Q[0],Q[1]);ctx.lineTo(Q2[0],Q2[1]);ctx.lineTo(P2[0],P2[1]);ctx.closePath();ctx.fill();};
+   sd(q3,q2,f0,f1,'#6c7787','#aab4c2');sd(q2,q1,f1,f2,'#4d5766','#8f9aa9');
+   const tg2=ctx.createLinearGradient(q0[0],q0[1],q2[0],q2[1]);tg2.addColorStop(0,'#e4e9f0');tg2.addColorStop(0.3,'#98a3b2');tg2.addColorStop(0.55,'#d5dbe4');tg2.addColorStop(0.8,'#7f8a99');tg2.addColorStop(1,'#b7c0cc');
+   ctx.fillStyle=tg2;ctx.beginPath();[q0,q1,q2,q3].forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();
+   ctx.save();ctx.clip();for(let k=-24;k<=24;k++){const a1=iso(-LR2,k*LR2/24,LHT),b1=iso(LR2,k*LR2/24,LHT);ctx.strokeStyle=k%2?'rgba(255,255,255,0.12)':'rgba(40,50,64,0.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a1[0],a1[1]);ctx.lineTo(b1[0],b1[1]);ctx.stroke();}
+   const sg=ctx.createLinearGradient(q3[0],q3[1],q1[0],q1[1]);sg.addColorStop(0.35,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,0.35)');sg.addColorStop(0.62,'rgba(255,255,255,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);ctx.restore();
+   ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=1.6;ctx.beginPath();[q0,q1,q2,q3].forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();
+   const cg=smooth(3.85,4.6,t);if(cg>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${ACC},${(0.22+0.10*Math.sin(t*5))*cg*(1-smooth(5.4,6.6,t)*0.6)})`;ctx.beginPath();[q0,q1,q2,q3].forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.restore();}}
   // 汇入粒子 + 输入物
   for(let i=0;i<POS.length;i++){
     const ti=0.05+i*0.12,td=TD[i],fi=smooth(ti,ti+0.4,t),di=smooth(td,td+0.5,t),col=COLS[i];

@@ -2,6 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><title>移动延时城市 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
 // 移动延时城市：镜头沿街匀速往前（机位在走、时间被压缩）：行人和车变成拖尾的残影和光流，云飞快地流，天色从傍晚走向夜晚、楼窗和路灯一片片亮起
 // → 镜头平滑减速到正常速度，停在路口一个静止站着的人身上，周围的人流仍是快速残影 → 停住，名字出现
@@ -125,30 +126,18 @@ function walker(ctx,p,x,z,trailDx,trailDz,n,t){
 // ---------- 主角：站着，暖色逆光边，只有一点点呼吸 ----------
 function hero(ctx,t,n){
   const a=E.P([0.15,0,ZH]);if(a.z<0.5)return;const h=1.76*a.k;if(h<3)return;
-  const fy=a.y,x=a.x;ctx.save();ctx.translate(x,fy);ctx.scale(h,-h);const lw=1/h;
-  const br=Math.sin(t*1.9)*0.003,sw=Math.sin(t*1.2)*0.006;
   // 脚下一圈暖光
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.scale(1,-0.18);const g=ctx.createRadialGradient(0,0,0,0,0,0.9);g.addColorStop(0,'rgba(255,196,130,0.28)');g.addColorStop(1,'rgba(255,196,130,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,0.9,0,TAU);ctx.fill();ctx.restore();
-  ctx.fillStyle='#0b0b12';ctx.beginPath();ctx.moveTo(-0.082,0.4);ctx.quadraticCurveTo(-0.088,0.2,-0.068,0);ctx.lineTo(-0.008,0);ctx.quadraticCurveTo(-0.01,0.2,0,0.4);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(0.082,0.4);ctx.quadraticCurveTo(0.088,0.2,0.068,0);ctx.lineTo(0.008,0);ctx.quadraticCurveTo(0.01,0.2,0,0.4);ctx.closePath();ctx.fill();ctx.fillStyle='#050508';ctx.fillRect(-0.075,0,0.07,0.012);ctx.fillRect(0.005,0,0.07,0.012);
-  const bg=ctx.createLinearGradient(0,0.85,0,0.25);bg.addColorStop(0,'#2a2e44');bg.addColorStop(1,'#0e1018');ctx.fillStyle=bg;
-  const coat=()=>{ctx.beginPath();ctx.moveTo(-0.022,0.84+br);ctx.bezierCurveTo(-0.07,0.832,-0.112,0.816,-0.12,0.77);ctx.bezierCurveTo(-0.128,0.62,-0.104,0.5,-0.1+sw,0.36);ctx.lineTo(0.1+sw,0.36);ctx.bezierCurveTo(0.104,0.5,0.128,0.62,0.12,0.77);ctx.bezierCurveTo(0.112,0.816,0.07,0.832,0.022,0.84+br);ctx.closePath();};
-  coat();ctx.fill();
-  // 暖色逆光边（左侧）+ 冷色轻边（右侧）
-  ctx.save();ctx.lineWidth=2.4*lw;ctx.lineCap='round';ctx.shadowColor='rgba(255,196,130,0.9)';ctx.shadowBlur=10;ctx.strokeStyle='rgba(255,214,160,0.9)';
-  ctx.beginPath();ctx.moveTo(-0.07,0.832);ctx.bezierCurveTo(-0.112,0.816,-0.12,0.8,-0.12,0.77);ctx.bezierCurveTo(-0.128,0.62,-0.104,0.5,-0.1+sw,0.36);ctx.stroke();
-  ctx.shadowBlur=0;ctx.strokeStyle='rgba(120,170,230,0.45)';ctx.lineWidth=1.6*lw;ctx.beginPath();ctx.moveTo(0.12,0.77);ctx.bezierCurveTo(0.128,0.62,0.104,0.5,0.1+sw,0.36);ctx.stroke();ctx.restore();
-  // 颈 + 头（无五官）
-  ctx.fillStyle='#0f1018';ctx.fillRect(-0.016,0.84+br,0.032,0.03);
-  ctx.fillStyle='#16151c';ctx.beginPath();ctx.ellipse(0,0.915+br,0.043,0.054,0,0,TAU);ctx.fill();
-  ctx.fillStyle='#0a0a10';ctx.beginPath();ctx.ellipse(0,0.93+br,0.047,0.05,0,Math.PI*0.05,Math.PI*0.95,true);ctx.fill();
-  ctx.save();ctx.strokeStyle='rgba(255,226,180,0.95)';ctx.lineWidth=2*lw;ctx.shadowColor='rgba(255,200,140,0.9)';ctx.shadowBlur=8;ctx.beginPath();ctx.ellipse(0,0.915+br,0.043,0.054,0,Math.PI*0.62,Math.PI*1.15);ctx.stroke();ctx.restore();
-  ctx.restore();
+  ctx.save();ctx.translate(a.x,a.y);ctx.globalCompositeOperation='lighter';ctx.scale(1,0.18);const g=ctx.createRadialGradient(0,0,0,0,0,0.9*h);g.addColorStop(0,'rgba(255,196,130,0.28)');g.addColorStop(1,'rgba(255,196,130,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,0.9*h,0,TAU);ctx.fill();ctx.restore();
+  // figure.js 站姿：背对镜头望向街尽头，呼吸一点点，头慢慢微转向一侧
+  const pose=FIG.stand();pose.lean=0.004*Math.sin(t*1.9);pose.headTurn=0.1+0.5*smooth(5.8,7.6,t);pose.headTilt=0.02*Math.sin(t*1.2);
+  FIG.draw(ctx,{x:a.x,y:a.y,scale:h,yaw:Math.PI,pose,coat:true,hair:'short',fill:['#2e3350','#0e1018'],pants:'#0b0b12',skin:'#3a2a26',
+    rim:'#ffd6a0',rimMix:-0.85,warm:'#78aae6'});
 }
 // ---------- 画面 ----------
 D.draw=function(t){
   const ctx=E.ctx,cz=camZ(t),n=night(t),L=lit(t);
   const bob=Math.sin(t*3.1)*0.03*(vel(t)/V0);
-  E.camera([0,1.62+bob,cz],[0,2.15,cz+12],46);
+  E.camera([0,1.62+bob,cz],[0,1.62+bob,cz+12],62);   // 镜头保持水平：一点透视，楼的竖线保持竖直
   const [top,hor]=skyCols(n);
   const hy=E.P([0,0,cz+400]).y;
   const sg=ctx.createLinearGradient(0,0,0,Math.max(hy+30,200));sg.addColorStop(0,rgb(top));sg.addColorStop(1,rgb(hor));ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);

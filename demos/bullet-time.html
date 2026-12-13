@@ -2,8 +2,9 @@
 <html lang="zh"><head><meta charset="utf-8"><title>子弹时间 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
-// 子弹时间：正常速度飞踢 → 时间冻结 → 镜头绕凝固的瞬间转 200° → 重拍时间恢复
+// 子弹时间：正常速度飞踢 → 时间冻结（冲击波环 + 大块碎片 + 水珠悬在空中）→ 镜头绕凝固的瞬间转约 200° → 重拍时间恢复
 const {clamp,smooth,lerp,track,rng}=E;
 const TAU=Math.PI*2;
 const BEAT=6.0;
@@ -17,131 +18,105 @@ const D={
   ],
   beats:[BEAT],
 };
-// 画面里的“内容时间” ct：正常是 1 倍速，2 秒左右刷地一下冻住，6 秒重拍后速度坡拉回 1 倍
+// 内容时间 ct：正常 1 倍速，2 秒左右刷地冻住，6 秒重拍后速度坡拉回 1 倍
 const ct=track([[0,0],[1.8,1.8],[2.25,2.07],[2.5,2.1],[6,2.2],[6.35,2.35],[6.9,2.95],[8,4.05]]);
-const JH=0.8, SPAWN=1.72, G=4;
+const JH=0.55, SPAWN=1.72, G=4, HT=1.8;
 const jy=c=>{if(c<1||c>3)return 0;const u=c-2;return JH*(1-u*u);};
 const px=c=>c<=3?2*(c-2):2+0.5*(1-Math.exp(-(c-3)*3));
+const IMP=[0.5,1.45,0];                          // 被踢到的位置
 // 摄影机
 const theta=track([[0,0],[2.5,0],[3.2,0.35],[4.25,1.75],[5.3,3.15],[6,3.49],[8,3.65]]);
-const radius=track([[0,5.6],[2.5,5.6],[4.25,6.3],[6,6.0],[8,5.4]]);
-const camH=track([[0,1.3],[2.5,1.3],[4.25,2.3],[6,1.5],[8,1.4]]);
+const radius=track([[0,5.4],[2.5,5.4],[4.25,5.9],[6,5.6],[8,5.1]]);
+const camH=track([[0,1.3],[2.5,1.3],[4.25,2.2],[6,1.5],[8,1.4]]);
 
-// 碎片 / 水珠
-const rnd=rng(11),debris=[];
-for(let i=0;i<48;i++){const drop=i<28;debris.push({drop,
-  v:[1.4+rnd()*3.8,(rnd()-0.3)*3.4,(rnd()-0.5)*3.8],
-  p0:[0.55+(rnd()-0.5)*0.25,1.55+(rnd()-0.5)*0.3,(rnd()-0.5)*0.3],
-  r:0.03+rnd()*0.03,s:0.07+rnd()*0.09,spin:[(rnd()-0.5)*9,(rnd()-0.5)*9]});}
-// 背景立柱
-const pr=rng(5),pillars=[];
-for(let i=0;i<18;i++){const a=i/18*TAU+pr()*0.2,rr=9.5+pr()*3;pillars.push([Math.cos(a)*rr,Math.sin(a)*rr,2.5+pr()*4.5,0.5+pr()*0.5,['#2b4a6b','#c8643c','#3c6e71','#4a3b66'][i%4]]);}
+// 大块碎片（玻璃片）和水珠
+const rnd=rng(11),chunks=[],drops=[];
+for(let i=0;i<14;i++){const n=4;const poly=[];for(let k=0;k<n;k++){const a=k/n*TAU+rnd()*0.7,r=0.5+rnd()*0.7;poly.push([Math.cos(a)*r,Math.sin(a)*r]);}
+  chunks.push({v:[1.2+rnd()*3.2,(rnd()-0.25)*2.6,(rnd()-0.5)*3.6],p0:[IMP[0]+(rnd()-0.5)*0.2,IMP[1]+(rnd()-0.5)*0.25,(rnd()-0.5)*0.25],
+    s:0.13+rnd()*0.14,poly,spin:[(rnd()-0.5)*6,(rnd()-0.5)*6,(rnd()-0.5)*6],glow:rnd()<0.4?0.3:0});}
+for(let i=0;i<40;i++)drops.push({v:[1.0+rnd()*4.2,(rnd()-0.3)*3.2,(rnd()-0.5)*4.2],p0:[IMP[0]+(rnd()-0.5)*0.3,IMP[1]+(rnd()-0.5)*0.3,(rnd()-0.5)*0.3],r:0.035+rnd()*rnd()*0.07});
+const pillarsR=rng(5),pillars=[];
+for(let i=0;i<16;i++){const a=i/16*TAU+pillarsR()*0.1,rr=10.5+pillarsR()*1.5;pillars.push([Math.cos(a)*rr,Math.sin(a)*rr,3+pillarsR()*3,0.45+pillarsR()*0.3]);}
+const wins=[];for(let i=0;i<8;i++){const a=(i+0.5)/8*TAU,rr=15;wins.push([a,rr]);}
 
-// 画一段四棱柱（肢体）：从 a 到 b，面内厚度 w，侧向厚度 dz
-function seg(a,b,w,dz,color){
-  const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,px_=-dy/l*w/2,py_=dx/l*w/2,s=dz/2;
-  const A=[[a[0]-px_,a[1]-py_],[a[0]+px_,a[1]+py_]],B=[[b[0]-px_,b[1]-py_],[b[0]+px_,b[1]+py_]];
-  const v=(p,z)=>[p[0],p[1],z];
-  const o={twoSided:true};
-  E.addFace([v(A[0],-s),v(A[1],-s),v(B[1],-s),v(B[0],-s)],color,o);
-  E.addFace([v(A[0],s),v(A[1],s),v(B[1],s),v(B[0],s)],color,o);
-  E.addFace([v(A[0],-s),v(A[0],s),v(B[0],s),v(B[0],-s)],color,o);
-  E.addFace([v(A[1],-s),v(A[1],s),v(B[1],s),v(B[1],-s)],color,o);
-  E.addFace([v(A[0],-s),v(A[0],s),v(A[1],s),v(A[1],-s)],color,o);
-  E.addFace([v(B[0],-s),v(B[0],s),v(B[1],s),v(B[1],-s)],color,o);
-}
-function person(c){
-  const X=px(c);
-  const a=smooth(1.0,1.5,c)*(1-smooth(2.85,3.15,c));
-  const amp=0.62*(1-smooth(2.85,3.3,c));
-  const ph=c*TAU*1.7;
-  const rt1=amp*Math.sin(ph),rt2=-rt1;
-  const rs1=rt1-0.95*Math.max(0,-Math.cos(ph))*(amp/0.62)-0.1,rs2=rt2-0.95*Math.max(0,Math.cos(ph))*(amp/0.62)-0.1;
-  const t1=lerp(rt1,1.42,a),s1=lerp(rs1,1.5,a),t2=lerp(rt2,0.1,a),s2=lerp(rs2,-0.9,a);
-  const crouch=0.22*Math.sin(clamp((c-3)/0.35,0,1)*Math.PI)*(c>3&&c<3.4?1:0);
-  const hipY=0.9-0.05*Math.abs(Math.sin(ph))*(1-a)+jy(c)-crouch;
-  const lean=lerp(0.18*amp/0.62,-0.5,a);
-  const d=(an,l)=>[Math.sin(an)*l,-Math.cos(an)*l];
-  const W=(x,y)=>[X+x,y,0];
-  const hip=[0,hipY];
-  const dir=[Math.sin(lean),Math.cos(lean)];
-  const sh=[hip[0]+dir[0]*0.66,hip[1]+dir[1]*0.66];
-  const pants='#c4cde0',jacket='#ffc060',shoe='#2a2f3c';
-  // 腿（后腿在 -z，前腿在 +z，各 ±0.11）
-  for(const [t,s,z] of [[t2,s2,-1],[t1,s1,1]]){
-    const dt=d(t,0.46),k=[hip[0]+dt[0],hip[1]+dt[1]],ds=d(s,0.46),f=[k[0]+ds[0],k[1]+ds[1]];
-    const sz=z*0.11;
-    const pa=[hip[0],hip[1],sz],pk=[k[0],k[1],sz],pf=[f[0],f[1],sz];
-    const mk=(p,q,w,col)=>{const A=W(p[0],p[1]),B=W(q[0],q[1]);A[2]=p[2];B[2]=q[2];
-      // 用 seg 画在 xy 平面，再整体平移到 z=sz：这里直接平移面
-      const n0=E.faces.length;seg([p[0],p[1]],[q[0],q[1]],w,0.15,col);
-      for(let i=n0;i<E.faces.length;i++)E.faces[i].pts=E.faces[i].pts.map(P=>[P[0]+X,P[1],P[2]+p[2]]);};
-    mk(pa,pk,0.17,pants);mk(pk,pf,0.14,pants);
-    const n0=E.faces.length;seg([f[0],f[1]],[f[0]+Math.cos(s)*0.0+0.14,f[1]-0.02*0],0.08,0.16,shoe);
-    for(let i=n0;i<E.faces.length;i++)E.faces[i].pts=E.faces[i].pts.map(P=>[P[0]+X,P[1],P[2]+sz]);
-  }
-  // 躯干
-  { const n0=E.faces.length;seg(hip,sh,0.30,0.38,jacket);
-    for(let i=n0;i<E.faces.length;i++)E.faces[i].pts=E.faces[i].pts.map(P=>[P[0]+X,P[1],P[2]]); }
-  // 手臂
-  const a1=lerp(-rt1*0.9,1.15,a),a2=lerp(-rt2*0.9,-1.8,a);
-  for(const [an,z] of [[a2,-1],[a1,1]]){
-    const da=d(an,0.62),e=[sh[0]+da[0],sh[1]+da[1]];
-    const n0=E.faces.length;seg(sh,e,0.12,0.14,jacket);
-    for(let i=n0;i<E.faces.length;i++)E.faces[i].pts=E.faces[i].pts.map(P=>[P[0]+X,P[1],P[2]+z*0.27]);
-    E.sphere([X+e[0],e[1],z*0.27],0.075,'#e8c4a0');
-  }
-  E.sphere([X+sh[0]+dir[0]*0.27,sh[1]+dir[1]*0.27,0],0.17,'#e8c4a0');
-}
+function posAt(it,c){const dt=Math.max(0,c-SPAWN);
+  let y=it.p0[1]+it.v[1]*dt-0.5*G*dt*dt,x=it.p0[0]+it.v[0]*dt,z=it.p0[2]+it.v[2]*dt;const gr=y<0.05;if(gr)y=0.05;return {x,y,z,gr,dt};}
 
 D.draw=function(t){
-  const c=ct(t);
-  const P=px(c);
-  const T=[P+0.5,1.45,0];
-  const th=theta(t),R=radius(t);
-  E.camera([T[0]+Math.sin(th)*R,camH(t),T[2]+Math.cos(th)*R],T,50);
-  const sx=0,sy=0; // 第一批用过画面震动，用户说俗套，去掉
-  const ctx=E.ctx;ctx.save();ctx.translate(sx,sy);
-  E.bg('#0b1424','#2a3a58');
-  // 地面棋盘格
-  for(let i=-14;i<14;i++)for(let j=-14;j<14;j++){
-    const q=[[i,0,j],[i+1,0,j],[i+1,0,j+1],[i,0,j+1]].map(E.P);if(q.some(p=>p.z<0.05))continue;
-    ctx.beginPath();q.forEach((p,k)=>k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
-    ctx.fillStyle=((i+j)&1)?'#1b2535':'#243047';ctx.fill();}
-  // 地面圆环：转的时候看得出在绕圈
-  ctx.lineWidth=2;
-  for(const rr of[0.9,1.7,2.6]){ctx.strokeStyle=`rgba(120,210,255,${0.55-rr*0.1})`;
-    for(let k=0;k<48;k++){const a0=k/48*TAU,a1=(k+0.7)/48*TAU;E.line3([0.3+Math.cos(a0)*rr,0.01,Math.sin(a0)*rr],[0.3+Math.cos(a1)*rr,0.01,Math.sin(a1)*rr]);}}
-  for(const [x,z,h,w,col] of pillars)E.box([x,h/2,z],[w*2,h,w*2],col);
-  // 被踢的东西：玻璃立方 + 台座，到 SPAWN 碎开
-  E.cylinder([0.55,0,0],0.1,1.34,'#58607a');
-  if(c<SPAWN)E.box([0.55,1.55,0],[0.4,0.4,0.4],'#8fd0ff',{alpha:0.8,stroke:'#ffffff'});
-  person(c);
-  // 碎片 / 水珠
-  if(c>SPAWN){const dt=c-SPAWN;
-    for(const d of debris){
-      let y=d.p0[1]+d.v[1]*dt-0.5*G*dt*dt;let x=d.p0[0]+d.v[0]*dt,z=d.p0[2]+d.v[2]*dt;
-      const grounded=y<0.04;if(grounded)y=0.04;
-      if(d.drop)E.sphere([x,y,z],d.r,'#a8dcff');
-      else E.box([x,y,z],[d.s,d.s*0.35,d.s],'#d4efff',{rx:d.spin[0]*dt*(grounded?0:1),ry:d.spin[1]*dt*(grounded?0:1),alpha:0.85,stroke:'#ffffff'});
-    }}
+  const c=ct(t),X=px(c),th=theta(t),R=radius(t);
+  const T=[X+0.5,1.35,0];
+  const eye=[T[0]+Math.sin(th)*R,camH(t),T[2]+Math.cos(th)*R];
+  E.camera(eye,T,50);
+  const ctx=E.ctx,W=E.W,H=E.H;
+  E.bg('#080d18','#1c2638');
+  // 远处窗光（整块亮面，不发光）
+  for(const [a,rr] of wins){const cx=Math.cos(a)*rr,cz=Math.sin(a)*rr,tx=-Math.sin(a),tz=Math.cos(a),w=2.2;
+    const P=[[cx-tx*w,2,cz-tz*w],[cx+tx*w,2,cz+tz*w],[cx+tx*w,8,cz+tz*w],[cx-tx*w,8,cz-tz*w]];
+    E.addFace(P,'#d8ecff',{flat:true,twoSided:true,alpha:0.85});
+    for(const f of[0.33,0.66]){const Y=2+6*f;E.addFace([[cx-tx*w,Y-0.06,cz-tz*w],[cx+tx*w,Y-0.06,cz+tz*w],[cx+tx*w,Y+0.06,cz+tz*w],[cx-tx*w,Y+0.06,cz-tz*w]],'#223048',{flat:true,twoSided:true});}
+    E.addFace([[cx-0.05,2,cz],[cx+0.05,2,cz],[cx+0.05,8,cz],[cx-0.05,8,cz]].map(p=>[p[0]*Math.abs(tx)+cx*(1-Math.abs(tx)),p[1],p[2]]),'#223048',{flat:true,twoSided:true});}
+  for(const [x,z,h,w] of pillars)E.box([x,h/2,z],[w*2,h,w*2],'#344560');
   E.flush();
-  // 撞碎瞬间的闪光星
-  const ip=E.P([0.55,1.55,0]);const fk=1-clamp(Math.abs(c-SPAWN)/0.12,0,1);
-  if(fk>0&&ip.z>0.1){const r=140*fk;const g=ctx.createRadialGradient(ip.x,ip.y,0,ip.x,ip.y,r);g.addColorStop(0,'rgba(255,255,255,0.95)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ip.x,ip.y,r,0,7);ctx.fill();}
-  // 冻结：偏冷色 + 一圈冲击波
+  // 地面：渐变 + 抛光反光 + 圆环标线
+  {const hzp=E.P([eye[0]-(T[0]-eye[0])*0+ (T[0]-eye[0])*50,0,eye[2]+(T[2]-eye[2])*50]);const hz=clamp(hzp.y,0,H);
+    const g=ctx.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#26324a');g.addColorStop(0.5,'#18202f');g.addColorStop(1,'#0c111b');ctx.fillStyle=g;ctx.fillRect(0,hz,W,H-hz);}
+  ctx.lineWidth=2;
+  for(const rr of[1.2,2.4,3.6]){ctx.strokeStyle=`rgba(150,210,255,${0.5-rr*0.09})`;
+    for(let k=0;k<56;k++){const a0=k/56*TAU,a1=(k+0.7)/56*TAU;E.line3([0.6+Math.cos(a0)*rr,0.01,Math.sin(a0)*rr],[0.6+Math.cos(a1)*rr,0.01,Math.sin(a1)*rr]);}}
+  // 台座 + 玻璃立方
+  E.cylinder([IMP[0],0,0],0.1,IMP[1]-0.2,'#58607a');
+  if(c<SPAWN){E.box(IMP,[0.4,0.4,0.4],'#9bd6ff',{alpha:0.75,stroke:'#ffffff',lw:1.5});}
+  E.flush();
+  // ---- 主角（飞踢）----
+  const kk=smooth(1.0,1.7,c)*(1-smooth(2.9,3.3,c));
+  const run=FIG.run(c*1.7);
+  const kp=FIG.kick(0.6);
+  const pose=FIG.mix(run,kp,kk);
+  pose.lift=jy(c)/HT+0.02*(1-kk);
+  if(c>3){const ls=smooth(3.0,3.4,c);pose.lift*=1;}
+  const pf=E.P([X,0,0]),ph=E.P([X,HT,0]);
+  const S=pf.y-ph.y;
+  const Lp=E.P([X+5,4,-6]);
+  const rimMix=clamp((Lp.x-pf.x)/240,-1,1)*(Lp.z>0?1:-1);
+  const zFig=E.P([X,1,0]).z;
+  // 碎片、水珠按前后分两批：远的在人后面，近的在人前面
+  const items=[];
+  if(c>SPAWN){for(const d of chunks){const p=posAt(d,c);items.push({kind:'chunk',d,p,z:E.P([p.x,p.y,p.z]).z});}
+    for(const d of drops){const p=posAt(d,c);items.push({kind:'drop',d,p,z:E.P([p.x,p.y,p.z]).z});}}
+  const emit=(it)=>{const {d,p}=it;
+    if(it.kind==='drop'){E.sphere([p.x,p.y,p.z],d.r,'#bfe6ff');return;}
+    const sp=p.gr?0:p.dt;const pts=d.poly.map(q=>[q[0]*d.s,q[1]*d.s,0]);
+    const rot=P=>{let r=P;r=E.rotX([r[0],r[1],r[2]],d.spin[0]*sp,[0,0,0]);r=E.rotY(r,d.spin[1]*sp,[0,0,0]);return [r[0]+p.x,r[1]+p.y,r[2]+p.z];};
+    const front=pts.map(q=>rot([q[0],q[1],0.012])),back=pts.map(q=>rot([q[0],q[1],-0.012]));
+    E.addFace(back,'#a9d6f5',{alpha:0.5,twoSided:true,stroke:'#ffffff',lw:1.5});
+    E.addFace(front,'#d4efff',{alpha:0.6,twoSided:true,stroke:'#ffffff',lw:2,glow:d.glow});};
+  for(const it of items)if(it.z>=zFig)emit(it);
+  E.flush();
+  // 冲击波环：竖立在撞击点、垂直于踢出方向的圆环，冻结后停住，转镜头时从椭圆变细线
+  const ringAlpha=c>SPAWN?(1-clamp((c-SPAWN)/2.2,0,1)*0.75):0;
+  const drawRing=(front)=>{if(ringAlpha<=0.01)return;const dt=c-SPAWN;const r=0.2+0.95*(1-Math.exp(-dt*5.5));
+    const N=90,pts=[];for(let i=0;i<=N;i++){const a=i/N*TAU;pts.push(E.P([IMP[0],IMP[1]+Math.cos(a)*r,Math.sin(a)*r]));}
+    // 带厚度的半透明环：外圈 / 内圈两条轮廓，中间填半透明带
+    const inn=[];for(let i=0;i<=N;i++){const a=i/N*TAU,r2=r*0.86;inn.push(E.P([IMP[0],IMP[1]+Math.cos(a)*r2,Math.sin(a)*r2]));}
+    for(let i=0;i<N;i++){const a=pts[i],b2=pts[i+1],c2=inn[i+1],d2=inn[i];if(a.z<0.1||b2.z<0.1||c2.z<0.1||d2.z<0.1)continue;const zm=(a.z+b2.z)/2;if((zm<zFig)!==front)continue;
+      ctx.globalAlpha=ringAlpha*0.5;ctx.fillStyle='#bfe6ff';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b2.x,b2.y);ctx.lineTo(c2.x,c2.y);ctx.lineTo(d2.x,d2.y);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=ringAlpha*0.95;ctx.strokeStyle='#eaf8ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b2.x,b2.y);ctx.stroke();}
+    ctx.globalAlpha=1;};
+  drawRing(false);
+  FIG.draw(ctx,{x:pf.x,y:pf.y,scale:S,yaw:Math.PI/2-th,pose,coat:false,hair:'short',fill:['#4a5f8a','#1a2236'],rim:'#e2f2ff',rimMix,warm:'#ffb070',reflect:0.22});
+  for(const it of items)if(it.z<zFig)emit(it);
+  E.flush();
+  drawRing(true);
+  // 冻结：偏冷色
   const fz=smooth(2.0,2.3,t)*(1-smooth(5.85,6.1,t));
-  ctx.fillStyle=`rgba(80,150,255,${0.16*fz})`;ctx.fillRect(0,0,E.W,E.H);
-  if(t>2.0&&t<2.7){const k=E.easeOut((t-2.0)/0.7);const p=E.P([0.55,1.55,0]);ctx.strokeStyle=`rgba(190,230,255,${0.9*(1-k)})`;ctx.lineWidth=10*(1-k)+2;ctx.beginPath();ctx.arc(p.x,p.y,40+k*520,0,7);ctx.stroke();}
-  // 重拍：一圈光环 + 闪白
-  if(t>BEAT&&t<BEAT+0.8){const k=E.easeOut((t-BEAT)/0.8);const p=E.P([T[0],1.5,0]);ctx.strokeStyle=`rgba(255,210,140,${0.9*(1-k)})`;ctx.lineWidth=14*(1-k)+2;ctx.beginPath();ctx.arc(p.x,p.y,60+k*600,0,7);ctx.stroke();}
-  ctx.restore();
-  E.vignette(0.45+0.25*fz);
-  if(t>2.0&&t<2.12)E.flash(0.12*(1-(t-2.0)/0.12));
-  E.zoomBlur(0.05*smooth(BEAT,BEAT+0.12,t)*(1-smooth(BEAT+0.12,BEAT+0.5,t)));
+  ctx.fillStyle=`rgba(80,150,255,${0.13*fz})`;ctx.fillRect(0,0,W,H);
+  // 重拍：一圈细环
+  if(t>BEAT&&t<BEAT+0.8){const k=E.easeOut((t-BEAT)/0.8);const p=E.P([T[0],1.3,0]);ctx.strokeStyle=`rgba(255,230,190,${0.85*(1-k)})`;ctx.lineWidth=8*(1-k)+2;ctx.beginPath();ctx.arc(p.x,p.y,60+k*600,0,7);ctx.stroke();}
+  E.vignette(0.5+0.2*fz);
+  E.zoomBlur(0.04*smooth(BEAT,BEAT+0.12,t)*(1-smooth(BEAT+0.12,BEAT+0.5,t)));
   // 速度读数
   const sp=clamp((ct(t+0.02)-ct(t-0.02))/0.04,0,2);
-  E.ctx.save();ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(28,1090,250,64);
+  ctx.save();ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(28,1090,250,64);
   E.text('时间 ×'+sp.toFixed(2),48,1122,34,sp<0.3?'#ff8a8a':'#9fe1ff',{align:'left'});ctx.restore();
 };
 E.start(D);

@@ -67,17 +67,38 @@ const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
 function glass(x,y,w,h,a,r){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.beginPath();ctx.roundRect(x,y,w,h,r||14);ctx.clip();
   ctx.filter='blur(12px)';ctx.drawImage(E.cv,0,0);ctx.filter='none';ctx.fillStyle='rgba(14,18,30,0.62)';ctx.fillRect(x,y,w,h);ctx.restore();
   ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=`rgba(${ACC},0.7)`;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,w,h,r||14);ctx.stroke();ctx.restore();}
+function tube(x0,y0,x1,y1,w,col,hi){ctx.lineCap='round';ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+  ctx.strokeStyle=hi||'rgba(255,255,255,0.32)';ctx.lineWidth=Math.max(1,w*0.28);ctx.beginPath();ctx.moveTo(x0,y0-w*0.22);ctx.lineTo(x1,y1-w*0.22);ctx.stroke();}
 function wheel(x,y,r,ang,big){
   ctx.save();ctx.translate(x,y);
-  ctx.fillStyle='#14171d';ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
-  ctx.strokeStyle='#2a2f3a';ctx.lineWidth=r*0.1;ctx.beginPath();ctx.arc(0,0,r*0.9,0,TAU);ctx.stroke();
-  ctx.fillStyle='#9aa3b2';ctx.beginPath();ctx.arc(0,0,r*0.68,0,TAU);ctx.fill();
-  ctx.fillStyle='#232832';ctx.beginPath();ctx.arc(0,0,r*0.6,0,TAU);ctx.fill();
-  ctx.rotate(ang);ctx.strokeStyle='#aab2c0';ctx.lineWidth=big?3.2:2;
-  const n=big?7:5;for(let k=0;k<n;k++){const a=k/n*TAU;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*0.16,Math.sin(a)*r*0.16);ctx.lineTo(Math.cos(a)*r*0.6,Math.sin(a)*r*0.6);ctx.stroke();}
-  ctx.fillStyle=`rgb(${ACC})`;ctx.beginPath();ctx.arc(0,0,r*0.14,0,TAU);ctx.fill();
-  ctx.fillStyle='#d8dde6';ctx.beginPath();ctx.arc(r*0.5,0,r*0.05,0,TAU);ctx.fill();
+  // 轮胎：外圈深色 + 内侧一圈亮边
+  ctx.fillStyle='#15181e';ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.10)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r*0.95,-2.6,-0.9);ctx.stroke();
+  ctx.fillStyle='#262b34';ctx.beginPath();ctx.arc(0,0,r*0.86,0,TAU);ctx.fill();
+  // 轮辋（金属环 + 高光）
+  ctx.strokeStyle='#b7beca';ctx.lineWidth=r*(big?0.07:0.1);ctx.beginPath();ctx.arc(0,0,r*0.8,0,TAU);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,0.7)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,r*0.8-r*0.025,-2.5,-1.0);ctx.stroke();
+  if(big){
+    // 手推圈：比轮辋小一圈，用四个小支脚连着
+    ctx.strokeStyle='#8e97a8';ctx.lineWidth=3.2;ctx.beginPath();ctx.arc(0,0,r*0.66,0,TAU);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,r*0.66-1.4,-2.6,-0.8);ctx.stroke();
+    ctx.save();ctx.rotate(ang);ctx.strokeStyle='#6f7889';ctx.lineWidth=3;for(let k=0;k<4;k++){const a=k/4*TAU+0.4;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*0.66,Math.sin(a)*r*0.66);ctx.lineTo(Math.cos(a)*r*0.78,Math.sin(a)*r*0.78);ctx.stroke();}ctx.restore();
+    // 辐条：24 根细线，随轮子转
+    ctx.save();ctx.rotate(ang);ctx.strokeStyle='rgba(215,222,235,0.78)';ctx.lineWidth=1.1;
+    for(let k=0;k<24;k++){const a=k/24*TAU,off=(k%2?0.06:-0.06);ctx.beginPath();ctx.moveTo(Math.cos(a+off)*r*0.13,Math.sin(a+off)*r*0.13);ctx.lineTo(Math.cos(a)*r*0.8,Math.sin(a)*r*0.8);ctx.stroke();}
+    ctx.restore();
+    // 轮毂
+    const hg=ctx.createRadialGradient(-r*0.03,-r*0.03,1,0,0,r*0.15);hg.addColorStop(0,'#eef1f6');hg.addColorStop(1,'#6e7686');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,0,r*0.15,0,TAU);ctx.fill();
+    ctx.fillStyle=`rgb(${ACC})`;ctx.beginPath();ctx.arc(0,0,r*0.05,0,TAU);ctx.fill();
+  }else{
+    ctx.save();ctx.rotate(ang);ctx.strokeStyle='rgba(200,208,222,0.8)';ctx.lineWidth=2;
+    for(let k=0;k<5;k++){const a=k/5*TAU;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*r*0.78,Math.sin(a)*r*0.78);ctx.stroke();}ctx.restore();
+    ctx.fillStyle='#9aa3b4';ctx.beginPath();ctx.arc(0,0,r*0.22,0,TAU);ctx.fill();
+    ctx.fillStyle=`rgb(${ACC})`;ctx.beginPath();ctx.arc(0,0,r*0.08,0,TAU);ctx.fill();
+  }
   ctx.restore();}
+function pad(x,y,w,h,r,c0,c1,hi){const gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,c0);gr.addColorStop(1,c1);ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+  if(hi){ctx.strokeStyle='rgba(255,255,255,0.28)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+r,y+1.5);ctx.lineTo(x+w-r,y+1.5);ctx.stroke();}}
 function drawSpring(x,y0,y1,w,coil){ctx.beginPath();ctx.moveTo(x,y0);const n=coil;for(let k=0;k<n;k++){const a=y0+(y1-y0)*(k+0.5)/n;ctx.lineTo(x+(k%2?-w:w),a);}ctx.lineTo(x,y1);ctx.stroke();}
 D.draw=function(t){
   const i=Math.min(N-1,Math.floor(t/dt)),cx=xAt(t),cam=smp(camY,t)*0.9;
@@ -108,14 +129,14 @@ D.draw=function(t){
   const surface=pts.map(p=>p[1]);
   // 表层按区域换色（人行道 / 坡 / 碎石 / 平台）
   const zoneCol=wx=>wx<stepX?'#d6d1c8':wx<slopeE?'#c9c4bb':wx<gravS+10?'#c4bfb6':wx<gravE?'#8f8a84':'#dcd7ce';
-  layer(0,'#b9b4ab');
-  layer(20,'#8c6a4f');layer(96,'#6a4d3a');layer(200,'#4b3a30');layer(340,'#2f2824');
+  layer(0,'#b4aea5');
+  layer(20,'#9a8c7c');layer(96,'#82776b');layer(200,'#6a625a');layer(340,'#4d4843');
   for(let k=0;k<pts.length-1;k++){const wx=cx+(pts[k][0]-CHX);ctx.fillStyle=zoneCol(wx);ctx.beginPath();ctx.moveTo(pts[k][0],pts[k][1]);ctx.lineTo(pts[k+1][0],pts[k+1][1]);ctx.lineTo(pts[k+1][0],pts[k+1][1]+20);ctx.lineTo(pts[k][0],pts[k][1]+20);ctx.fill();}
-  ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.lineWidth=1.5;for(const off of [20,96,200,340]){ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]+off):ctx.moveTo(p[0],p[1]+off));ctx.stroke();}
+  ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.lineWidth=1;for(const off of [20,96,200,340]){ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]+off):ctx.moveTo(p[0],p[1]+off));ctx.stroke();}
   ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=2;ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
   // 地层里的颗粒（固定在地里，随地面走）
   for(let k=Math.floor((cx-CHX-40)/21);k<=Math.floor((cx-CHX+W+40)/21);k++)for(let m=0;m<4;m++){const wx=k*21+hash(k,m)*18,d=26+hash(m,k+2)*300;const x=sx(wx),y=sy(g(wx))+d;if(y>H)continue;
-    ctx.fillStyle=hash(k+m,5)<0.5?'rgba(255,255,255,0.13)':'rgba(0,0,0,0.2)';ctx.beginPath();ctx.ellipse(x,y,2+hash(k,m+9)*5,1.5+hash(m,k)*3,0,0,TAU);ctx.fill();}
+    ctx.fillStyle=hash(k+m,5)<0.5?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.10)';ctx.beginPath();ctx.ellipse(x,y,1.5+hash(k,m+9)*3,1+hash(m,k)*2,0,0,TAU);ctx.fill();}
   // 平台高亮线 + 光圈
   if(t>6.4){const a=smooth(6.4,7.6,t),px0=sx(gravE),py=sy(g(gravE+20));ctx.save();ctx.globalCompositeOperation='lighter';const pg=ctx.createLinearGradient(px0,0,px0+300,0);pg.addColorStop(0,`rgba(${ACC},${0.35*a})`);pg.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=pg;ctx.fillRect(px0,py-5,400,5);ctx.restore();
     ctx.fillStyle=`rgba(${ACC},${0.85*a})`;ctx.fillRect(px0,py-4,3,4);}
@@ -136,40 +157,54 @@ D.draw=function(t){
   const rx=sx(cx+REAR),rySc=sy(ry),fxs=sx(cx+FRONT),fys=sy(fy2);
   const ang=cx/RR;
   const loc=(lx,ly)=>{const p=-th,c=Math.cos(p),s=Math.sin(p);return [rx+(lx*c-ly*s)*S,rySc+(lx*s+ly*c)*S];};
-  wheel(rx,rySc,RR,ang,true);
-  // 车架
+  // 车架（本地坐标，原点在后轴）
+  const bs=sc*0.9;
+  const fk=loc(126,-8);                       // 前叉立管顶端
   ctx.save();ctx.translate(rx,rySc);ctx.rotate(-th);ctx.scale(S,S);
   ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.strokeStyle='#3b4252';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-4,-12);ctx.lineTo(118,-12);ctx.stroke();
-  ctx.strokeStyle='#59627a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-4,-12);ctx.lineTo(118,-12);ctx.stroke();
-  // 前叉（连到真实的脚轮位置）在屏幕坐标里画
-  // 电池壳（随弹簧上下）
-  const bs=sc*0.9;
-  ctx.fillStyle='#2b303b';ctx.beginPath();ctx.roundRect(-50,-62+bs,142,34,8);ctx.fill();
-  const bgr=ctx.createLinearGradient(0,-62,0,-28);bgr.addColorStop(0,'rgba(255,255,255,0.14)');bgr.addColorStop(1,'rgba(0,0,0,0.2)');ctx.fillStyle=bgr;ctx.beginPath();ctx.roundRect(-50,-62+bs,142,34,8);ctx.fill();
-  ctx.fillStyle=`rgb(${ACC})`;ctx.fillRect(-36,-33+bs,110,2.5);
-  // 座垫 / 靠背
-  ctx.fillStyle='#454d5e';ctx.beginPath();ctx.roundRect(-52,-76+bs,118,16,7);ctx.fill();
-  ctx.fillStyle='#e9e4da';ctx.beginPath();ctx.roundRect(-46,-84+bs,102,12,6);ctx.fill();
-  ctx.save();ctx.translate(-48,-82+bs);ctx.rotate(-0.07);ctx.fillStyle='#454d5e';ctx.beginPath();ctx.roundRect(-9,-98,17,100,8);ctx.fill();ctx.fillStyle='#e9e4da';ctx.beginPath();ctx.roundRect(-2,-92,8,84,4);ctx.fill();ctx.restore();
-  // 扶手 + 摇杆
-  ctx.strokeStyle='#59627a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(40,-82+bs);ctx.lineTo(40,-110+bs);ctx.stroke();
-  ctx.fillStyle='#454d5e';ctx.beginPath();ctx.roundRect(-34,-120+bs,92,11,5);ctx.fill();
-  ctx.strokeStyle='#8c95a8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(50,-120+bs);ctx.lineTo(50,-134+bs);ctx.stroke();ctx.fillStyle=`rgb(${ACC})`;ctx.beginPath();ctx.arc(50,-136+bs,5,0,TAU);ctx.fill();
-  // 脚踏
-  ctx.strokeStyle='#59627a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(86,-52+bs);ctx.lineTo(112,-26);ctx.stroke();
-  ctx.fillStyle='#454d5e';ctx.beginPath();ctx.roundRect(100,-30,40,8,4);ctx.fill();
-  // 悬挂弹簧（琥珀色，随压缩变短）
-  ctx.strokeStyle=`rgb(${ACC})`;ctx.lineWidth=2.6;drawSpring(36,-12,-28+bs,7,7);ctx.fillStyle='#8c95a8';ctx.fillRect(28,-14,16,3);
-  // 大灯
-  ctx.fillStyle=dusk>0.2?'#fff6d8':'#aab3c4';ctx.beginPath();ctx.roundRect(88,-58+bs,8,12,3);ctx.fill();
+  // 车架细管：下横管 + 前斜管（带高光）
+  tube(-6,-14,112,-14,6,'#394152');tube(112,-14,126,-8,6,'#394152');tube(-6,-14,-26,-38+bs,5,'#394152');
+  // 电机壳 / 电池罩（在轮子后面，从辐条缝里能看到）
+  pad(-44,-60+bs,134,30,9,'#3a4151','#232832',true);
+  ctx.fillStyle=`rgb(${ACC})`;ctx.fillRect(-30,-33+bs,100,2.4);
+  // 悬挂弹簧（琥珀色，随压缩变短）：放在轮子前缘外侧，看得清
+  ctx.strokeStyle=`rgb(${ACC})`;ctx.lineWidth=2.6;drawSpring(58,-14,-32+bs,7,7);ctx.fillStyle='#8c95a8';ctx.fillRect(50,-16,16,3);
+  // 坐着的人：半透明的极简轮廓（只作比例参考）
+  ctx.save();ctx.fillStyle='rgba(236,242,255,0.20)';ctx.strokeStyle='rgba(236,242,255,0.20)';ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(-24,-178+bs,14,0,TAU);ctx.fill();
+  ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(-34,-96+bs);ctx.lineTo(-27,-146+bs);ctx.stroke();
+  ctx.lineWidth=22;ctx.beginPath();ctx.moveTo(-32,-90+bs);ctx.lineTo(48,-90+bs);ctx.lineTo(86,-46+bs);ctx.stroke();
   ctx.restore();
-  // 前叉 + 脚轮
-  const fk=loc(104,-30+sc*0.9);ctx.strokeStyle='#59627a';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(fk[0],fk[1]);ctx.lineTo(fxs,fys);ctx.stroke();
+  // 座垫：有厚度（顶面亮、侧面暗）
+  pad(-52,-84+bs,122,22,10,'#59627a','#2f3544',true);
+  pad(-46,-92+bs,108,14,7,'#e6e0d4','#bdb6a6',true);
+  // 靠背：软垫 + 缝线
+  ctx.save();ctx.translate(-52,-86+bs);ctx.rotate(-0.08);
+  pad(-12,-108,22,112,10,'#59627a','#2f3544',true);pad(-5,-100,12,92,6,'#e6e0d4','#bdb6a6',false);
+  ctx.strokeStyle='rgba(60,52,40,0.28)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(1,-96);ctx.lineTo(1,-12);ctx.stroke();ctx.restore();
+  // 扶手：支柱 + 软垫 + 控制杆
+  tube(30,-92+bs,30,-120+bs,5,'#4a5368');
+  pad(-30,-128+bs,96,12,6,'#59627a','#343a49',true);
+  tube(60,-128+bs,60,-143+bs,3.5,'#8c95a8');
+  ctx.fillStyle='#2b303b';ctx.beginPath();ctx.roundRect(52,-146+bs,18,6,3);ctx.fill();
+  const jg=ctx.createRadialGradient(59,-152+bs,1,60,-150+bs,6);jg.addColorStop(0,'#ffe0a0');jg.addColorStop(1,`rgb(${ACC})`);ctx.fillStyle=jg;ctx.beginPath();ctx.arc(60,-150+bs,5.5,0,TAU);ctx.fill();
+  // 脚踏：吊杆 + 踏板
+  tube(66,-76+bs,118,-44,5,'#4a5368');
+  pad(104,-46,44,9,4,'#59627a','#2f3544',true);
+  // 大灯
+  ctx.fillStyle=dusk>0.2?'#fff6d8':'#aab3c4';ctx.beginPath();ctx.roundRect(88,-52+bs,8,12,3);ctx.fill();
+  ctx.restore();
+  // 前叉 + 脚轮（叉从立管顶端斜向轮轴）
+  const stem=[fk[0],fk[1]];
+  ctx.save();ctx.lineCap='round';ctx.strokeStyle='#394152';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(stem[0],stem[1]);ctx.lineTo(stem[0]+4,stem[1]+10);ctx.lineTo(fxs+2,fys-RF*0.5);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(stem[0]-1.5,stem[1]);ctx.lineTo(stem[0]+2.5,stem[1]+10);ctx.lineTo(fxs+0.5,fys-RF*0.5);ctx.stroke();ctx.restore();
   wheel(fxs,fys,RF,cx/RF,false);
+  ctx.save();ctx.strokeStyle='#394152';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(fxs+2,fys-RF*0.5);ctx.lineTo(fxs,fys);ctx.stroke();ctx.restore();
+  // 近侧大后轮：压在车架前面
+  wheel(rx,rySc,RR,ang,true);
   // 悬挂标签（2.5–3.4 秒）：左上角小标签，引线指向弹簧
   const spa=smooth(2.3,2.7,t)*(1-smooth(3.2,3.5,t));
-  const spP=loc(36,-20+sc*0.45);
+  const spP=loc(58,-22+sc*0.45);
   // --- 傍晚压暗 ---
   if(dusk>0){ctx.fillStyle=`rgba(18,14,52,${0.42*dusk})`;ctx.fillRect(0,0,W,H);
     // 大灯光锥 + 车身 LED 光晕

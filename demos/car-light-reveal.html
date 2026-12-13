@@ -55,6 +55,13 @@ function drawCarSide(c,spin,blurK,fast){
   // 车身前后端略暗（曲面收拢）
   g=c.createLinearGradient(0,0,570,0);g.addColorStop(0,'rgba(0,0,0,0.45)');g.addColorStop(0.12,'rgba(0,0,0,0)');g.addColorStop(0.9,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.35)');
   c.fillStyle=g;c.fillRect(0,-200,600,200);c.restore();
+  // 边缘光：车顶线、肩线、引擎盖前缘各一道冷色亮边，下半部压暗
+  c.save();c.clip(BODY);c.lineCap='round';
+  c.strokeStyle='rgba(200,222,255,0.55)';c.lineWidth=5;c.beginPath();c.moveTo(142,-126);c.bezierCurveTo(192,-167,250,-189,312,-187);c.bezierCurveTo(366,-185,410,-153,442,-129);c.stroke();
+  c.strokeStyle='rgba(160,195,250,0.30)';c.lineWidth=3;c.stroke(BELT);
+  c.strokeStyle='rgba(210,228,255,0.45)';c.lineWidth=4;c.beginPath();c.moveTo(446,-128);c.bezierCurveTo(488,-123,532,-115,556,-97);c.stroke();
+  g=c.createLinearGradient(0,-60,0,-34);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.5)');c.fillStyle=g;c.fillRect(0,-60,600,30);
+  c.restore();
   // 车窗
   g=c.createLinearGradient(0,-178,0,-126);g.addColorStop(0,'#1b2740');g.addColorStop(1,'#04070d');
   c.fillStyle=g;c.fill(GLASS);
@@ -253,6 +260,8 @@ function drawCarFront(c){
   g=c.createLinearGradient(0,742,0,800);g.addColorStop(0,'#33425f');g.addColorStop(1,'#0e1522');c.fillStyle=g;c.fill(FRONT_HOOD);
   // 风挡
   g=c.createLinearGradient(0,668,0,748);g.addColorStop(0,'#1e2c48');g.addColorStop(1,'#04070d');c.fillStyle=g;c.fill(FRONT_WS);
+  // 边缘光：引擎盖、风挡、侧壁肩线
+  c.save();c.lineCap='round';c.strokeStyle='rgba(200,222,255,0.5)';c.lineWidth=4;c.beginPath();c.moveTo(336,799);c.bezierCurveTo(420,791,520,789,606,799);c.stroke();c.strokeStyle='rgba(170,200,250,0.35)';c.lineWidth=3;c.beginPath();c.moveTo(374,747);c.bezierCurveTo(300,749,210,759,122,777);c.stroke();c.restore();
   // 车顶一条细边
   c.strokeStyle='rgba(120,150,200,0.25)';c.lineWidth=2;c.beginPath();c.moveTo(432,670);c.bezierCurveTo(470,664,510,664,540,672);c.stroke();
 }
@@ -282,14 +291,14 @@ function drawFront(t){
   // 路面
   let g=ctx.createLinearGradient(0,770,0,H);g.addColorStop(0,'#0b1426');g.addColorStop(0.4,'#050a14');g.addColorStop(1,'#020307');ctx.fillStyle=g;ctx.fillRect(0,770,W,H-770);
   // 镜头缓慢绕：缩放 + 小位移（绕拍的示意）
-  const k=smooth(0,2,u), zoom=lerp(1.0,1.08,k), drift=lerp(18,-14,k), cxp=470,cyp=830;
+  const k=smooth(0,2,u), zoom=lerp(1.0,1.08,k), drift=lerp(18,-14,k), cxp=470,cyp=912;
   const ex=smooth(0.2,1.2,u);       // 车灯亮起
   // 头灯照出去的光（路面上）
   ctx.save();ctx.globalCompositeOperation='lighter';
   g=ctx.createLinearGradient(0,900,0,1160);g.addColorStop(0,`rgba(190,215,255,${0.30*ex})`);g.addColorStop(1,'rgba(120,170,255,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(300,912);ctx.lineTo(640,900);ctx.lineTo(760,1200);ctx.lineTo(120,1200);ctx.closePath();ctx.fill();
   ctx.restore();
-  ctx.save();ctx.translate(cxp+drift,cyp);ctx.scale(zoom,zoom);ctx.translate(-cxp,-cyp);
+  ctx.save();ctx.translate(cxp+drift,cyp);ctx.scale(zoom,zoom*0.84);ctx.translate(-cxp,-cyp);   // 压低车身：和侧面的低矮轿跑比例一致
   // 接地阴影
   ctx.fillStyle='rgba(0,0,0,0.85)';ctx.beginPath();ctx.ellipse(330,905,320,20,0,0,TAU);ctx.fill();
   // 车
@@ -327,16 +336,17 @@ function wipe(t,t0,t1,drawL,drawR){
   const g=ctx.createLinearGradient(-130,0,130,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.42,'rgba(215,230,255,0.38)');g.addColorStop(0.5,'rgba(255,255,255,0.85)');g.addColorStop(0.58,'rgba(215,230,255,0.38)');g.addColorStop(1,'rgba(255,255,255,0)');
   ctx.fillStyle=g;ctx.fillRect(-130,-H,260,2*H);ctx.restore();
 }
-// 换场用的是"后画的在光带右边"：A 在右、B 在左…这里反过来写：光带从左往右扫，扫过的地方变成新画面
+// 光带从左往右扫，扫过的地方变成新画面。裁切边和光带用同一条斜线（斜率 SK），不会出现竖直硬缝
+const SK=0.42;
 function sweepTo(t,t0,t1,oldF,newF){
   const u=(t-t0)/(t1-t0);
   if(u<=0){oldF(t);return;} if(u>=1){newF(t);return;}
-  const bx=lerp(-170,W+170,smooth(0,1,u));
+  const bx=lerp(-260,W+260,smooth(0,1,u)),dx=SK*H/2;
   oldF(t);
-  ctx.save();ctx.beginPath();ctx.rect(0,0,bx,H);ctx.clip();newF(t);ctx.restore();
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(bx,H/2);ctx.transform(1,0,0.42,1,0,0);
-  const g=ctx.createLinearGradient(-60,0,60,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(235,242,255,0.4)');g.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=g;ctx.fillRect(-60,-H,120,2*H);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.moveTo(-600,0);ctx.lineTo(bx-dx,0);ctx.lineTo(bx+dx,H);ctx.lineTo(-600,H);ctx.closePath();ctx.clip();newF(t);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(bx,H/2);ctx.transform(1,0,SK,1,0,0);
+  const g=ctx.createLinearGradient(-150,0,150,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(235,242,255,0.42)');g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(-150,-H,300,2*H);ctx.restore();
 }
 D.draw=function(t){
   if(t<6.8)sweepTo(t,1.82,2.2,drawA,drawSide);

@@ -2,6 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><title>拉出换场 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
 // 拉出换场：一条镜头一直往后拉、不切。咖啡豆纹理 → 原来印在杯子上 → 杯子在人手里、人在咖啡店里 → 穿出窗户，是街和城的一角（白天渐到黄昏）→ 停，名字
 // 全 2D：所有东西放在同一个「世界」里按真实比例摆好（豆宽 1，杯宽 5.5，窗宽 44，楼宽 110，城宽 1800），镜头只做「缩放 + 少量上移」。
@@ -54,6 +55,7 @@ function drawCup(ctx,z,dk){
   // 杯身
   const g=ctx.createLinearGradient(-2.8,0,2.8,0);g.addColorStop(0,'#e9d7bb');g.addColorStop(0.4,'#d8c3a2');g.addColorStop(0.8,'#a98f6c');g.addColorStop(1,'#6e5740');
   cupPath(ctx);ctx.fillStyle=g;ctx.fill();
+  const ao=ctx.createLinearGradient(0,0.8,0,2.5);ao.addColorStop(0,'rgba(60,35,15,0)');ao.addColorStop(1,'rgba(60,35,15,0.32)');cupPath(ctx);ctx.fillStyle=ao;ctx.fill();
   // 杯口：内壁 + 咖啡
   ctx.fillStyle='#c7b290';ctx.beginPath();ctx.ellipse(0,-2.3,2.75,0.5,0,0,TAU);ctx.fill();
   ctx.fillStyle='#3a2012';ctx.beginPath();ctx.ellipse(0,-2.26,2.5,0.4,0,0,TAU);ctx.fill();
@@ -64,16 +66,22 @@ function drawCup(ctx,z,dk){
   ctx.save();ctx.filter=`blur(${Math.min(30,0.18*z)}px)`;ctx.fillStyle='rgba(255,236,205,0.55)';ctx.beginPath();ctx.ellipse(-1.9,0,0.28,1.9,0.06,0,TAU);ctx.fill();ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=Math.max(0.03,1.2/z);ctx.beginPath();ctx.ellipse(0,-2.3,2.75,0.5,0,Math.PI*1.02,Math.PI*1.98);ctx.stroke();
 }
+function handShade(ctx,pathFn,x0,x1,dir){ // 手的立体感：边缘变暗、指节处高光、手腕处阴影
+  ctx.save();pathFn();ctx.clip();
+  const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'rgba(255,230,200,'+(dir<0?0.28:0)+')');g.addColorStop(0.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(90,40,20,'+(dir<0?0.30:0.34)+')');ctx.fillStyle=g;ctx.fillRect(-6,-3,12,8);
+  const vg=ctx.createLinearGradient(0,-1.5,0,3.8);vg.addColorStop(0,'rgba(255,230,200,0.12)');vg.addColorStop(1,'rgba(70,30,15,0.35)');ctx.fillStyle=vg;ctx.fillRect(-6,-3,12,8);ctx.restore();}
 function drawHands(ctx,z){
   const skin=(x0,x1)=>{const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#e8b996');g.addColorStop(1,'#c78d68');return g;};
+  // 杯面上手指投下的接触阴影
+  ctx.save();ctx.filter=`blur(${Math.min(10,0.06*z)}px)`;ctx.fillStyle='rgba(60,30,10,0.30)';for(const sx of[-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(sx*1.72,-0.2+i*0.62,0.5,0.3,0,0,TAU);ctx.fill();}ctx.restore();
   // 左手：从杯子左侧托住，指尖扣到杯面
   ctx.fillStyle=skin(-4.2,-2);ctx.beginPath();ctx.moveTo(-4.7,3.6);ctx.bezierCurveTo(-4.9,1.4,-4.4,-0.8,-3.3,-1.3);ctx.bezierCurveTo(-2.7,-1.5,-2.3,-1.0,-2.2,-0.5);
-  ctx.bezierCurveTo(-1.7,0.2,-1.9,1.0,-2.4,1.2);ctx.bezierCurveTo(-2.1,1.9,-2.3,2.7,-3.2,3.3);ctx.closePath();ctx.fill();
-  for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(-2.15+0.05*i,-0.3+i*0.62,0.55,0.26,0.1,0,TAU);ctx.fillStyle='#e4b08c';ctx.fill();ctx.strokeStyle='rgba(120,60,30,0.25)';ctx.lineWidth=0.04;ctx.stroke();}
+  ctx.bezierCurveTo(-1.7,0.2,-1.9,1.0,-2.4,1.2);ctx.bezierCurveTo(-2.1,1.9,-2.3,2.7,-3.2,3.3);ctx.closePath();ctx.fill();handShade(ctx,()=>{ctx.beginPath();ctx.moveTo(-4.7,3.6);ctx.bezierCurveTo(-4.9,1.4,-4.4,-0.8,-3.3,-1.3);ctx.bezierCurveTo(-2.7,-1.5,-2.3,-1.0,-2.2,-0.5);ctx.bezierCurveTo(-1.7,0.2,-1.9,1.0,-2.4,1.2);ctx.bezierCurveTo(-2.1,1.9,-2.3,2.7,-3.2,3.3);ctx.closePath();},-4.8,-1.8,-1);
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(-2.15+0.05*i,-0.3+i*0.62,0.55,0.26,0.1,0,TAU);ctx.fillStyle='#e4b08c';ctx.fill();ctx.strokeStyle='rgba(120,60,30,0.25)';ctx.lineWidth=0.04;ctx.stroke();ctx.fillStyle='rgba(255,240,220,0.35)';ctx.beginPath();ctx.ellipse(-2.3+0.05*i,-0.42+i*0.62,0.28,0.09,0.1,0,TAU);ctx.fill();}
   // 右手：从右侧托住
   ctx.fillStyle=skin(2,4.6);ctx.beginPath();ctx.moveTo(4.7,3.6);ctx.bezierCurveTo(4.9,1.4,4.4,-0.8,3.3,-1.3);ctx.bezierCurveTo(2.7,-1.5,2.3,-1.0,2.2,-0.5);
-  ctx.bezierCurveTo(1.7,0.2,1.9,1.0,2.4,1.2);ctx.bezierCurveTo(2.1,1.9,2.3,2.7,3.2,3.3);ctx.closePath();ctx.fill();
-  for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(2.15-0.05*i,-0.1+i*0.62,0.55,0.26,-0.1,0,TAU);ctx.fillStyle='#d9a07c';ctx.fill();ctx.strokeStyle='rgba(120,60,30,0.25)';ctx.lineWidth=0.04;ctx.stroke();}
+  ctx.bezierCurveTo(1.7,0.2,1.9,1.0,2.4,1.2);ctx.bezierCurveTo(2.1,1.9,2.3,2.7,3.2,3.3);ctx.closePath();ctx.fill();handShade(ctx,()=>{ctx.beginPath();ctx.moveTo(4.7,3.6);ctx.bezierCurveTo(4.9,1.4,4.4,-0.8,3.3,-1.3);ctx.bezierCurveTo(2.7,-1.5,2.3,-1.0,2.2,-0.5);ctx.bezierCurveTo(1.7,0.2,1.9,1.0,2.4,1.2);ctx.bezierCurveTo(2.1,1.9,2.3,2.7,3.2,3.3);ctx.closePath();},1.8,4.8,1);
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(2.15-0.05*i,-0.1+i*0.62,0.55,0.26,-0.1,0,TAU);ctx.fillStyle='#d9a07c';ctx.fill();ctx.strokeStyle='rgba(120,60,30,0.25)';ctx.lineWidth=0.04;ctx.stroke();ctx.fillStyle='rgba(255,236,210,0.28)';ctx.beginPath();ctx.ellipse(2.0-0.05*i,-0.22+i*0.62,0.26,0.08,-0.1,0,TAU);ctx.fill();}
 }
 // 热气：只在杯子够大时画
 function steam(ctx,t,z){
@@ -82,28 +90,13 @@ function steam(ctx,t,z){
     ctx.bezierCurveTo(x0+0.8*Math.sin(ph),-3.6,x0-0.8*Math.sin(ph+1),-4.5,x0+0.5*Math.sin(ph+2),-5.6);ctx.stroke();}ctx.restore();
 }
 // ---------- 人（坐着，面朝窗外，黄色暖光勾边）----------
-function drawPerson(ctx){
-  ctx.save();ctx.scale(1.3,1.3);
-  // 毛衣躯干 + 肩
-  const body=ctx.createLinearGradient(-9,0,9,0);body.addColorStop(0,'#3e6470');body.addColorStop(0.5,'#2c4852');body.addColorStop(1,'#1c303a');
-  ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-2.1,-11.6);ctx.bezierCurveTo(-5,-11.2,-8.6,-10.6,-9.3,-7.2);ctx.bezierCurveTo(-10.2,-3.5,-9.8,2,-9.2,12);ctx.lineTo(9.2,12);ctx.bezierCurveTo(9.8,2,10.2,-3.5,9.3,-7.2);
-  ctx.bezierCurveTo(8.6,-10.6,5,-11.2,2.1,-11.6);ctx.closePath();ctx.fill();
-  // 手臂（弯向杯子），暖色勾边在左侧
-  for(const s of[-1,1]){ctx.fillStyle=s<0?'#355864':'#223a44';ctx.beginPath();ctx.moveTo(s*8.9,-8.2);ctx.bezierCurveTo(s*10.6,-4,s*10.8,1.5,s*8,3.6);ctx.bezierCurveTo(s*6.5,4.4,s*4.8,3.8,s*4.4,2.6);ctx.bezierCurveTo(s*6.4,0.6,s*7.2,-3,s*6.9,-8);ctx.closePath();ctx.fill();}
-  ctx.save();ctx.strokeStyle='rgba(255,200,130,0.65)';ctx.lineWidth=0.22;ctx.lineCap='round';ctx.shadowColor='rgba(255,190,110,0.8)';ctx.shadowBlur=3;
-  ctx.beginPath();ctx.moveTo(-2.1,-11.6);ctx.bezierCurveTo(-5,-11.2,-8.6,-10.6,-9.3,-7.2);ctx.bezierCurveTo(-10.2,-3.5,-9.8,2,-9.2,12);ctx.stroke();ctx.restore();
-  // 脖子 + 头（无五官）
-  ctx.fillStyle='#c98f6c';ctx.beginPath();ctx.moveTo(-1.7,-14);ctx.lineTo(-1.8,-11.4);ctx.quadraticCurveTo(0,-10.4,1.8,-11.4);ctx.lineTo(1.7,-14);ctx.closePath();ctx.fill();
-  const hg=ctx.createLinearGradient(-4,-21,4,-13);hg.addColorStop(0,'#e0a982');hg.addColorStop(1,'#b97e5c');
-  ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(0,-17.2,3.9,4.5,0,0,TAU);ctx.fill();
-  // 头发：贴头的短发，侧分，带发丝和高光
-  const hgr=ctx.createLinearGradient(-4,-22,4,-15);hgr.addColorStop(0,'#3a2619');hgr.addColorStop(1,'#150c08');ctx.fillStyle=hgr;
-  ctx.beginPath();ctx.moveTo(-3.95,-16.2);ctx.bezierCurveTo(-4.6,-20.2,-2.4,-22.2,0.6,-22.1);ctx.bezierCurveTo(3.4,-22,4.7,-20,3.95,-16.4);
-  ctx.bezierCurveTo(3.7,-18.2,2.6,-19.2,1,-19.6);ctx.bezierCurveTo(-0.6,-18.6,-2.4,-18.4,-3.2,-17.6);ctx.bezierCurveTo(-3.6,-16.9,-3.8,-16.5,-3.95,-16.2);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='rgba(255,214,160,0.45)';ctx.lineWidth=0.09;ctx.lineCap='round';
-  for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(-3+k*1.5,-21.6+Math.abs(k-2)*0.35);ctx.quadraticCurveTo(-1.5+k*1.4,-20.6,-2.6+k*1.6,-18.6);ctx.stroke();}
-  ctx.save();ctx.filter='blur(0.4px)';ctx.strokeStyle='rgba(255,226,180,0.55)';ctx.lineWidth=0.2;ctx.beginPath();ctx.moveTo(-2.6,-21.2);ctx.quadraticCurveTo(0,-22.2,2.4,-21);ctx.stroke();ctx.restore();
-  ctx.save();ctx.strokeStyle='rgba(255,208,140,0.7)';ctx.lineWidth=0.18;ctx.beginPath();ctx.ellipse(0,-17.2,3.95,4.55,0,Math.PI*0.62,Math.PI*1.12);ctx.stroke();ctx.restore();
+function drawPerson(ctx,z){
+  // figure.js 坐姿：髋、膝弯曲，双手捧杯的手臂；脸朝窗外（朝镜头）。位图按放大倍数渲染，保证拉近时不糊
+  const k=Math.min(z,14),S=84;
+  const pose={lean:0.02,lHip:1.55,rHip:1.55,lKnee:1.5,rKnee:1.5,lAbd:0.08,rAbd:0.08,lSh:0.35,rSh:0.35,lEl:1.55,rEl:1.55,lSAbd:-0.2,rSAbd:-0.2,headTilt:0.02};
+  ctx.save();ctx.beginPath();ctx.rect(-22,-34,44,58);ctx.clip();
+  ctx.translate(0,36.8);ctx.scale(1/k,1/k);
+  FIG.draw(ctx,{x:0,y:0,scale:S*k,yaw:0,pose,fill:['#4a7482','#1c303a'],pants:'#2a2a34',hair:'short',hairColor:'#2a1a12',skin:'#c98f6c',shirt:'#e8e0d0',rim:'#ffc882',rimMix:-0.85,warm:'#7aa8d8'});
   ctx.restore();
 }
 // ---------- 店里的背景 ----------
@@ -135,6 +128,7 @@ function drawCityWindows(ctx,b,top,baseTone,L,z,seed){
   for(let wy=top+8;wy<GY-6;wy+=9){for(let wx=b.x+5;wx<b.x+b.w-4;wx+=8){const on=rr()<L*0.8;
     ctx.fillStyle=on?`rgba(255,${196+Math.floor(rr()*40)},${120+Math.floor(rr()*40)},${0.55+rr()*0.4})`:'rgba(0,0,0,0.12)';ctx.fillRect(wx,wy,4.2,5.2);}}
 }
+const haze2=d=>mix([196,208,222],[96,82,120],d);
 function drawOutside(ctx,t,z,cy){
   const d=dusk(t),L=lit(t);
   // 远处的云（晕）
@@ -143,9 +137,15 @@ function drawOutside(ctx,t,z,cy){
     ctx.fillStyle=rgb(mix([255,255,255],[255,160,130],d),0.5-0.15*d);ctx.beginPath();ctx.ellipse(x,y,w,w*0.12,0,0,TAU);ctx.fill();}ctx.restore();
   // 太阳余晖（靠左，贴地平线）
   ctx.save();ctx.globalCompositeOperation='lighter';const sg=ctx.createRadialGradient(-260,GY-18,0,-260,GY-18,520);sg.addColorStop(0,`rgba(255,170,100,${0.65*d})`);sg.addColorStop(1,'rgba(255,120,80,0)');ctx.fillStyle=sg;ctx.fillRect(-1500,-700,3000,800);ctx.restore();
+  // 极远层：更淡、更矮，接近地平线颜色（空气透视）
+  {const vh=mix(haze2(d),[0,0,0],0);const vr2=rng(63);for(let x=-1700;x<1700;x+=22+vr2()*30){const bh=70+vr2()*150,bw=24+vr2()*40;ctx.fillStyle=rgb(mix(vh,mix([232,238,240],[250,150,92],d),0.55));ctx.fillRect(x,GY-bh,bw,bh);}}
   // 远景楼
   const haze=mix([185,200,214],[92,76,112],d),darkF=mix([140,158,182],[40,40,72],d);
   for(const b of SKY.far){const top=GY-b.h;ctx.fillStyle=rgb(mix(haze,darkF,b.s*0.5));ctx.fillRect(b.x,top,b.w,b.h);drawCityWindows(ctx,b,top,0,L*0.8,z,Math.floor(b.x*7)+9);}
+  // 远景楼底部被地平线雾吞掉一截
+  {const fg=ctx.createLinearGradient(0,GY-150,0,GY);fg.addColorStop(0,rgb(mix([232,238,240],[250,150,92],d),0));fg.addColorStop(1,rgb(mix([232,238,240],[250,150,92],d),0.5));ctx.fillStyle=fg;ctx.fillRect(-1500,GY-150,3000,150);}
+  // 远景塔楼顶的红色航空灯（黄昏后）
+  if(d>0.4){const ar=rng(88);for(let i=0;i<14;i++){const b=SKY.far[Math.floor(ar()*SKY.far.length)];if(b.h<230)continue;ctx.fillStyle=`rgba(255,80,70,${0.9*d})`;ctx.beginPath();ctx.arc(b.x+b.w/2,GY-b.h-1.5,1.3,0,TAU);ctx.fill();}}
   // 近景楼
   const nearC=mix([118,126,140],[28,26,48],d);
   for(const b of SKY.near){const top=GY-b.h;ctx.fillStyle=rgb(mix(nearC,[0,0,0],b.s*0.2));ctx.fillRect(b.x,top,b.w,b.h);drawCityWindows(ctx,b,top,0,L,z,Math.floor(b.x*5)+3);}
@@ -220,11 +220,11 @@ D.draw=function(t){
   if(z<60)drawFacade(ctx,t,z);
   if(z<60)drawFrameGlass(ctx,t);
   if(z<1600){ // 人、杯、手
-    if(z>2.4)drawPerson(ctx);
+    if(z>2.4&&z<120)drawPerson(ctx,z);
     if(z>2.4){ctx.fillStyle='#4a2e1c';/* 桌面前沿已在 interior 里画过，这里补人身前的桌面遮住躯干 */ ctx.save();ctx.beginPath();ctx.rect(-22,-34,44,58);ctx.clip();
       const tg=ctx.createLinearGradient(0,11,0,14);tg.addColorStop(0,'#8a5a36');tg.addColorStop(1,'#4a2e1c');ctx.fillStyle=tg;ctx.fillRect(-22,11,44,3.2);ctx.fillStyle='#2e1c10';ctx.fillRect(-22,14.2,44,10);ctx.restore();}
   }
-  if(z>3){drawCup(ctx,z,d);steam(ctx,t,z);drawHands(ctx,z);}
+  if(z>3){drawCup(ctx,z,d);steam(ctx,t,z);}
   ctx.restore();
   // 极近：整屏就是豆（比杯子更近一层，盖在最上面；到 z<560 时淡去，杯子上的印花接手）
   if(z>480){const a=1-smooth(480,620,z)*0+0;ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(0,0.15);ctx.scale(0.96,1);drawBean(ctx,z,z<700);ctx.restore();}

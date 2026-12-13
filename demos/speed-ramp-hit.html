@@ -2,6 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><title>变速冲击卡点 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
 // 变速冲击卡点：用「真实时间 → 画面时间」的重映射做速度坡。
 // 冲过来(×1) → 加速到最高点(×1.5) → 突然慢到 ×0.15 并缓推 → 落地一刻恢复 ×1，重拍 + 震动 → 快速离开(×1.5)
@@ -50,26 +51,21 @@ function skyline(off,baseY,color,seed,bw,hmax,win){
 }
 function ik(a,b,L){const dx=b[0]-a[0],dy=b[1]-a[1];let d=Math.hypot(dx,dy);d=Math.min(d,2*L-0.5);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],hh=Math.sqrt(L*L-d*d/4);const nx=dy/Math.hypot(dx,dy),ny=-dx/Math.hypot(dx,dy);return[m[0]+nx*hh,m[1]+ny*hh];}
 function limb(p,q,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}
-// 侧面滑板小人（朝右）。ox,oy 是板面中心
-function skater(ox,oy,ang,crouch,armUp,flip){
-  ctx.save();ctx.translate(ox,oy);ctx.rotate(ang);ctx.scale(1.25,1.25);ctx.lineCap='round';ctx.lineJoin='round';
-  const cf=Math.cos(flip),bt=Math.max(3,Math.abs(cf)*9+3);
+// 侧面滑板人物（figure.js，朝右）。ox,oy 是板面中心；ang 整体倾角；flip 板的翻转；ps 是画面时间
+const RIDE={lean:0.2,lHip:0.55,lKnee:1.05,rHip:0.25,rKnee:0.7,lFoot:-0.1,rFoot:-0.1,lSh:0.55,rSh:-0.35,lEl:0.7,rEl:0.7,lSAbd:0.1,rSAbd:0.1};
+function skater(ox,oy,ang,crouch,armUp,flip,ps,alpha){
+  ctx.save();ctx.translate(ox,oy);ctx.rotate(ang);ctx.globalAlpha=alpha==null?1:alpha;
+  // 板（含轮子）
+  ctx.save();ctx.scale(1.25,1.25);const cf=Math.cos(flip),bt=Math.max(3,Math.abs(cf)*9+3);
   ctx.fillStyle='#222';for(const wx of[-36,36]){ctx.beginPath();ctx.arc(wx,12,6,0,7);ctx.fill();}
-  ctx.fillStyle=cf>=0?'#2fd4c4':'#ffd166';ctx.beginPath();ctx.roundRect(-60,4-bt/2+2,120,bt,6);ctx.fill();
-  const hipH=118-36*crouch,hip=[-4-6*crouch,-hipH],lean=0.12+0.4*crouch;
-  const sh=[hip[0]+Math.sin(lean)*78,hip[1]-Math.cos(lean)*78];
-  const ff=[30,0],bf=[-30,0];
-  const af=lerp(0.8,2.5,armUp),ab=lerp(-0.9,-2.3,armUp);
-  const armEnd=a=>[sh[0]+Math.sin(a)*68,sh[1]+Math.cos(a)*68];
-  limb(sh,armEnd(ab),14,'#d9a77f');
-  limb(hip,ik(hip,bf,61),17,'#141a38');limb(ik(hip,bf,61),bf,17,'#141a38');limb(bf,[bf[0]+14,bf[1]],12,'#eee');
-  limb(hip,sh,30,'#ff5470');
-  limb(hip,ik(hip,ff,61),17,'#1f2a52');limb(ik(hip,ff,61),ff,17,'#1f2a52');limb(ff,[ff[0]+14,ff[1]],12,'#fff');
-  const hc=[sh[0]+Math.sin(lean+0.1)*30,sh[1]-Math.cos(lean+0.1)*30];
-  ctx.fillStyle='#f2c29b';ctx.beginPath();ctx.arc(hc[0],hc[1],19,0,7);ctx.fill();
-  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(hc[0],hc[1]-2,20,Math.PI*1.05,Math.PI*2.05);ctx.fill();
-  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(hc[0]+9,hc[1]+1,2.6,0,7);ctx.fill();
-  limb(sh,armEnd(af),14,'#f2c29b');
+  const bg=ctx.createLinearGradient(0,0,0,12);bg.addColorStop(0,cf>=0?'#5ff0e0':'#ffe39a');bg.addColorStop(1,cf>=0?'#1f9c90':'#d99a2a');
+  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(-60,4-bt/2+2,120,bt,6);ctx.fill();ctx.restore();
+  // 人：落在板面上；起跳—腾空—落地用 FIG.jump，其余是蹲姿滑行
+  const u=clamp((ps-(sTO-0.12))/((sL+0.12)-(sTO-0.12)),0,1),inJ=smooth(sTO-0.2,sTO-0.1,ps)*(1-smooth(sL+0.12,sL+0.3,ps));
+  const J=FIG.jump(u);J.lift=0.03*(J.lift||0);
+  const R=Object.assign({},RIDE,{lean:0.14+0.3*crouch,lKnee:0.8+0.9*crouch,rKnee:0.55+0.8*crouch,lHip:0.4+0.5*crouch,rHip:0.2+0.4*crouch});
+  const pose=FIG.mix(R,J,inJ);
+  FIG.draw(ctx,{x:0,y:6,scale:285,view:'side',facing:1,pose,rimMix:0.7,rim:'#ffd9a0',warm:'#ff8a70',fill:['#ff5470','#8a2040'],pants:'#1f2a52',hair:'short',hairColor:'#ffd166',skin:'#d9a77f',shirt:'#ffe9d9'});
   ctx.restore();
 }
 
@@ -113,7 +109,11 @@ D.draw=function(t){
   else if(s>=sL)ang=0.1*(1-smooth(sL,sL+0.2,s));
   let flip=0;if(s>=sTO&&s<sL){const p=(s-sTO)/(sL-sTO);flip=TAU*smooth(0.12,0.85,p);}
   const land=s>=sL&&s<sL+0.3?1:0;
-  skater(x,-h-18-(land?0:0),ang,crouchT(s),armT(s),flip);
+  // 残影：最多 3 个，透明度递减（只在加速段，慢动作里不画）
+  if(v>0.9){for(let k=3;k>=1;k--){const sk=sOf(Math.max(0,t-0.045*k)),hk=hOf(sk),xk=vx*sk;
+    let ak=0;if(sk>=sRamp&&sk<sTO)ak=-Math.atan(RAMPH/RAMPL);else if(sk>=sTO&&sk<sL)ak=lerp(-0.5,0.1,(sk-sTO)/(sL-sTO));
+    skater(xk,-hk-18,ak,crouchT(sk),armT(sk),0,sk,0.22*(4-k)/3*clamp((v-0.9)/0.4,0,1));}}
+  skater(x,-h-18-(land?0:0),ang,crouchT(s),armT(s),flip,s,1);
   // 落地冲击：尘土 + 冲击波
   if(t>=BEAT){const age=t-BEAT;
     if(age<0.6){const r=40+age*700;ctx.strokeStyle=`rgba(255,235,200,${0.8*(1-age/0.6)})`;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(xl,2,r,r*0.14,0,0,7);ctx.stroke();}
@@ -122,7 +122,7 @@ D.draw=function(t){
   ctx.restore();
   ctx.restore();
   // 后期：快的时候方向模糊
-  const blur=clamp((v-0.9)*45,0,30);E.motionBlur(blur,0);
+  const blur=clamp((v-0.9)*14,0,7);E.motionBlur(blur,0);   // 方向模糊压到很轻，重影靠上面最多 3 个残影
   // 快的时候的速度线
   const fast=clamp((v-1.15)/0.35,0,1);
   if(fast>0){const rr=rng(Math.floor(t*24)+1);ctx.save();ctx.strokeStyle=`rgba(255,255,255,${0.35*fast})`;ctx.lineWidth=2;

@@ -27,7 +27,8 @@ const MESH=[];
 function orient(pts,ref){const a=pts[0],b=pts[1],c=pts[2];const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
   const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const m=pts.reduce((q,r)=>[q[0]+r[0],q[1]+r[1],q[2]+r[2]],[0,0,0]).map(x=>x/pts.length);
   return (n[0]*(m[0]-ref[0])+n[1]*(m[1]-ref[1])+n[2]*(m[2]-ref[2]))<0?pts.slice().reverse():pts;}
-const addF=(pts,k,ref)=>MESH.push({p:orient(pts,ref),k});
+let ST=0;const WIRE=[];
+const addF=(pts,k,ref,st)=>MESH.push({p:orient(pts,ref),k,st:st==null?ST:st});
 function rrect(cx,cz,w,d,r,n){const o=[],cs=[[w/2-r,d/2-r,0],[-(w/2-r),d/2-r,Math.PI/2],[-(w/2-r),-(d/2-r),Math.PI],[w/2-r,-(d/2-r),1.5*Math.PI]];
   for(const [ox,oz,a0] of cs)for(let k=0;k<=n;k++){const a=a0+k/n*Math.PI/2;o.push([cx+ox+Math.cos(a)*r,cz+oz+Math.sin(a)*r]);}return o;}
 function slab(cx,cy,cz,w,d,r,rings,k,apexUp){
@@ -39,10 +40,11 @@ function slab(cx,cy,cz,w,d,r,rings,k,apexUp){
 function leg(t,b,r0,r1,k){const n=8,A=[],B=[];for(let i=0;i<n;i++){const a=i/n*TAU;A.push([t[0]+Math.cos(a)*r0,t[1],t[2]+Math.sin(a)*r0]);B.push([b[0]+Math.cos(a)*r1,b[1],b[2]+Math.sin(a)*r1]);}
   const ref=[(t[0]+b[0])/2,(t[1]+b[1])/2,(t[2]+b[2])/2];for(let i=0;i<n;i++){const j=(i+1)%n;addF([A[i],A[j],B[j],B[i]],k,ref);addF([B[i],B[j],[b[0],b[1],b[2]]],k,ref);}}
 // 木腿（上粗下细、向外微张）+ 座下细木框
-for(const sx of [-1,1])for(const sz of [-1,1])leg([sx*0.17,0.34,sz*0.15],[sx*0.235,0,sz*0.21],0.026,0.013,'wood');
-slab(0,0.30,0,0.46,0.44,0.1,[{ins:0,y:0},{ins:0,y:0.03},{ins:0.01,y:0.045}],'wood',0.002);
+for(const sx of [-1,1])for(const sz of [-1,1]){leg([sx*0.18,0.33,sz*0.16],[sx*0.255,0,sz*0.225],0.017,0.009,'metal');WIRE.push([[sx*0.18,0.33,sz*0.16],[sx*0.255,0,sz*0.225]]);}
+slab(0,0.30,0,0.46,0.44,0.1,[{ins:0,y:0},{ins:0,y:0.03},{ins:0.01,y:0.045}],'metal',0.002);
+{const ring=(y,w,d,r)=>{const q=rrect(0,0,w,d,r,5).map(a=>[a[0],y,a[1]]);q.push(q[0]);WIRE.push(q);};ring(0.30,0.46,0.44,0.1);ring(0.345,0.54,0.52,0.13);ring(0.445,0.54,0.52,0.13);}
 // 软垫：圆角、顶面微鼓
-slab(0,0.345,0,0.54,0.52,0.13,[{ins:0,y:0},{ins:0,y:0.07},{ins:0.012,y:0.09},{ins:0.04,y:0.102},{ins:0.12,y:0.11}],'fab',0.006);
+ST=0;slab(0,0.345,0,0.54,0.52,0.13,[{ins:0,y:0},{ins:0,y:0.07},{ins:0.012,y:0.09},{ins:0.04,y:0.102},{ins:0.12,y:0.11}],'fab',0.006);
 // 弧形靠背：绕座椅后半圈的壳体，顶缘中间高两边低，向后微仰
 (function(){const NJ=22,NI=4,rho=0.27,cz=-0.01,ph=1.13;const Pin=[],Pout=[];
   for(let j=0;j<=NJ;j++){const f=-ph+2*ph*j/NJ,top=0.98-0.13*Math.pow(f/ph,2);Pin.push([]);Pout.push([]);
@@ -50,7 +52,8 @@ slab(0,0.345,0,0.54,0.52,0.13,[{ins:0,y:0},{ins:0,y:0.07},{ins:0.012,y:0.09},{in
       Pin[j].push([rho*Math.sin(f),y,cz+rho*Math.cos(f)+lean]);Pout[j].push([(rho+th)*Math.sin(f),y,cz+(rho+th)*Math.cos(f)+lean]);}}
   const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
   for(let j=0;j<NJ;j++)for(let i=0;i<NI;i++){const rf=mid(Pin[j][i],Pout[j][i]);
-    addF([Pin[j][i],Pin[j+1][i],Pin[j+1][i+1],Pin[j][i+1]],'fab',rf);addF([Pout[j][i],Pout[j+1][i],Pout[j+1][i+1],Pout[j][i+1]],'fab',rf);}
+    addF([Pin[j][i],Pin[j+1][i],Pin[j+1][i+1],Pin[j][i+1]],'fab',rf,j);addF([Pout[j][i],Pout[j+1][i],Pout[j+1][i+1],Pout[j][i+1]],'fab',rf,j);}
+  WIRE.push(Pout.map(r=>r[NI]),Pout.map(r=>r[0]),Pin.map(r=>r[NI]));for(let j=0;j<=NJ;j+=4)WIRE.push(Pout[j]);
   for(let j=0;j<NJ;j++){addF([Pin[j][NI],Pin[j+1][NI],Pout[j+1][NI],Pout[j][NI]],'fab',mid(Pin[j][NI-1],Pout[j][NI-1]));addF([Pin[j][0],Pin[j+1][0],Pout[j+1][0],Pout[j][0]],'fab',mid(Pin[j][1],Pout[j][1]));}
   for(const j of [0,NJ])for(let i=0;i<NI;i++)addF([Pin[j][i],Pin[j][i+1],Pout[j][i+1],Pout[j][i]],'fab',mid(Pin[Math.abs(j-1)][i],Pout[Math.abs(j-1)][i]));})();
 const colAt=t=>t<4.8?[C[0],C[0]]:t<5.6?[C[0],C[1]]:[C[1],C[2]];   // [旧色,新色]
@@ -63,23 +66,23 @@ function xform(pos,s,yaw,q){const l=E.rotY([q[0]*s,q[1]*s,q[2]*s],yaw,[0,0,0]);r
 function addChair(pos,s,yaw,o){
   for(const f of MESH){const cy=f.p.reduce((a,q)=>a+q[1],0)/f.p.length;const a=o.fill(cy);if(a<=0.01)continue;
     const pts=f.p.map(q=>xform(pos,s,yaw,q));let color;
-    if(f.k==='wood')color=lighten('#a9754a',0.18*cy);
-    else{const wx=pts.reduce((q,r)=>q+r[0],0)/pts.length,k=clamp((wx-o.xs+0.05)/0.1,0,1);color=lighten(mixHex(o.cols[1],o.cols[0],k),0.10*cy);}
-    E.addFace(pts,color,{alpha:a,twoSided:true});}}
+    if(f.k==='metal')color=lighten('#9aa3ae',0.22*cy);
+    else{const wx=pts.reduce((q,r)=>q+r[0],0)/pts.length,k=clamp((wx-o.xs+0.05)/0.1,0,1);color=lighten(mixHex(o.cols[1],o.cols[0],k),0.10*cy+(f.st%2?0.05:0));}
+    E.addFace(pts,color,{alpha:a,twoSided:true,stroke:f.k==='fab'?'rgba(0,0,0,0.07)':null,lw:0.7});}}
 function wire(pos,s,yaw,a,lw){ctx.save();ctx.lineCap='round';
-  for(const pass of [0,1]){ctx.strokeStyle=pass?`rgba(235,252,255,${a*0.8})`:`rgba(${ACC},${a*0.18})`;ctx.lineWidth=pass?lw*0.7:lw*3;
-    for(const f of MESH){const v=f.p.map(q=>xform(pos,s,yaw,q));for(let i=0;i<v.length;i++)E.line3(v[i],v[(i+1)%v.length]);}}
+  for(const pass of [0,1]){ctx.strokeStyle=pass?`rgba(235,252,255,${a*0.95})`:`rgba(${ACC},${a*0.22})`;ctx.lineWidth=pass?lw*0.8:lw*3.2;
+    for(const pl of WIRE){const v=pl.map(q=>xform(pos,s,yaw,q));for(let i=0;i<v.length-1;i++)E.line3(v[i],v[i+1]);}}
   ctx.restore();}
 // ---------- 场景尺寸 ----------
-const TABLE=[-0.5,0,0.1], CH=[0.05,0,-0.1];
-const TB=[-0.5,0.43,-1.0], TLEN=0.34, TANG=68*Math.PI/180, TW=0.48;
+const TABLE=[-0.5,0,0.1], CH=[0.45,0,-0.1];
+const TB=[-0.1,0.43,-1.3], TLEN=0.34, TANG=68*Math.PI/180, TW=0.48;
 const TTOP=[TB[0],TB[1]+TLEN*Math.sin(TANG),TB[2]+TLEN*Math.cos(TANG)];
 const tabC=[TB[0],(TB[1]+TTOP[1])/2,(TB[2]+TTOP[2])/2];
 // ---------- 相机 ----------
 const eyeBase=track([[0,[0.0,1.5,-3.5]],[8,[0.0,1.45,-3.15]]]);
-const tgC=[-0.15,0.42,-0.5];
+const tgC=[0.1,0.42,-0.5];
 function camAt(t){ // 机位固定，只极缓推近；最后一段只做小幅平移（视差），不转、不抬
-  const e=eyeBase(t),k=smooth(5.9,8.0,t);return [[e[0]-0.35*k,e[1],e[2]],[tgC[0]-0.12*k,tgC[1],tgC[2]]];}
+  const e=eyeBase(t),k=smooth(5.9,8.0,t);return [[e[0]-0.1*k,e[1],e[2]],[tgC[0]-0.03*k,tgC[1],tgC[2]]];}
 // ---------- 画面工具 ----------
 const hash=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5;return s-Math.floor(s);};
 function clipPoly(wp,fill,stroke){ // 世界多边形，按近平面裁剪后画
@@ -153,20 +156,21 @@ D.draw=function(t){
    ctx.strokeStyle='rgba(70,40,15,0.12)';ctx.lineWidth=1.2;for(let k=-3;k<=3.01;k+=0.25)E.line3([k,0,-3],[k,0,2.2]);
    clipPoly([[-3,0,2.2],[3,0,2.2],[3,0.12,2.2],[-3,0.12,2.2]],'#f1e6d3');ctx.strokeStyle='rgba(90,60,35,0.5)';ctx.lineWidth=2;E.line3([-3,0.12,2.2],[3,0.12,2.2]);}
   // 地毯（清晰）
-  clipPoly([[-0.9,0.004,-1.55],[1.5,0.004,-1.55],[1.5,0.004,0.5],[-0.9,0.004,0.5]],'#d9cdb4','rgba(120,95,70,0.8)');
-  clipPoly([[-0.8,0.005,-1.45],[1.4,0.005,-1.45],[1.4,0.005,0.4],[-0.8,0.005,0.4]],null,'rgba(150,120,90,0.55)');
+  clipPoly([[-1.5,0.004,-1.75],[1.5,0.004,-1.75],[1.5,0.004,0.5],[-1.5,0.004,0.5]],'#d9cdb4','rgba(120,95,70,0.8)');
+  clipPoly([[-1.4,0.005,-1.65],[1.4,0.005,-1.65],[1.4,0.005,0.4],[-1.4,0.005,0.4]],null,'rgba(150,120,90,0.55)');
   // 椅子的影子 + 定位环（在地毯上）
   const land=smooth(3.2,3.6,t);
   const cu=smooth(2.2,3.55,t);                      // 飞行进度
   // ---- 茶几 + 平板（景深组）----
-  ctx.save();if(dofTable>0.3)ctx.filter=`blur(${dofTable}px)`;
-  const TC=[-0.5,0.4,-0.9];E.box(TC,[1.1,0.04,0.55],'#9b7650',{});
-  E.flush();ctx.restore();
-  for(const sx of [-1,1])for(const sz of [-1,1])E.box([TC[0]+sx*0.48,0.19,TC[2]+sz*0.2],[0.035,0.38,0.035],'#8a6a48',{});
-  E.flush();
-  // 阴影：平板在桌面
-  ctx.save();if(dofTable>0.3)ctx.filter=`blur(${dofTable}px)`;ctx.restore();
-  tablet(t,dofTable,cam);
+  {const TC=[-0.1,0.4,-1.2];
+   ctx.save();ctx.filter='blur(9px)';ctx.fillStyle='rgba(40,25,10,0.38)';clipPoly([[TC[0]-0.62,0.006,TC[2]-0.36],[TC[0]+0.62,0.006,TC[2]-0.36],[TC[0]+0.62,0.006,TC[2]+0.36],[TC[0]-0.62,0.006,TC[2]+0.36]],'rgba(40,25,10,0.5)');ctx.restore();
+   for(const sx of [-1,1])for(const sz of [-1,1]){const lx=TC[0]+sx*0.5,lz=TC[2]+sz*0.2;ctx.save();ctx.filter='blur(4px)';clipPoly([[lx-0.07,0.008,lz-0.07],[lx+0.07,0.008,lz-0.07],[lx+0.07,0.008,lz+0.07],[lx-0.07,0.008,lz+0.07]],'rgba(30,18,8,0.55)');ctx.restore();}
+   ctx.save();if(dofTable>0.3)ctx.filter=`blur(${dofTable}px)`;
+   for(const sx of [-1,1])for(const sz of [-1,1]){const lx=TC[0]+sx*0.5,lz=TC[2]+sz*0.2;E.box([lx,0.19,lz],[0.04,0.38,0.04],'#7a5a3c',{});}
+   E.box([TC[0],0.34,TC[2]],[1.0,0.04,0.42],'#8a6a48',{});     // 桌裙
+   E.box([TC[0],0.40,TC[2]],[1.1,0.04,0.55],'#b08a5e',{});     // 桌面（厚）
+   E.flush();ctx.restore();}
+  if(t<3.6)tablet(t,dofTable,cam);
   // ---- 椅子 ----
   const u=cu;let pos,s,yaw;
   if(t<2.2){pos=null;}
@@ -174,7 +178,9 @@ D.draw=function(t){
     pos=[lerp(tabC[0],CH[0],e),lerp(tabC[1]-0.12,CH[1],easeIn(u*0.9+0.1*u))+arcY*(1-land),lerp(tabC[2],CH[2],e)];
     s=lerp(0.3,1,smooth(2.4,3.5,t));yaw=lerp(0.9,0,easeOut(u));}
   // 影子
-  if(land>0&&t>2.2){const a=0.38*land;ctx.fillStyle=`rgba(40,25,10,${a})`;ctx.beginPath();let f=true;for(let k=0;k<=24;k++){const an=k/24*TAU,p=E.P([CH[0]+Math.cos(an)*0.36,0.01,CH[2]+Math.sin(an)*0.34]);if(p.z<0.05)continue;f?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);f=false;}ctx.fill();}
+  if(land>0&&t>2.2){const blob=(rx,rz,ox,oz,a,bl)=>{ctx.save();ctx.filter=`blur(${bl}px)`;ctx.fillStyle=`rgba(35,20,8,${a*land})`;ctx.beginPath();let f=true;for(let k=0;k<=24;k++){const an=k/24*TAU,p=E.P([CH[0]+ox+Math.cos(an)*rx,0.01,CH[2]+oz+Math.sin(an)*rz]);if(p.z<0.05)continue;f?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);f=false;}ctx.fill();ctx.restore();};
+    blob(0.5,0.46,0.05,0.04,0.34,16);blob(0.3,0.28,0.03,0.02,0.5,7);
+    for(const sx of [-1,1])for(const sz of [-1,1])blob(0.05,0.05,sx*0.255,sz*0.225,0.75,2);}
   // 定位环（落地时由内向外两圈）
   if(t>3.3){ctx.save();ctx.lineWidth=2.5;for(let r=0;r<2;r++){const q=(t-3.4-r*0.22)/1.1;if(q<0||q>1)continue;ctx.strokeStyle=`rgba(${ACC},${0.9*(1-q)})`;ring3(CH[0],CH[2],0.3+q*0.45,0.012);}
     const fa=smooth(3.5,3.9,t)*(1-smooth(4.4,5.0,t));ctx.strokeStyle=`rgba(${ACC},${0.8*fa})`;ctx.lineWidth=2;ring3(CH[0],CH[2],0.42,0.012);
@@ -184,13 +190,14 @@ D.draw=function(t){
     // 扫色方向：世界 x 从大到小（从屏幕右侧往左扫，镜头左侧先变）→ 这里 x 小的先变
     addChair(pos,s,yaw,{fill:ly=>clamp((t-2.75-ly*0.55)/0.45,0,1),xs:xs,cols:c1});
     E.flush();
-    const wa=0.95*(1-smooth(3.2,3.9,t))*smooth(2.2,2.45,t);if(wa>0.01)wire(pos,s,yaw,wa,1.6);
+    const wa=0.95*(1-smooth(3.2,3.9,t))*smooth(2.2,2.45,t);if(wa>0.01)wire(pos,s,yaw,wa,1.4);
     // 扫色前沿亮线
     if(sw>0&&sw<1){const x=xs;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${ACC},0.8)`;ctx.lineWidth=3;ctx.shadowColor=`rgba(${ACC},0.9)`;ctx.shadowBlur=14;E.line3([x,0.05,CH[2]-0.3],[x,0.95,CH[2]-0.3]);E.line3([x,0.05,CH[2]+0.3],[x,0.95,CH[2]+0.3]);ctx.restore();}
     // 飞行拖尾光点
     if(t>2.3&&t<3.7){ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<16;k++){const q=clamp(u-k*0.03,0,1),e=easeOut(q),p=E.P([lerp(tabC[0],CH[0],e)+(hash(k,1)-0.5)*0.1,lerp(tabC[1]-0.12,CH[1],easeIn(q*0.9+0.1*q))+0.55*Math.sin(Math.PI*q)*(1-land)+0.3*s+(hash(k,2)-0.5)*0.12,lerp(tabC[2],CH[2],e)]);
         if(p.z>0.05){ctx.fillStyle=`rgba(${ACC},${0.5*(1-k/16)*(1-land)})`;ctx.beginPath();ctx.arc(p.x,p.y,4*(1-k/20),0,TAU);ctx.fill();}}ctx.restore();}
   }
+  if(t>=3.6)tablet(t,dofTable,cam);   // 平板在前景：椅子落地后盖在椅子前面
   // ---- 光：落地灯 + 暖色罩 ----
   const wp=E.P([-0.3,1.5,2.19]);ctx.save();ctx.globalCompositeOperation='lighter';if(wp.z>0.05){const wg=ctx.createRadialGradient(wp.x,wp.y,0,wp.x,wp.y,420);wg.addColorStop(0,'rgba(255,235,190,0.35)');wg.addColorStop(1,'rgba(255,235,190,0)');ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);}ctx.restore();
   ctx.fillStyle='rgba(255,170,90,0.07)';ctx.fillRect(0,0,W,H);

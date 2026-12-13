@@ -8,6 +8,7 @@
 const {clamp,smooth,lerp,track,rng}=E;
 const W=E.W,H=E.H,TAU=Math.PI*2;
 const mc=document.createElement('canvas');mc.width=W;mc.height=H;const m=mc.getContext('2d');
+const ec=document.createElement('canvas');ec.width=W;ec.height=H;const ex=ec.getContext('2d');
 const tc=document.createElement('canvas');tc.width=W;tc.height=H;const tx=tc.getContext('2d');   // 离屏：只放字形   // 离屏：画面 + 字形裁切
 const D={
   title:'大字透出画面', dur:8,
@@ -25,11 +26,11 @@ const WORD='ORBIT', LET=WORD.split('');
 const FONTF='"Arial Black","Arial Narrow",Impact,sans-serif';
 const FONT=sz=>`900 ${sz}px ${FONTF}`;
 const YS=2.75;                 // 字压高一点，笔画更粗更好透出画面
-let SZ=150, ADV=[], YC=0, RING_DX=0, O_LEFT=0;
+let BOLD=7, SZ=150, ADV=[], YC=0, RING_DX=0, O_LEFT=0;
 (function init(){
   const c=document.createElement('canvas').getContext('2d');
   c.font=FONT(100);const n0=LET.reduce((s,l)=>s+c.measureText(l).width,0);
-  SZ=100*560/n0;                                     // 初始：字距 0 时总宽 560
+  SZ=100*500/n0;                                     // 初始：字距 0 时总宽 500（整词完整入画，两侧留边）
   c.font=FONT(SZ);ADV=LET.map(l=>c.measureText(l).width);
   const m=c.measureText('O');const asc=m.actualBoundingBoxAscent,desc=m.actualBoundingBoxDescent;
   YC=-(asc-desc)/2*YS;                               // 字的竖直中心（字空间）
@@ -39,9 +40,9 @@ let SZ=150, ADV=[], YC=0, RING_DX=0, O_LEFT=0;
   const row=g.getImageData(0,Math.round(300-(asc-desc)/2),500,1).data;let a=-1,b=-1;
   for(let x=0;x<500;x++){const on=row[x*4+3]>128;if(on&&a<0)a=x;if(!on&&a>=0&&b<0){b=x;break;}}
   if(a<0){a=100;b=100+SZ*0.2;}
-  RING_DX=(a+b)/2-100;O_LEFT=a-100;
+  RING_DX=(a+b)/2-100;O_LEFT=a-100;BOLD=SZ*0.05;
 })();
-const spacing=track([[0,0],[2,0],[4.5,0.15*SZ],[8,0.15*SZ]]);   // 字距 0 → 0.15em
+const spacing=track([[0,0.03*SZ],[2,0.03*SZ],[4.5,0.09*SZ],[8,0.09*SZ]]);   // 字距 0 → 0.15em
 const lnS=track([[0,0],[2,0.0],[4.5,0.04],[5.0,0.9],[5.5,2.3],[5.9,3.25],[6.1,3.4],[8,3.4]]);
 const kFocus=t=>smooth(4.4,5.5,t);
 function letterXs(sp){const tot=ADV.reduce((s,v)=>s+v,0)+sp*(LET.length-1);let x=-tot/2;const xs=[];for(let i=0;i<LET.length;i++){xs.push(x);x+=ADV[i]+sp;}return xs;}
@@ -51,7 +52,7 @@ const BOK=(()=>{const r=rng(8),a=[];for(let i=0;i<26;i++)a.push({x:r()*W,y:r()*H
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function footage(c,t){
   c.save();
-  const bg=c.createRadialGradient(W/2,640,20,W/2,640,820);bg.addColorStop(0,'#f2fdff');bg.addColorStop(0.35,'#8fe0f6');bg.addColorStop(0.7,'#2f95d4');bg.addColorStop(1,'#15407f');
+  const bg=c.createRadialGradient(W/2,640,20,W/2,640,820);bg.addColorStop(0,'#c9eefa');bg.addColorStop(0.35,'#7fcbe8');bg.addColorStop(0.7,'#3d93c9');bg.addColorStop(1,'#25598f');
   c.fillStyle=bg;c.fillRect(0,0,W,H);
   c.globalCompositeOperation='lighter';
   for(const b of BOK){const x=(b.x+Math.sin(t*0.3+b.ph)*b.sp*3+t*b.sp*0.6)%(W+160)-80,y=b.y+Math.cos(t*0.25+b.ph)*b.sp*2;
@@ -87,11 +88,13 @@ function footage(c,t){
   c.save();rr(c,-124,-160,248,320,66);c.clip();
   // 活动环（三圈，缓慢走满）
   const prog=t=>0.62+0.3*Math.sin(t*0.6);
+  const ringA=smooth(5.0,5.7,t);   // 字形阶段不画圆环（会盖住字形），笔画冲满画面后才亮出
+  c.globalAlpha=ringA;
   const rings=[[96,'#ff4d6d',0.85],[74,'#b6ff4a',0.7],[52,'#4fe6ff',0.55]];
   rings.forEach((r,i)=>{c.lineWidth=16;c.lineCap='round';c.strokeStyle='rgba(255,255,255,0.10)';c.beginPath();c.arc(0,10,r[0],0,TAU);c.stroke();
     c.strokeStyle=r[1];c.beginPath();c.arc(0,10,r[0],-Math.PI/2,-Math.PI/2+TAU*clamp(r[2]*(0.7+0.3*smooth(0,3,t))+0.05*Math.sin(t+i),0.1,0.98));c.stroke();});
-  c.fillStyle='#fff';c.font='700 46px "Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('72',0,10);
-  c.fillStyle='rgba(255,255,255,0.7)';c.font='500 20px "Microsoft YaHei",sans-serif';c.fillText('10:09',0,-132);
+  c.fillStyle='#fff';c.font='700 46px "Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('72',0,10);c.globalAlpha=1;
+  c.fillStyle='rgba(255,255,255,0.7)';c.font='500 20px "Microsoft YaHei",sans-serif';c.globalAlpha=ringA;c.fillText('10:09',0,-132);c.globalAlpha=1;
   // 屏幕反光
   const gl=c.createLinearGradient(-124,-160,40,40);gl.addColorStop(0,'rgba(255,255,255,0.22)');gl.addColorStop(0.5,'rgba(255,255,255,0.04)');gl.addColorStop(1,'rgba(255,255,255,0)');
   c.fillStyle=gl;c.fillRect(-124,-160,248,320);
@@ -118,18 +121,25 @@ D.draw=function(t){
   tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,W,H);tx.save();
   tx.translate(W/2,H/2);tx.scale(s,s);tx.translate(-fx,-fy);tx.scale(1,YS);
   tx.font=FONT(SZ);tx.fillStyle='#fff';tx.textBaseline='alphabetic';tx.textAlign='left';
-  for(let i=0;i<LET.length;i++)tx.fillText(LET[i],xs[i],0);
+  tx.lineJoin='round';tx.strokeStyle='#fff';tx.lineWidth=BOLD;
+  for(let i=0;i<LET.length;i++){tx.fillText(LET[i],xs[i],0);tx.strokeText(LET[i],xs[i],0);}
   tx.restore();
   m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,W,H);footage(m,t);
   m.globalCompositeOperation='destination-in';m.drawImage(tc,0,0);m.globalCompositeOperation='source-over';
   ctx.save();ctx.globalAlpha=fa;ctx.drawImage(mc,0,0);ctx.restore();
-  // 2. 字边缘：一圈很细的亮线 + 淡淡的外发光，让边缘干净锐利
-  ctx.save();ctx.globalAlpha=fa*(1-smooth(5.05,5.6,t));
+  // 2. 字边缘：只留加粗字形外面一圈很细的亮线 + 淡淡的外发光
+  ex.setTransform(1,0,0,1,0,0);ex.clearRect(0,0,W,H);ex.save();
+  ex.translate(W/2,H/2);ex.scale(s,s);ex.translate(-fx,-fy);ex.scale(1,YS);
+  ex.font=FONT(SZ);ex.textBaseline='alphabetic';ex.textAlign='left';ex.lineJoin='round';
+  ex.strokeStyle='rgba(210,248,255,0.9)';ex.lineWidth=BOLD+2.6/s;
+  for(let i=0;i<LET.length;i++)ex.strokeText(LET[i],xs[i],0);
+  ex.globalCompositeOperation='destination-out';ex.fillStyle='#fff';ex.strokeStyle='#fff';ex.lineWidth=BOLD;
+  for(let i=0;i<LET.length;i++){ex.fillText(LET[i],xs[i],0);ex.strokeText(LET[i],xs[i],0);}
+  ex.restore();
+  ctx.save();ctx.globalAlpha=fa*(1-smooth(5.05,5.6,t));ctx.drawImage(ec,0,0);
   ctx.translate(W/2,H/2);ctx.scale(s,s);ctx.translate(-fx,-fy);ctx.scale(1,YS);
-  ctx.font=FONT(SZ);ctx.textBaseline='alphabetic';ctx.textAlign='left';
-  ctx.lineJoin='round';ctx.strokeStyle='rgba(210,248,255,0.85)';ctx.lineWidth=1.6/s;
-  for(let i=0;i<LET.length;i++)ctx.strokeText(LET[i],xs[i],0);
-  ctx.globalCompositeOperation='lighter';ctx.filter=`blur(${14}px)`;ctx.strokeStyle='rgba(120,220,255,0.22)';ctx.lineWidth=6/s;
+  ctx.font=FONT(SZ);ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.lineJoin='round';
+  ctx.globalCompositeOperation='lighter';ctx.filter=`blur(${14}px)`;ctx.strokeStyle='rgba(120,220,255,0.22)';ctx.lineWidth=BOLD+6/s;
   for(let i=0;i<LET.length;i++)ctx.strokeText(LET[i],xs[i],0);
   ctx.restore();ctx.filter='none';
   // 3. 笔画冲满画面后，直接盖上整幅画面（接缝处不留黑角）

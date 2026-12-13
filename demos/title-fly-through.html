@@ -3,7 +3,7 @@
 <body>
 <script src="engine.js"></script>
 <script>
-// 大字穿越片头：雾中远处立着巨大的立体字 → 镜头从低处平稳飞近，看见字的厚度 → 对准字母 O 的中空处穿过去，用光过渡 → 穿过后是第一个场景（发光的城市）
+// 大字穿越片头：深色空间里远处立着整个词（NOVA，完整入画）→ 镜头从低处飞近，看见字的厚度和侧面明暗 → 对准字母 O 的中空处穿过去，用光过渡 → 穿过后是第一个场景（城市夜景）
 const {clamp,smooth,lerp,track,rng}=E;
 const D={
   title:'大字穿越片头', dur:7,
@@ -15,84 +15,147 @@ const D={
   ],
   beats:[4.9],
 };
-const BEAT=4.9;
-const LH=3.2, BB=0.62, DP=0.7;      // 字高、笔画粗细、半厚度
-// ---- 立体字：把每一笔做成一块有厚度的多边形 ----
-function area(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];}return s;}
-function extrude(poly,ox,color,o){
-  let p=poly.map(q=>[q[0]+ox,q[1]]); if(area(p)<0)p=p.reverse();
-  E.addFace(p.map(q=>[q[0],q[1],DP]),color,o);
-  E.addFace(p.map(q=>[q[0],q[1],-DP]).reverse(),color,o);
-  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];
-    E.addFace([[a[0],a[1],-DP],[b[0],b[1],-DP],[b[0],b[1],DP],[a[0],a[1],DP]],color,o);}
-}
-const R=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+const LH=3.2, BB=0.58, DP=0.7;      // 字高、笔画粗细、半厚度
+// ---------- 字形：每个字母 = 若干多边形（可带洞）；点序统一为外轮廓逆时针、洞顺时针 ----------
+const rr=(x0,y0,x1,y1,r)=>{const p=[],n=5;const c=[[x1-r,y0+r,-Math.PI/2],[x1-r,y1-r,0],[x0+r,y1-r,Math.PI/2],[x0+r,y0+r,Math.PI]];
+  for(const [cx,cy,a0] of c)for(let i=0;i<=n;i++){const a=a0+i/n*Math.PI/2;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}return p;};
+const Rc=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 const LET={
-  N:{w:2.2,parts:w=>[R(0,0,BB,LH),R(w-BB,0,w,LH),[[0,LH],[BB*1.1,LH],[w,0],[w-BB*1.1,0]]]},
-  O:{w:2.4,parts:w=>[R(0,0,w,BB),R(0,LH-BB,w,LH),R(0,BB,BB,LH-BB),R(w-BB,BB,w,LH-BB)]},
-  V:{w:2.4,parts:w=>[[[0,LH],[BB*1.15,LH],[w/2+BB*0.575,0],[w/2-BB*0.575,0]],[[w,LH],[w-BB*1.15,LH],[w/2-BB*0.575,0],[w/2+BB*0.575,0]]]},
-  A:{w:2.5,parts:w=>[[[w/2-BB*0.575,LH],[w/2+BB*0.575,LH],[BB*1.15,0],[0,0]],[[w/2-BB*0.575,LH],[w/2+BB*0.575,LH],[w,0],[w-BB*1.15,0]],R(w*0.28,LH*0.2,w*0.72,LH*0.2+BB*0.7)]},
+  N:{w:2.2,parts:w=>[{o:Rc(0,0,BB,LH)},{o:Rc(w-BB,0,w,LH)},{o:[[0,LH],[BB*1.1,LH],[w,0],[w-BB*1.1,0]]}]},
+  O:{w:2.6,parts:w=>[{o:rr(0,0,w,LH,0.95),h:rr(BB,BB,w-BB,LH-BB,0.45).reverse()}]},
+  V:{w:2.4,parts:w=>[{o:[[0,LH],[BB*1.15,LH],[w/2+BB*0.575,0],[w/2-BB*0.575,0]]},{o:[[w,LH],[w-BB*1.15,LH],[w/2-BB*0.575,0],[w/2+BB*0.575,0]]}]},
+  A:{w:2.5,parts:w=>[{o:[[w/2-BB*0.575,LH],[w/2+BB*0.575,LH],[BB*1.15,0],[0,0]]},{o:[[w/2-BB*0.575,LH],[w/2+BB*0.575,LH],[w,0],[w-BB*1.15,0]]},{o:Rc(w*0.28,LH*0.2,w*0.72,LH*0.2+BB*0.7)}]},
 };
+function ccw(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];}return s>0?p:p.slice().reverse();}
 const WORD='NOVA', GAP=0.5;
 const total=[...WORD].reduce((s,c)=>s+LET[c].w,0)+GAP*3;
 const X0=-total/2;
 const LAY=(()=>{let x=X0;const a=[];for(const c of WORD){a.push({c,x,w:LET[c].w});x+=LET[c].w+GAP;}return a;})();
 const HOLE=[LAY[1].x+LAY[1].w/2, LH/2];      // O 的中空处中心
-// ---- 镜头 ----
-const ex=track([[0,0],[2.5,0.6],[3.4,4.2],[4.2,2.2],[4.9,HOLE[0]],[5.3,HOLE[0]],[7,HOLE[0]]]);
-const ey=track([[0,1.0],[2.5,1.1],[3.4,1.4],[4.9,HOLE[1]],[5.3,HOLE[1]],[7,2.6]]);
-const ez=track([[0,27],[2.5,22],[3.6,15],[4.5,6],[4.9,0],[5.3,-4],[7,-18]]);
-const tx=track([[0,0],[2.5,0],[3.4,-0.6],[4.5,HOLE[0]],[7,HOLE[0]]]);
+// 预先把每个字母展开成「回路」：{pts, hole}
+const SHAPES=[];
+for(const L of LAY)for(const pt of LET[L.c].parts(L.w)){
+  const loops=[{p:ccw(pt.o).map(q=>[q[0]+L.x,q[1]])}];
+  if(pt.h){const h=pt.h;const hp=h.map(q=>[q[0]+L.x,q[1]]);let s=0;for(let i=0;i<hp.length;i++){const a=hp[i],b=hp[(i+1)%hp.length];s+=a[0]*b[1]-b[0]*a[1];}loops.push({p:s>0?hp.slice().reverse():hp});}
+  SHAPES.push(loops);}
+// ---------- 镜头 ----------
+const ex=track([[0,0],[2.5,0.6],[3.4,3.2],[4.2,2.0],[4.9,HOLE[0]],[5.3,HOLE[0]],[7,HOLE[0]]]);
+const ey=track([[0,0.9],[2.5,1.0],[3.4,1.3],[4.9,HOLE[1]],[5.3,HOLE[1]],[7,2.6]]);
+const ez=track([[0,38],[2.5,34],[3.6,21],[4.5,6],[4.9,0],[5.3,-4],[7,-18]]);
+const tx=track([[0,0],[2.5,0],[3.4,-0.4],[4.5,HOLE[0]],[7,HOLE[0]]]);
 const ty=track([[0,2.0],[4.5,1.7],[5.3,HOLE[1]],[7,2.4]]);
 const tz=track([[0,0],[4.5,0],[4.9,-8],[5.3,-12],[7,-30]]);
 const fov=track([[0,42],[4.5,46],[5.3,54],[7,48]]);
-// ---- 第一个场景：发光的城市（只在穿过后显现）----
-const CITY=(()=>{const r=rng(7),a=[];const cols=['#4fd8ff','#ff5ad0','#ffc46b','#7a8cff'];
-  for(const s of[-1,1]){let z=-12;while(z>-110){const w=3+r()*3.2,d=4+r()*3,h=6+r()*r()*34;a.push({c:[s*(6.5+w/2+r()*2.5),h/2,z-d/2],s:[w,h,d],col:cols[Math.floor(r()*4)]});z-=d+r()*4;}}
+// ---------- 第一个场景：夜晚的城市（只在穿过后显现）----------
+const CITY=(()=>{const r=rng(7),a=[];
+  for(const s of[-1,1]){let z=-12;while(z>-110){const w=3+r()*3.2,d=4+r()*3,h=6+r()*r()*34;const b={c:[s*(6.5+w/2+r()*2.5),h/2,z-d/2],s:[w,h,d],sx:s,win:[]};
+    const nw=Math.floor(h*d/9);for(let i=0;i<nw;i++)if(r()<0.5)b.win.push([r(),r(),r()<0.7?0:1]);
+    a.push(b);z-=d+r()*4;}}
   return a;})();
-const dust=(()=>{const r=rng(3),a=[];for(let i=0;i<150;i++)a.push([(r()-0.5)*26,r()*9,r()*80-45,r()]);return a;})();
-
+const dust=(()=>{const r=rng(3),a=[];for(let i=0;i<60;i++)a.push([(r()-0.5)*40,r()*14,r()*110-60,r()]);return a;})();
+const stars=(()=>{const r=rng(5),a=[];for(let i=0;i<46;i++)a.push([r()*720,r()*620,r()]);return a;})();
+// ---------- 立体字渲染 ----------
+const FOGC=[8,11,24];
+const mixc=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const css=(c,a)=>`rgba(${c.map(v=>Math.round(clamp(v,0,255))).join(',')},${a==null?1:a})`;
+const NEAR=0.25;
+function clipProj(pts){ // 近裁面裁剪后投影，返回屏幕点数组
+  const P=pts.map(E.P),out=[];
+  for(let i=0;i<pts.length;i++){const a=P[i],b=P[(i+1)%pts.length],wa=pts[i],wb=pts[(i+1)%pts.length];
+    const ia=a.z>NEAR,ib=b.z>NEAR;if(ia)out.push(a);
+    if(ia!==ib){const t=(NEAR-a.z)/(b.z-a.z);out.push(E.P(wa.map((v,k)=>v+(wb[k]-v)*t)));}}
+  return out;}
+function drawLetters(t,ca){
+  const ctx=E.ctx,eye=[ex(t),ey(t),ez(t)];
+  const items=[];
+  const topC=hex('#f3f6ff'),botC=hex('#8497c6');
+  for(const loops of SHAPES){
+    // 前面（z=+DP）：外轮廓 + 洞，evenodd 填充
+    const cz=ez(t)-DP;const fogK=clamp((cz-6)/70,0,0.8);
+    items.push({z:cz,kind:'front',loops,fogK});
+    // 侧面
+    for(const lp of loops){const p=lp.p,n=p.length;
+      for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;const nx=dy/l,ny=-dx/l;
+        const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,0];
+        if(nx*(eye[0]-mid[0])+ny*(eye[1]-mid[1])<=0)continue;      // 背面：看不见
+        const zc=Math.hypot(eye[0]-mid[0],eye[1]-mid[1],eye[2]);
+        items.push({z:zc,kind:'side',a,b,nx,ny,fogK:clamp((eye[2]-6)/70,0,0.8)});}}
+  }
+  items.sort((u,v)=>v.z-u.z);
+  const Lx=-0.35,Ly=0.94;
+  for(const it of items){
+    if(it.kind==='front'){
+      const f=it.fogK;
+      let first=true;ctx.beginPath();let any=false;
+      for(const lp of it.loops){const ps=clipProj(lp.p.map(q=>[q[0],q[1],DP]));if(ps.length<3)continue;any=true;ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();}
+      if(!any)continue;
+      const pt=E.P([0,LH,DP]),pb=E.P([0,0,DP]);
+      const g=ctx.createLinearGradient(0,pt.y,0,pb.y+1e-3);g.addColorStop(0,css(mixc(topC,FOGC,f)));g.addColorStop(1,css(mixc(botC,FOGC,f)));
+      ctx.fillStyle=g;ctx.fill('evenodd');
+      ctx.strokeStyle=css(mixc([225,238,255],FOGC,f),0.9);ctx.lineWidth=1.3;ctx.lineJoin='round';ctx.stroke();
+    }else{
+      const f=it.fogK,a=it.a,b=it.b;
+      const q=clipProj([[a[0],a[1],DP],[b[0],b[1],DP],[b[0],b[1],-DP],[a[0],a[1],-DP]]);
+      if(q.length<3)continue;
+      const lum=clamp(it.nx*Lx+it.ny*Ly,-1,1),u=(lum+1)/2;
+      const base=mixc(hex('#080c1c'),hex('#46609f'),u*0.9);
+      const mf=[(a[0]+b[0])/2,(a[1]+b[1])/2];const pf=E.P([mf[0],mf[1],DP]),pk=E.P([mf[0],mf[1],-DP]);
+      const g=ctx.createLinearGradient(pf.x,pf.y,pk.x+1e-3,pk.y+1e-3);
+      g.addColorStop(0,css(mixc(base.map(v=>v*1.3+10),FOGC,f)));g.addColorStop(1,css(mixc(base.map(v=>v*0.55),FOGC,f)));
+      ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=g;ctx.fill();
+      ctx.strokeStyle=g;ctx.lineWidth=0.8;ctx.stroke();
+    }
+  }
+}
 D.draw=function(t){
   const ctx=E.ctx;
   const eye=[ex(t),ey(t),ez(t)];
   E.camera(eye,[tx(t),ty(t),tz(t)],fov(t));
-  const ca=smooth(4.55,5.4,t);                 // 城市渐显
-  // 天空 + 远处地平线上的光
-  E.bg('#04050c','#0d1226');
+  const ca=smooth(4.55,5.4,t);                 // 城市渐显（穿过后）
+  const cd=0.22+0.78*ca;                        // 从字母中空处远远能看到城市暗暗的灯
+  // 深色背景：上深下略亮的夜色 + 地平线一线冷光
+  E.bg('#03040a','#0c1124');
   const hz=E.P([0,0,-400]);
-  {ctx.save();ctx.globalCompositeOperation='lighter';
-    const c0=[60,110,200],c1=[255,120,170];
-    const col=c0.map((v,i)=>v+(c1[i]-v)*ca);
-    const g=ctx.createRadialGradient(360,hz.y,0,360,hz.y,520);g.addColorStop(0,`rgba(${col[0]|0},${col[1]|0},${col[2]|0},${0.32+0.2*ca})`);g.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=g;ctx.save();ctx.translate(0,hz.y);ctx.scale(1,0.45);ctx.translate(0,-hz.y);ctx.fillRect(-200,hz.y-520,1120,1040);ctx.restore();ctx.restore();}
-  // 地面：薄雾里的细网格（穿过后变成发光的路面）
-  ctx.save();
-  for(let x=-60;x<=60;x+=3){ctx.strokeStyle=`rgba(${70+ca*150|0},${110-ca*20|0},${200-ca*40|0},${0.22+0.25*ca})`;ctx.lineWidth=1;E.line3([x,0,-130],[x,0,45]);}
-  for(let z=-130;z<=45;z+=3){ctx.strokeStyle=`rgba(${70+ca*150|0},${110-ca*20|0},${200-ca*40|0},${0.2+0.25*ca})`;E.line3([-60,0,z],[60,0,z]);}
-  ctx.restore();
-  // 字背后的逆光
-  {const p=E.P([0,1.7,-1.5]);if(p.z>0.1){const a=0.5*(1-smooth(4.3,4.9,t));ctx.save();ctx.globalCompositeOperation='lighter';
-    const r=Math.min(1400,p.k*7.5);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(255,190,130,${a})`);g.addColorStop(0.5,`rgba(255,140,110,${a*0.3})`);g.addColorStop(1,'rgba(255,140,110,0)');
-    ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}}
-  // 城市
-  if(ca>0)for(const b of CITY)E.box(b.c,b.s,'#101a3a',{alpha:ca,stroke:b.col,lw:1.4});
+  {const g=ctx.createLinearGradient(0,hz.y-90,0,hz.y+60);g.addColorStop(0,'rgba(60,90,170,0)');g.addColorStop(0.7,`rgba(${70+ca*150|0},${100-ca*10|0},${190-ca*30|0},${0.22+0.15*ca})`);g.addColorStop(1,'rgba(10,14,30,0)');ctx.fillStyle=g;ctx.fillRect(0,hz.y-90,E.W,150);}
+  // 远处少量光点（小星点，不是大光晕）
+  for(const [x,y,r] of stars){const yy=Math.min(y,hz.y-8);if(yy<0)continue;ctx.fillStyle=`rgba(200,215,255,${0.25+0.5*r})`;ctx.fillRect(x,yy,r<0.8?1.5:2.5,r<0.8?1.5:2.5);}
+  // 远处灯点三层（有视差）+ 三层雾
+  {const rr_=rng(21);
+   for(let L=0;L<3;L++){const zf=[-420,-280,-170][L],sz=[1.6,2.2,3.0][L];
+     for(let i=0;i<46;i++){const x=(rr_()-0.5)*(520-L*120),y=rr_()*(5+L*4),z=zf-rr_()*40;const p=E.P([x,y,z]);if(p.z<1||p.x<0||p.x>720||p.y<0||p.y>1280)continue;
+       ctx.fillStyle=rr_()<0.7?`rgba(255,${200+rr_()*40|0},${130+rr_()*40|0},${0.55-L*0.1})`:`rgba(140,200,255,${0.55-L*0.1})`;ctx.fillRect(p.x,p.y,sz,sz);}}
+   for(let L=0;L<3;L++){const hy=hz.y+L*26,hh=[150,110,80][L];const g=ctx.createLinearGradient(0,hy-hh,0,hy+hh*0.4);g.addColorStop(0,'rgba(70,90,170,0)');g.addColorStop(0.65,`rgba(${70+ca*90|0},${86+ca*10|0},${170-ca*20|0},${[0.16,0.14,0.12][L]})`);g.addColorStop(1,'rgba(10,14,30,0)');ctx.fillStyle=g;ctx.fillRect(0,hy-hh,E.W,hh*1.4);}}
+  // 地面：深色渐变，近处略亮（没有网格线）
+  {const g=ctx.createLinearGradient(0,hz.y,0,E.H);g.addColorStop(0,'#0b1020');g.addColorStop(1,'#04060d');ctx.fillStyle=g;ctx.fillRect(0,hz.y,E.W,E.H-hz.y);
+   // 字倒映在地面上的一片微亮
+   const rf=E.P([0,0,0]);if(rf.z>0.5){const rg=ctx.createRadialGradient(rf.x,rf.y,0,rf.x,rf.y,rf.k*6);rg.addColorStop(0,'rgba(120,150,230,0.12)');rg.addColorStop(1,'rgba(120,150,230,0)');ctx.save();ctx.translate(0,rf.y);ctx.scale(1,0.28);ctx.translate(0,-rf.y);ctx.fillStyle=rg;ctx.fillRect(0,rf.y-rf.k*8,E.W,rf.k*16);ctx.restore();}}
+  // 城市（填色的楼，一侧受光边，稀疏暖色窗光）
+  if(cd>0){
+    for(const b of CITY)E.box(b.c,b.s,'#111a36',{alpha:cd,stroke:'rgba(110,150,230,0.30)',lw:1});
+    E.flush();
+    ctx.save();ctx.globalAlpha=cd;
+    for(const b of CITY){const x=b.c[0]-b.sx*b.s[0]/2,w=b.s[2],h=b.s[1];
+      for(const [u,v,c] of b.win){const p=E.P([x,0.8+v*(h-1.6),b.c[2]-w/2+u*w]);if(p.z<0.5||p.x<-10||p.x>730)continue;const s=Math.max(1.5,p.k*0.16);
+        ctx.fillStyle=c?'rgba(150,215,255,0.8)':'rgba(255,205,130,0.85)';ctx.fillRect(p.x,p.y,s,s*1.3);}}
+    ctx.restore();
+  }
   // 立体字
-  for(const L of LAY)for(const poly of LET[L.c].parts(L.w))extrude(poly,L.x,'#33415f',{stroke:'rgba(200,230,255,0.9)',lw:1.6});
-  E.flush();
+  drawLetters(t,ca);
+  // 字后面一道窄的逆光边（不是大片泛光）：字背面透出的冷白细线
+  {const a=0.5*(1-smooth(4.3,4.9,t));if(a>0.01){const p0=E.P([X0-0.3,-0.01,-DP-0.3]),p1=E.P([-X0+0.3,-0.01,-DP-0.3]);if(p0.z>0.3&&p1.z>0.3){const g=ctx.createLinearGradient(p0.x,0,p1.x,0);g.addColorStop(0,'rgba(160,190,255,0)');g.addColorStop(0.5,`rgba(190,210,255,${a})`);g.addColorStop(1,'rgba(160,190,255,0)');ctx.fillStyle=g;ctx.fillRect(p0.x,p0.y-1.5,p1.x-p0.x,3);}}}
   // 空中的尘埃：飞过时才看得出在动
-  ctx.save();ctx.globalCompositeOperation='lighter';
+  ctx.save();
   for(const [x,y,z,r] of dust){const p=E.P([x,y,z]);if(p.z<0.4||p.x<-20||p.x>740||p.y<-20||p.y>1300)continue;
-    const rad=clamp(p.k*0.035,0.6,4),a=clamp(1.4-p.z/38,0.08,0.7)*(0.5+0.5*r);ctx.fillStyle=`rgba(${190+ca*60|0},${210-ca*50|0},255,${a*0.7})`;ctx.beginPath();ctx.arc(p.x,p.y,rad,0,7);ctx.fill();}
+    const rad=clamp(p.k*0.03,0.6,3.2),a=clamp(1.4-p.z/42,0.08,0.7)*(0.4+0.5*r);ctx.fillStyle=`rgba(${190+ca*60|0},${210-ca*50|0},255,${a*0.7})`;ctx.beginPath();ctx.arc(p.x,p.y,rad,0,7);ctx.fill();}
   ctx.restore();
-  // 穿过字母中空处：一团暖光从洞里涌出来再收拢，不闪白
-  {const u=(t-4.45)/1.1;if(u>0&&u<1){const a=0.42*Math.sin(u*Math.PI)**1.2,r=120+Math.sin(u*Math.PI/1.0*0.5+0.0)*0+ (u<0.5?lerp(120,900,u*2):900);
-    ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(360,640,0,360,640,r);g.addColorStop(0,`rgba(255,210,150,${a})`);g.addColorStop(0.55,`rgba(255,120,150,${a*0.35})`);g.addColorStop(1,'rgba(255,120,150,0)');ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}}
-  // 前进速度越快，边缘越暗，聚焦在中间
+  // 穿过字母中空处：暖色漏光过渡，淡、不闪白
+  {const u=(t-4.45)/1.1;if(u>0&&u<1){const a=0.10*Math.sin(u*Math.PI)**1.2,r=(u<0.5?lerp(120,900,u*2):900);
+    ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(360,640,0,360,640,r);g.addColorStop(0,`rgba(255,210,150,${a})`);g.addColorStop(0.55,`rgba(255,120,150,${a*0.3})`);g.addColorStop(1,'rgba(255,120,150,0)');ctx.fillStyle=g;ctx.fillRect(0,0,E.W,E.H);ctx.restore();}}
   const sp=Math.abs(ez(t+0.02)-ez(t-0.02))/0.04;
   E.vignette(0.45+clamp(sp/40,0,0.25));
-  // 开场淡入、结尾小字
   ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.8,t)})`;ctx.fillRect(0,0,E.W,E.H);
-  E.text('W E L C O M E   T O   T H E   N E X T   L I G H T',E.W/2,1040,22,'#ffe2c8',{alpha:smooth(6.0,6.6,t),weight:300});
+  E.text('W E L C O M E   T O   T H E   N E X T   L I G H T',E.W/2,1040,24,'#ffe2c8',{alpha:smooth(6.0,6.6,t),weight:300});
 };
 E.start(D);
 </script>

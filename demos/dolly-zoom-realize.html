@@ -2,10 +2,11 @@
 <html lang="zh"><head><meta charset="utf-8"><title>希区柯克变焦 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
-// 希区柯克变焦（Dolly zoom）：人站在长走廊中间 → 镜头往后退，同时把视场角缩小（变焦推近），
+// 希区柯克变焦（Dolly zoom）：人站在长走廊中间（半身）→ 镜头往后退，同时把视场角缩小（变焦推近），
 // 人在画面里的大小不变，背景走廊被「拉长、压缩」→ 停住，人不动。
-// 左下角实时显示「机位距离」和「视场角 / 焦段」：一个在往后，一个在往长。
+// 左下角小读数：一个数字在往后，一个在往长。
 const {clamp,smooth,lerp,track}=E;
 const TAU=Math.PI*2, W=E.W, H=E.H;
 const D={
@@ -17,76 +18,89 @@ const D={
   ],
   beats:[2.0],
 };
-const D0=4.2,D1=9.6,FOV0=62;
-const K=D0*Math.tan(FOV0*Math.PI/360);               // 人的大小 ∝ 1/(距离·tan(半视场角))，让它恒等于起点值
+const EYE=1.2, D0=2.8, D1=8.2, KK=1.25;               // KK = 距离 × tan(半视场角)，保持不变人就不变大小
 const dist=track([[0,D0],[2,D0],[5.5,D1],[7,D1]]);
-const fovOf=d=>2*Math.atan(K/d)*180/Math.PI;
+const fovOf=d=>2*Math.atan(KK/d)*180/Math.PI;
 const mmOf=f=>18/Math.tan(f*Math.PI/360);              // 按 36mm 画幅长边折算的等效焦段
 const mix=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
-const FOG=[8,13,24];
+const FOG=[10,16,30];
 const rgb=(c)=>`rgb(${c.map(v=>Math.round(clamp(v,0,255))).join(',')})`;
-const WX=3.2,CH=3.6;
+const WX=2.2,CH=2.9,ZF=-60;
 let CAMD=0;
-const fg=(z)=>1-Math.exp(-Math.max(0,CAMD-z)/30);
-function quad(ctx,pts,col){const ps=pts.map(E.P);if(ps.some(p=>p.z<0.08))return;ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=0.8;ctx.stroke();}
+const fg=(z)=>1-Math.exp(-Math.max(0,CAMD-z)/34);
+function quad(ctx,pts,col,edge){const ps=pts.map(E.P);if(ps.some(p=>p.z<0.08))return;ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=col;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=1.4;ctx.stroke();}else{ctx.strokeStyle=col;ctx.lineWidth=0.7;ctx.stroke();}}
+function seg3(ctx,a,b,col,lw){const pa=E.P(a),pb=E.P(b);if(pa.z<0.08||pb.z<0.08)return;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();}
+// ---------- 半身人物：平滑剪影 + 门光勾出的边 ----------
+function smoothClosed(ctx,pts){const n=pts.length;ctx.beginPath();
+  const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let s=m(pts[n-1],pts[0]);ctx.moveTo(s[0],s[1]);
+  for(let i=0;i<n;i++){const c=pts[i],e=m(pts[i],pts[(i+1)%n]);ctx.quadraticCurveTo(c[0],c[1],e[0],e[1]);}ctx.closePath();}
+function figure(ctx,glow){
+  const p=E.P([0,0,0]),k=p.k;
+  FIG.draw(ctx,{x:p.x,y:p.y,scale:k*1.78,view:'front',rimMix:0,rim:'#ffe2b8',warm:'#ffb878',fill:['#27304a','#0d111c'],coat:false,hair:'short'});
+}
 D.draw=function(t){
   const ctx=E.ctx,d=dist(t),fov=fovOf(d);CAMD=d;
-  E.camera([0,1.45,d],[0,1.05,0],fov);
-  ctx.fillStyle='#070b14';ctx.fillRect(0,0,W,H);
-  const zNear=d-0.5,zFar=-48;
+  E.camera([0,EYE,d],[0,EYE,0],fov);
+  ctx.fillStyle='#060a13';ctx.fillRect(0,0,W,H);
+  const zNear=d-0.6;
+  const open=0.65+0.3*smooth(5.0,6.5,t);
   // 走廊：从远到近画墙、天花、地面
-  for(let z=zFar;z<zNear;z+=3){
+  for(let z=ZF;z<zNear;z+=3){
     const z1=Math.min(z+3,zNear),zm=(z+z1)/2,f=fg(zm);
-    const wallLo=rgb(mix([26,38,52],FOG,f)),wallHi=rgb(mix([40,58,76],FOG,f)),ceil=rgb(mix([18,26,38],FOG,f)),floor=rgb(mix([14,20,30],FOG,f)),runner=rgb(mix([24,34,48],FOG,f));
-    for(const sx of[-1,1]){quad(ctx,[[sx*WX,0,z],[sx*WX,0,z1],[sx*WX,1.1,z1],[sx*WX,1.1,z]],wallLo);quad(ctx,[[sx*WX,1.1,z],[sx*WX,1.1,z1],[sx*WX,CH,z1],[sx*WX,CH,z]],wallHi);}
+    const wallLo=rgb(mix([30,42,58],FOG,f)),wallHi=rgb(mix([34,47,64],FOG,f)),rail=rgb(mix([70,86,108],FOG,f)),ceil=rgb(mix([20,28,40],FOG,f)),floor=rgb(mix([18,24,36],FOG,f)),runner=rgb(mix([30,42,60],FOG,f)),base=rgb(mix([12,16,24],FOG,f));
+    for(const sx of[-1,1]){
+      quad(ctx,[[sx*WX,0,z],[sx*WX,0,z1],[sx*WX,0.18,z1],[sx*WX,0.18,z]],base);
+      quad(ctx,[[sx*WX,0.18,z],[sx*WX,0.18,z1],[sx*WX,1.0,z1],[sx*WX,1.0,z]],wallLo);
+      quad(ctx,[[sx*WX,1.0,z],[sx*WX,1.0,z1],[sx*WX,1.06,z1],[sx*WX,1.06,z]],rail);
+      quad(ctx,[[sx*WX,1.06,z],[sx*WX,1.06,z1],[sx*WX,CH,z1],[sx*WX,CH,z]],wallHi);}
     quad(ctx,[[-WX,CH,z],[WX,CH,z],[WX,CH,z1],[-WX,CH,z1]],ceil);
     quad(ctx,[[-WX,0,z],[WX,0,z],[WX,0,z1],[-WX,0,z1]],floor);
-    quad(ctx,[[-1.1,0,z],[1.1,0,z],[1.1,0,z1],[-1.1,0,z1]],runner);
+    quad(ctx,[[-1.0,0,z],[1.0,0,z],[1.0,0,z1],[-1.0,0,z1]],runner);
   }
   // 走廊尽头的门：亮着
-  {const f=fg(-48);quad(ctx,[[-WX,0,-48],[WX,0,-48],[WX,CH,-48],[-WX,CH,-48]],rgb(mix([30,44,60],FOG,f)));
-   const open=0.6+0.3*smooth(5.0,6.5,t);quad(ctx,[[-1.0,0,-47.9],[1.0,0,-47.9],[1.0,2.7,-47.9],[-1.0,2.7,-47.9]],rgb([255*open,236*open,205*open]));
-   const p=E.P([0,1.4,-47.9]);if(p.z>0.1){ctx.save();ctx.globalCompositeOperation='lighter';const r=Math.max(30,2.0*p.k);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(255,226,180,${0.3*open})`);g.addColorStop(1,'rgba(255,226,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();ctx.restore();}}
-  // 墙上的门（每 9 米一对）、踢脚的亮线
-  for(let z=-45;z<zNear-1;z+=9){const f=fg(z);for(const sx of[-1,1]){const x=sx*(WX-0.01);
-    quad(ctx,[[x,0,z-0.7],[x,0,z+0.7],[x,2.4,z+0.7],[x,2.4,z-0.7]],rgb(mix([12,18,28],FOG,f)));
-    ctx.save();ctx.strokeStyle=rgb(mix([120,150,190],FOG,f));ctx.lineWidth=1.5;ctx.globalAlpha=0.6;E.line3([x,0,z-0.7],[x,2.4,z-0.7]);E.line3([x,2.4,z-0.7],[x,2.4,z+0.7]);E.line3([x,2.4,z+0.7],[x,0,z+0.7]);ctx.restore();}}
-  // 柱子（每 3 米一对，被人挡住的地方由排序处理）
-  for(let z=-45;z<zNear-0.8;z+=3){const f=fg(z);const c=rgb(mix([46,64,84],FOG,f)).replace('rgb(','#').length?null:null;
-    for(const sx of[-1,1])E.box([sx*2.75,CH/2,z],[0.5,CH,0.5],'#34465c');}
-  // 地板上的光斑（天花灯在地面的反光）
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let z=-46;z<zNear-0.8;z+=3){const f=fg(z),a=0.07*(1-f);quad(ctx,[[-0.7,0.005,z+0.4],[0.7,0.005,z+0.4],[0.7,0.005,z+2.0],[-0.7,0.005,z+2.0]],`rgba(255,226,180,${a})`);}
+  {const f=fg(ZF);quad(ctx,[[-WX,0,ZF],[WX,0,ZF],[WX,CH,ZF],[-WX,CH,ZF]],rgb(mix([30,44,60],FOG,f)));
+   quad(ctx,[[-1.0,0,ZF+0.1],[1.0,0,ZF+0.1],[1.0,2.6,ZF+0.1],[-1.0,2.6,ZF+0.1]],rgb([255*open,236*open,205*open]));}
+  // 地板接缝：横向缝线 + 地毯两侧压边线（透视感的主要线索）
+  ctx.save();
+  for(let z=ZF+1;z<zNear;z+=1.5){const a=0.5*(1-fg(z));seg3(ctx,[-WX,0.002,z],[WX,0.002,z],`rgba(110,140,185,${a*0.55})`,1.4);}
+  for(const x of[-1.0,1.0,-WX+0.5,WX-0.5])seg3(ctx,[x,0.002,ZF],[x,0.002,zNear],'rgba(140,170,215,0.30)',1.6);
+  // 天花接缝 + 天花灯带两侧的边
+  for(let z=ZF+1;z<zNear;z+=3)seg3(ctx,[-WX,CH-0.003,z],[WX,CH-0.003,z],`rgba(90,120,165,${0.35*(1-fg(z))})`,1.2);
   ctx.restore();
-  // 人：站在正中，朝向镜头
-  {const p=E.P([0,0,0]);if(p.z>0.1){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,0.2);const r=1.6*p.k;const g=ctx.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(255,226,180,0.30)');g.addColorStop(1,'rgba(255,226,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore();}}
-  E.person([0,0,0],0,'#cfd5e2',{legColor:'#1d2433',skin:'#e8c4a0',stride:0});
-  E.flush();
-  // 天花灯条（发光）：画在最后，叠加
+  // 两侧门（按透视每 6 米一对）：门板 + 门框 + 门把
+  for(let z=-58;z<zNear-1.2;z+=4.5){const f=fg(z);for(const sx of[-1,1]){const x=sx*(WX-0.01);
+    quad(ctx,[[x,0.0,z-0.7],[x,0.0,z+0.7],[x,2.3,z+0.7],[x,2.3,z-0.7]],rgb(mix([12,18,28],FOG,f)),rgb(mix([255,206,140],FOG,f*1.1)));
+    quad(ctx,[[x,0.1,z-0.55],[x,0.1,z+0.55],[x,2.2,z+0.55],[x,2.2,z-0.55]],rgb(mix([22,30,44],FOG,f)),`rgba(110,135,175,${0.5*(1-f)})`);
+    const hp=E.P([x,1.05,z+0.38]);if(hp.z>0.2){ctx.fillStyle=`rgba(230,200,140,${0.9*(1-f)})`;ctx.beginPath();ctx.arc(hp.x,hp.y,Math.max(1.5,0.035*hp.k),0,7);ctx.fill();}}}
+  // 天花灯带的光落在地上（淡淡一块块）
   ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let z=-46;z<zNear-0.8;z+=3){const f=fg(z);
-    quad(ctx,[[-0.45,CH-0.02,z+0.4],[0.45,CH-0.02,z+0.4],[0.45,CH-0.02,z+2.0],[-0.45,CH-0.02,z+2.0]],`rgba(255,238,210,${0.95*(1-f*0.7)})`);
-    const p=E.P([0,CH-0.05,z+1.2]);if(p.z>0.3){const r=Math.max(10,1.4*p.k);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(255,226,180,${0.22*(1-f)})`);g.addColorStop(1,'rgba(255,226,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();}}
+  for(let z=ZF+1;z<zNear-0.6;z+=3){const f=fg(z),a=0.09*(1-f);for(const sx of[-1,1])quad(ctx,[[sx*0.8,0.004,z+0.3],[sx*1.5,0.004,z+0.3],[sx*1.5,0.004,z+2.2],[sx*0.8,0.004,z+2.2]],`rgba(255,226,180,${a})`);}
   ctx.restore();
-  // 雾：越远越蓝，空间有纵深
+  // 天花灯条
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let z=ZF+1;z<zNear-0.4;z+=3){const f=fg(z);
+    for(const sx of[-1,1])quad(ctx,[[sx*0.8,CH-0.02,z+0.4],[sx*1.4,CH-0.02,z+0.4],[sx*1.4,CH-0.02,z+2.0],[sx*0.8,CH-0.02,z+2.0]],`rgba(255,238,210,${0.9*(1-f*0.7)})`);}
+  ctx.restore();
+  // 人
+  figure(ctx,open/0.95);
+  // 雾 + 暗角
   E.vignette(0.55+0.2*smooth(2,5.5,t));
-  // 变焦时画面略冷、压一点暗（「意识到」的心理感）
   const k=smooth(2,5.5,t);ctx.fillStyle=`rgba(20,40,70,${0.14*k})`;ctx.fillRect(0,0,W,H);
-  // 左下角实时读数
-  {const bx=28,by=1020,bw=372,bh=170;ctx.save();ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(bx,by,bw,bh);
+  // 左下角小读数
+  {const bx=28,by=1100,bw=300,bh=104;ctx.save();ctx.fillStyle='rgba(0,0,0,0.55)';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.fill();
     const moving=Math.abs(dist(t+0.01)-dist(t-0.01))/0.02>0.05;
-    ctx.textBaseline='top';ctx.textAlign='left';
-    ctx.font='500 22px "Microsoft YaHei",sans-serif';ctx.fillStyle='#9fb4d6';ctx.fillText('机位距离',bx+18,by+14);
-    ctx.font='700 38px "Microsoft YaHei",sans-serif';ctx.fillStyle='#ffffff';ctx.fillText(d.toFixed(1)+' m',bx+18,by+40);
-    ctx.font='700 22px "Microsoft YaHei",sans-serif';ctx.fillStyle=moving?'#ffd166':'#7f8aa0';ctx.fillText(moving?'▲ 在往后退':'不动',bx+190,by+52);
-    ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillRect(bx+18,by+88,bw-36,4);ctx.fillStyle=moving?'#ffd166':'#9fe1ff';ctx.fillRect(bx+18,by+88,(bw-36)*clamp((d-D0)/(D1-D0),0,1),4);
-    ctx.font='500 22px "Microsoft YaHei",sans-serif';ctx.fillStyle='#9fb4d6';ctx.fillText('视场角 / 焦段',bx+18,by+100);
-    ctx.font='700 30px "Microsoft YaHei",sans-serif';ctx.fillStyle='#ffffff';ctx.fillText(Math.round(fov)+'°  ·  '+Math.round(mmOf(fov))+' mm',bx+18,by+126);
-    ctx.font='700 22px "Microsoft YaHei",sans-serif';ctx.fillStyle=moving?'#ffd166':'#7f8aa0';ctx.fillText(moving?'▼ 在拉长':'',bx+268,by+130);
+    ctx.textBaseline='middle';ctx.textAlign='left';
+    ctx.font='500 22px "Microsoft YaHei",sans-serif';ctx.fillStyle='#9fb4d6';ctx.fillText('机位',bx+16,by+27);
+    ctx.font='700 32px "Microsoft YaHei",sans-serif';ctx.fillStyle='#fff';ctx.fillText(d.toFixed(1)+' m',bx+72,by+27);
+    ctx.font='700 22px "Microsoft YaHei",sans-serif';ctx.fillStyle=moving?'#ffd166':'#7f8aa0';ctx.fillText(moving?'▲ 后退':'不动',bx+210,by+27);
+    ctx.font='500 22px "Microsoft YaHei",sans-serif';ctx.fillStyle='#9fb4d6';ctx.fillText('焦段',bx+16,by+73);
+    ctx.font='700 32px "Microsoft YaHei",sans-serif';ctx.fillStyle='#fff';ctx.fillText(Math.round(mmOf(fov))+' mm',bx+72,by+73);
+    ctx.font='700 22px "Microsoft YaHei",sans-serif';ctx.fillStyle=moving?'#ffd166':'#7f8aa0';ctx.fillText(moving?'▼ 拉长':'',bx+210,by+73);
     ctx.restore();}
-  // 结尾细字
+  // 结尾细字：放在人物头顶上方，不挨着人
   const nt=smooth(5.6,6.4,t);
-  if(nt>0){E.text('原 来 如 此',W/2,330,46,'#e9eef8',{alpha:nt,weight:300,shadow:'rgba(150,190,255,0.5)',blur:20});}
+  if(nt>0){const sg=ctx.createLinearGradient(0,150,0,320);sg.addColorStop(0,`rgba(4,8,16,${0.55*nt})`);sg.addColorStop(1,'rgba(4,8,16,0)');ctx.fillStyle=sg;ctx.fillRect(0,150,W,170);
+    E.text('原 来 如 此',W/2,205,52,'#e9eef8',{alpha:nt,weight:300,shadow:'rgba(150,190,255,0.5)',blur:16});}
   ctx.fillStyle=`rgba(0,0,0,${1-smooth(0,0.4,t)})`;ctx.fillRect(0,0,W,H);
 };
 E.start(D);

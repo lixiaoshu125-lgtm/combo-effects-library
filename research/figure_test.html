@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>figure.js 测试</title></head>
+<body>
+<script src="../demos/engine.js"></script>
+<script src="../demos/figure.js"></script>
+<script>
+// 把 figure.js 的各姿势排成一张图（不进 site）
+const D={title:'figure test',dur:1,noHud:true,segs:[],beats:[],draw(t){
+  const ctx=E.ctx;E.bg('#10131c','#1b2030');
+  const S=300;
+  const base={rim:'#bcd4ff',scale:S};
+  const cells=[
+    ['站 front',{view:'front',pose:FIG.stand()}],['站 34',{view:'34',pose:FIG.stand()}],['站 side',{view:'side',pose:FIG.stand()}],
+    ['站 back',{view:'back',pose:FIG.stand(),hair:'long'}],['外套 34',{view:'34',coat:true,pose:FIG.stand(),warm:'#ff9a50'}],['外套 side',{view:'side',coat:true,pose:FIG.walk(0.2)}],
+    ['walk 0.1',{view:'side',pose:FIG.walk(0.1)}],['walk 0.35',{view:'side',pose:FIG.walk(0.35)}],['walk 0.6',{view:'34',pose:FIG.walk(0.6)}],
+    ['run 0.1',{view:'side',pose:FIG.run(0.1)}],['run 0.4',{view:'side',pose:FIG.run(0.4)}],['jump 0.1',{view:'side',pose:FIG.jump(0.1)}],
+    ['jump 0.5',{view:'34',pose:FIG.jump(0.5)}],['kick 0.55',{view:'side',pose:FIG.kick(0.55)}],['kick 0.55 34',{view:'34',pose:FIG.kick(0.55)}],
+    ['turn 0',{pose:FIG.turn(0)}],['turn .35',{pose:FIG.turn(0.35)}],['turn .7',{pose:FIG.turn(0.7)}],['turn 1',{pose:FIG.turn(1)}],['yaw 135 coat',{yaw:2.35,coat:true,pose:FIG.stand()}],
+  ];
+  const cw=240,chh=250;
+  cells.forEach(([nm,c],i)=>{const col=i%3,row=Math.floor(i/3);const fy=70+row*chh+chh*0.85-90;
+    const x=cw*(col+0.5)+0;const sc=S*0.72;
+    FIG.draw(ctx,Object.assign({x:x,y:row*chh+chh-30,scale:sc*0.8,rim:'#bcd4ff',coat:false},c));
+    E.text(nm,x,row*chh+14,22,'#9fb0d0');});
+}};
+E.start(D);
+</script></body></html>

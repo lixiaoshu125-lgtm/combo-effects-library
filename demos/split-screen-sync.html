@@ -2,6 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><title>分屏同步节奏 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
 // 分屏同步节奏：三条竖格按鼓点从左到右一格格出现 → 三个人在三个地方同一拍起跳、同一拍落地、一起转身 → 分隔线滑动，中间一格扩到全屏 → 停在鞋上，名字
 // 三格色调不同（冷雨夜 / 暖沙地 / 中性影棚），但人的大小、脚下地平线、动作时间完全对齐。没有震动、没有闪白：落地的冲击由脚下的水花 / 沙尘 / 光环和分隔缝上一条细亮线表现。
@@ -17,58 +18,41 @@ const D={
   ],
   beats:[0.5,1.0,1.5,3.5,4.5],
 };
-const GY=930;                       // 三格共用的地平线（脚下）
+const GY=1000;                       // 三格共用的地平线（脚下）
 const REV=[0.5,1.0,1.5];            // 每格出现的拍
 const g1=track([[0,240],[4.5,240],[5.1,318],[5.5,306],[6.4,-8],[8,-8]]);
 const g2=track([[0,480],[4.5,480],[5.1,436],[5.5,478],[6.4,728],[8,728]]);
 // ---------- 三个人的共同动作（同一时间轴）----------
-const TL=3.0, TD=0.5;                // 起跳 3.0，落地 3.5（重拍）
-const crouch=t=>{ if(t<2.2) return 0.1+0.07*Math.cos(TAU*(t-0.5)/0.5)*(t<0.5?0:1);
-  if(t<3.0) return lerp(0.1,1.0,smooth(2.2,3.0,t));
-  if(t<3.12) return lerp(1.0,0,smooth(3.0,3.12,t));
-  if(t<3.5) return 0;
-  if(t<3.95) return lerp(0.85,0.05,smooth(3.5,3.95,t));
-  return 0.05+0.06*Math.cos(TAU*(t-3.95)/0.5); };
-const jumpU=t=>clamp((t-TL)/TD,0,1);
-const lift=t=>{const u=jumpU(t);return (t>TL&&t<TL+TD)?190*4*u*(1-u):0;};
-const tuck=t=>{const u=jumpU(t);return (t>TL&&t<TL+TD)?Math.sin(Math.PI*u):0;};
-const armUp=t=>{ if(t<2.2)return 0; if(t<3.0)return -0.5*smooth(2.2,3.0,t);        // 蓄力：手臂往后
-  if(t<3.5)return lerp(-0.5,1,smooth(3.0,3.25,t))*(1-smooth(3.3,3.5,t)*0.7); return 0.3*(1-smooth(3.5,4.0,t)); };
 const turn=t=>Math.PI*smooth(3.95,4.6,t);
-// ---------- 人（正面 → 转身背面），脚在 GY ----------
-function ik(hx,hy,ax,ay,s){const dx=ax-hx,dy=ay-hy;let d=Math.hypot(dx,dy);const L=85;d=Math.min(d,2*L-0.5);const h=Math.sqrt(L*L-d*d/4);let px=dy/ d,py=-dx/d;if(px*s<0){px=-px;py=-py;}
-  return [(hx+ax)/2+px*h,(hy+ay)/2+py*h];}
-function athlete(ctx,t,o){
-  const c=crouch(t),L=lift(t),tk=tuck(t),au=armUp(t),th=turn(t);
-  const fx=Math.max(0.22,Math.abs(Math.cos(th))),front=Math.cos(th)>0.08;
-  const hipY=GY-12-170+70*c-L,shY=hipY-128+16*c;
-  ctx.save();ctx.scale(fx,1);
-  const cap=(a,b,r0,r1,col)=>{const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),nx=-Math.sin(ang),ny=Math.cos(ang);ctx.fillStyle=col;ctx.beginPath();
-    ctx.moveTo(a[0]+nx*r0,a[1]+ny*r0);ctx.lineTo(b[0]+nx*r1,b[1]+ny*r1);ctx.arc(b[0],b[1],r1,ang+Math.PI/2,ang-Math.PI/2,true);ctx.lineTo(a[0]-nx*r0,a[1]-ny*r0);ctx.arc(a[0],a[1],r0,ang-Math.PI/2,ang+Math.PI/2,true);ctx.closePath();ctx.fill();};
-  const limb=(p0,p1,p2,w,col)=>{cap(p0,p1,w*0.5,w*0.4,col);cap(p1,p2,w*0.4,w*0.29,col);ctx.fillStyle=col;ctx.beginPath();ctx.arc(p1[0],p1[1],w*0.4,0,TAU);ctx.fill();};
-  const arm=(s,col)=>{const sh=[s*40,shY+8];const hand=[s*lerp(58,74,Math.max(0,au))+s*Math.min(0,au)*28,lerp(shY+122+Math.min(0,au)*(-30),shY-92,Math.max(0,au))];
-    const el=ik(sh[0],sh[1],hand[0],hand[1],s);limb(sh,el,hand,22,col);ctx.fillStyle=o.skin;ctx.beginPath();ctx.arc(hand[0],hand[1],11,0,TAU);ctx.fill();};
-  arm(-1,o.jacketDark);
-  // 腿 + 鞋
-  for(const s of[-1,1]){const hip=[s*15,hipY],an=[s*(24-6*tk),GY-12-L-tk*62];const kn=ik(hip[0],hip[1],an[0],an[1],s);limb(hip,kn,an,26,o.trou);
-    // 鞋（正面看：白色圆头 + 荧光绿底线）
-    ctx.fillStyle='#f4f6fa';ctx.beginPath();ctx.ellipse(an[0],an[1]+4,19,13,0,0,TAU);ctx.fill();ctx.fillStyle='#c6ff3d';ctx.beginPath();ctx.ellipse(an[0],an[1]+13,20,5,0,0,TAU);ctx.fill();
-    if(!front){ctx.fillStyle='#dfe3ea';ctx.beginPath();ctx.ellipse(an[0],an[1]+2,16,11,0,0,TAU);ctx.fill();}}
-  // 躯干
-  const g=ctx.createLinearGradient(-46,0,46,0);g.addColorStop(0,o.jacketLite);g.addColorStop(0.55,o.jacket);g.addColorStop(1,o.jacketDark);
-  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-15,shY-14);ctx.bezierCurveTo(-30,shY-12,-46,shY-6,-46,shY+16);ctx.bezierCurveTo(-46,shY+34,-30,hipY-62,-30,hipY-32);ctx.bezierCurveTo(-30,hipY-6,-36,hipY+6,-34,hipY+18);ctx.lineTo(34,hipY+18);
-  ctx.bezierCurveTo(36,hipY+6,30,hipY-6,30,hipY-32);ctx.bezierCurveTo(30,hipY-62,46,shY+34,46,shY+16);ctx.bezierCurveTo(46,shY-6,30,shY-12,15,shY-14);ctx.closePath();ctx.fill();
-  if(front){ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,shY-10);ctx.lineTo(0,hipY+14);ctx.stroke();}
-  ctx.save();ctx.strokeStyle=o.rim;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-15,shY-14);ctx.bezierCurveTo(-30,shY-12,-46,shY-6,-46,shY+16);ctx.bezierCurveTo(-46,shY+34,-30,hipY-62,-30,hipY-32);ctx.bezierCurveTo(-30,hipY-6,-36,hipY+6,-34,hipY+18);ctx.stroke();ctx.restore();
-  arm(1,o.jacket);
-  // 颈、头
-  ctx.fillStyle=front?o.skin:o.hair;ctx.fillRect(-9,shY-30,18,20);
-  const hy=shY-50;
-  if(front){ctx.fillStyle=o.skin;ctx.beginPath();ctx.ellipse(0,hy,24,28,0,0,TAU);ctx.fill();ctx.fillStyle=o.hair;ctx.beginPath();ctx.moveTo(-25,hy-2);ctx.bezierCurveTo(-30,hy-38,30,hy-40,25,hy-2);ctx.bezierCurveTo(20,hy-18,4,hy-26,-8,hy-25);ctx.bezierCurveTo(-18,hy-24,-24,hy-14,-25,hy-2);ctx.closePath();ctx.fill();}
-  else{ctx.fillStyle=o.hair;ctx.beginPath();ctx.ellipse(0,hy,24.5,28.5,0,0,TAU);ctx.fill();}
-  ctx.save();ctx.strokeStyle=o.rim;ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(0,hy,24.5,28.5,0,Math.PI*0.62,Math.PI*1.18);ctx.stroke();ctx.restore();
+// ---------- 人（figure.js）：每格各自的朝向 / 衣服；起跳 → 空中（带一条淡的轨迹弧线）→ 落地，同一拍 ----------
+const FS=610;
+const JU0=2.82,JDUR=0.833;                      // FIG.jump 的 u=0.22 起跳 → u=0.82 落地 = 3.0 / 3.5
+const jU=t=>(t-JU0)/JDUR;
+const baseYaw=[0,0.75,Math.PI/2];
+const OUT=[{fill:['#ef6a48','#1d2a3e'],rim:'#a0e1ff',skin:'#b98466',hair:'short',coat:false,shirt:'#f4efe6'},
+           {fill:['#2f4468','#6e4c2e'],rim:'#ffd596',skin:'#a8704f',hair:'short',coat:false,shirt:'#f4efe6'},
+           {fill:['#2c9a7c','#23232b'],rim:'#ffffff',skin:'#d0a07c',hair:'long',coat:false,shirt:'#f4efe6'}];
+const TLK=0.8;                                  // 空中的 lift 缩小一点，保证不出格
+function figPose(t,k){
+  const ph=t*1.7+k*0.33,runK=k===0?0:smooth(REV[k],REV[k]+0.4,t)*(1-smooth(2.5,2.85,t));
+  let base=FIG.mix(FIG.stand(),FIG.run(ph),runK);
+  const u=jU(t);let pose;
+  if(u<=0){const kk=smooth(2.45,2.82,t);pose=FIG.mix(base,FIG.jump(0),kk);}
+  else if(u<1){pose=FIG.jump(u);pose.lift=(pose.lift||0)*TLK;}
+  else{const kk=smooth(1.0,1.3,u);pose=FIG.mix(FIG.jump(1),FIG.stand(),kk);}
+  return pose;
+}
+function figX(t){const u=jU(t);return -18+36*smooth(0.22,0.82,u);}  // 空中向前一点点，形成弧线
+function drawFig(ctx,t,k,pA){
+  const o=OUT[k],yaw=baseYaw[k]+Math.PI*turn(t)/Math.PI;
+  const pose=figPose(t,k),x=figX(t);
+  // 轨迹弧线：头部高度的抛物线，淡虚线
+  const u=jU(t);
+  if(u>0.1&&u<1.25){ctx.save();ctx.setLineDash([10,12]);ctx.lineWidth=5;ctx.strokeStyle=`rgba(${k===1?'255,214,150':'200,235,255'},${0.8*pA*(1-smooth(0.9,1.25,u))})`;ctx.beginPath();
+    for(let i=0;i<=24;i++){const a=0.22+0.6*i/24,xx=-18+36*smooth(0.22,0.82,a),yy=GY-FS*0.62-FS*0.32*TLK*Math.sin(Math.PI*clamp((a-0.22)/0.58,0,1));if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}ctx.stroke();ctx.restore();}
+  ctx.save();ctx.globalAlpha=pA;
+  FIG.draw(ctx,{x,y:GY,scale:FS,facing:1,yaw,pose,rim:o.rim,rimSide:-1,coat:o.coat,hair:o.hair,skin:o.skin,fill:o.fill,shirt:o.shirt,reflect:k===0?0.35:0.12});
   ctx.restore();
-  return {hipY,L};
 }
 // ---------- 三个场景（局部坐标：x=0 是人，y 用全屏坐标，地平线 GY）----------
 const RAIN=(()=>{const r=rng(3),a=[];for(let i=0;i<110;i++)a.push([r()*900-450,r()*1500,0.7+r()*0.6,0.15+r()*0.25]);return a;})();
@@ -88,13 +72,17 @@ function landFx(ctx,t,k){ // 落地那一下（3.5 起约 0.9 秒）
 function scene(ctx,t,k,pA){ // 画在局部坐标，横向 ±400 够用
   const A=[{top:'#050b18',mid:'#102c44',bot:'#06101c',gr0:'#0b1b2a',gr1:'#04080f'},
            {top:'#f0b07a',mid:'#f6d9a8',bot:'#f4e1bb',gr0:'#e6c08a',gr1:'#b98d5a'},
-           {top:'#2b2735',mid:'#4a4658',bot:'#5a566a',gr0:'#3a3646',gr1:'#16141c'}][k];
+           {top:'#2b2735',mid:'#4a4658',bot:'#5a566a',gr0:'#a0503c',gr1:'#4a2218'}][k];
   const sg=ctx.createLinearGradient(0,0,0,GY);sg.addColorStop(0,A.top);sg.addColorStop(0.6,A.mid);sg.addColorStop(1,A.bot);ctx.fillStyle=sg;ctx.fillRect(-420,-10,840,GY+10);
   const gg=ctx.createLinearGradient(0,GY,0,H);gg.addColorStop(0,A.gr0);gg.addColorStop(1,A.gr1);ctx.fillStyle=gg;ctx.fillRect(-420,GY,840,H-GY+10);
   if(k===0){ // 雨夜：远处楼和光斑、雨丝
     const r=rng(21);for(let x=-420;x<420;x+=34+r()*30){const h=120+r()*320;ctx.fillStyle='#08121e';ctx.fillRect(x,GY-h-60,30+r()*20,h+60);}
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.filter='blur(9px)';for(const b of BK1){const g=ctx.createRadialGradient(b[0],b[1],0,b[0],b[1],b[2]);g.addColorStop(0,`rgba(${b[3]},${b[4]})`);g.addColorStop(1,`rgba(${b[3]},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,TAU);ctx.fill();}ctx.restore();
-    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(120,200,240,0.18)';ctx.beginPath();ctx.ellipse(0,GY+18,230,26,0,0,TAU);ctx.fill();ctx.restore();   // 水洼里的反光
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(120,200,240,0.2)';ctx.beginPath();ctx.ellipse(0,GY+18,230,30,0,0,TAU);ctx.fill();ctx.restore();   // 水洼里的反光
+    // 路灯：灯杆 + 灯头 + 一束暖光锥 + 湿地上的倒影
+    for(const lx of[-170,175]){ctx.fillStyle='#0a1118';ctx.fillRect(lx-5,GY-620,10,620);ctx.fillRect(lx-5,GY-620,lx<0?44:-44,8);
+      ctx.save();ctx.globalCompositeOperation='lighter';const cg=ctx.createLinearGradient(0,GY-610,0,GY);cg.addColorStop(0,'rgba(255,214,150,0.32)');cg.addColorStop(1,'rgba(255,214,150,0)');ctx.fillStyle=cg;const hx=lx+(lx<0?44:-44);ctx.beginPath();ctx.moveTo(hx-14,GY-610);ctx.lineTo(hx+14,GY-610);ctx.lineTo(hx+110,GY);ctx.lineTo(hx-110,GY);ctx.fill();
+      const lg=ctx.createLinearGradient(0,GY,0,H);lg.addColorStop(0,'rgba(255,214,150,0.28)');lg.addColorStop(1,'rgba(255,214,150,0)');ctx.fillStyle=lg;ctx.fillRect(hx-14,GY,28,280);ctx.restore();}
   }
   if(k===1){ // 沙地：低太阳 + 沙丘
     const sg2=ctx.createRadialGradient(-110,GY-380,0,-110,GY-380,420);sg2.addColorStop(0,'rgba(255,236,190,0.95)');sg2.addColorStop(0.2,'rgba(255,200,130,0.45)');sg2.addColorStop(1,'rgba(255,170,100,0)');ctx.fillStyle=sg2;ctx.fillRect(-420,0,840,GY);
@@ -107,11 +95,8 @@ function scene(ctx,t,k,pA){ // 画在局部坐标，横向 ±400 够用
     ctx.fillStyle='rgba(255,255,255,0.08)';ctx.beginPath();ctx.ellipse(0,GY+14,200,24,0,0,TAU);ctx.fill();
   }
   // 地面投影（跳起时变小变淡）
-  const up=lift(t);ctx.fillStyle=`rgba(0,0,0,${0.38*(1-up/240)})`;ctx.beginPath();ctx.ellipse(0,GY+8,70*(1-up/420),11*(1-up/420),0,0,TAU);ctx.fill();
-  const outfits=[{jacket:'#ef6a48',jacketLite:'#ff8a66',jacketDark:'#b44630',trou:'#1d2a3e',skin:'#cf9a76',hair:'#1a1210',rim:'rgba(160,225,255,0.9)'},
-    {jacket:'#27364f',jacketLite:'#3f5578',jacketDark:'#16202f',trou:'#6e4c2e',skin:'#c58a63',hair:'#24160e',rim:'rgba(255,214,150,0.95)'},
-    {jacket:'#1f7a62',jacketLite:'#36a283',jacketDark:'#124a3b',trou:'#23232b',skin:'#dcae88',hair:'#2a1c14',rim:'rgba(255,255,255,0.9)'}][k];
-  if(pA>0){ctx.save();ctx.globalAlpha=pA;ctx.translate(0,GY);ctx.scale(0.8,0.8);ctx.translate(0,-GY);athlete(ctx,t,outfits);ctx.restore();}
+  const up=Math.max(0,FS*0.32*TLK*Math.sin(Math.PI*clamp((jU(t)-0.22)/0.58,0,1)))*(jU(t)>0.22&&jU(t)<0.82?1:0);ctx.fillStyle=`rgba(0,0,0,${0.38*(1-up/240)})`;ctx.beginPath();ctx.ellipse(0,GY+8,110*(1-up/700),15*(1-up/700),0,0,TAU);ctx.fill();
+  if(pA>0)drawFig(ctx,t,k,pA);
   landFx(ctx,t,k);
   if(k===0){ctx.save();ctx.strokeStyle='rgba(190,225,255,1)';ctx.lineCap='round';for(const d of RAIN){const x=d[0]+((t*60*d[2])%1)*0,y=((d[1]+t*1500*d[2])%1500)-100;ctx.globalAlpha=d[3];ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-6,y+40*d[2]);ctx.stroke();}ctx.restore();}
 }
@@ -174,9 +159,9 @@ D.draw=function(t){
   E.vignette(0.35);
   // 名字（中间格全屏后）
   const nt=smooth(6.9,7.6,t);
-  if(nt>0){E.text('N O V A   R U N',W/2,1040,54,'#fff3dc',{alpha:nt,weight:400,shadow:'rgba(0,0,0,0.5)',blur:12});
-    ctx.fillStyle=`rgba(255,240,215,${0.85*nt})`;ctx.fillRect(W/2-60*nt,1080,120*nt,2);
-    E.text('RAIN  ·  SAND  ·  TRACK',W/2,1114,20,'#ffe9cc',{alpha:0.9*nt,weight:400,spacing:6,shadow:'rgba(0,0,0,0.5)',blur:8});}
+  if(nt>0){E.text('N O V A   R U N',W/2,1120,54,'#fff3dc',{alpha:nt,weight:400,shadow:'rgba(0,0,0,0.5)',blur:12});
+    ctx.fillStyle=`rgba(255,240,215,${0.85*nt})`;ctx.fillRect(W/2-60*nt,1160,120*nt,2);
+    E.text('RAIN  ·  SAND  ·  TRACK',W/2,1196,24,'#ffe9cc',{alpha:0.9*nt,weight:400,spacing:6,shadow:'rgba(0,0,0,0.5)',blur:8});}
 };
 E.start(D);
 </script>

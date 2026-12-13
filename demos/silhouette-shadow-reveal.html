@@ -2,6 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><title>剪影与影子揭示 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
 const {clamp:_c}=E;
 // ---------- 共用小工具（每个示意片自带一份）----------
@@ -101,8 +102,9 @@ function shadow(t){
   const walkEnd=5.9,stand=smooth(5.3,walkEnd,t);
   const a=0.78*(1-lk);
   const oc=SOFF.getContext('2d');oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,W,H);
-  oc.save();oc.transform(fl*1.12,0,-0.2*(1-smooth(5.0,5.9,t)),1,x,FY+8);
-  figure(oc,0,0,h,{ph:t*0.85,st:(t<2.2?1:0.9)*(1-stand),coat:'#3a2418',pants:'#3a2418',skin:'#3a2418',hat:true,flow:0.8*(1-stand)});
+  oc.save();oc.transform(fl*1.04,0,-0.26*(1-smooth(5.0,5.9,t)),1,x,FY+8);   // 影子：按光源方向略斜、略拉长
+  {const ph=t*0.85;const pose=FIG.mix(FIG.walk(ph),FIG.stand(),stand);
+   FIG.draw(oc,{x:0,y:0,scale:h,view:'side',facing:1,pose,flat:true,hat:true,hair:'none',coat:true,fill:['#3a2418','#3a2418'],pants:'#3a2418',skin:'#3a2418',rim:'#3a2418'});}
   oc.restore();
   c.save();c.globalAlpha=a;c.filter=`blur(${2+Math.max(0,s-0.9)*9}px)`;c.drawImage(SOFF,0,0);c.restore();
 }
@@ -111,8 +113,11 @@ function person(t){
   const c=E.ctx,lk=lightK(t),x=PX(t),stand=smooth(5.3,5.95,t);
   const turn=smooth(6.9,7.5,t);
   c.save();
-  figure(c,x,FY,PH,{dir:-1,ph:(Math.min(t,5.95)-4.9)*0.95+0.12,st:Math.max(0.3,1-stand),hat:true,flow:1-stand,ht:turn,
-    coat:'#17100d',pants:'#120c0a',skin:'#1b110d',rim:'rgba(255,222,170,1)',rimA:lk*0.95,rimDx:-3.5,glow:14*lk,headLit:smooth(7.0,7.7,t)});
+  {const ph=(Math.min(t,5.95)-4.9)*0.95+0.12;
+   let pose=FIG.mix(FIG.walk(ph),FIG.stand(),stand);pose.headTurn=-Math.PI/2*0.88*turn;pose.twist=-Math.PI/2*0.15*turn;
+   const hl=smooth(7.0,7.7,t);
+   FIG.draw(c,{x:x,y:FY,scale:PH,view:'side',facing:-1,pose,coat:true,hat:true,hair:'short',fill:['#241a15','#0b0706'],pants:'#120c0a',skin:'#2c1c15',shirt:'#3a2c24',
+     rim:'#ffdcaa',rimMix:-0.9*Math.min(1,lk*1.2),warm:hl>0.05?'#ffb878':null});}
   c.restore();
 }
 D.draw=function(t){

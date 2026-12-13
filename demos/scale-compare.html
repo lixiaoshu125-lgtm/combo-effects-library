@@ -27,7 +27,7 @@ const GYt=track([[0,905],[4.4,925],[5.4,850],[8,850]]);
 let Z=60,CX=0,GY=900;
 const sx=x=>W/2+(x-CX)*Z, sy=y=>GY-y*Z;
 // 参照物
-const COIN={x:t=>lerp(-32,-7.8,easeOut(clamp((t-2.0)/0.5,0,1))),r:1.2};
+const COIN={x:t=>lerp(-32,-8.2,easeOut(clamp((t-2.0)/0.5,0,1))),r:1.7};
 const CUP ={x:t=>lerp(32,9.5,easeOut(clamp((t-2.8)/0.5,0,1)))};
 const PHN ={x:t=>lerp(-36,-16,easeOut(clamp((t-3.6)/0.5,0,1)))};
 const refA=t=>1-smooth(4.9,5.4,t);                 // 参照物整体退场
@@ -50,18 +50,28 @@ function drawBG(){
   // 顶光晕
   const rg=ctx.createRadialGradient(W/2,gy-300,20,W/2,gy-300,700);rg.addColorStop(0,'rgba(255,255,255,0.65)');rg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
 }
-function shadow(cx,w,alpha){const gy=sy(0);ctx.save();ctx.filter=`blur(${Math.max(3,0.6*Z*0.5)}px)`;ctx.fillStyle=`rgba(40,48,60,${alpha})`;ctx.beginPath();ctx.ellipse(sx(cx),gy+3,w*Z/2*1.05,Math.max(3,0.55*Z),0,0,TAU);ctx.fill();ctx.restore();}
+function shadow(cx,w,alpha){const gy=sy(0);ctx.save();
+  // 投射阴影：往右后方拉长，很淡很软
+  ctx.filter=`blur(${Math.max(6,0.5*Z)}px)`;ctx.fillStyle=`rgba(40,48,60,${alpha*0.55})`;ctx.beginPath();ctx.ellipse(sx(cx)+w*Z*0.26,gy+Math.max(4,0.3*Z),w*Z*0.62,Math.max(5,0.42*Z),0,0,TAU);ctx.fill();
+  // 接触阴影：窄而深，贴着物体底边
+  ctx.filter=`blur(${Math.max(2,0.16*Z)}px)`;ctx.fillStyle=`rgba(30,36,48,${Math.min(0.7,alpha*1.5)})`;ctx.beginPath();ctx.ellipse(sx(cx),gy+2,w*Z*0.47,Math.max(3,0.17*Z),0,0,TAU);ctx.fill();
+  ctx.restore();}
 // ---------- 产品：小方盒投影仪（正面）----------
 function drawProduct(yc,t,glint){
   const x0=sx(-PW/2),y0=sy(yc+PH/2),w=PW*Z,h=PH*Z,r=1.5*Z;
   ctx.save();
-  rr(x0,y0,w,h,r);const g=ctx.createLinearGradient(x0,y0,x0+w,y0+h);g.addColorStop(0,'#4a525e');g.addColorStop(0.5,'#2b3139');g.addColorStop(1,'#1a1e24');ctx.fillStyle=g;ctx.fill();
+  rr(x0,y0,w,h,r);const g=ctx.createLinearGradient(x0,y0,x0+w,y0+h);g.addColorStop(0,'#8a93a1');g.addColorStop(0.45,'#555d6a');g.addColorStop(1,'#2d333c');ctx.fillStyle=g;ctx.fill();
   ctx.clip();
+  // 金属拉丝：细横纹，明暗不一；外加一条斜向的各向异性高光带
+  {const step=Math.max(1.6,0.07*Z);for(let yy=y0,k=0;yy<y0+h;yy+=step,k++){const hv=Math.sin(k*12.9898)*43758.5453;const r0=hv-Math.floor(hv);ctx.fillStyle=r0<0.5?`rgba(255,255,255,${0.03+0.07*r0})`:`rgba(0,0,0,${0.03+0.07*(r0-0.5)})`;ctx.fillRect(x0,yy,w,Math.max(0.8,step*0.45));}
+   const ag=ctx.createLinearGradient(x0,0,x0+w,0);ag.addColorStop(0,'rgba(255,255,255,0)');ag.addColorStop(0.22,'rgba(255,255,255,0.16)');ag.addColorStop(0.34,'rgba(255,255,255,0)');ag.addColorStop(0.78,'rgba(255,255,255,0.07)');ag.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=ag;ctx.fillRect(x0,y0,w,h);}
   // 顶边高光 + 左边亮边
   const tg=ctx.createLinearGradient(0,y0,0,y0+h*0.35);tg.addColorStop(0,'rgba(255,255,255,0.22)');tg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=tg;ctx.fillRect(x0,y0,w,h*0.35);
   // 镜头：大圆 + 同心环 + 反光
   const lx=sx(0.9),ly=sy(yc+0.8),lr=2.3*Z;
-  ctx.fillStyle='#0b0d11';ctx.beginPath();ctx.arc(lx,ly,lr+0.35*Z,0,TAU);ctx.fill();
+  {const ro=lr+0.42*Z;const cg=ctx.createConicGradient(-0.6,lx,ly);const st=[0,'#e9edf3',0.12,'#6b7482',0.25,'#cfd5de',0.4,'#4a5260',0.55,'#c4cad4',0.7,'#5b6472',0.85,'#e2e6ed',1,'#e9edf3'];for(let i=0;i<st.length;i+=2)cg.addColorStop(st[i],st[i+1]);
+   ctx.fillStyle=cg;ctx.beginPath();ctx.arc(lx,ly,ro,0,TAU);ctx.fill();ctx.strokeStyle='rgba(0,0,0,0.35)';ctx.lineWidth=Math.max(1,0.06*Z);ctx.stroke();}
+  ctx.fillStyle='#0b0d11';ctx.beginPath();ctx.arc(lx,ly,lr+0.12*Z,0,TAU);ctx.fill();
   let lg=ctx.createRadialGradient(lx-lr*0.3,ly-lr*0.3,lr*0.1,lx,ly,lr);lg.addColorStop(0,'#3f7a99');lg.addColorStop(0.45,'#173247');lg.addColorStop(1,'#07121b');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(lx,ly,lr,0,TAU);ctx.fill();
   ctx.strokeStyle='rgba(180,215,235,0.45)';ctx.lineWidth=Math.max(1,0.08*Z);ctx.beginPath();ctx.arc(lx,ly,lr*0.62,0,TAU);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.beginPath();ctx.arc(lx,ly,lr*0.3,0,TAU);ctx.stroke();
@@ -76,23 +86,42 @@ function drawProduct(yc,t,glint){
 }
 // ---------- 参照物 ----------
 function drawCoin(t){
-  const x=COIN.x(t),r=COIN.r,cx=sx(x),cy=sy(r),R=r*Z;shadow(x,2.2,0.28*refA(t));
+  const x=COIN.x(t),r=COIN.r,cx=sx(x),cy=sy(r),R=r*Z;shadow(x,r*2.2,0.3*refA(t));
   ctx.save();ctx.globalAlpha=refA(t);
-  const g=ctx.createRadialGradient(cx-R*0.3,cy-R*0.3,R*0.1,cx,cy,R);g.addColorStop(0,'#f3e6b8');g.addColorStop(1,'#b59a52');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();
-  ctx.strokeStyle='rgba(110,86,30,0.6)';ctx.lineWidth=Math.max(1,R*0.1);ctx.beginPath();ctx.arc(cx,cy,R*0.78,0,TAU);ctx.stroke();
-  const rot=-(x-(-32))/r;ctx.strokeStyle='rgba(110,86,30,0.75)';ctx.lineWidth=Math.max(1.2,R*0.12);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(rot)*R*0.55,cy+Math.sin(rot)*R*0.55);ctx.stroke();
+  // 外缘：金属圈 + 一圈细齿（滚边）
+  let g=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);g.addColorStop(0,'#fff1c4');g.addColorStop(0.5,'#c9a84e');g.addColorStop(1,'#8a6a22');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(90,66,18,0.5)';ctx.lineWidth=Math.max(0.8,R*0.03);for(let k=0;k<48;k++){const a=k/48*TAU;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*R*0.93,cy+Math.sin(a)*R*0.93);ctx.lineTo(cx+Math.cos(a)*R*0.99,cy+Math.sin(a)*R*0.99);ctx.stroke();}
+  // 浮雕边缘：左上亮、右下暗
+  ctx.lineWidth=Math.max(1.2,R*0.06);ctx.strokeStyle='rgba(255,250,225,0.85)';ctx.beginPath();ctx.arc(cx,cy,R*0.88,Math.PI*0.85,Math.PI*1.75);ctx.stroke();
+  ctx.strokeStyle='rgba(80,56,12,0.7)';ctx.beginPath();ctx.arc(cx,cy,R*0.88,-Math.PI*0.15,Math.PI*0.75);ctx.stroke();
+  // 币面（略凹）
+  g=ctx.createRadialGradient(cx-R*0.3,cy-R*0.3,R*0.05,cx,cy,R*0.82);g.addColorStop(0,'#e9d28f');g.addColorStop(1,'#b2924a');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*0.82,0,TAU);ctx.fill();
+  // 浮雕图案：五角星（先暗影、再亮边、再本体），随滚动转
+  const rot=-(x-(-32))/r*0.35,star=(rad,ox,oy)=>{ctx.beginPath();for(let k=0;k<10;k++){const a=rot-Math.PI/2+k*Math.PI/5,rr_=k%2?rad*0.42:rad;ctx.lineTo(cx+ox+Math.cos(a)*rr_,cy+oy+Math.sin(a)*rr_);}ctx.closePath();};
+  ctx.fillStyle='rgba(70,48,10,0.55)';star(R*0.5,R*0.05,R*0.06);ctx.fill();
+  ctx.fillStyle='rgba(255,248,215,0.9)';star(R*0.5,-R*0.03,-R*0.035);ctx.fill();
+  ctx.fillStyle='#d3b562';star(R*0.5,0,0);ctx.fill();
   ctx.restore();
 }
 function drawCup(t){
-  const x=CUP.x(t),H0=9.5,wt=8,wb=6.4;shadow(x,8.4,0.28*refA(t));
+  const x=CUP.x(t),H0=9.5,wt=8,wb=6.4;shadow(x,8.4,0.3*refA(t));
   ctx.save();ctx.globalAlpha=refA(t);
-  // 把手
-  ctx.strokeStyle='#8fb3ae';ctx.lineWidth=1.0*Z;ctx.beginPath();ctx.ellipse(sx(x+wt/2+0.8),sy(H0*0.52),1.7*Z,2.3*Z,0,-1.5,1.5);ctx.stroke();
-  // 杯身
+  // 把手：釉面圆管，带一道高光
+  const hx=sx(x+wt/2+0.8),hy=sy(H0*0.52);
+  ctx.strokeStyle='#7ea39d';ctx.lineWidth=1.05*Z;ctx.beginPath();ctx.ellipse(hx,hy,1.7*Z,2.3*Z,0,-1.5,1.5);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=0.22*Z;ctx.beginPath();ctx.ellipse(hx,hy,1.85*Z,2.45*Z,0,-1.2,0.9);ctx.stroke();
+  // 杯身：釉面渐变（左侧一条高光、右侧反射补光、底部略深）
   ctx.beginPath();ctx.moveTo(sx(x-wt/2),sy(H0));ctx.lineTo(sx(x+wt/2),sy(H0));ctx.lineTo(sx(x+wb/2),sy(0.9));ctx.quadraticCurveTo(sx(x+wb/2),sy(0),sx(x+wb/2-0.9),sy(0));ctx.lineTo(sx(x-wb/2+0.9),sy(0));ctx.quadraticCurveTo(sx(x-wb/2),sy(0),sx(x-wb/2),sy(0.9));ctx.closePath();
-  const g=ctx.createLinearGradient(sx(x-wt/2),0,sx(x+wt/2),0);g.addColorStop(0,'#cfe3df');g.addColorStop(0.35,'#a8c9c4');g.addColorStop(1,'#6f9a95');ctx.fillStyle=g;ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,0.55)';ctx.beginPath();ctx.ellipse(sx(x),sy(H0),wt/2*Z,0.45*Z,0,0,TAU);ctx.fill();
-  ctx.fillStyle='rgba(60,90,86,0.55)';ctx.beginPath();ctx.ellipse(sx(x),sy(H0)+1,wt/2*Z*0.86,0.34*Z,0,0,TAU);ctx.fill();
+  const g=ctx.createLinearGradient(sx(x-wt/2),0,sx(x+wt/2),0);g.addColorStop(0,'#a9cbc5');g.addColorStop(0.16,'#e6f3f0');g.addColorStop(0.32,'#b3d4ce');g.addColorStop(0.7,'#86b0a9');g.addColorStop(0.9,'#9fc4be');g.addColorStop(1,'#5f8d86');ctx.fillStyle=g;ctx.fill();
+  ctx.save();ctx.clip();
+  const vg=ctx.createLinearGradient(0,sy(H0),0,sy(0));vg.addColorStop(0,'rgba(255,255,255,0.12)');vg.addColorStop(0.6,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,50,46,0.25)');ctx.fillStyle=vg;ctx.fillRect(sx(x-wt/2),sy(H0),wt*Z,H0*Z);
+  // 釉面高光：窄长的一条 + 小亮点
+  ctx.fillStyle='rgba(255,255,255,0.7)';ctx.beginPath();ctx.roundRect(sx(x-wt*0.3),sy(H0-1.0),0.55*Z,(H0-3.0)*Z,0.28*Z);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.beginPath();ctx.roundRect(sx(x-wt*0.3)+0.8*Z,sy(H0-1.6),0.22*Z,(H0-5.2)*Z,0.11*Z);ctx.fill();
+  ctx.restore();
+  // 杯口：亮边 + 内壁
+  ctx.fillStyle='rgba(255,255,255,0.75)';ctx.beginPath();ctx.ellipse(sx(x),sy(H0),wt/2*Z,0.45*Z,0,0,TAU);ctx.fill();
+  ctx.fillStyle='rgba(52,84,80,0.7)';ctx.beginPath();ctx.ellipse(sx(x),sy(H0)+1,wt/2*Z*0.88,0.34*Z,0,0,TAU);ctx.fill();
   ctx.restore();
 }
 function drawPhone(t){
@@ -122,10 +151,10 @@ function compare(n,t,tArr,itemTopY,itemX,arrowX,side){
   badge(n,ax,Math.min(yp,yi)-30,a);
 }
 // 顶部清单（三行，固定位置，不压在物体上）
-const ROWS=[['1','只有 3.5 枚硬币高',2.5],['2','比杯子还矮 1 cm',3.3],['3','比手机矮 6.5 cm',4.1]];
+const ROWS=[['1','只有 2.5 枚硬币高',2.5],['2','比杯子还矮 1 cm',3.3],['3','比手机矮 6.5 cm',4.1]];
 function list(t){
   ROWS.forEach((r,i)=>{const a=smooth(r[2],r[2]+0.35,t)*refA(t);if(a<=0)return;const dx=(1-easeOut(clamp((t-r[2])/0.4,0,1)))*-40;
-    ctx.save();ctx.translate(dx,0);chip(r[1],36,262+i*84,38,{badge:r[0],alpha:a,pad:22});ctx.restore();});
+    ctx.save();ctx.translate(dx,0);chip(r[1],36,250+i*108,38,{badge:r[0],alpha:a,pad:22});ctx.restore();});
 }
 // ---------- 掌心框角上的小手掌图标（线性）----------
 function palmIcon(x,y,sz,a){ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.scale(sz/40,sz/40);ctx.strokeStyle=ACC;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';

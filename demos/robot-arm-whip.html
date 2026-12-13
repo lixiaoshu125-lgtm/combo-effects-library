@@ -11,7 +11,7 @@ const D={
   title:'高速机械臂甩拍', dur:7,
   segs:[
     {t0:0,  t1:1.2, label:'① 远处 · 人物站定', parts:'运镜库 · 红毯机械臂慢动作'},
-    {t0:1.2,t1:1.6, label:'② 机械臂极速甩近 + 绕半圈', parts:'运镜库 · 机械臂运镜 · 声音库 · 机器伺服'},
+    {t0:1.2,t1:1.6, label:'② 机械臂极速甩近 + 绕半圈', parts:'运镜库 · 机械臂运镜 · 臂身横扫入画再出画 · 声音库 · 机器伺服'},
     {t0:1.6,t1:4.8, label:'③ 到位即超慢动作', parts:'运镜库 · 慢动作（升格） · 转场库 · 变速'},
     {t0:4.8,t1:5.3, label:'④ 极速甩离', parts:'运镜库 · 机械臂运镜 · 声音库 · 甩镜嗖声'},
     {t0:5.3,t1:7,   label:'⑤ 速度恢复 · 收尾', parts:'转场库 · 变速（速度坡）'},
@@ -103,6 +103,8 @@ function drawPerson(ctx,x,fy,sc,th_,cl,rimK){
      const c1=[dir*0.065+0.02*Math.sin(ph+i),0.92-len*0.2],c2=[tipx*0.6+dir*0.035*fl,tipy+0.09+0.03*Math.sin(ph*1.2+i*1.7)*fl];
      ctx.fillStyle='#07080d';strand(ctx,root,c1,c2,tip,0.016+0.006*(i%3));ctx.fill();
      ctx.save();ctx.globalAlpha=0.55*rimK;ctx.strokeStyle='rgba(255,226,180,0.8)';ctx.lineWidth=0.9*lw;ctx.stroke();ctx.restore();}}
+  // 冷色侧轮廓光：前层大衣另一侧露出一道细边
+  ctx.save();ctx.translate(0.008*(0.4+0.6*wf),0);ctx.fillStyle=`rgba(140,184,255,${0.55*rimK})`;coat(ctx,{wf,flare:fl,ph,sw,hemY:0.08+0.07*fl,spread:1});ctx.fill();ctx.restore();
   // 前层大衣
   ctx.fillStyle=BODY_G(ctx);coat(ctx,{wf,flare:fl,ph,sw,hemY:0.08+0.07*fl,spread:1});ctx.fill();
   rim(2.2,12);
@@ -112,6 +114,47 @@ function drawPerson(ctx,x,fy,sc,th_,cl,rimK){
   ctx.fillStyle='#10131f';ctx.beginPath();ctx.moveTo(-0.02,0.80);ctx.lineTo(-0.017,0.86);ctx.lineTo(0.017,0.86);ctx.lineTo(0.02,0.80);ctx.closePath();ctx.fill();
   ctx.fillStyle='#090a11';ctx.beginPath();ctx.ellipse(0,0.905,0.046,0.058,0,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(0,0.918,0.05,0.056,0,Math.PI*0.05,Math.PI*0.95,true);ctx.fill();ctx.beginPath();ctx.ellipse(0,0.905,0.046,0.058,0,-0.2*Math.PI,0.45*Math.PI);ctx.strokeStyle=`rgba(255,236,205,${0.9*rimK})`;ctx.lineWidth=2.2*lw;ctx.save();ctx.shadowColor='rgba(255,214,160,0.9)';ctx.shadowBlur=10;ctx.stroke();ctx.restore();
   ctx.restore();
+}
+
+// ---------- 前景机械臂（末端装着相机）：开头停在左下前景，甩近时极速横扫出画，甩离时从右边扫入再出画 ----------
+function armAt(t){ // 返回 {ex,ey,bx,by,al}
+  if(t<1.2){const k=smooth(0,1.2,t);return {ex:150+16*Math.sin(t*2),ey:930-20*k,bx:-130,by:1400,al:smooth(0.1,0.6,t)};}
+  if(t<1.62){const p=pIn(t);return {ex:lerp(150,1000,p),ey:lerp(910,820,p),bx:-130,by:1400,al:1-smooth(0.9,1,p)};}
+  if(t>=4.8&&t<5.34){const p=pOut(t);return {ex:lerp(980,-300,p),ey:lerp(830,950,p),bx:850,by:1400,al:1-smooth(0.92,1,p)};}
+  return null;}
+function drawArmShape(ctx,A,a,dir){
+  const {ex,ey,bx,by}=A;const d=Math.hypot(ex-bx,ey-by),L=Math.max(d*0.56,430),hgt=Math.sqrt(Math.max(0,L*L-d*d/4));
+  const mx=(ex+bx)/2,my=(ey+by)/2,ux=(ex-bx)/d,uy=(ey-by)/d;let nx=uy,ny=-ux;if(ny>0){nx=-nx;ny=-ny;}
+  const el=[mx+nx*hgt,my+ny*hgt];
+  ctx.save();ctx.globalAlpha=a;
+  const link=(x0,y0,x1,y1,w0,w1)=>{const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);ctx.save();ctx.translate(x0,y0);ctx.rotate(ang);
+    const g=ctx.createLinearGradient(0,-w0/2,0,w0/2);g.addColorStop(0,'#5a6275');g.addColorStop(0.25,'#2a3040');g.addColorStop(1,'#0c0e16');ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(0,-w0/2);ctx.lineTo(l,-w1/2);ctx.lineTo(l,w1/2);ctx.lineTo(0,w0/2);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(190,215,255,0.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-w0/2+1);ctx.lineTo(l,-w1/2+1);ctx.stroke();
+    ctx.fillStyle='#e8892b';ctx.fillRect(l*0.3,-w0*0.5*0.9,l*0.06,w0*0.9);ctx.fillRect(l*0.42,-w0*0.5*0.88,l*0.02,w0*0.88);ctx.restore();};
+  const joint=(x,y,r)=>{const g=ctx.createRadialGradient(x-r*0.3,y-r*0.3,r*0.1,x,y,r);g.addColorStop(0,'#6a7488');g.addColorStop(1,'#10131c');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.strokeStyle='rgba(190,215,255,0.5)';ctx.lineWidth=2;ctx.stroke();};
+  link(bx,by,el[0],el[1],150,110);link(el[0],el[1],ex,ey,105,78);joint(el[0],el[1],62);joint(bx,by,90);
+  // 末端相机：朝向人物
+  const tx=CX,ty=H*0.62;const ca=Math.atan2(ty-ey,tx-ex);
+  ctx.translate(ex,ey);ctx.rotate(ca);
+  joint(0,0,42);
+  const cg=ctx.createLinearGradient(0,-56,0,56);cg.addColorStop(0,'#4a5266');cg.addColorStop(1,'#0a0c12');ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(10,-52,150,104,14);ctx.fill();
+  ctx.strokeStyle='rgba(190,215,255,0.55)';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#161a26';ctx.beginPath();ctx.roundRect(160,-38,60,76,8);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#05060a';ctx.beginPath();ctx.ellipse(222,0,10,32,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(120,170,255,0.8)';ctx.stroke();
+  ctx.fillStyle='#e8892b';ctx.fillRect(40,-52,18,104);
+  ctx.restore();
+}
+function drawArm(ctx,t){
+  const A=armAt(t);if(!A)return;
+  // 方向拖影：同一条臂在更早几个时刻的位置，越早越淡
+  const fast=Math.abs(th(t+0.012)-th(t-0.012))/0.024>1.5;
+  if(fast)for(let k=5;k>=1;k--){const B=armAt(Math.max(0,t-k*0.014));if(B)drawArmShape(ctx,B,A.al*0.13*(6-k)/5,1);}
+  drawArmShape(ctx,A,A.al,1);
+  // 速度线：沿运动方向的细长亮线
+  if(fast){const dirn=t<3?1:-1;const rr=rng(Math.floor(t*60));ctx.save();ctx.globalAlpha=0.5;
+    for(let i=0;i<16;i++){const y=100+rr()*1000,len=140+rr()*320,x=rr()*W;const g=ctx.createLinearGradient(x,0,x-dirn*len,0);g.addColorStop(0,'rgba(255,236,205,0.8)');g.addColorStop(1,'rgba(255,236,205,0)');
+      ctx.fillStyle=g;ctx.fillRect(Math.min(x,x-dirn*len),y,len,2.2);}ctx.restore();}
 }
 // ---------- 画面 ----------
 D.draw=function(t){
@@ -165,6 +208,7 @@ D.draw=function(t){
   for(let i=0;i<4;i++){let d=((i*1.7+0.4-a*1.5)%TAU+TAU)%TAU;if(d>Math.PI)d-=TAU;const x=CX+d*620,y=H*(0.2+0.16*i)+60*Math.sin(i*2.3);if(x<-160||x>W+160)continue;
     const r=70+i*22;const rg=ctx.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,'rgba(255,205,140,0.16)');rg.addColorStop(1,'rgba(255,205,140,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
   ctx.restore();
+  drawArm(ctx,t);
   // 方向模糊：只在甩的时候糊；到位前最后几帧速度已降下来，人物清楚
   const om=Math.abs(th(t+0.012)-th(t-0.012))/0.024;
   const amt=clamp(om*15,0,300);

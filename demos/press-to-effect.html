@@ -18,9 +18,9 @@ const D={
   beats:[3.2,3.5],
 };
 const ACC='120,225,255', ctx=E.ctx;
-const zT =track([[0,2.3],[8,2.45]]);
-const cxT=track([[0,0],[8,0]]);
-const cyT=track([[0,34],[8,34]]);
+const zT =track([[0,1.7],[2,1.85],[3.3,2.1],[4.4,2.1],[6,1.7],[8,1.7]]);
+const cxT=track([[0,10],[8,10]]);
+const cyT=track([[0,-5],[2,0],[3.3,8],[4.4,8],[6,-5],[8,-5]]);
 const fxT=track([[0,640],[0.8,600],[2.0,130],[3.0,60],[3.2,20],[3.45,14],[4.2,14],[5.4,300],[6.0,520]]);
 const fyT=track([[0,440],[0.8,420],[2.0,70],[3.0,30],[3.2,12],[3.45,8],[4.2,8],[5.4,180],[6.0,300]]);
 const Rs=t=>t<3.5?-1:40+1800*easeOut(clamp((t-3.5)/1.5,0,1));   // 光波的屏幕半径
@@ -67,38 +67,66 @@ function noiseLines(t){ // 噪音：抖动的细小声波线；光波过后被�
     ctx.strokeStyle=warm?`rgba(214,196,176,${0.30*fade})`:`rgba(${ACC},${0.40*fade})`;ctx.lineWidth=1.2;ctx.stroke();}
   ctx.restore();
 }
-// ---- 一副头戴耳机（正侧面略偏 15°，悬浮）----
-const NC=[-45,90], TW=[-35,85];   // 近耳罩中心；触控点（近耳罩外侧面）
-const CW=130, CH=200;             // 耳罩宽高（世界单位）
-function cupShape(cx,cy,w,h,r){const p=S(cx-w/2,cy-h/2);ctx.beginPath();ctx.roundRect(p[0],p[1],w*Z,h*Z,r*Z);}
+// ---- 一副头戴降噪耳机（3/4 侧视，悬浮）：宽薄弧形头梁 + 带厚度的两层耳罩 + 转轴 ----
+const NC=[-50,60], TW=NC;           // 近耳罩中心；触控点在近耳罩外壳中央
+const CW=100, CH=140;                // 近耳罩外壳宽高（世界单位）
+const FCX=[98,52];                   // 远耳罩中心
+const BP=[[-52,-36],[-62,-195],[122,-205],[102,-38]];  // 头梁贝塞尔
+function inCup(cx,cy,rot,fn){const p=S(cx,cy);ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(rot);ctx.scale(Z,Z);fn();ctx.restore();}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,r);}
+function bandPath(dx,dy){ctx.beginPath();const a=BP.map(p=>S(p[0]+dx,p[1]+dy));ctx.moveTo(a[0][0],a[0][1]);ctx.bezierCurveTo(a[1][0],a[1][1],a[2][0],a[2][1],a[3][0],a[3][1]);}
+function bandLen(){let L=0,px=BP[0][0],py=BP[0][1];for(let i=1;i<=40;i++){const u=i/40,m=1-u;const x=m*m*m*BP[0][0]+3*m*m*u*BP[1][0]+3*m*u*u*BP[2][0]+u*u*u*BP[3][0],y=m*m*m*BP[0][1]+3*m*m*u*BP[1][1]+3*m*u*u*BP[2][1]+u*u*u*BP[3][1];L+=Math.hypot(x-px,y-py);px=x;py=y;}return L;}
+const BL=bandLen();
 function drawPhones(t,act){
-  const yaw=(15+3*Math.sin(t*0.4))*Math.PI/180,off=190*Math.sin(yaw);
-  const B=(...p)=>ctx.bezierCurveTo(...S(p[0],p[1]),...S(p[2],p[3]),...S(p[4],p[5])),M=(x,y)=>{const p=S(x,y);ctx.moveTo(p[0],p[1]);};
-  const FC=[NC[0]+off,NC[1]-3];
+  const bob=3*Math.sin(t*1.3),rot=-0.05+0.02*Math.sin(t*0.5);
+  ctx.save();ctx.translate(0,bob*Z);
   // 悬浮投影
-  ctx.save();ctx.filter=`blur(${14*Z}px)`;ctx.fillStyle='rgba(0,0,0,0.5)';const sp=S(NC[0]+off/2,215);ctx.beginPath();ctx.ellipse(sp[0],sp[1],100*Z,14*Z,0,0,TAU);ctx.fill();ctx.restore();
-  // 头梁：均匀粗细的弧（一头接近耳罩顶，另一头绕到远耳罩后面），内外各一条高光
-  ctx.save();ctx.lineCap='round';
-  const path=(dx,dy,wid,style)=>{ctx.beginPath();M(NC[0]-10+dx,NC[1]-CH/2+8+dy);B(NC[0]-75+dx,-125+dy,FC[0]+140+dx,-140+dy,FC[0]+30+dx,NC[1]-30+dy);ctx.strokeStyle=style;ctx.lineWidth=wid;ctx.stroke();};
-  const bw=30*Z;path(0,0,bw+6*Z,'#10141a');
-  const bg=ctx.createLinearGradient(...S(NC[0]-60,-100),...S(FC[0]+100,-190));bg.addColorStop(0,'#5d6773');bg.addColorStop(0.5,'#3a424d');bg.addColorStop(1,'#2a3038');path(0,0,bw,bg);
-  path(-4,-9,Math.max(1.5,2.4*Z),'rgba(255,255,255,0.42)');path(4,9,Math.max(1.5,2.4*Z),`rgba(${ACC},0.5)`);
+  ctx.save();ctx.filter=`blur(${14*Z}px)`;ctx.fillStyle='rgba(0,0,0,0.5)';const sp=S(25,185-bob);ctx.beginPath();ctx.ellipse(sp[0],sp[1],110*Z,13*Z,0,0,TAU);ctx.fill();ctx.restore();
+  // 头梁：外侧金属 + 内侧软垫（浅色，中段）+ 两端滑轨
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  bandPath(0,0);ctx.strokeStyle='#0c1015';ctx.lineWidth=27*Z;ctx.stroke();
+  bandPath(0,0);{const g=ctx.createLinearGradient(...S(-60,-190),...S(120,-60));g.addColorStop(0,'#6c7683');g.addColorStop(0.5,'#434b57');g.addColorStop(1,'#272d35');ctx.strokeStyle=g;ctx.lineWidth=24*Z;ctx.stroke();}
+  bandPath(0,0);ctx.setLineDash([BL*0.5*Z,BL*3*Z]);ctx.lineDashOffset=-BL*0.25*Z;ctx.lineCap='butt';  // 内侧软垫
+  bandPath(0,6);{const g=ctx.createLinearGradient(...S(-60,-190),...S(120,-60));g.addColorStop(0,'#d9d2c6');g.addColorStop(1,'#a8a196');ctx.strokeStyle=g;ctx.lineWidth=12*Z;ctx.stroke();}
+  bandPath(0,2);ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=1.6*Z;ctx.stroke();ctx.setLineDash([]);ctx.lineCap='round';
+  for(const off of[0,-BL*0.88]){bandPath(0,0);ctx.setLineDash([BL*0.12*Z,BL*3*Z]);ctx.lineDashOffset=off*Z;ctx.lineCap='butt';ctx.strokeStyle='#aab4c0';ctx.lineWidth=14*Z;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=2*Z;bandPath(0,-5);ctx.stroke();}   // 金属滑轨
+  ctx.setLineDash([]);ctx.lineCap='round';
+  bandPath(0,-9);ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=2*Z;ctx.stroke();   // 外缘高光
+  bandPath(0,10);ctx.strokeStyle=`rgba(${ACC},0.35)`;ctx.lineWidth=1.6*Z;ctx.stroke();      // 冷色轮廓光
   ctx.restore();
-  // 远耳罩：同样规整，只露右边一点
-  cupShape(FC[0],FC[1],CW,CH,60);let g=ctx.createLinearGradient(...S(FC[0]-CW/2,0),...S(FC[0]+CW/2,0));g.addColorStop(0,'#1a1f26');g.addColorStop(1,'#3a424e');ctx.fillStyle=g;ctx.fill();
-  ctx.strokeStyle='rgba(190,205,220,0.5)';ctx.lineWidth=Math.max(1,1.6*Z);ctx.stroke();
-  // 叉形连接件：环在近耳罩上缘外面的一道金属弧
-  ctx.save();ctx.lineCap='round';{const yc=S(NC[0],NC[1]);for(const[st,wd]of[['#10141a',13],['#3d4652',8],['rgba(255,255,255,0.35)',1.6]]){ctx.strokeStyle=st;ctx.lineWidth=Math.max(1.5,wd*Z);ctx.beginPath();ctx.ellipse(yc[0],yc[1],(CW/2+9)*Z,(CH/2+9)*Z,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();}}ctx.restore();
-  // 近耳罩：渐变外壳 + 一圈细金属边
-  cupShape(NC[0]+9,NC[1]+3,CW,CH,60);ctx.fillStyle='#0d1015';ctx.fill();
-  cupShape(NC[0],NC[1],CW,CH,60);g=ctx.createLinearGradient(...S(NC[0]-CW/2,NC[1]-CH/2),...S(NC[0]+CW/2,NC[1]+CH/2));g.addColorStop(0,'#7c8794');g.addColorStop(0.4,'#454f5b');g.addColorStop(1,'#181c23');ctx.fillStyle=g;ctx.fill();
-  ctx.save();cupShape(NC[0],NC[1],CW,CH,60);ctx.clip();
-  const hl=ctx.createRadialGradient(...S(NC[0]-CW*0.25,NC[1]-CH*0.28),0,...S(NC[0]-CW*0.25,NC[1]-CH*0.28),CW*0.9*Z);hl.addColorStop(0,'rgba(255,240,225,0.28)');hl.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=hl;ctx.fillRect(0,0,W,H);ctx.restore();
-  cupShape(NC[0],NC[1],CW,CH,60);ctx.strokeStyle='rgba(215,225,235,0.75)';ctx.lineWidth=Math.max(1.5,2.4*Z);ctx.stroke();
-  cupShape(NC[0],NC[1],CW-14,CH-14,54);ctx.strokeStyle='rgba(255,255,255,0.10)';ctx.lineWidth=Math.max(1,1.2*Z);ctx.stroke();
-  // 轮廓光：左暖右冷
-  ctx.save();ctx.beginPath();ctx.rect(...S(NC[0]-CW/2-10,NC[1]-CH),(CW/2+10)*Z,CH*2*Z);ctx.clip();cupShape(NC[0],NC[1],CW,CH,60);ctx.strokeStyle='rgba(255,196,140,0.8)';ctx.lineWidth=Math.max(1.4,2.2*Z);ctx.shadowColor='rgba(255,170,100,0.6)';ctx.shadowBlur=12;ctx.stroke();ctx.restore();
-  ctx.save();ctx.beginPath();ctx.rect(...S(NC[0],NC[1]-CH),(CW/2+10)*Z,CH*2*Z);ctx.clip();cupShape(NC[0],NC[1],CW,CH,60);ctx.strokeStyle=`rgba(${ACC},${0.5+0.4*act})`;ctx.lineWidth=Math.max(1.4,2.2*Z);ctx.shadowColor=`rgba(${ACC},0.6)`;ctx.shadowBlur=10;ctx.stroke();ctx.restore();
+  // ---- 远耳罩：能看到内侧软垫（浅色圈 + 深色凹口），壳在后面 ----
+  inCup(FCX[0],FCX[1],0.04,()=>{
+    rr(14,0,64,134,30);ctx.fillStyle='#14181f';ctx.fill();
+    let g=ctx.createLinearGradient(-30,0,40,0);g.addColorStop(0,'#2a313b');g.addColorStop(1,'#10141a');rr(10,0,62,132,29);ctx.fillStyle=g;ctx.fill();
+    rr(0,0,64,130,30);g=ctx.createLinearGradient(-32,-60,32,60);g.addColorStop(0,'#e4ded2');g.addColorStop(1,'#a79f93');ctx.fillStyle=g;ctx.fill();   // 软垫面
+    rr(0,0,38,94,18);g=ctx.createLinearGradient(-19,0,19,0);g.addColorStop(0,'#10141a');g.addColorStop(1,'#2d343e');ctx.fillStyle=g;ctx.fill();     // 凹口
+    rr(0,0,64,130,30);ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=1.6;ctx.stroke();
+  });
+  // 远端转轴
+  inCup(102,-24,0,()=>{rr(0,2,18,26,7);ctx.fillStyle='#2d343d';ctx.fill();ctx.strokeStyle='rgba(200,212,225,0.5)';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(0,6,6,0,TAU);ctx.fillStyle='#8c97a4';ctx.fill();ctx.beginPath();ctx.arc(0,6,2.2,0,TAU);ctx.fillStyle='#10141a';ctx.fill();});
+  // ---- 近耳罩：软垫在后（浅色），外壳厚度，外壳面 ----
+  inCup(NC[0],NC[1],rot,()=>{
+    // 软垫（耳罩靠头的一侧，向右后方偏）
+    for(let k=28;k>=20;k-=2){rr(k,-k*0.1,CW-4,CH-4,46);ctx.fillStyle=k>22?'#8e877c':'#b4ada1';ctx.fill();}
+    rr(24,-2.4,CW-6,CH-6,46);let g=ctx.createLinearGradient(-20,-60,60,60);g.addColorStop(0,'#ece6da');g.addColorStop(1,'#a39b8f');ctx.fillStyle=g;ctx.fill();
+    // 壳的厚度
+    for(let k=18;k>=1;k-=1.5){rr(k,-k*0.1,CW,CH,48);const sh=Math.round(30+(18-k)*0.8);ctx.fillStyle=`rgb(${sh},${sh+4},${sh+10})`;ctx.fill();}
+    // 壳面
+    rr(0,0,CW,CH,48);g=ctx.createLinearGradient(-CW/2,-CH/2,CW/2,CH/2);g.addColorStop(0,'#8a95a2');g.addColorStop(0.35,'#4c5663');g.addColorStop(1,'#171b22');ctx.fillStyle=g;ctx.fill();
+    ctx.save();rr(0,0,CW,CH,48);ctx.clip();let hl=ctx.createRadialGradient(-22,-34,0,-22,-34,80);hl.addColorStop(0,'rgba(255,242,228,0.30)');hl.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=hl;ctx.fillRect(-80,-90,170,180);
+    // 面板分割线 + 触控盘凹槽
+    ctx.strokeStyle='rgba(0,0,0,0.35)';ctx.lineWidth=1.6;rr(0,0,CW-16,CH-16,40);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,0.10)';rr(0,1.4,CW-16,CH-16,40);ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,30,0,TAU);ctx.fillStyle='rgba(8,11,15,0.45)';ctx.fill();ctx.strokeStyle='rgba(215,226,238,0.35)';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+    // 外沿高光 + 左暖右冷轮廓光
+    rr(0,0,CW,CH,48);ctx.strokeStyle='rgba(222,230,240,0.7)';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.rect(-CW,-CH,CW*1.0+0,CH*2);ctx.clip();rr(0,0,CW,CH,48);ctx.strokeStyle='rgba(255,196,140,0.85)';ctx.lineWidth=2.4;ctx.stroke();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(0,-CH,CW,CH*2);ctx.clip();rr(0,0,CW,CH,48);ctx.strokeStyle=`rgba(${ACC},${0.5+0.4*act})`;ctx.lineWidth=2.4;ctx.stroke();ctx.restore();
+  });
+  // 近端转轴：叉形支架 + 转轴销
+  inCup(NC[0]+2,NC[1]-CH/2-4,0,()=>{
+    rr(0,-8,24,34,9);ctx.fillStyle='#0c1015';ctx.fill();rr(0,-8,20,30,8);let g=ctx.createLinearGradient(-10,0,10,0);g.addColorStop(0,'#8e99a6');g.addColorStop(1,'#39414c');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.45)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.arc(0,2,9,0,TAU);ctx.fillStyle='#d3dae3';ctx.fill();ctx.strokeStyle='#10141a';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(0,2,3.2,0,TAU);ctx.fillStyle='#232a33';ctx.fill();});
+  ctx.restore();
 }
 function drawTouch(t){
   const d=S(TW[0],TW[1]),ap=smooth(1.0,1.8,t),pr=smooth(3.1,3.25,t),pulse=smooth(3.2,3.5,t);
@@ -110,11 +138,11 @@ function drawTouch(t){
   // 光环亮起
   if(pr>0){ctx.save();ctx.globalCompositeOperation='lighter';const R0=30*Z*(0.85+0.15*pulse);const rg=ctx.createRadialGradient(d[0],d[1],R0*0.3,d[0],d[1],R0*2.2);rg.addColorStop(0,`rgba(${ACC},${0.3*pr})`);rg.addColorStop(1,`rgba(${ACC},0)`);ctx.fillStyle=rg;ctx.beginPath();ctx.arc(d[0],d[1],R0*2.2,0,TAU);ctx.fill();
     ctx.strokeStyle=`rgba(${ACC},${0.95*pr*(1-0.5*smooth(4.4,6,t))})`;ctx.lineWidth=Math.max(1.6,2.6*Z);ctx.shadowColor=`rgba(${ACC},0.9)`;ctx.shadowBlur=16;ctx.beginPath();ctx.arc(d[0],d[1],R0,0,TAU);ctx.stroke();ctx.restore();}
-  // 细引线 + 小字「轻触」（从画外指向它）
+  // 细引线 + 小字「轻触」：放到耳机下方的空处
   const la=smooth(1.8,2.4,t)*(1-smooth(4.0,4.6,t));
-  if(la>0.01){const k=smooth(1.8,2.6,t),ex=W+10,ey=d[1]-90,mx=d[0]+90,my=ey;ctx.save();ctx.globalAlpha=la;ctx.strokeStyle=`rgba(${ACC},0.8)`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex+(mx-ex)*k,ey);if(k>0.99){}ctx.lineTo(ex+(mx-ex)*k,ey);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+(d[0]+r*1.3*0.7-mx)*k,my+(d[1]-r*1.3*0.7-my)*k);ctx.stroke();ctx.restore();
-    E.text('轻触',mx+60,my-18,22,'#d8f3fb',{alpha:la*k,weight:300,spacing:6});}
+  if(la>0.01){const k=smooth(1.8,2.6,t),p1=[d[0]+40,d[1]+Math.max(240,80*Z+70)],p2=[Math.min(W-70,p1[0]+220),p1[1]];
+    ctx.save();ctx.globalAlpha=la;ctx.strokeStyle=`rgba(${ACC},0.85)`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(d[0]+r*0.7,d[1]+r*0.7);ctx.lineTo(d[0]+(p1[0]-d[0])*k,d[1]+r*0.7+(p1[1]-d[1]-r*0.7)*k);if(k>0.5){const q=(k-0.5)*2;ctx.lineTo(p1[0]+(p2[0]-p1[0])*q,p1[1]);}ctx.stroke();ctx.restore();
+    E.text('轻触',(p1[0]+p2[0])/2,p1[1]-14,34,'#d8f3fb',{alpha:la*k,weight:400,spacing:8});}
 }
 D.draw=function(t){
   Z=zT(t);CX=cxT(t);CY=cyT(t)+2*Math.sin(t*1.2);

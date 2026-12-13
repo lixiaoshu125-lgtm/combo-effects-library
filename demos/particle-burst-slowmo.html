@@ -2,6 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><title>慢动作粒子迸发 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
 // 慢动作粒子迸发（运动品牌大片）：逆光剪影蓄力 → 发力瞬间超慢动作、汗珠粉尘在逆光里迸开、镜头极慢推近
 // → 速度恢复、动作完成 → 定格剪影 + 一行细字。画面不抖、不闪白，冲击感全靠粒子和光。
@@ -36,44 +37,15 @@ const P={
   rT:ks([[0,-22],[2.3,-22],[2.5,-20],[2.85,-40],[3.3,-22],[5,-22],[9,-22]]),
   rS:ks([[0,-6],[2.3,-6],[2.5,-8],[2.85,-28],[3.3,-8],[5,-6],[9,-6]]),
 };
-const FLOOR=1010,LTORSO=150,LUA=95,LFA=92,LTH=135,LSH=135;
-const pt=(o,a,L)=>[o[0]+Math.sin(a*D2R)*L,o[1]+Math.cos(a*D2R)*L];
-function pose(s){
-  const g={};for(const k in P)g[k]=P[k](s);
-  const hipDrop=Math.max(LTH*Math.cos(g.fT*D2R)+LSH*Math.cos(g.fS*D2R),LTH*Math.cos(g.rT*D2R)+LSH*Math.cos(g.rS*D2R));
-  const bob=s<2.4?Math.sin(s*4.2)*5:0;
-  const hip=[350+g.hx,FLOOR-hipDrop+bob];
-  const tr=g.tors*D2R;
-  const sh=[hip[0]+Math.sin(tr)*LTORSO,hip[1]-Math.cos(tr)*LTORSO];
-  const neck=[sh[0]+Math.sin(tr+0.05)*24,sh[1]-Math.cos(tr+0.05)*24];
-  const head=[neck[0]+Math.sin(tr+0.12)*42,neck[1]-Math.cos(tr+0.12)*42];
-  const fE=pt(sh,g.fA1,LUA),fF=pt(fE,g.fA2,LFA);
-  const rE=pt(sh,g.rA1,LUA),rF=pt(rE,g.rA2,LFA);
-  const fK=pt(hip,g.fT,LTH),fFt=pt(fK,g.fS,LSH);
-  const rK=pt(hip,g.rT,LTH),rFt=pt(rK,g.rS,LSH);
-  return {hip,sh,neck,head,fE,fF,rE,rF,fK,fFt,rK,rFt,g};
-}
-function limb(ctx,a,b,w){ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
-const fo=document.createElement('canvas');fo.width=W;fo.height=H;const foc=fo.getContext('2d');
-function drawFigure(ctx0,p,glow){
-  const ctx=foc;ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#020203';ctx.fillStyle='#020203';
-  // 后腿、后臂先画（略淡一点，离光更远）
-  limb(ctx,p.hip,p.rK,50);limb(ctx,p.rK,p.rFt,38);
-  ctx.beginPath();ctx.ellipse(p.rFt[0]+18,p.rFt[1]+6,40,15,0,0,TAU);ctx.fill();
-  limb(ctx,p.sh,p.rE,30);limb(ctx,p.rE,p.rF,26);ctx.beginPath();ctx.arc(p.rF[0],p.rF[1],25,0,TAU);ctx.fill();
-  // 躯干 + 短裤
-  limb(ctx,p.hip,p.sh,74);limb(ctx,[p.hip[0],p.hip[1]-6],[p.hip[0]+(p.hip[0]-p.sh[0])*0.0,p.hip[1]+40],78);
-  // 头、脖子
-  limb(ctx,p.sh,p.neck,32);ctx.beginPath();ctx.arc(p.head[0],p.head[1],38,0,TAU);ctx.fill();
-  // 前腿
-  limb(ctx,p.hip,p.fK,52);limb(ctx,p.fK,p.fFt,40);ctx.beginPath();ctx.ellipse(p.fFt[0]+20,p.fFt[1]+6,42,16,0,0,TAU);ctx.fill();
-  // 前臂（出拳的那只）最后画，压在最上面
-  limb(ctx,p.sh,p.fE,32);limb(ctx,p.fE,p.fF,27);ctx.beginPath();ctx.arc(p.fF[0],p.fF[1],29,0,TAU);ctx.fill();
-  ctx.restore();
-  // 整体只投一次光晕，关节处不会出现亮缝
-  ctx0.save();ctx0.shadowColor=`rgba(255,220,170,${glow})`;ctx0.shadowBlur=22;ctx0.drawImage(fo,0,0);ctx0.restore();
-}
+const FLOOR=1010;
+// 人物用 figure.js：侧面朝右。GUARD 蓄力（拳架）→ PUNCH 出拳 → FINAL 出拳后定格（更大的弓步 + 前臂送出）
+const GUARD={lean:0.16,twist:0.25,headTilt:0.02,lHip:0.42,lKnee:0.7,rHip:-0.3,rKnee:0.5,lFoot:-0.1,rFoot:-0.1,lSh:0.95,lEl:2.0,rSh:0.75,rEl:2.1,lSAbd:0.12,rSAbd:0.12};
+const PUNCH={lean:0.3,twist:-0.5,headTilt:-0.03,lHip:0.62,lKnee:0.9,rHip:-0.5,rKnee:0.3,lFoot:-0.15,rFoot:-0.3,lSh:1.57,lEl:0.05,rSh:0.5,rEl:2.2,lSAbd:0.05,rSAbd:0.2};
+const FINAL={lean:0.4,twist:-0.62,headTilt:-0.05,lHip:0.9,lKnee:1.1,rHip:-0.62,rKnee:0.2,lFoot:-0.2,rFoot:-0.4,lSh:1.62,lEl:0.02,rSh:0.4,rEl:2.3,lSAbd:0.04,rSAbd:0.25};
+const KP=E.track([[0,0],[2.3,0],[2.5,0.1],[2.85,1],[3.3,0.1],[3.8,0.1],[4.3,0.1],[9,0.1]]);
+const KF=E.track([[0,0],[3.9,0],[4.5,1],[9,1]]);
+function figPose(s){let p=FIG.mix(GUARD,PUNCH,KP(s));p=FIG.mix(p,FINAL,KF(s));
+  const bob=s<2.4?Math.sin(s*4.2)*0.01:0;p.lift=(p.lift||0)+bob;return p;}
 // ---------- 粒子：汗珠 / 粉尘 / 水花（世界时间推进）----------
 const R1=rng(77);
 const PART=[];
@@ -137,8 +109,7 @@ D.draw=function(t){
   drawBg(ctx,t);
   drawParticles(ctx,t,age,camS,false);
   drawMist(ctx,t,1);
-  const pz=pose(s);
-  drawFigure(ctx,pz,0.55);
+  FIG.draw(ctx,{x:350,y:FLOOR,scale:560,view:'side',facing:1,pose:figPose(s),rimMix:0,rim:'#ffe2b8',warm:'#ffb070',fill:['#1a1512','#09080a'],hair:'short',skin:'#2a1f1a',shirt:'#2a2220',reflect:0.25});
   ctx.restore();
   // 近景虚化的大光点（在人物前面）
   ctx.save();ctx.translate(0,0);drawParticles(ctx,t,age,camS,true);ctx.restore();

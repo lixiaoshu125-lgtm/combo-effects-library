@@ -116,13 +116,13 @@ const by=track([[4.3,0],[6,0.5],[8,0.2],[8.7,0.2]]);
 const bpath=t=>{t=Math.min(t,8.7);return[bx(t),by(t),bz(t)];};
 const R=rng(5);
 const widgets=[
-  {k:'ring',  c:[-3.6,0.4,9],  ry:-0.5, rx:0.05, s:0.95},
-  {k:'bars',  c:[3.7,-0.3,16], ry:0.5,  rx:-0.04,s:0.95},
-  {k:'list',  c:[-3.7,0.6,24], ry:-0.5, rx:0.06, s:0.95},
-  {k:'btn',   c:[2.2,-1.0,32], ry:0.45,   rx:0,    s:1.0},
+  {k:'ring',  c:[-4.6,0.9,9],  ry:-0.5, rx:0.05, s:0.95},
+  {k:'bars',  c:[4.8,-0.2,16], ry:0.5,  rx:-0.04,s:0.95},
+  {k:'list',  c:[-4.8,0.7,24], ry:-0.5, rx:0.06, s:0.95},
+  {k:'btn',   c:[3.9,-2.6,32], ry:0.45,   rx:0,    s:1.0},
 ];
-const bigText=[{s:'72%',c:[0,0.4,39],size:4,col:C.txt,sub:'今日完成',subc:C.teal},{s:'同步完成',c:[0.3,0,56],size:2.2,col:C.teal}];
-const tiles=[];for(let i=0;i<22;i++){const side=R()<0.5?-1:1;tiles.push({c:[side*(2.6+R()*5),(R()-0.5)*6,4+R()*52],k:i%3,col:[C.teal,C.vio,C.org][Math.floor(R()*3)],ry:(R()-0.5)*1.2,rx:(R()-0.5)*0.8,sz:0.7+R()*0.9,ph:R()*6});}
+const bigText=[{s:'72%',c:[0,0.4,39],size:4,col:C.txt,sub:'今日完成',subc:C.teal},{s:'同步完成',c:[0,-2.8,56],size:2.2,col:C.teal}];
+const tiles=[];for(let i=0;i<22;i++){const side=R()<0.5?-1:1;tiles.push({c:[side*(5+R()*5),(R()-0.5)*6,4+R()*52],k:i%3,col:[C.teal,C.vio,C.org][Math.floor(R()*3)],ry:(R()-0.5)*1.2,rx:(R()-0.5)*0.8,sz:0.7+R()*0.9,ph:R()*6});}
 const dots=[];for(let i=0;i<90;i++)dots.push([(R()-0.5)*30,(R()-0.5)*16,-6+R()*66,R()]);
 function world(t){
   const pe=bpath(t),pl=bpath(t+0.6);
@@ -173,10 +173,30 @@ function drawTile(k,t){
 D.draw=function(t){
   if(t<BEAT)phone(t);else world(t);
   // 穿屏：加速推进模糊 + 冲击环 + 白闪
-  E.zoomBlur(track([[0,0],[3.4,0.004],[4.0,0.05],[4.3,0.14],[4.6,0.1],[5.5,0.05],[8,0.03]])(t));
+  E.zoomBlur(track([[0,0],[3.4,0.004],[4.0,0.04],[4.3,0.08],[4.6,0.06],[5.5,0.04],[8,0.03]])(t));
   if(t>3.9&&t<4.7){const k=clamp((t-3.9)/0.8,0,1);ctx.save();ctx.globalCompositeOperation='lighter';
     ctx.strokeStyle=`rgba(255,255,255,${0.7*(1-k)})`;ctx.lineWidth=10*(1-k)+2;ctx.beginPath();ctx.arc(E.W/2,E.H/2,60+640*easeOut(k),0,7);ctx.stroke();ctx.restore();}
-  E.flash(t<BEAT?smooth(4.0,4.3,t):1-smooth(BEAT,4.85,t));
+  // 穿过屏幕：不闪白，用像素网格 + 玻璃层的结构线 + 光斑拖影表现
+  if(t>3.75&&t<5.1){const k=clamp((t-3.75)/1.35,0,1),bump=Math.sin(Math.PI*k),cx=E.W/2,cy=E.H/2;
+    ctx.save();ctx.fillStyle=`rgba(14,20,51,${0.30*bump})`;ctx.fillRect(0,0,E.W,E.H);
+    // 像素网格：以画面中心向外冲的方格，逐层放大
+    ctx.strokeStyle=`rgba(150,205,255,${0.5*bump})`;ctx.lineWidth=1.5;
+    for(let L=0;L<3;L++){const sc=1+((k*1.6+L/3)%1)*5,cell=44*sc,a=Math.sin(Math.PI*((k*1.6+L/3)%1));ctx.globalAlpha=a;
+      for(let x=-cell*12;x<=cell*12;x+=cell){ctx.beginPath();ctx.moveTo(cx+x,0);ctx.lineTo(cx+x,E.H);ctx.stroke();}
+      for(let y=-cell*12;y<=cell*12;y+=cell){ctx.beginPath();ctx.moveTo(0,cy+y);ctx.lineTo(E.W,cy+y);ctx.stroke();}}
+    ctx.globalAlpha=1;
+    // 玻璃层：几层半透明边框从中心向外掠过
+    for(let i=0;i<4;i++){const q=(k*1.3+i*0.25)%1,w=E.W*(0.35+2.6*q),h=E.H*(0.35+2.6*q);
+      ctx.fillStyle=`rgba(120,160,255,${0.07*bump*(1-q)})`;ctx.strokeStyle=`rgba(210,232,255,${0.7*bump*(1-q)})`;ctx.lineWidth=3;
+      ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,28*(0.5+q));ctx.fill();ctx.stroke();
+      ctx.strokeStyle=`rgba(255,255,255,${0.35*bump*(1-q)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-w/2+16,cy-h/2+10);ctx.lineTo(cx-w/2+16+w*0.3,cy-h/2+10);ctx.stroke();}
+    // 光斑拖影：从中心向外的细长光线 + 圆点
+    ctx.globalCompositeOperation='lighter';const r=rng(41);
+    for(let i=0;i<46;i++){const an=r()*TAU,sp=0.4+r()*0.9,d0=60+r()*80,d1=d0+(600*sp)*easeOut(k)+80,len=40+r()*160*bump,col=i%3===0?'46,230,197':i%3===1?'149,120,255':'220,235,255';
+      const x1=cx+Math.cos(an)*d1,y1=cy+Math.sin(an)*d1,x0=cx+Math.cos(an)*Math.max(d0,d1-len),y0=cy+Math.sin(an)*Math.max(d0,d1-len);
+      ctx.strokeStyle=`rgba(${col},${0.55*bump})`;ctx.lineWidth=1.6+r()*2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+      ctx.fillStyle=`rgba(${col},${0.7*bump})`;ctx.beginPath();ctx.arc(x1,y1,3+r()*5,0,TAU);ctx.fill();}
+    ctx.restore();}
   E.vignette(0.45);
 };
 E.start(D);

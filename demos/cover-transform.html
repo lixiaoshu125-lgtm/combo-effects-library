@@ -2,6 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><title>遮挡变身 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
 // 遮挡变身：小人迎面走来 → 手挡镜头全黑（黑里换装换景）→ 手拿开 → 起跳（动作不断）→ 落地那一拍又换一身。
 const {clamp,smooth,lerp,track,rng}=E;
@@ -19,12 +20,12 @@ const D={
 };
 const VX=360,HZ=560;
 const themes=[
-  {sky:['#8e9bb0','#dfe5ee'],floor:['#5b6270','#464c58'],wall:'#8a94a6',wall2:'#737d90',line:'#eef1f6',win:'#c8d2e0',
-   outfit:{top:'#8a91a0',bottom:'#2b3140',acc:'#c9cfda',hair:'#241a14',hood:true}},
+  {sky:['#7f8ea6','#d8dfea'],floor:['#5b6270','#464c58'],wall:'#8a94a6',wall2:'#737d90',line:'#eef1f6',win:'#c8d2e0',
+   fig:{fill:['#8b93a6','#2b3140'],coat:true,hair:'short',hat:false,rim:'#f2f6ff',skin:'#a8826c',shirt:'#e6e9f0'}},
   {sky:['#2a0f5c','#e0449c'],floor:['#3a1b70','#240f48'],wall:'#5a22a0',wall2:'#411679',line:'#ffd24a',win:'#ff7ad9',
-   outfit:{top:'#ffd23a',bottom:'#2a4bd6',acc:'#ffffff',hair:'#1a1a1a',jacket:true}},
+   fig:{fill:['#f0c030','#2a46c0'],coat:false,hair:'long',hat:false,rim:'#ffb4f0',skin:'#a8826c',shirt:'#ffffff'}},
   {sky:['#4db8c9','#eaf8d6'],floor:['#4aa064','#2f7a4a'],wall:'#2f7a58',wall2:'#215c42',line:'#ffffff',win:'#b8f0c8',
-   outfit:{top:'#e83b3b',bottom:'#f5f1e6',acc:'#ffd23a',hair:'#6a3b1a',cap:true}},
+   fig:{fill:['#e04545','#efe8d6'],coat:false,hair:'short',hat:true,rim:'#fff6d0',skin:'#a8826c',shirt:'#ffffff'}},
 ];
 function themeAt(t){return t<2.3?0:(t<5.0?1:2);}
 function sceneBg(th,t){
@@ -52,85 +53,76 @@ function sceneBg(th,t){
   // 地平线光
   const hg=ctx.createLinearGradient(0,HZ-80,0,HZ+30);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(0.7,'rgba(255,255,255,0.35)');hg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=hg;ctx.fillRect(0,HZ-80,W,110);
 }
-function limb(p,q,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}
-// 正面小人。fy=脚底，h=身高。air=离地高度，up=举手(0..1)，tuck=收腿
-function figure(x,fy,h,ph,o,pose){
-  pose=pose||{};const up=pose.up||0,tuck=pose.tuck||0,air=pose.air||0;
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  const st=Math.sin(ph*TAU),bob=Math.abs(Math.sin(ph*TAU))*h*0.012*(1-tuck);
-  const y0=fy-air,hipY=y0-h*0.5-bob,shY=y0-h*0.8-bob,sw=h*0.15;
-  ctx.fillStyle='rgba(0,0,0,0.28)';ctx.beginPath();ctx.ellipse(x,fy+6,h*0.22*(1-0.3*clamp(air/h,0,1)),h*0.028,0,0,7);ctx.fill();
-  // 腿
-  for(const sg of[-1,1]){const lift=Math.max(0,sg*st)*h*0.06*(1-tuck)+tuck*h*0.17,fx=x+sg*h*(0.07+0.07*tuck);
-    limb([x+sg*h*0.065,hipY],[fx,y0-lift],h*0.085,o.bottom);ctx.fillStyle='#f8f8f8';ctx.beginPath();ctx.ellipse(fx,y0-lift,h*0.07,h*0.03,0,0,7);ctx.fill();}
-  // 帽兜
-  if(o.hood){ctx.fillStyle=o.top;ctx.beginPath();ctx.arc(x,shY-h*0.02,h*0.11,Math.PI,0);ctx.fill();}
-  // 躯干
-  ctx.fillStyle=o.top;ctx.beginPath();ctx.roundRect(x-h*0.145,shY-h*0.03,h*0.29,hipY-shY+h*0.06,h*0.06);ctx.fill();
-  if(o.jacket){ctx.strokeStyle='#fff';ctx.lineWidth=h*0.012;ctx.beginPath();ctx.moveTo(x,shY);ctx.lineTo(x,hipY);ctx.stroke();ctx.fillStyle='#2a4bd6';ctx.fillRect(x-h*0.145,shY+h*0.05,h*0.29,h*0.025);}
-  if(o.hood){ctx.fillStyle='rgba(0,0,0,0.15)';ctx.fillRect(x-h*0.07,hipY-h*0.07,h*0.14,h*0.06);}
-  if(o.cap){ctx.fillStyle=o.acc;ctx.fillRect(x-h*0.145,hipY-h*0.05,h*0.29,h*0.03);}
-  // 手臂
-  for(const sg of[-1,1]){const a=sg*st*0.5;
-    const sx=x+sg*h*0.15,sy=shY+h*0.03;
-    const down=[sx+sg*h*0.04,sy+h*0.34*Math.cos(a)],upv=[sx+sg*h*0.2,sy-h*0.30];
-    const e=[lerp(down[0],upv[0],up),lerp(down[1],upv[1],up)];
-    limb([sx,sy],e,h*0.065,o.top);ctx.fillStyle='#f0c8a4';ctx.beginPath();ctx.arc(e[0],e[1],h*0.04,0,7);ctx.fill();}
-  // 头
-  const hr=h*0.082,hy=shY-h*0.13;
-  ctx.fillStyle='#f0c8a4';ctx.beginPath();ctx.arc(x,hy,hr,0,7);ctx.fill();
-  ctx.fillStyle=o.hair;ctx.beginPath();ctx.arc(x,hy-hr*0.1,hr*1.04,Math.PI,0);ctx.fill();
-  if(o.cap){ctx.fillStyle=o.acc;ctx.beginPath();ctx.arc(x,hy-hr*0.2,hr*1.06,Math.PI,0);ctx.fill();ctx.fillRect(x-hr*1.1,hy-hr*0.25,hr*2.2,hr*0.18);}
-  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x-hr*0.38,hy+hr*0.1,hr*0.09,0,7);ctx.arc(x+hr*0.38,hy+hr*0.1,hr*0.09,0,7);ctx.fill();
-  ctx.strokeStyle='#a0502d';ctx.lineWidth=hr*0.07;ctx.beginPath();ctx.arc(x,hy+hr*0.32,hr*0.3,0.2,Math.PI-0.2);ctx.stroke();
-  ctx.restore();
+const hash=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);};
+function figure(x,fy,h,t,th,jumpU){
+  const f=th.fig;let pose;
+  if(jumpU!=null)pose=FIG.jump(jumpU);else pose=FIG.walk(t*1.35);
+  // 灯光：身后偏上的背光（地平线上的光），另一侧很淡的暖色补光
+  const sh=ctx.createRadialGradient(x,fy+4,5,x,fy+4,h*0.3);sh.addColorStop(0,'rgba(0,0,0,0.5)');sh.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.save();ctx.translate(0,fy+4);ctx.scale(1,0.18);ctx.translate(0,-(fy+4));ctx.fillStyle=sh;ctx.fillRect(x-h*0.35,fy-h*0.3,h*0.7,h*0.6);ctx.restore();
+  FIG.draw(ctx,{x,y:fy,scale:h,view:'front',pose,rim:f.rim,rimMix:0.5,warm:'#ffb890',coat:f.coat,hair:f.hair,hat:f.hat,skin:f.skin,fill:f.fill,shirt:f.shirt,reflect:0.25});
 }
-// 巨大的手：手心对着镜头，从右边扫进来盖住整个画面，再往左扫走
-function hand(cx,rot,t){
-  ctx.save();ctx.translate(cx,830);ctx.rotate(rot);
-  const skin='#f0b48f',shade='#c98a66';
-  const fingers=[[-300,-720,0.0],[-100,-800,0],[100,-780,0],[300,-690,0]];
+// 近镜头的手掌：手心对着镜头、略虚，指缝 / 掌纹有明暗，边缘一道暖色逆光；盖住画面时不是纯黑而是深暖色的皮肤
+function hand(cx,rot){
+  ctx.save();ctx.filter='blur(2.5px)';ctx.translate(cx,820);ctx.rotate(rot);ctx.scale(1.18,1.18);
+  const base='#a8623f',rimc='#ffcfa8';
+  const pg=ctx.createRadialGradient(0,150,40,0,150,620);pg.addColorStop(0,'#c27a52');pg.addColorStop(0.7,'#8a4a30');pg.addColorStop(1,'#5a2c1e');
+  // 指缝背板
+  ctx.fillStyle='#3a1a12';ctx.beginPath();ctx.roundRect(-430,-700,860,1000,120);ctx.fill();
+  const fing=[[-300,-690,1],[-100,-770,1.06],[100,-750,1.04],[300,-650,0.92]];
+  for(const [fx,top] of fing){
+    const fg=ctx.createLinearGradient(fx-95,0,fx+95,0);fg.addColorStop(0,'#7a3d28');fg.addColorStop(0.35,'#c0794f');fg.addColorStop(0.75,'#a8623f');fg.addColorStop(1,'#6a3322');
+    ctx.fillStyle=fg;ctx.beginPath();ctx.roundRect(fx-90,top,180,-top-40,90);ctx.fill();
+    // 指节横纹
+    ctx.strokeStyle='rgba(60,25,15,0.45)';ctx.lineWidth=5;for(const dy of[0.32,0.62]){const y=top+(-top-40)*dy;ctx.beginPath();ctx.moveTo(fx-52,y);ctx.quadraticCurveTo(fx,y+8,fx+52,y);ctx.stroke();}
+    // 指尖高光 + 左侧边缘逆光
+    ctx.fillStyle='rgba(255,220,190,0.22)';ctx.beginPath();ctx.ellipse(fx-8,top+50,48,32,0,0,7);ctx.fill();
+    ctx.strokeStyle=rimc;ctx.globalAlpha=0.55;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(fx+88,top+90);ctx.lineTo(fx+88,-60);ctx.stroke();ctx.globalAlpha=1;}
   // 手掌
-  const g=ctx.createLinearGradient(-420,0,420,0);g.addColorStop(0,'#d99a76');g.addColorStop(0.5,skin);g.addColorStop(1,'#d99a76');
-  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-430,-190,860,900,140);ctx.fill();
-  for(const [fx,top] of fingers.map(f=>[f[0],f[1]])){ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(fx-92,top,184,top*-1-60,92);ctx.fill();
-    ctx.strokeStyle=shade;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(fx-92,top+160);ctx.lineTo(fx-92,-150);ctx.stroke();
-    ctx.strokeStyle='rgba(120,60,40,0.35)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(fx-60,top+260);ctx.lineTo(fx+60,top+260);ctx.moveTo(fx-60,top+420);ctx.lineTo(fx+60,top+420);ctx.stroke();}
+  ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(-430,-200,860,960,170);ctx.fill();
   // 拇指
-  ctx.save();ctx.translate(-410,260);ctx.rotate(-0.9);ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-96,-520,192,560,96);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(-400,250);ctx.rotate(-0.95);const tg=ctx.createLinearGradient(-95,0,95,0);tg.addColorStop(0,'#7a3d28');tg.addColorStop(0.5,'#c0794f');tg.addColorStop(1,'#8a4a30');
+  ctx.fillStyle=tg;ctx.beginPath();ctx.roundRect(-96,-540,192,600,96);ctx.fill();ctx.restore();
   // 掌纹
-  ctx.strokeStyle='rgba(120,60,40,0.4)';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-300,150);ctx.quadraticCurveTo(0,330,280,100);ctx.moveTo(-250,300);ctx.quadraticCurveTo(-40,460,200,300);ctx.stroke();
+  ctx.strokeStyle='rgba(50,20,12,0.5)';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-300,130);ctx.quadraticCurveTo(-20,330,280,80);ctx.moveTo(-250,300);ctx.quadraticCurveTo(-40,470,200,320);ctx.stroke();
+  // 手掌边缘高光（逆光）
+  ctx.strokeStyle=rimc;ctx.globalAlpha=0.5;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-430,100);ctx.lineTo(-430,600);ctx.stroke();ctx.globalAlpha=1;
   ctx.restore();
 }
-const walkD=track([[0,2.5],[2,1.0],[10,1.0]]); // 离镜头的“深度”，1=最近
-const hx=track([[1.95,1700],[2.2,360],[2.45,360],[2.78,-1500]]); // 手的横向位置
-const handRot=track([[1.95,-0.35],[2.2,0],[2.45,0],[2.78,0.25]]);
-const dark=t=>smooth(2.12,2.28,t)*(1-smooth(2.45,2.66,t));
-D.draw=function(t){
-  const thi=themeAt(t),th=themes[thi],o=th.outfit;
-  ctx.save();ctx.translate(Math.sin(t*3.1)*3,Math.cos(t*4.3)*4); // 只留手持的轻微晃，变身那下不震
+const walkD=track([[0,2.5],[2,1.0],[10,1.0]]);
+const hx=track([[1.95,1800],[2.2,360],[2.45,360],[2.78,-1600]]);
+const handRot=track([[1.95,-0.3],[2.2,0],[2.45,0],[2.78,0.2]]);
+// 手近镜头 → 画面压暗到 ~55%（手自己的阴影），不是全黑
+const dark=t=>0.5*smooth(2.1,2.28,t)*(1-smooth(2.45,2.66,t));
+function world(t,thi){
+  const th=themes[thi];
+  ctx.save();ctx.translate(Math.sin(t*3.1)*3,Math.cos(t*4.3)*4);
   sceneBg(th,t);
+  const gl=ctx.createRadialGradient(VX,HZ,10,VX,HZ,520);gl.addColorStop(0,th.line+'55');gl.addColorStop(1,th.line+'00');ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
   const d=walkD(t),h=640/d,fy=HZ+620/d;
-  // 起跳：4.5→5.0 抛物线，5.0 落地
-  let air=0,up=0,tuck=0;
-  if(t>=4.5&&t<5.0){const u=(t-4.5)/0.5;air=300*4*u*(1-u);up=smooth(0,0.25,u)*(1-smooth(0.85,1,u));tuck=smooth(0.1,0.4,u)*(1-smooth(0.7,0.95,u));}
-  const crouch=t>=4.35&&t<4.5?smooth(4.35,4.5,t)*0.0:0;
-  const ph=t*1.35;
-  figure(VX,fy,h,ph,o,{air,up,tuck});
-  // 落地后挥手示意（保持有动作）
+  const ju=(t>=4.34&&t<5.13)?(t-4.34)/0.79:null;
+  figure(VX,fy,h,t,th,ju);
   ctx.restore();
-  // 手挡镜头
-  if(t>1.9&&t<2.85){hand(hx(t),handRot(t),t);}
-  // 全黑
-  ctx.fillStyle=`rgba(0,0,0,${dark(t)})`;ctx.fillRect(0,0,W,H);
-  // 揭开：手移走时的高光边
-  // 落地重拍：闪白 + 冲击
-  if(t>=5.0&&t<5.25)E.zoomBlur(0.14*(1-(t-5.0)/0.25));
+}
+D.draw=function(t){
+  const thi=themeAt(t);
+  // 落地换装：一条斜向的扫描线从脚下向上扫过（线上 = 新装，线下 = 新装，线上方还是旧装），线只是一道细亮边，不闪白
+  const ws=smooth(4.98,5.24,t);
+  if(ws>0&&ws<1&&thi===2){
+    const y=lerp(H+120,-120,ws),sk=160;
+    ctx.save();world(t,1);ctx.restore();
+    ctx.save();ctx.beginPath();ctx.moveTo(0,y+sk);ctx.lineTo(W,y-sk);ctx.lineTo(W,H+10);ctx.lineTo(0,H+10);ctx.closePath();ctx.clip();world(t,2);ctx.restore();
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,y+sk);ctx.lineTo(W,y-sk);ctx.stroke();
+    const gg=ctx.createLinearGradient(0,y,0,y+160);gg.addColorStop(0,'rgba(255,255,255,0.18)');gg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=gg;ctx.beginPath();ctx.moveTo(0,y+sk);ctx.lineTo(W,y-sk);ctx.lineTo(W,y-sk+160);ctx.lineTo(0,y+sk+160);ctx.fill();ctx.restore();
+  } else world(t,ws>=1?2:thi===2?1:thi);
+  if(t>1.9&&t<2.85)hand(hx(t),handRot(t));
+  ctx.fillStyle=`rgba(10,4,2,${dark(t)})`;ctx.fillRect(0,0,W,H);
+  if(t>=5.0&&t<5.25)E.zoomBlur(0.1*(1-(t-5.0)/0.25));
   E.vignette(0.4);
-  // 换装提示条
-  const tag=['普通装 · 灰卫衣','变装 1 · 黄夹克 + 紫色场景','变装 2 · 红衣 + 绿色场景'][thi];
-  const show=(t<2.1||t>2.7)&&!(t>4.9&&t<5.0);
-  if(show)E.text(tag,W/2,215,30,'#fff',{weight:600,shadow:'rgba(0,0,0,0.7)',blur:10});
+  const tag=['普通装 · 灰色长外套','变装 1 · 黄夹克 + 紫色场景','变装 2 · 红衣 + 帽子 + 绿色场景'][ws>=1||t>=5.24?2:thi===2?1:thi];
+  const show=(t<2.1||t>2.7)&&!(t>4.9&&t<5.3);
+  if(show)E.text(tag,W/2,215,38,'#fff',{weight:600,shadow:'rgba(0,0,0,0.7)',blur:10});
 };
 E.start(D);
 </script>

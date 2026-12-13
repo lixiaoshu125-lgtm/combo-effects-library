@@ -2,6 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><title>巨物拉远揭示 · 示意</title></head>
 <body>
 <script src="engine.js"></script>
+<script src="figure.js"></script>
 <script>
 // 巨物拉远揭示：铆钉特写 → 对数速度拉远拉高 → 机器全貌 → 底部小人 → 继续慢拉
 const {clamp,smooth,lerp,track,rng,easeOut}=E;
@@ -35,6 +36,8 @@ function poly(pts,col,stroke,lw){
 function quad(x0,x1,z0,z1,y,col){poly([[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],col);}
 function hash(a,b,c){const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x);}
 const prims=[];
+function SP(c,r,col){prims.push({sphere:true,c,r,col});}
+function CY(c,r,h,col){prims.push({cyl:true,c,r,h,col});}
 function T(x0,x1,y0,y1,z0,z1,col,o,step){step=step||999;
   const nx=Math.max(1,Math.ceil((x1-x0)/step)),ny=Math.max(1,Math.ceil((y1-y0)/step)),nz=Math.max(1,Math.ceil((z1-z0)/step));
   const sx=(x1-x0)/nx,sy=(y1-y0)/ny,sz=(z1-z0)/nz;
@@ -42,26 +45,104 @@ function T(x0,x1,y0,y1,z0,z1,col,o,step){step=step||999;
 }
 // ---------- 机器本体（只做粗的块，细节全在胸甲板上）----------
 const FL={flat:true};const FM={flat:true,stroke:'#2b313b',lw:2};
-T(-16,-2,0,4,-10,9,'#6a7280',FM);T(2,16,0,4,-10,9,'#6a7280',FM);                 // 脚
-T(-14,-3,4,44,-6,6,'#a0a9b8',FM);T(3,14,4,44,-6,6,'#a0a9b8',FM);                  // 腿
-T(-17,17,44,56,-8.5,8.5,'#848c9a',FM);                                          // 髋
-T(-21,21,56,91,-12,12,'#a2abba',FM,36);                                    // 躯干（前表面另画）
-T(-14,14,60,88,12,20,'#6c7380',FM);                                             // 背包
-T(21,31,78,96,-10,10,'#c0c8d6',FM);T(-31,-21,78,96,-10,10,'#c0c8d6',FM);          // 肩甲
-T(23,30,40,78,-5,5,'#a0a9b8',FM);T(-30,-23,40,78,-5,5,'#a0a9b8',FM);              // 手臂
-T(23,31,34,40,-5,5,'#6a7280',FM);T(-31,-23,34,40,-5,5,'#6a7280',FM);              // 手
-T(-4,4,91,93,-4,4,'#6a7280',FM);T(-8,8,93,110,-7,7,'#c0c8d6',FM);                  // 脖子、头
-T(-6,6,100,103,-7.1,-6.9,'#ff9a3c',FL);                                      // 眼缝
+// ---------- 机器本体：平滑轮廓（圆角 + 圆柱关节 + 一侧逆光边），按各自所在的深度平面画 ----------
+const LIT=['#cdd4df','#a3acbb','#6d7686','#4a5262'];
+function sp(pts,z){return pts.map(q=>E.P([q[0],q[1],z]));}
+function rpath(P,f){const n=P.length;ctx.beginPath();
+  for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n];
+    const p1=[b.x+(a.x-b.x)*f,b.y+(a.y-b.y)*f],p2=[b.x+(c.x-b.x)*f,b.y+(c.y-b.y)*f];
+    if(i===0)ctx.moveTo(p1[0],p1[1]);else ctx.lineTo(p1[0],p1[1]);ctx.quadraticCurveTo(b.x,b.y,p2[0],p2[1]);}
+  ctx.closePath();}
+function hgrad(P,cols){let x0=1e9,x1=-1e9;for(const q of P){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);}if(x1-x0<1)x1=x0+1;
+  const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,cols[0]);g.addColorStop(0.35,cols[1]);g.addColorStop(0.8,cols[2]);g.addColorStop(1,cols[3]);return g;}
+function part(pts,z,f,cols,o){o=o||{};const P=sp(pts,z);if(P.some(q=>q.z<NEAR))return;
+  rpath(P,f==null?0.25:f);ctx.fillStyle=hgrad(P,cols||LIT);ctx.fill();
+  const k=P[0].k;ctx.save();rpath(P,f==null?0.25:f);ctx.strokeStyle='rgba(18,22,30,0.55)';ctx.lineWidth=Math.max(0.8,k*0.07);ctx.stroke();ctx.restore();
+  // 右侧逆光边
+  let x0=1e9,x1=-1e9;for(const q of P){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);}
+  ctx.save();rpath(P,f==null?0.25:f);const g=ctx.createLinearGradient(x0,0,x1+1,0);g.addColorStop(0,'rgba(190,225,255,0)');g.addColorStop(0.9,'rgba(190,225,255,0)');g.addColorStop(1,'rgba(200,232,255,0.95)');ctx.strokeStyle=g;ctx.lineWidth=Math.max(1,k*0.16);ctx.stroke();ctx.restore();
+  return P;}
+// 圆柱关节：长轴沿左右，竖向渐变（中间亮），两端小椭圆
+function cylH(x0,x1,y0,y1,z){const P=sp([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],z);if(P.some(q=>q.z<NEAR))return;
+  const g=ctx.createLinearGradient(0,P[3].y,0,P[0].y);g.addColorStop(0,'#2b313c');g.addColorStop(0.3,'#7a8394');g.addColorStop(0.5,'#c3cad6');g.addColorStop(0.75,'#5a6272');g.addColorStop(1,'#232831');
+  ctx.fillStyle=g;ctx.fillRect(P[0].x,P[3].y,P[1].x-P[0].x,P[0].y-P[3].y);
+  const ry=(P[0].y-P[3].y)/2,cy=(P[0].y+P[3].y)/2;for(const sx of[P[0].x,P[1].x]){ctx.fillStyle='#3a414e';ctx.beginPath();ctx.ellipse(sx,cy,Math.max(1,ry*0.28),ry,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(200,225,255,0.5)';ctx.lineWidth=1;ctx.stroke();}}
+function lamp(x0,x1,y0,y1,z,col){const P=sp([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],z);if(P.some(q=>q.z<NEAR))return;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(P[0].x,P[3].y,P[1].x-P[0].x,P[0].y-P[3].y,2);ctx.fill();}
+const CYAN='#7ef2ff',AMB='#ff9a3c',OR='#d88a3a',DK=['#7a8393','#586070','#3a414e','#7aa6d2'],MID=['#b9c1ce','#929bab','#5b6474','#8ab4e0'];
+function robot(){
+  const ctx_=ctx;
+  // 背包（最远）
+  part([[-13,60],[13,60],[15,86],[8,92],[-8,92],[-15,86]],14,0.2,DK);
+  for(const sx of[-1,1]){const X=v=>sx*v;
+    // 腿：脚 → 踝柱 → 小腿 → 膝柱 → 大腿
+    part([[X(3),0],[X(16),0],[X(17.5),3],[X(15),5.5],[X(4),5.5],[X(2.5),3]].sort(()=>0),-8,0.3,DK);
+    cylH(Math.min(X(5),X(13)),Math.max(X(5),X(13)),5.5,9.5,-6);
+    part([[X(4.5),9],[X(13),9],[X(14),24],[X(3.5),24]],-6,0.18,LIT);
+    part([[X(5.8),11],[X(12.2),11],[X(12.8),23],[X(5.2),23]],-7,0.2,MID);
+    part([[X(5.8),19],[X(12.6),19],[X(12.6),21],[X(5.4),21]],-7.2,0.1,['#e8a55a','#d88a3a','#a8641f','#ffc78a']);
+    lamp(Math.min(X(8),X(9)),Math.max(X(8),X(9)),11.5,17,-7.4,CYAN);
+    cylH(Math.min(X(3),X(14)),Math.max(X(3),X(14)),24,31,-6);
+    part([[X(5),25.5],[X(12),25.5],[X(11),32],[X(6),32]],-8,0.3,MID);lamp(Math.min(X(7),X(10)),Math.max(X(7),X(10)),27,29,-8.3,AMB);
+    part([[X(3.5),31],[X(14),31],[X(13.5),44],[X(3.5),44]],-6,0.18,LIT);
+    part([[X(5),33],[X(12.5),33],[X(12.5),43],[X(5),43]],-7,0.2,MID);
+    // 手臂：肩柱 → 上臂 → 肘柱 → 前臂 → 手
+    cylH(Math.min(X(21),X(31)),Math.max(X(21),X(31)),80,90,-4);
+    part([[X(23),66],[X(30),66],[X(29.5),84],[X(23.5),84]],-3,0.35,LIT);
+    cylH(Math.min(X(22),X(31)),Math.max(X(22),X(31)),60,67,-3);
+    part([[X(22.5),43],[X(30.5),43],[X(30),60],[X(23),60]],-3.5,0.2,LIT);
+    part([[X(23.6),45],[X(29.6),45],[X(29.4),58],[X(23.8),58]],-6.5,0.25,MID);lamp(Math.min(X(25),X(28)),Math.max(X(25),X(28)),54,56,-6.8,AMB);
+    part([[X(23),34],[X(31),34],[X(30.5),42.5],[X(23.5),42.5]],-4,0.35,DK);
+  }
+  // 髋
+  part([[-17,44],[17,44],[18.5,56],[-18.5,56]],-8.5,0.2,LIT);
+  part([[-6,44.5],[6,44.5],[5,52],[-5,52]],-9.6,0.3,DK);lamp(-3,3,47,49,-9.8,AMB);
+  // 脖子 + 躯干（胸甲用曲线轮廓，带格子细节在其中）
+  cylH(-4.5,4.5,91,96,-4);
+}
+function chestPath(){ // 圆润的胸甲轮廓（世界坐标，平面 z=ZF）
+  const pts=[[-18,56],[18,56],[22.5,63],[23,84],[17,92.5],[-17,92.5],[-23,84],[-22.5,63]];return sp(pts,ZF);}
+function drawChest(t){
+  const P=chestPath();if(P.some(q=>q.z<NEAR))return;
+  ctx.save();rpath(P,0.22);ctx.clip();
+  chestBase();
+  for(let i=0;i<NX;i++)for(let j=0;j<NY;j++)cell(X0+i*S0,Y0+j*S0,S0,0,1);
+  reactor(t);
+  // 胸甲上下缘的明暗（立体感）
+  let y0=1e9,y1=-1e9;for(const q of P){y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);}
+  const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(255,255,255,0.10)');g.addColorStop(0.15,'rgba(255,255,255,0)');g.addColorStop(0.8,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.28)');ctx.fillStyle=g;ctx.fillRect(0,y0,E.W,y1-y0);
+  ctx.restore();
+  // 描边 + 右侧逆光边
+  let x0=1e9,x1=-1e9;for(const q of P){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);}
+  const k=P[0].k;ctx.save();rpath(P,0.22);ctx.strokeStyle='rgba(18,22,30,0.6)';ctx.lineWidth=Math.max(1,k*0.12);ctx.stroke();
+  const gg=ctx.createLinearGradient(x0,0,x1+1,0);gg.addColorStop(0,'rgba(190,225,255,0)');gg.addColorStop(0.92,'rgba(190,225,255,0)');gg.addColorStop(1,'rgba(205,235,255,0.95)');ctx.strokeStyle=gg;ctx.lineWidth=Math.max(1.5,k*0.22);ctx.stroke();ctx.restore();
+  // 腰带
+  part([[-19,54.5],[19,54.5],[19,57.5],[-19,57.5]],ZF-0.4,0.3,DK);lamp(-4,4,55.6,56.6,ZF-0.9,AMB);
+}
+function drawUpper(){
+  for(const sx of[-1,1]){const X=v=>sx*v;
+    // 肩甲：圆润的穹顶 + 橙色标线 + 小灯
+    const c=E.P([X(26.5),87,-11]);if(c.z>NEAR){const rx=7.2*c.k,ry=6.8*c.k;
+      const g=ctx.createRadialGradient(c.x-rx*0.3*sx,c.y-ry*0.4,ry*0.1,c.x,c.y,rx*1.1);g.addColorStop(0,'#d7dde8');g.addColorStop(0.55,'#98a1b1');g.addColorStop(1,'#4a5262');
+      ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(c.x,c.y,rx,ry,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(18,22,30,0.55)';ctx.lineWidth=Math.max(1,c.k*0.1);ctx.stroke();
+      ctx.strokeStyle='rgba(200,232,255,0.9)';ctx.lineWidth=Math.max(1.4,c.k*0.2);ctx.beginPath();ctx.ellipse(c.x,c.y,rx,ry,0,-0.5,0.55);ctx.stroke();
+      ctx.fillStyle=OR;ctx.beginPath();ctx.ellipse(c.x,c.y+ry*0.05,rx*0.92,ry*0.14,0,0,TAU);ctx.fill();
+      ctx.fillStyle=CYAN;ctx.beginPath();ctx.arc(c.x,c.y-ry*0.45,Math.max(1.2,c.k*0.4),0,TAU);ctx.fill();}}
+  // 头：圆润头盔 + 琥珀色视窗 + 天线
+  part([[-8.5,96],[8.5,96],[9.5,106],[6,112],[-6,112],[-9.5,106]],-7,0.3,MID);
+  part([[-6.6,100],[6.6,100],[6.6,104],[-6.6,104]],-7.6,0.5,['#ffb55a','#ff9a3c','#c26a1c','#ffd49a']);
+  lamp(-8.2,-7.2,97,100,-7.8,CYAN);lamp(7.2,8.2,97,100,-7.8,CYAN);
+  const a=E.P([5,112,-4]),b=E.P([5,121,-4]);if(a.z>NEAR&&b.z>NEAR){ctx.strokeStyle='#9aa3b2';ctx.lineWidth=Math.max(1,a.k*0.3);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.fillStyle='#ff5a5a';ctx.beginPath();ctx.arc(b.x,b.y,Math.max(1.2,a.k*0.45),0,TAU);ctx.fill();}
+}
 // ---------- 胸甲：按屏幕大小逐级细分的钢板 + 铆钉 ----------
-const X0=-21,Y0=56,S0=3.5,NX=12,NY=10;
+const X0=-22,Y0=56,S0=44/12,NX=12,NY=10;
 const ctx=E.ctx;
-function steel(x,y,lv){const h=hash(x,y,lv),g=118+h*40-(y-56)*0.35;let r=g,gg=g+4,b=g+14;
-  if(lv>=1&&hash(x+1,y+3,lv)<0.07){r=165;gg=100;b=55;}        // 橙漆板
-  else if(lv>=1&&hash(x+9,y+5,lv)<0.10){r=120;gg=92;b=72;}    // 锈
+function steel(x,y,lv){const h=hash(x,y,lv),g=(lv?118+h*30:150+h*8)-(y-56)*(lv?0.35:1.0);let r=g,gg=g+4,b=g+14;
+  if(lv>=1&&hash(x+1,y+3,lv)<0.035){r=165;gg=100;b=55;}        // 橙漆板
+  else if(lv>=1&&hash(x+9,y+5,lv)<0.05){r=120;gg=92;b=72;}    // 锈
   return `rgb(${r|0},${gg|0},${b|0})`;}
 function cell(x0,y0,s,lv,al){
   const cx=x0+s/2,cy=y0+s/2;const c=E.P([cx,cy,ZF]);
-  const pad=s*c.k;
+  const pad=s*c.k;if(lv===0)al*=smooth(30,85,pad);if(al<=0.01)return;
   if(c.z>NEAR&&(c.x<-pad||c.x>E.W+pad||c.y<-pad||c.y>E.H+pad))return;
   const px=pad;ctx.save();ctx.globalAlpha=al;
   poly([[x0,y0,ZF],[x0+s,y0,ZF],[x0+s,y0+s,ZF],[x0,y0+s,ZF]],'#20262f');        // 缝
@@ -82,6 +163,20 @@ function cell(x0,y0,s,lv,al){
       ctx.strokeStyle='rgba(235,240,250,0.25)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(q1.x,q1.y);ctx.lineTo(q2.x,q2.y);ctx.stroke();}}
   ctx.restore();
 }
+function chestBase(){
+  const W0=NX*S0,H0=NY*S0,pts=[[X0,Y0,ZF],[X0+W0,Y0,ZF],[X0+W0,Y0+H0,ZF],[X0,Y0+H0,ZF]];
+  const a=E.P([0,Y0+H0,ZF]),b=E.P([0,Y0,ZF]);if(a.z<NEAR||b.z<NEAR)return;
+  const g=ctx.createLinearGradient(0,a.y,0,b.y);g.addColorStop(0,'#aab3c2');g.addColorStop(0.5,'#8a93a3');g.addColorStop(1,'#646c7a');
+  poly(pts,g);
+  // 大块装甲板的接缝：3×2 大分块，缝线暗 + 下沿一线亮
+  for(let i=1;i<3;i++){const x=X0+W0*i/3;poly([[x-0.2,Y0,ZF],[x+0.2,Y0,ZF],[x+0.2,Y0+H0,ZF],[x-0.2,Y0+H0,ZF]],'rgba(20,24,32,0.7)');poly([[x+0.2,Y0,ZF],[x+0.45,Y0,ZF],[x+0.45,Y0+H0,ZF],[x+0.2,Y0+H0,ZF]],'rgba(255,255,255,0.18)');}
+  {const y=Y0+H0*0.5;poly([[X0,y-0.2,ZF],[X0+W0,y-0.2,ZF],[X0+W0,y+0.2,ZF],[X0,y+0.2,ZF]],'rgba(20,24,32,0.7)');poly([[X0,y-0.45,ZF],[X0+W0,y-0.45,ZF],[X0+W0,y-0.2,ZF],[X0,y-0.2,ZF]],'rgba(255,255,255,0.18)');}
+  // 橙色警示条（一块大板上）+ 编号
+  poly([[X0+W0*2/3+1,Y0+H0*0.5+1.2,ZF],[X0+W0-1,Y0+H0*0.5+1.2,ZF],[X0+W0-1,Y0+H0*0.5+3.6,ZF],[X0+W0*2/3+1,Y0+H0*0.5+3.6,ZF]],'#c97b32');
+  // 通风格栅
+  for(let k=0;k<6;k++){const y=Y0+3+k*1.1;poly([[X0+3,y,ZF],[X0+12,y,ZF],[X0+12,y+0.5,ZF],[X0+3,y+0.5,ZF]],'rgba(25,28,36,0.8)');}
+  const p=E.P([X0+W0*5/6,Y0+H0*0.5+2.4,ZF]);if(p.z>0.3)E.text('MK-7',p.x,p.y,Math.min(40,Math.max(0,p.k*1.6)),'rgba(30,20,10,0.8)',{weight:800});
+}
 function reactor(t){
   const cx=0,cy=74,z=ZF-0.01;const pulse=0.85+0.15*Math.sin(t*2.2);
   const disc=(r,col)=>{const pts=[];for(let i=0;i<36;i++){const a=i/36*TAU;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r,z]);}poly(pts,col);};
@@ -91,8 +186,13 @@ function reactor(t){
 }
 function ground(){
   quad(-3000,3000,-3000,3000,0,'#6e5a47');
-  quad(-70,70,-70,26,0.01,'#565b68');
-  for(let x=-70;x<70;x+=14)for(let z=-70;z<26;z+=14)if(((x+70)/14+(z+70)/14)%2===0)quad(x,x+14,z,z+14,0.02,'#5e6472');
+  quad(-70,70,-70,26,0.01,'#555b68');
+  quad(-70,70,-70,26,0.012,'rgba(40,44,56,0.25)');
+  // 少量接缝线（不是格子）：每 35 米一道，淡
+  for(const x of[-35,0,35])quad(x-0.3,x+0.3,-70,26,0.02,'rgba(30,34,44,0.5)');
+  for(const z of[-35,0])quad(-70,70,z-0.3,z+0.3,0.02,'rgba(30,34,44,0.5)');
+  // 机器脚下一圈黄黑警戒线
+  quad(-70,70,-14,-12.4,0.03,'rgba(224,170,60,0.55)');
 }
 function note(txt,x,y,a,al){E.text(txt,x,y,al||30,'#fff',{alpha:a,shadow:'rgba(0,0,0,0.9)',blur:8});}
 
@@ -104,14 +204,15 @@ D.draw=function(t){
   const rum=smooth(7.4,8.2,t)*1.6;                 // 低音下潜：细微的低频震
   ctx.save();ctx.translate(Math.sin(t*37)*rum,Math.cos(t*29)*rum);
   E.bg('#27355a','#e2a672');
+  ctx.save();{const bl=7*(1-smooth(6.2,8.4,t));if(bl>0.3)ctx.filter=`blur(${bl}px)`;}
   ground();
-  for(const p of prims){const q=E.P(p.c);if(q.z<-4)continue;E.box(p.c,p.s,p.col,p.o);}
+  ctx.restore();
+  for(const p of prims){const q=E.P(p.c);if(q.z<-4)continue;if(p.sphere)E.sphere(p.c,p.r,p.col);else if(p.cyl)E.cylinder(p.c,p.r,p.h,p.col,{seg:10});else E.box(p.c,p.s,p.col,p.o);}
   E.flush();
-  for(let i=0;i<NX;i++)for(let j=0;j<NY;j++)cell(X0+i*S0,Y0+j*S0,S0,0,1);
-  reactor(t);
+  robot();drawChest(t);drawUpper();
   // 小人：站在机器脚前的广场上
-  E.person(PERSON,Math.PI,'#ff8a1f',{legColor:'#3a2a1a',armL:0.2,armR:-0.2,skin:'#f0c8a0'});
   E.flush();
+  {const a=E.P(PERSON);if(a.z>0.5)FIG.draw(ctx,{x:a.x,y:a.y,scale:a.k*1.8,yaw:0,pose:FIG.stand(),rim:'#ffe2b0',rimMix:0.5,warm:'#ff9a50',fill:['#ff9a2a','#8a4a10'],coat:false,hair:'short'});}
   // 小人出现：重拍时圈出来 + 标注尺寸
   const pa=smooth(BEAT,BEAT+0.4,t);
   if(pa>0){const p=E.P([PERSON[0],0.9,PERSON[2]]);if(p.z>0.5){
