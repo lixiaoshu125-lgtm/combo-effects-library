@@ -13515,8 +13515,8 @@
      {
       "lib": "sound",
       "lib_name": "声音库",
-      "id": "own-ff7be659",
-      "name": "开关按下（点击加亮音）",
+      "id": "own-e26cbdfa",
+      "name": "重型开关合上",
       "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
      }
     ]
@@ -13575,8 +13575,8 @@
      {
       "lib": "sound",
       "lib_name": "声音库",
-      "id": "own-52c08058",
-      "name": "甩镜嗖声 A（轻快空气声）",
+      "id": "own-bfc51698",
+      "name": "甩镜嗖声 B（带低音尾）",
       "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
      },
      {
@@ -13731,9 +13731,9 @@
      {
       "lib": "camera",
       "lib_name": "运镜库",
-      "id": "adcam-screen-zoom",
-      "name": "界面放大",
-      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-screen-zoom"
+      "id": "adcam-static",
+      "name": "固定镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-static"
      },
      {
       "lib": "pack",
@@ -13782,11 +13782,11 @@
     "what": "A 式：三行错峰沿上抛弧线飞出，飞行中行的样子淡出、卡片的样子淡入，沿运动方向有速度模糊；面板原位塌成虚线留白。",
     "parts": [
      {
-      "lib": "fx",
-      "lib_name": "转场特效库",
-      "id": "tf-blur-transition",
-      "name": "模糊转场",
-      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-blur-transition"
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "速度模糊（只在飞行段）",
+      "url": ""
      },
      {
       "lib": "pack",
@@ -13837,9 +13837,9 @@
      {
       "lib": "camera",
       "lib_name": "运镜库",
-      "id": "adcam-push-in",
-      "name": "推镜头",
-      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-push-in"
+      "id": "adcam-screen-zoom",
+      "name": "界面放大",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-screen-zoom"
      },
      {
       "lib": "pack",
@@ -13851,8 +13851,8 @@
      {
       "lib": "sound",
       "lib_name": "声音库",
-      "id": "own-1a56b41d",
-      "name": "界面轻点（木质 tick）",
+      "id": "own-56aa3ff1",
+      "name": "笔记本键盘清脆打字（约十下）",
       "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
      }
     ]
@@ -13883,9 +13883,9 @@
      {
       "lib": "camera",
       "lib_name": "运镜库",
-      "id": "adcam-pull-out",
-      "name": "拉镜头",
-      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+      "id": "adcam-screen-zoom",
+      "name": "界面放大",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-screen-zoom"
      },
      {
       "lib": "pack",
@@ -13939,6 +13939,7 @@
    ],
    "prompts": [],
    "pitfalls": [
+    "参数照抄作者的卡，我们没用 HyperFrames 验过（作者说是在占位素材上调的起点，真实素材要回验）。",
     "A 式如果面板行飞走后原位完好如初，观众会当成复制，语义全失，行槽一定要塌陷。",
     "A 式的弹簧会过冲，进度可能短暂超过 1，透明度要夹在 0–1，不然穿帮。",
     "B 式呼吸的中心要是树的视觉重心，不是画面中心，否则读成整屏缩放。",
@@ -13950,7 +13951,7 @@
   "demo": {
    "video": "media/canvas-materialize-moves.mp4",
    "poster": "media/canvas-materialize-moves.jpg",
-   "note": "预览片是 video-shotcraft 作者渲染的样片（Apache-2.0），横屏垫成竖屏，没有声音；前 5 秒是 A 式（panel-to-canvas），后 6 秒是 B 式（diagram-cascade），两段接起来；界面内容是作者的演示页。"
+   "note": "预览片是 video-shotcraft 作者渲染的样片（Apache-2.0），横屏垫成竖屏，没有声音；前 5 秒是 A 式（panel-to-canvas），后 6 秒是 B 式（diagram-cascade），两段接起来；界面内容是作者的演示页；参数没用 HyperFrames 验过。"
   },
   "refs": [
    {
@@ -14130,11 +14131,11 @@
     "what": "状态行跳成「已建成」，秒表定格，蓝图网格退到 30%，媒体卡亮一档，停留约 1.7 秒。",
     "parts": [
      {
-      "lib": "fx",
-      "lib_name": "转场特效库",
-      "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
-      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "蓝图网格退到 30%",
+      "url": ""
      },
      {
       "lib": "sound",
@@ -14158,6 +14159,7 @@
    ],
    "prompts": [],
    "pitfalls": [
+    "参数照抄作者的卡，我们没用 HyperFrames 验过（作者说是在占位素材上调的起点，真实素材要回验）。",
     "换页面模板后每个组件的槽位尺寸要重测，否则组件在扫描线到达前就飞入。",
     "角标是组件内的 SVG，组件自己如果 overflow:hidden 会把外扩的角标裁掉，裁切放在里层。",
     "页面底色「刷出来」用扫描线位置做遮罩，蓝图网格是另一层，别把网格也遮掉，否则扫描线下方死黑。",
@@ -14169,7 +14171,7 @@
   "demo": {
    "video": "media/scanline-assemble-flyin.mp4",
    "poster": "media/scanline-assemble-flyin.jpg",
-   "note": "预览片是 video-shotcraft 作者渲染的样片（Apache-2.0），横屏垫成竖屏，没有声音；页面内容是作者自己的落地页。"
+   "note": "预览片是 video-shotcraft 作者渲染的样片（Apache-2.0），横屏垫成竖屏，没有声音；页面内容是作者自己的落地页；参数没用 HyperFrames 验过。"
   },
   "refs": [
    {
@@ -14292,18 +14294,18 @@
     "what": "界面蒸发：侧栏、属性面板、画布上的卡片、工具条两端依次向画外散开，带轻微模糊；灰底压成黑；同时按钮滑向屏心并放大。",
     "parts": [
      {
-      "lib": "fx",
-      "lib_name": "转场特效库",
-      "id": "tf-blur-transition",
-      "name": "模糊转场",
-      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-blur-transition"
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "元素各自带模糊散出",
+      "url": ""
      },
      {
-      "lib": "fx",
-      "lib_name": "转场特效库",
-      "id": "fx-vignette",
-      "name": "暗角",
-      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-vignette"
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "底色压黑",
+      "url": ""
      },
      {
       "lib": "pack",
@@ -14368,8 +14370,8 @@
      {
       "lib": "sound",
       "lib_name": "声音库",
-      "id": "own-de9e5cb4",
-      "name": "宝箱闪烁亮音",
+      "id": "own-6a8f8d08",
+      "name": "落版弹出：精装书轻合一声",
       "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
      }
     ]
@@ -14387,6 +14389,7 @@
    ],
    "prompts": [],
    "pitfalls": [
+    "参数照抄作者的卡，我们没用 HyperFrames 验过（作者说是在占位素材上调的起点，真实素材要回验）。",
     "任何蒸发层从按钮前面飘过都是穿帮，按钮的层级要压最顶。",
     "按钮不迁移，黑场上就是角落里一颗小按钮，读成漏删；顺序是先迁移后淡出，不能反。",
     "先蒸发按钮所在层，会读成全卡崩塌；中心先空读成故障。",
@@ -14398,7 +14401,7 @@
   "demo": {
    "video": "media/ui-strip-away-outro.mp4",
    "poster": "media/ui-strip-away-outro.jpg",
-   "note": "预览片是 video-shotcraft 作者渲染的样片（Apache-2.0），横屏垫成竖屏，没有声音；界面和字标是作者的演示内容。"
+   "note": "预览片是 video-shotcraft 作者渲染的样片（Apache-2.0），横屏垫成竖屏，没有声音；界面和字标是作者的演示内容；参数没用 HyperFrames 验过。"
   },
   "refs": [
    {
