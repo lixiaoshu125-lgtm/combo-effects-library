@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>光在不动的产品上走 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 光在不动的产品上走：① 先亮轮廓再整体亮起 → ② 高光沿侧棱变宽变亮 → ③ 条状反光滑过玻璃面 → 附：翻转时倒影依次扫过镜片
+// 产品是通用造型（保温杯、一块玻璃板、一个三镜头模组），不是真实品牌。右下角小图画的是灯在哪、往哪走。
+const {clamp,smooth,lerp,easeOut}=E;
+const W=720,H=1280,CX=360,CY=680;
+const ctx=E.ctx;
+const D={
+  title:'光在不动的产品上走', dur:8,
+  segs:[
+    {t0:0,t1:2, label:'① 先亮轮廓 · 再整体亮起', parts:'运镜库 · 固定镜头 · 包装 · 轮廓光'},
+    {t0:2,t1:4, label:'② 高光沿侧棱变宽变亮', parts:'运镜库 · 缓慢数字推近 · 包装 · 窄条灯高光'},
+    {t0:4,t1:6, label:'③ 条状反光滑过玻璃面', parts:'运镜库 · 固定镜头 · 声音库 · 光扫过金属的闪光'},
+    {t0:6,t1:8, label:'附 · 翻转时倒影扫过镜片', parts:'运镜库 · 产品入场转正 · 包装 · 柔光板倒影'},
+  ],
+  beats:[],
+};
+function rr(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+const OR=(a)=>`rgba(255,128,48,${clamp(a,0,1)})`;
+// —— 保温杯（①②用）：bright 整体亮度 0–1，rim 轮廓光 0–1，hl 侧棱高光 {w 宽, a 亮}
+const X0=230,X1=490,Y0=330,Y1=960;
+function cupPath(){ctx.beginPath();rr(ctx,X0+10,Y0,X1-X0-20,74,24);rr(ctx,X0,Y0+74,X1-X0,Y1-Y0-74,30);}
+function cup(bright,rim,hl){
+  ctx.save();cupPath();ctx.clip();
+  const v=(k)=>{const b=Math.round(4+k*bright*150);return `rgb(${b},${b},${Math.round(b*1.05)})`;};
+  const g=ctx.createLinearGradient(X0,0,X1,0);g.addColorStop(0,v(0.10));g.addColorStop(0.28,v(0.62));g.addColorStop(0.55,v(0.34));g.addColorStop(1,v(0.07));
+  ctx.fillStyle=g;ctx.fillRect(X0,Y0,X1-X0,Y1-Y0);
+  if(hl&&hl.a>0){const x=X1-16-hl.w/2;const s=ctx.createLinearGradient(x-hl.w/2-6,0,x+hl.w/2+6,0);
+    s.addColorStop(0,'rgba(255,255,255,0)');s.addColorStop(0.5,`rgba(255,255,255,${hl.a})`);s.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=s;ctx.fillRect(X0,Y0,X1-X0,Y1-Y0);}
+  // 背后两侧的暖橙轮廓光：只贴着边
+  let e=ctx.createLinearGradient(X0,0,X0+18,0);e.addColorStop(0,OR(rim));e.addColorStop(1,OR(0));ctx.fillStyle=e;ctx.fillRect(X0,Y0,18,Y1-Y0);
+  e=ctx.createLinearGradient(X1,0,X1-18,0);e.addColorStop(0,OR(rim));e.addColorStop(1,OR(0));ctx.fillStyle=e;ctx.fillRect(X1-18,Y0,18,Y1-Y0);
+  e=ctx.createLinearGradient(0,Y0,0,Y0+12);e.addColorStop(0,OR(rim*0.7));e.addColorStop(1,OR(0));ctx.fillStyle=e;ctx.fillRect(X0,Y0,X1-X0,12);
+  ctx.fillStyle='rgba(0,0,0,0.85)';ctx.fillRect(X0,Y0+72,X1-X0,4);
+  ctx.restore();
+  if(rim>0){ctx.save();cupPath();ctx.shadowColor=OR(0.8*rim);ctx.shadowBlur=22;ctx.strokeStyle=OR(0.3*rim);ctx.lineWidth=1.5;ctx.stroke();ctx.restore();}
+}
+// —— 右下角小图：灯在哪、往哪走
+const IX=596,IY=1128;
+function insetBox(title){ctx.save();ctx.fillStyle='rgba(255,255,255,0.05)';ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1;ctx.beginPath();rr(ctx,500,1046,192,158,10);ctx.fill();ctx.stroke();ctx.restore();
+  E.text(title,512,1064,17,'#8e9aa8',{align:'left',weight:500});}
+function lamp(x,y,len,col,on,ang){ctx.save();ctx.translate(IX+x,IY+y);ctx.rotate(ang==null?Math.atan2(y,x)+Math.PI/2:ang);
+  ctx.globalAlpha=0.22+0.78*clamp(on,0,1);ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineWidth=2+3*clamp(on,0,1);
+  if(on>0.3){ctx.shadowColor=col;ctx.shadowBlur=10*on;}ctx.beginPath();ctx.moveTo(-len/2,0);ctx.lineTo(len/2,0);ctx.stroke();ctx.restore();}
+function camIcon(x,y,ang){ctx.save();ctx.translate(IX+x,IY+y);ctx.rotate(ang||0);ctx.fillStyle='#8e9aa8';ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(-8,6);ctx.lineTo(8,6);ctx.closePath();ctx.fill();ctx.restore();}
+function arrow(x0,y0,x1,y1){ctx.save();ctx.translate(IX,IY);ctx.strokeStyle='rgba(159,225,255,0.75)';ctx.fillStyle='rgba(159,225,255,0.75)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([]);const a=Math.atan2(y1-y0,x1-x0);ctx.translate(x1,y1);ctx.rotate(a);ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-4,-4);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.restore();}
+function dot(r){ctx.save();ctx.fillStyle='#5b616b';ctx.beginPath();ctx.arc(IX,IY,r,0,7);ctx.fill();ctx.restore();}
+function cap(a,b){E.text(a,40,1104,24,'#ffd166',{align:'left',weight:700});E.text(b,40,1142,23,'#d5dbe3',{align:'left',weight:500});}
+function fadeIn(u){const k=1-smooth(0,0.22,u);if(k>0){ctx.fillStyle=`rgba(0,0,0,${k})`;ctx.fillRect(0,0,W,H);}}
+
+D.draw=function(t){
+  E.bg('#010102','#040506');
+  if(t<2){                                   // ① 先只亮轮廓（约 1 秒），再整体亮起（0.5 秒）
+    const rim=smooth(0.1,0.5,t),bright=smooth(1.0,1.5,t);
+    cup(bright,rim,null);
+    insetBox('顶视图');dot(13);camIcon(0,54);
+    lamp(-36,-44,22,'#ff8030',rim);lamp(36,-44,22,'#ff8030',rim);lamp(-40,40,52,'#f2f4f7',bright);lamp(52,26,20,'#ffffff',bright);
+    cap('产品不动 · 1.5 秒内','背后两侧的窄条灯先亮，正面的灯后亮');
+    fadeIn(t);
+  }else if(t<4){                             // ② 侧棱上的高光 1.4 秒里慢慢变宽变亮，机身跟着亮一点
+    const u=t-2,k=smooth(0.45,1.85,u),s=lerp(1.26,1.3,smooth(0,2,u));
+    ctx.save();ctx.translate(CX,CY);ctx.scale(s,s);ctx.translate(-CX,-CY);
+    cup(0.26+0.3*k,0.85,{w:lerp(3,64,k),a:lerp(0.12,0.95,k)});ctx.restore();
+    insetBox('顶视图');dot(13);camIcon(0,54);
+    lamp(-36,-44,22,'#ff8030',0.85);lamp(36,-44,22,'#ff8030',0.85);lamp(-40,40,52,'#f2f4f7',0.3);
+    arrow(68,-10,58,30);lamp(lerp(64,50,k),lerp(-14,34,k),20,'#ffffff',0.4+0.6*k);
+    cap('产品不动 · 1.4 秒','窄长条灯慢慢挪到正对侧棱，高光变宽');
+    fadeIn(u);
+  }else if(t<6){                             // ③ 一条斜的条状反光在玻璃面上滑过去
+    const u=t-4,k=smooth(0.35,1.75,u),xc=lerp(-90,810,k);
+    const px=60,py=545,pw=600,ph=250;
+    ctx.save();ctx.beginPath();rr(ctx,px,py,pw,ph,38);ctx.clip();
+    let g=ctx.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'#1a1d22');g.addColorStop(1,'#08090b');ctx.fillStyle=g;ctx.fillRect(px,py,pw,ph);
+    g=ctx.createLinearGradient(xc-260,0,xc+260,0);g.addColorStop(0,'rgba(170,200,230,0)');g.addColorStop(0.5,'rgba(170,200,230,0.10)');g.addColorStop(1,'rgba(170,200,230,0)');ctx.fillStyle=g;ctx.fillRect(px,py,pw,ph);
+    for(const [off,w,a] of [[0,84,0.92],[-128,18,0.4]]){ctx.save();ctx.translate(xc+off,py+ph/2);ctx.transform(1,0,-0.32,1,0,0);
+      const b=ctx.createLinearGradient(-w/2,0,w/2,0);b.addColorStop(0,'rgba(255,255,255,0)');b.addColorStop(0.5,`rgba(240,248,255,${a})`);b.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=b;ctx.fillRect(-w/2,-ph,w,ph*2);ctx.restore();}
+    g=ctx.createLinearGradient(0,py,0,py+10);g.addColorStop(0,OR(0.75));g.addColorStop(1,OR(0));ctx.fillStyle=g;ctx.fillRect(px,py,pw,10);
+    ctx.restore();
+    ctx.save();ctx.beginPath();rr(ctx,px,py,pw,ph,38);ctx.strokeStyle='rgba(190,205,225,0.28)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+    insetBox('顶视图');camIcon(0,54);
+    ctx.save();ctx.fillStyle='#5b616b';ctx.fillRect(IX-44,IY-16,88,8);ctx.restore();
+    arrow(-52,22,52,22);lamp(lerp(-48,48,k),22,22,'#ffffff',1,0);
+    cap('产品不动 · 约 1.4 秒','窄长条灯平移，反光跟着滑过去');
+    fadeIn(u);
+  }else{                                     // 附：产品往后仰（先快后慢），柔光板的倒影 0.6 秒里依次扫过三块镜片
+    const u=t-6,k=easeOut((u-0.3)/1.0),sy=lerp(1,0.68,k),dy=lerp(0,46,k);
+    const bw=400,bh=520;
+    ctx.save();ctx.translate(CX,CY+dy);ctx.scale(1,sy);
+    ctx.beginPath();rr(ctx,-bw/2,-bh/2,bw,bh,48);ctx.save();ctx.clip();
+    const lv=0.3+0.4*k,c=(m)=>{const b=Math.round(6+m*lv*150);return `rgb(${b},${b},${Math.round(b*1.05)})`;};
+    let g=ctx.createLinearGradient(0,-bh/2,0,bh/2);g.addColorStop(0,c(0.75));g.addColorStop(1,c(0.2));ctx.fillStyle=g;ctx.fillRect(-bw/2,-bh/2,bw,bh);
+    g=ctx.createLinearGradient(-bw/2,0,-bw/2+16,0);g.addColorStop(0,OR(0.85));g.addColorStop(1,OR(0));ctx.fillStyle=g;ctx.fillRect(-bw/2,-bh/2,16,bh);
+    g=ctx.createLinearGradient(bw/2,0,bw/2-16,0);g.addColorStop(0,OR(0.85));g.addColorStop(1,OR(0));ctx.fillStyle=g;ctx.fillRect(bw/2-16,-bh/2,16,bh);
+    ctx.restore();
+    [-118,0,118].forEach((lx,i)=>{const ly=-96,r=46;
+      ctx.save();ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.clip();
+      let q=ctx.createRadialGradient(lx-10,ly-12,2,lx,ly,r);q.addColorStop(0,'#1b2028');q.addColorStop(1,'#040506');ctx.fillStyle=q;ctx.fillRect(lx-r,ly-r,2*r,2*r);
+      const p=(u-(0.65+0.2*i))/0.2;                       // 每块镜片 0.2 秒，一块接一块，左边先闪
+      if(p>-0.3&&p<1.3){const yy=ly-r-30+(2*r+60)*p;q=ctx.createLinearGradient(0,yy-34,0,yy+34);q.addColorStop(0,'rgba(190,240,255,0)');q.addColorStop(0.5,'rgba(205,244,255,0.95)');q.addColorStop(1,'rgba(190,240,255,0)');ctx.fillStyle=q;ctx.fillRect(lx-r,ly-r,2*r,2*r);}
+      ctx.restore();
+      ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.strokeStyle='#4a4f58';ctx.lineWidth=4;ctx.stroke();});
+    ctx.restore();
+    insetBox('侧视图');camIcon(64,6,-Math.PI/2);
+    ctx.save();ctx.translate(IX-6,IY+6);ctx.rotate(-k*0.9);ctx.strokeStyle='#8a909a';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(0,26);ctx.stroke();ctx.restore();
+    lamp(26,-50,56,'#cdf4ff',1,0.35);
+    cap('附：产品在翻，灯不动 · 0.6 秒','柔光板的倒影依次扫过三块镜片');
+    fadeIn(u);
+  }
+  E.vignette(0.5);
+};
+E.start(D);
+</script>
+</body></html>
