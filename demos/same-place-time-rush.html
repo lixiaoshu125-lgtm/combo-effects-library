@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>同一空间时间加速一镜到底 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script src="figure.js"></script>
+<script>
+// 同一空间时间加速一镜到底（实例：《请慢一点》约 13–22 秒，可灵 4.5 一段提示词一次出完）
+// 一条盛夏的街，机位始终在这条街上：触发（声音抽空、落叶顿住、倒计时越跳越大）→ 镜头后弹，十倍速人车拉成彩线
+// → 百倍速主角跑起来、电车连成长龙 → 千倍速仰起看楼像竹笋长出又倒下 → 日月越转越快连成两道光环 → 落回主角。
+// 只有主角保持正常速度；色彩随速度越来越浓、越刺眼。2D 手绘感：粗描边 + 平涂 + 线条每 1/8 秒轻微抖动。
+const {clamp,smooth,lerp,track,rng,ease,easeOut}=E;
+const W=E.W,H=E.H,TAU=Math.PI*2;
+const ctx=document.getElementById('c').getContext('2d');
+const D={
+  title:'同一空间时间加速一镜到底', dur:9.5,
+  segs:[
+    {t0:0,  t1:1.5, label:'① 触发 · 声音抽空 · 倒计时越跳越大', parts:'运镜库 · 推到特写 · 声音库 · 向下滤波扫频 + 哔声'},
+    {t0:1.5,t1:3.5, label:'② ×10 · 镜头后弹 · 人车拉成彩线', parts:'运镜库 · 超级拉远 + 慢门拖影 · 转场库 · 变速'},
+    {t0:3.5,t1:5.5, label:'③ ×100 · 主角跑 · 电车连成长龙', parts:'运镜库 · 稳定器倒拍迎面 + 移动延时'},
+    {t0:5.5,t1:6.9, label:'④ ×1000 · 仰起看楼 · 长出又倒下', parts:'运镜库 · 仰摇显高 + 运动延时'},
+    {t0:6.9,t1:8.4, label:'⑤ 日月越转越快 · 连成两道光环', parts:'运镜库 · 仰拍转圈 + 运动延时 · 包装 · 轨迹光环'},
+    {t0:8.4,t1:9.5, label:'⑥ 落回主角 · 交棒给下一段', parts:'运镜库 · 物体牵引（沿手臂滑到掌心）'},
+  ],
+  beats:[1.45,5.5],
+};
+// ---------- 速度档 ----------
+const SPD=[[0,1],[1.45,1],[1.5,10],[3.5,10],[3.55,100],[5.5,100],[5.55,1000],[9.5,1000]];
+function speed(t){for(let i=SPD.length-1;i>=0;i--)if(t>=SPD[i][0])return SPD[i][1];return 1;}
+const crazy=t=>smooth(1.4,7.6,t)*(1-smooth(8.4,9.3,t)*0.6);   // 色彩疯狂度
+const boil=t=>Math.floor(t*8);                                  // 手绘抖动帧
+function jit(seed,t,a){const r=rng(seed*977+boil(t)*131);return (r()-0.5)*2*(a||1.6);}
+// ---------- 调色板（盛夏） ----------
+const C={sky0:'#2f7ee8',sky1:'#9fd3ff',cloud:'#ffffff',sun:'#ffd23a',road:'#d9d3c4',road2:'#c9c2b0',walk:'#efe6cf',ink:'#26283a',
+  bld:['#f3d9a4','#e9b98e','#cfe0e8','#f0c7c0','#d6e6c6','#f6e7b8'],post:'#ff6b3d',tree:'#3fb85a'};
+// ---------- 镜头：缩放 + 平移（仰望 = 世界整体往下移）----------
+const camS=track([[0,1.7],[1.42,1.78],[1.5,1.78],[1.72,0.9],[1.86,1.0],[5.4,1.0],[8.6,1.0],[9.5,1.4]]);
+const camX=track([[0,450],[1.45,452],[1.5,452],[1.75,360],[9.5,360]]);
+const camY=track([[0,660],[1.45,650],[1.5,650],[1.75,720],[5.45,720],[5.8,260],[6.85,200],[7.15,-640],[8.35,-700],[8.8,760],[9.0,820],[9.5,830]]);
+const sideK=t=>smooth(3.45,3.62,t)*(1-smooth(5.25,5.45,t));   // ③ 侧面跟拍时背景换成侧面街
+// ---------- 数据 ----------
+const R=rng(11);
+const STREAK=[];for(let i=0;i<22;i++)STREAK.push({ex:(i%2?1:-1)*(560+R()*380),c:['#ff4fa3','#8a5cff','#ff3b3b','#ffb000','#19c6ff','#2fd36b'][i%6],ph:R(),w:6+R()*8,amp:0.02+R()*0.04});
+const CARS=[];for(let i=0;i<8;i++)CARS.push({ex:(i%2?1:-1)*(330+R()*120),c:['#ff3b30','#ffcc00','#2f6bff','#ff3b30'][i%4],ph:R()});
+const TOWERS=[];[10,80,150,570,640,710].forEach((x,i)=>TOWERS.push({x:x+R()*14,w:56+R()*34,h:520+R()*640,ph:R(),c:C.bld[i%6],seg:5+Math.floor(R()*4)}));
+// ---------- 画法小件 ----------
+function stroke(w){ctx.lineWidth=w||4;ctx.strokeStyle=C.ink;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();}
+function poly(pts,fill,w,seed,t){ctx.beginPath();pts.forEach((p,i)=>{const x=p[0]+jit(seed+i,t),y=p[1]+jit(seed+i+50,t);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(w!==0)stroke(w);}
+function sky(t,nightK){
+  const g=ctx.createLinearGradient(0,-1400,0,700);
+  const day=[47,126,232],dusk=[255,120,70],night=[12,16,52];
+  const mixc=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+  let c=day;if(nightK>0){const n=nightK;c=n<0.5?mixc(day,dusk,n*2):mixc(dusk,night,(n-0.5)*2);}
+  g.addColorStop(0,`rgb(${c.map(Math.round)})`);g.addColorStop(1,nightK>0.5?'#2a2350':'#b8e0ff');
+  ctx.fillStyle=g;ctx.fillRect(-600,-2600,2000,3400);
+}
+// 前景街：正面一点透视，消失点在 (360,700)
+function frontStreet(t){
+  const vy=700;
+  // 远处楼群
+  for(let i=0;i<9;i++){const x=i*84-20,h=120+((i*53)%90);poly([[x,vy],[x,vy-h],[x+74,vy-h],[x+74,vy]],C.bld[i%6],3,100+i,t);
+    for(let k=0;k<3;k++)for(let j=0;j<2;j++){ctx.fillStyle='rgba(40,60,90,0.35)';ctx.fillRect(x+12+j*30,vy-h+16+k*30,16,14);}}
+  // 高架桥
+  ctx.fillStyle='#8a8f9e';ctx.fillRect(-100,vy-150,920,22);ctx.beginPath();ctx.rect(-100,vy-150,920,22);stroke(3);
+  for(let i=0;i<6;i++){ctx.fillStyle='#9aa0ad';ctx.fillRect(i*140,vy-128,14,128);}
+  // 路面
+  poly([[-400,1400],[1120,1400],[380,vy],[340,vy]],C.road,0);
+  poly([[-400,1400],[-60,1400],[330,vy],[300,vy]],C.walk,0);
+  poly([[780,1400],[1120,1400],[420,vy],[390,vy]],C.walk,0);
+  // 斑马线（随速度往后飞）
+  const off=(t*speed(t)*0.25)%1;
+  for(let i=0;i<9;i++){const z=(i+off)/9;const y=vy+Math.pow(z,2.2)*700,y2=vy+Math.pow(z+0.045,2.2)*700;const hw=lerp(20,700,Math.pow(z,2.2));
+    if(y>1000&&y<1260&&t<1.5){}ctx.fillStyle='rgba(255,255,255,0.85)';ctx.fillRect(360-hw*0.5,y,hw,Math.max(2,y2-y));}
+  // 电线杆 + 红绿灯 + 邮筒
+  poly([[612,1110],[626,1110],[626,450],[612,450]],'#6b6f7a',3,300,t);
+  poly([[110,1120],[160,1120],[160,1010],[110,1010]],C.post,3,310,t);
+  // 行道树
+  for(const [x,s] of [[70,1],[650,0.8]]){ctx.fillStyle='#7a5a3a';ctx.fillRect(x-6,820,12,160*s);ctx.beginPath();ctx.ellipse(x,800,80*s,70*s,0,0,TAU);ctx.fillStyle=C.tree;ctx.fill();stroke(3);}
+}
+// 倒计时：60 59 慢，58 57 55 49 32 8 0 越跳越大
+const COUNT=[[0,'60'],[0.4,'59'],[0.75,'58'],[0.85,'57'],[0.95,'55'],[1.05,'49'],[1.15,'32'],[1.25,'8'],[1.35,'0']];
+function countdown(t){let s='60';for(const [a,v] of COUNT)if(t>=a)s=v;return s;}
+function countBox(t){
+  // 信号灯 + 倒计时屏（一直在街上；①时是近景）
+  const green=t>=1.42;
+  poly([[572,440],[668,440],[668,560],[572,560]],'#20232e',3,301,t);
+  ctx.fillStyle=green?'#2fd36b':'#ff3b30';ctx.beginPath();ctx.arc(620,475,24,0,TAU);ctx.fill();stroke(2);
+  ctx.save();ctx.fillStyle=green?'#2fd36b':'#ff3b30';ctx.font='900 44px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.fillText(green&&t>1.5?'':countdown(t),620,530);ctx.restore();
+  // 跳字时数字旁边甩出旧数字的残影（越跳越大）
+  if(t>0.68&&t<1.42){const k=(t*10)%1;ctx.save();ctx.globalAlpha=0.35*(1-k);ctx.fillStyle='#ff3b30';ctx.font='900 30px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.fillText(countdown(t-0.1),620,575+k*30);ctx.restore();}
+}
+// 落叶：0.15–0.6 秒顿住
+function leaf(t){
+  const lt=t<0.15?t:t<1.2?0.15:0.15+(t-1.2)*1.4;   // 0.15–1.2 秒完全停在空中
+  if(lt>1.6)return;
+  const x=300+Math.sin(lt*4)*40,y=440+lt*260,a=Math.sin(lt*5)*0.8;
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);
+  if(t>0.15&&t<1.2){ctx.save();ctx.rotate(-a);ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=4;for(const r of [80,96]){ctx.beginPath();ctx.arc(0,0,r,-0.6,0.6);ctx.stroke();ctx.beginPath();ctx.arc(0,0,r,Math.PI-0.6,Math.PI+0.6);ctx.stroke();}ctx.restore();}   // 定住的提示弧线
+  ctx.beginPath();ctx.ellipse(0,0,60,26,0,0,TAU);ctx.fillStyle='#4cc95e';ctx.fill();stroke(3);ctx.restore();
+}
+// 拉成彩线的行人（两侧人行道）
+function streaks(t){
+  const k=smooth(1.48,1.7,t)*(1-smooth(3.45,3.55,t));if(k<=0)return;
+  const vx=360,vy=700;
+  ctx.save();ctx.globalAlpha=k;
+  ctx.beginPath();ctx.rect(-600,-600,2000,2400);ctx.rect(255,690,210,430);ctx.clip('evenodd');   // 主角身边留空
+  // 车 = 从路口深处冲向镜头的红黄蓝色带（在主角身后两侧）
+  for(const c of CARS){const u=((c.ph+t*1.3)%1);const u0=Math.max(0,u-0.5);
+    const P=v=>[vx+c.ex*Math.pow(v,1.6),vy+700*Math.pow(v,1.6)];
+    const a=P(u0),b=P(u);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+    ctx.lineWidth=6+40*Math.pow(u,1.6);ctx.strokeStyle=c.c;ctx.lineCap='round';ctx.stroke();}
+  // 行人 = 沿人行道纵深被拉长的彩色曲线（四肢抖成波纹）
+  for(const s2 of STREAK){const u=((s2.ph+t*1.1)%1);const n=22;ctx.beginPath();
+    for(let i=0;i<=n;i++){const v=Math.max(0,u-0.45+0.45*i/n);const q=Math.pow(v,1.5);const x=vx+s2.ex*q+Math.sin(i*1.3+t*40)*s2.amp*600*q,y=vy-20+640*q;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.lineWidth=s2.w*(0.4+u*2.2);ctx.strokeStyle=s2.c;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+    ctx.lineWidth=2;ctx.strokeStyle='rgba(38,40,58,0.55)';ctx.stroke();}
+  ctx.restore();
+}
+// ③ 同一条街：两侧楼面沿透视往镜头掠过，店门狂开合；高架上电车一节接一节连成长龙
+function flowWalls(t,k){
+  if(k<=0)return;
+  const vx=360,vy=700,v=(t-3.5)*1.9;
+  ctx.save();ctx.globalAlpha=k;
+  for(const side of[-1,1])for(let i=0;i<7;i++){
+    const q0=((i/7+v)%1),q1=q0+0.135;const Q=q=>Math.pow(q,1.8);
+    const bx=q=>vx+side*(110+820*Q(q)),by=q=>vy+620*Q(q),th=q=>vy-(30+430*Q(q));
+    const col=C.bld[(i+(side>0?3:0))%6];
+    poly([[bx(q0),by(q0)],[bx(q1),by(q1)],[bx(q1),th(q1)],[bx(q0),th(q0)]],col,3,600+i+(side>0?20:0),t);
+    for(let r=1;r<5;r++)for(let cc=0;cc<2;cc++){const qa=q0+0.015+cc*0.05,qb=qa+0.035,f=r/5.2,g=f+0.09;
+      const L=(q,f)=>[bx(q),by(q)-(by(q)-th(q))*f];const A=L(qa,f),B=L(qb,f),Cc=L(qb,g),Dd=L(qa,g);
+      ctx.fillStyle='rgba(40,60,90,0.35)';ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(Cc[0],Cc[1]);ctx.lineTo(Dd[0],Dd[1]);ctx.closePath();ctx.fill();}
+    if(i%3===0){const open=(Math.floor(t*30+i)%2);const qa=q0+0.03,qb=q0+0.08;ctx.fillStyle=open?'#fff6cf':'#6aa7cc';
+      ctx.beginPath();ctx.moveTo(bx(qa),by(qa));ctx.lineTo(bx(qb),by(qb));ctx.lineTo(bx(qb),by(qb)-(by(qb)-th(qb))*0.3);ctx.lineTo(bx(qa),by(qa)-(by(qa)-th(qa))*0.3);ctx.closePath();ctx.fill();}
+  }
+  ctx.restore();
+}
+function train(t){
+  const k=smooth(1.6,2.0,t)*(1-smooth(5.6,5.9,t));if(k<=0)return;
+  const sp=t<3.5?600:2400,v=(t-1.5)*sp;
+  ctx.save();ctx.globalAlpha=k;
+  const gap=t<3.5?60:4;             // 越快车厢越挤，最后首尾相连
+  for(let i=0;i<16;i++){const x=((i*(120+gap)-v)%2600+2600)%2600-900;
+    ctx.fillStyle='#2fae55';ctx.beginPath();ctx.roundRect(x,478,120,72,10);ctx.fill();stroke(3);
+    ctx.fillStyle='#ffffff';ctx.fillRect(x,532,120,6);
+    for(let w=0;w<3;w++){ctx.fillStyle='rgba(255,255,230,0.95)';ctx.fillRect(x+10+w*36,492,24,26);}
+    if(t>3.5){ctx.fillStyle='rgba(47,174,85,0.35)';ctx.fillRect(x+120,488,160,8);ctx.fillRect(x+120,524,120,6);}}
+  ctx.restore();
+}
+// 竹笋楼（④）：长出 → 变旧 → 倒下 → 下一栋
+function towers(t){
+  const k=smooth(5.5,5.7,t)*(1-smooth(8.35,8.7,t));if(k<=0)return;
+  const base=1000;
+  const one=(b,h,fall,col,alpha)=>{ctx.save();ctx.translate(b.x,base);ctx.rotate(fall*(b.x<360?-1.3:1.3));ctx.globalAlpha=k*alpha;
+    for(let s2=0;s2<b.seg;s2++){const y0=-h*s2/b.seg,y1=-h*(s2+1)/b.seg;const w0=b.w*(1-s2/b.seg*0.45),w1=b.w*(1-(s2+1)/b.seg*0.45);
+      poly([[-w0/2,y0],[-w1/2,y1],[w1/2,y1],[w0/2,y0]],col,3,500+s2+b.seg*7,t);
+      ctx.fillStyle='rgba(40,60,90,0.3)';ctx.fillRect(-w1/4,y1+10,w1/2,Math.max(0,(y0-y1)-20)*0.4);
+      if(t>6.9){ctx.fillStyle='rgba(10,14,40,0.55)';ctx.fillRect(-w0/2-3,y1-3,w0+6,y0-y1+6);}}
+    ctx.restore();};
+  TOWERS.forEach((b,i)=>{
+    const grow=easeOut(clamp((t-5.5-b.ph*0.25)/0.45,0,1));     // 5.5–6.2 一节节从地里长出来
+    const falls=(i===1||i===4);
+    if(!falls){one(b,b.h*grow,0,b.c,1);return;}
+    const fall=smooth(6.0,6.35,t);
+    if(fall<1)one(b,b.h*grow,fall,'#b9a58a',1-smooth(6.25,6.4,t));      // 变旧（发灰）→ 往外倒
+    const ng=easeOut(clamp((t-6.3)/0.5,0,1));                          // 原位冒出新楼（新颜色、更高）
+    if(ng>0)one(Object.assign({},b,{w:b.w*0.9,seg:b.seg+2}),b.h*1.15*ng,0,'#7fd1ff',1);
+  });
+  if(t>6.0&&t<6.9){const al=smooth(6.0,6.1,t)*(1-smooth(6.75,6.9,t));E.text('旧楼倒下 · 新楼冒出',360,-60,30,'#1d2233',{alpha:al});}
+}
+// 日月（⑤）：越转越快，轨迹连成金银两道环
+function sunMoon(t){
+  const k=smooth(6.8,7.0,t)*(1-smooth(8.4,8.8,t));if(k<=0)return 0;
+  const cx=360,cy=-920;           // 世界坐标里天空中心（镜头仰到 camY≈-700 时在画面中上）
+  const u=clamp((t-6.9)/1.0,0,1);
+  const ang=u*u*22+Math.max(0,t-7.9)*30;   // 越转越快，成环后还在转
+  const ringK=smooth(0.3,0.85,u);
+  const night=(Math.sin(ang)*0.5+0.5);
+  ctx.save();ctx.globalAlpha=k;
+  for(const [r,col,glow,ph] of [[270,'#ffd23a','rgba(255,210,58,0.85)',0],[190,'#f4f7ff','rgba(200,220,255,0.95)',Math.PI]]){
+    const a=ang+ph;
+    // 轨迹：长度随 ringK 变长，最后一整圈
+    const tail=lerp(0.6,TAU,ringK);
+    ctx.beginPath();ctx.arc(cx,cy,r,a-tail,a);ctx.lineWidth=lerp(10,30,ringK);ctx.strokeStyle=col;ctx.shadowColor=glow;ctx.shadowBlur=30;ctx.lineCap='round';ctx.stroke();
+    ctx.shadowBlur=0;
+    const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+    ctx.beginPath();ctx.arc(x,y,ph?34:48,0,TAU);ctx.fillStyle=col;ctx.fill();stroke(3);
+  }
+  ctx.restore();
+  return night*(1-ringK*0.5);
+}
+function hero(t){
+  // 世界坐标里主角位置
+  let x=360,y=1100,sc=330,view='front',pose=FIG.stand();
+  if(t<1.5){pose=FIG.mix(FIG.stand(),{headTilt:-0.25,lSh:0.5,lEl:1.4,rSh:0.2,rEl:0.4},smooth(0.9,1.3,t));}       // 仰头大喊
+  else if(t<3.5){pose=FIG.mix({lSh:0.6,lSAbd:0.6,rSh:0.6,rSAbd:0.6,lEl:0.3,rEl:0.3},FIG.walk(((t-2.6)*1.2)%1),smooth(2.6,3.0,t));}  // 先愣住张开手，再试着迈步
+  else if(t<5.5){pose=FIG.run(((t-3.5)*1.6)%1);}  // 迎着镜头、正常速度地跑（镜头倒退跟拍）
+  else {pose={lSh:2.6,rSh:2.6,lSAbd:0.5,rSAbd:0.5,lEl:0.2,rEl:0.2,headTilt:-0.35};}  // 张开双臂仰头笑
+  FIG.draw(ctx,{x,y,scale:sc,view,pose,fill:['#fbfbf6','#eceee6'],pants:'#1d2233',shirt:'#1e3a8a',hair:'short',skin:'#f1c9a5',rim:'#fff1b8'});
+  if(view!=='side'){
+    ctx.fillStyle='#1e3a8a';ctx.beginPath();ctx.moveTo(x-6,y-sc*0.80);ctx.lineTo(x+6,y-sc*0.80);ctx.lineTo(x+9,y-sc*0.60);ctx.lineTo(x,y-sc*0.56);ctx.lineTo(x-9,y-sc*0.60);ctx.closePath();ctx.fill();   // 领带
+    const hy=y-sc*0.955;ctx.lineWidth=3;ctx.strokeStyle='#15161c';ctx.strokeRect(x-sc*0.052,hy-sc*0.012,sc*0.042,sc*0.026);ctx.strokeRect(x+sc*0.01,hy-sc*0.012,sc*0.042,sc*0.026);
+    ctx.beginPath();ctx.moveTo(x-sc*0.01,hy);ctx.lineTo(x+sc*0.01,hy);ctx.stroke();   // 黑框眼镜
+    const open=(t>0.95&&t<1.5)||t>5.5?1:0.25;ctx.fillStyle='#7a2a2a';ctx.beginPath();ctx.ellipse(x,y-sc*0.905,sc*0.018,sc*0.012*open+1,0,0,TAU);ctx.fill();   // 嘴：喊 / 笑时张大
+  }
+}
+D.draw=function(t){
+  const s=camS(t),cx=camX(t),cy=camY(t);
+  // 镜头切到侧面时整体横向甩一下（③开头、④开头）
+  ctx.save();
+  ctx.translate(W/2,H/2);ctx.scale(s,s);ctx.translate(-cx,-cy);
+  const ck=crazy(t);
+  ctx.filter=`saturate(${1+ck*1.4}) contrast(${1+ck*0.25})`;
+  // 天空 + 日月
+  ctx.save();const nk=t>6.9?1:0;sky(t,0);
+  if(t>5.5){ // 天空在千倍速下明暗闪
+    const u=clamp((t-6.9)/1.0,0,1),ang=u*u*22;const n=t<6.9?0:Math.max((Math.sin(ang+Math.PI/2)*0.5+0.5)*(1-smooth(0.5,1,u)),smooth(0.6,1,u)*0.75);
+    ctx.fillStyle=`rgba(12,16,52,${n*0.85*(1-smooth(8.4,8.9,t))})`;ctx.fillRect(-600,-2600,2000,3400);
+    if(t>6.9&&n>0.3){ctx.fillStyle='rgba(255,140,60,0.25)';ctx.fillRect(-600,-200,2000,900);}
+  }
+  // 云
+  if(t<5.45||t>8.6)for(let i=0;i<5;i++){const x=((i*230+t*speed(t)*(t>5.5?0.4:2))%1300)-300,y=330+i*-260;ctx.beginPath();ctx.ellipse(x,y,110,46,0,0,TAU);ctx.ellipse(x+70,y-30,80,50,0,0,TAU);ctx.fillStyle=C.cloud;ctx.fill();stroke(3);}
+  sunMoon(t);
+  ctx.restore();
+  frontStreet(t);
+  towers(t);
+  train(t);
+  flowWalls(t,sideK(t));
+  streaks(t);
+  leaf(t);
+  if(t<3.45||t>8.6)countBox(t);
+  hero(t);
+  ctx.restore();
+  ctx.filter='none';
+  // 侧面跟拍切入、仰起时的甩镜拉丝
+  const wb=Math.max(1-Math.abs(t-5.6)/0.14,1-Math.abs(t-8.55)/0.16,0);
+  if(wb>0)E.motionBlur(wb*60,t>5?Math.PI/2:0);
+  // 讲解层：右上角速度档、声音
+  const sp=speed(t);
+  ctx.save();ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(W-210,180,182,96);
+  E.text('世界 ×'+sp,W-119,212,30,'#ffd166');
+  const snd=t<0.15?'环境声':t<1.45?'声音抽空':'快进的嗡鸣';E.text(snd,W-119,252,22,t<1.45&&t>=0.15?'#ff9f9f':'#9fe1ff',{weight:500});
+  ctx.restore();
+
+};
+E.start(D);
+</script>
+</body></html>

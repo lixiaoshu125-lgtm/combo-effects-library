@@ -6,6 +6,7 @@
   sound:<卡号>   声音库公开版 C:\\Users\\langh\\repos\\sound-library\\dist\\public\\catalog.json
   scale:<说明>   尺度感对照站（没有卡号）
   pack:<说明>    包装（字幕、标注、标题，不在任何库里）
+  todo:<说明>    零件库还没有、等那边补卡的（比如「物体牵引镜头 · 待运镜库补卡」）；补上后改成正式卡号
 用法：python -I -X utf8 tools/build.py   看到「问题 0 条」再提交。
 """
 import json, pathlib, sys
@@ -25,6 +26,7 @@ LIBS = {
 EXTRA = {
     "scale": ("尺度感对照", "https://lixiaoshu125-lgtm.github.io/scale-sense/"),
     "pack": ("包装", ""),
+    "todo": ("待补卡（零件库还没有这张，补上后改成正式卡号）", ""),
 }
 problems = []
 
@@ -74,6 +76,10 @@ for e in entries:
         for v in e.get(k, []):
             if v not in ok:
                 problems.append(f"{e['id']}：{k} 里的「{v}」不在固定选项里")
+    for c in e.get("cases", []):
+        for k in ("work", "model", "made_as", "film_t", "prompt_gist", "seen", "status"):
+            if not c.get(k):
+                problems.append(f"{e['id']}：出片实例缺 {k}")
     for k in ("id", "name_cn", "oneliner", "why", "timeline", "ai", "refs", "origin", "role", "subject"):
         if not e.get(k) and not (k == "refs" and e.get("refs_missing")):
             problems.append(f"{e['id']}：缺字段 {k}")
@@ -98,12 +104,15 @@ lines = [
     "- origin（出处）：广告大片 / 电影手法 / 短视频爆款。用户要「高级」「大片感」时优先挑广告大片、电影手法。",
     "- 用途：给产品、品牌、功能介绍做片，不是给人物拍大片；数字人口播片不用这些效果。优先挑主角是产品 / 场景、一层层加信息的条目（用户 2026-12-12）。",
     "- 口味：画面震动、重闪白这类十几年前流行的做法，在宣传广告里显俗套，冲击感优先交给光、粒子、节奏和声音（用户 2026-12-11）。",
+    "- cases（出片实例）：别人真做出来的例子——哪条片子第几秒、什么模型、怎么做的（比如一段提示词一次出完，不是分段拼）、提示词大意、成片里看到了什么。写着「博主出片验证过，自家没试过」的，只说明别人做成过，我们没试。",
+    "- 零件写成 todo:… 的，是零件库还没有那张卡，先占位。",
     "- 生成任何视频之前，先说出哪几段、怎么做、多少钱，等用户同意。",
     "",
     "## 条目",
 ]
 for e in entries:
-    lines.append(f"- {e['id']}：{e['name_cn']}（{e['name_en']}）[作用：{'、'.join(e.get('role', []))}｜主角：{'、'.join(e.get('subject', []))}｜{' / '.join(e.get('origin', []))}] — {e['oneliner']}")
+    case = "｜有出片实例" if e.get("cases") else ""
+    lines.append(f"- {e['id']}：{e['name_cn']}（{e['name_en']}）[作用：{'、'.join(e.get('role', []))}｜主角：{'、'.join(e.get('subject', []))}｜{' / '.join(e.get('origin', []))}{case}] — {e['oneliner']}")
 (ROOT / "site" / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 print(f"条目 {len(entries)} 条；问题 {len(problems)} 条")

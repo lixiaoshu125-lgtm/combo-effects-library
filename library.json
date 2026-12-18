@@ -4563,7 +4563,8 @@
   "key": [
    "几款产品设计成同一家族（同样的盖、同样的材质），只变轮廓和颜色，变形才顺。",
    "变形只发生在扫光最亮的那 0.5 秒里，落在音乐的一拍上；变形前后各留 2 秒慢转让人看清。",
-   "最后全家福：前两款从中间分开站位，名字最后才出，镜头缓拉。"
+   "最后全家福：前两款从中间分开站位，名字最后才出，镜头缓拉。",
+   "同一个思路用在人身上（一次只换一样、标志物不变），见「一镜长大 / 变老」age-morph-relay。"
   ],
   "timeline": [
    {
@@ -4749,7 +4750,8 @@
   "related": [
    "product-hero-spin",
    "match-cut-chain",
-   "cover-transform"
+   "cover-transform",
+   "age-morph-relay"
   ],
   "user_notes": [],
   "origin": [
@@ -5658,8 +5660,11 @@
   "avoid_when": "画面里没有足够多「动到一半」的东西（水、鸟、纸、跳起的人），静止的魔力就出不来；也不适合需要快节奏、信息量大的片子。",
   "key": [
    "冻结前一定要有 2 秒热闹的正常速度，里面要有水、鸟、纸片、跳起的人这类「动到一半」的东西，静止才有对比。",
-   "冻结那一下三件事同时发生：动作停、环境声抽空、颜色降饱和偏冷；恢复时反过来，水声先回来再回暖，响指是触发点。",
-   "穿行时镜头要慢而稳，前景放大而虚的悬停物（纸片、水珠）擦过镜头，主角的颜色最鲜，是画面里唯一没被降饱和的东西。"
+   "冻结那一下三件事同时发生：动作停、环境声抽空、颜色变（这里以降饱和偏冷为例）；恢复时反过来，响指是触发点。恢复的先后顺序没有定论，这条示意片是水声先回来再回暖。",
+   "穿行时镜头要慢而稳，前景放大而虚的悬停物（纸片、水珠）擦过镜头，主角的颜色最鲜，是画面里唯一没被降饱和的东西。",
+   "冻结那一刻先说「不要什么」：提示词里明写没有爆炸、没有白光、没有转场，模型最爱在这里加花活。",
+   "颜色不一定要变冷：《请慢一点》静止时整片转成柔和的金黄夕照，衬着前一段加速时的刺眼高饱和，一样分得清。要点是和前一段反着来。",
+   "恢复可以写成「一样一样回来」：提示词里写雪化成水、红叶变回绿、人一样样变回去，最后街上的人车才重新动起来。《请慢一点》成片只做出了整体颜色从暖黄渐变回蓝天绿树（约 0.8 秒），街上的人车最后才动。"
   ],
   "timeline": [
    {
@@ -5819,7 +5824,8 @@
     "模型做不到「真正的静止」：水珠、鸽子翅膀、人物衣角会继续微微动，要在提示词里反复写 completely frozen, no motion，并检查是否有慢慢漂移。",
     "主角的外形或颜色在穿行中变化，或者整个世界跟着他一起「呼吸」；要用主角参考图，生成后逐帧看。",
     "镜头绕到正面那一下容易变成人物转身，或者背景换了一个广场；绕拍角度小一点，不要超过 90 度。",
-    "响指恢复：模型常把「恢复」做成突然整屏换画面，要写 everything resumes smoothly from the same frame。"
+    "响指恢复：模型常把「恢复」做成突然整屏换画面，要写 everything resumes smoothly from the same frame。",
+    "《请慢一点》的静止段提示词写在 32–39 秒，成片约 29 秒就开始了，早了约 3 秒。原片里跪地的是一个刚在追逐中变老的父亲，他变回年轻没有演出来：镜头切到地上的蜗牛、再回来时人已经年轻了（约 37.5→38 秒）。"
    ],
    "code_alt": "AE / Blender：把广场做成粒子和卡片层，世界时间用一个变量控制（冻结时变量停住），主角用真实时间；镜头绕着主角做 3D 路径。本库示意片就是这样做的。"
   },
@@ -5851,7 +5857,9 @@
   "related": [
    "bullet-time",
    "liquid-splash-freeze",
-   "particle-burst-slowmo"
+   "particle-burst-slowmo",
+   "same-place-time-rush",
+   "outgrown-chase"
   ],
   "user_notes": [
    {
@@ -5871,6 +5879,24 @@
   "subject": [
    "人",
    "场景空间"
+  ],
+  "cases": [
+   {
+    "work": "《请慢一点》（博主公开了提示词的 45 秒二维手绘 AI 短片）",
+    "model": "可灵 4.5 文生视频",
+    "made_as": "一段提示词一次出完：整条 45 秒写在一段文生视频提示词里，没出分镜、没用参考图，不是分段拼的。",
+    "film_t": [
+     29,
+     39
+    ],
+    "prompt_t": [
+     32,
+     45
+    ],
+    "prompt_gist": "喊声一停世界骤然静止，并明写不要爆炸、白光和转场；所有东西同时停住，只留呼吸声；镜头从剧烈运动换成极轻、极稳地绕人慢移。恢复时写成一样样变回去，城市重新正常运转。",
+    "seen": "约 29 秒静止：花瓣、红叶、白鸽悬在空中，车停着，画面转成暖金色夕照（不是变冷），只剩喘息声。约 36.6–37.4 秒颜色从暖黄渐变回清爽的蓝天绿树；约 39 秒起街上的人和自行车重新动起来。",
+    "status": "博主出片验证过，自家没试过"
+   }
   ]
  },
  {
@@ -14433,6 +14459,780 @@
   "subject": [
    "产品",
    "文字 / 标志"
+  ]
+ },
+ {
+  "id": "same-place-time-rush",
+  "name_cn": "同一空间时间加速一镜到底",
+  "name_en": "Same-place time rush (one take)",
+  "aliases": [
+   "全城加速",
+   "时间飞逝一镜到底",
+   "世界快进只有主角正常",
+   "Time rush oner",
+   "World on fast-forward"
+  ],
+  "level": "高阶",
+  "genres": [
+   "品牌片",
+   "剧情广告",
+   "短视频"
+  ],
+  "mood": [
+   "速度感",
+   "炫技眩晕",
+   "惊喜"
+  ],
+  "duration": "示意 9.5 秒（原片这段约 8.5 秒：13–21.5 秒）",
+  "oneliner": "触发之后整条街快进，只有主角保持正常速度；快进一档比一档猛，镜头始终在同一条街上。",
+  "why": "「时间飞逝」平常用延时摄影 + 剪辑来讲，观众是旁观的；这里主角站在快进的世界中间，观众跟着他一起被时间推着走。加速分几档往上加，每一档换一种更大的东西在变（人车 → 电车 → 楼 → 日月），不用字幕也看得出「越来越快」。",
+  "use_when": "讲「快 / 省时间」的产品（比如 AI 帮你一秒做完）；品牌片讲几年、几十年的变迁（同一条街、同一家店）；情绪转折前把节奏推到最高、下一段马上反转。拿来做产品片时，让产品（或用产品的人）当那个「正常速度」的东西，世界越快它越清楚。",
+  "avoid_when": "要让观众看清产品细节的段落；总时长不到 5 秒，放不下几档加速；实拍质感的高端广告里，「人被拉成彩线」这种动画夸张会显得怪，实拍版改用慢门拖影和移动延时。",
+  "key": [
+   "时间只在同一个空间里流逝：镜头可以飞、可以仰望，但街还是那条街，不换场景、不用时间蒙太奇；变化全交给「东西被速度拉成线」和「楼、天的生灭」。",
+   "触发点先顿一下再爆：声音全部抽空、一样东西（飘落的叶子）停半拍、倒计时跳着往下数，开头一秒一跳，后面一下跳几十，加速感是数出来的。",
+   "加速分档往上加，每档换一种更大的东西在变：十倍时人车成线，百倍时电车连成长龙、店门狂开合，千倍时楼长出又倒下，最后天上日月成环。",
+   "要有一个保持正常速度的东西当参照：主角、产品，或者一只始终慢慢爬的蜗牛。世界越快，它越清楚。",
+   "颜色跟着速度变：越快越密、越刺眼；后面要反转时再一口气收回清澈。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.5
+    ],
+    "what": "触发：主角喊一声（或按下按钮），所有声音一下抽空；一片飘落的叶子顿住半拍；路口倒计时跳着往下数，间隔越跳越大，归零、绿灯亮。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam38-pushtocloseup",
+      "name": "推到特写",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam38-pushtocloseup"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "own-eee06cc7",
+      "name": "向下滤波扫频（吸走感）",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-a31f74c6",
+      "name": "哔声：Beep Short",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "倒计时数字（间隔越跳越大）",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     1.5,
+     3.5
+    ],
+    "what": "×10：镜头往后一弹拉开，主角站在路中间愣住；两侧行人和车从街道深处冲过来，被拉成彩色线条和色带。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-hf-super-dolly-out",
+      "name": "超级拉远",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-out"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-shutter-drag",
+      "name": "慢门拖影",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-shutter-drag"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-3dbdf417",
+      "name": "城市街道：City Street Ambience Daytime w/ Ambulance Siren Doppler",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     3.5,
+     5.5
+    ],
+    "what": "×100：主角迎着镜头跑起来，镜头倒退跟着；两侧楼面往后掠，高架电车越挤越紧，一节接一节连成长龙。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam10-steadicamlead",
+      "name": "稳定器倒拍迎面",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam10-steadicamlead"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-hyperlapse",
+      "name": "移动延时",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hyperlapse"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "fx-speed-ramp",
+      "name": "变速（速度坡）",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
+     }
+    ]
+   },
+   {
+    "t": [
+     5.5,
+     6.9
+    ],
+    "what": "×1000：镜头仰起来看楼，楼一节节往上长，有的变旧、倒下（往画面两边倒，别压主角），原位再冒出新楼。原片只看得出楼在变高，倒塌和新楼没出来，见翻车点。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-obj11-tiltuptall",
+      "name": "仰摇显高",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj11-tiltuptall"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-motion-timelapse",
+      "name": "运动延时",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-motion-timelapse"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.9,
+     8.4
+    ],
+    "what": "镜头继续仰到天空：白天、黄昏、夜晚越换越快，日月越转越快，轨迹连成金银两道光环。原片只出了一道淡黄的环，金银两道是提示词里的写法，见翻车点。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-low-angle-spin",
+      "name": "仰拍转圈",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-low-angle-spin"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-motion-timelapse",
+      "name": "运动延时",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-motion-timelapse"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "日月轨迹光环",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     8.4,
+     9.5
+    ],
+    "what": "镜头落回主角，看他在快进世界里的反应。下一段从这里接，可以用物体牵引把镜头交出去。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-object-tether",
+      "name": "物体牵引",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-object-tether"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "建议拆段、用尾帧接首帧接力（自家没试过）。原片这段是一段提示词一次出完的，见「出片实例」。",
+   "segments": "3 段，每段 3–4 秒",
+   "steps": [
+    "先出一张同一条街「正常速度」的静图当首帧：主角站在路口中间，两侧有行人、车、便利店、远处高架和楼，天空留大一点（后面要看日月）。",
+    "段 1（触发 + 十倍速）：首帧图生视频，写「声音抽空后世界开始快进，镜头往后弹开，主角不动，两侧行人和车被拉成彩色线条」。",
+    "段 2（百倍、千倍）：用段 1 尾帧当首帧，写「主角跟着跑，镜头侧面跟拍再仰起看楼，楼像竹笋一样长高又倒下」。",
+    "段 3（日月成环）：用段 2 尾帧当首帧，写「天空白天、黄昏、夜晚越来越快地轮换，日月轨迹连成光环」，最后落回主角的脸。",
+    "后期：触发点那一下把声音全部抽空 0.5 秒；倒计时数字可以后期叠，不靠模型写对数字。"
+   ],
+   "prompts": [
+    {
+     "seg": "一次出完（自家改写版）",
+     "cn": "一个连续镜头，不切镜、不用蒙太奇，所有变化都发生在同一条街上；只有【主角】保持正常速度。\n· 触发：【主角】喊完，环境声瞬间消失，空中一片落叶停住一下；路口倒计时开始跳着往下数，越跳越快，归零变绿灯。\n· 第一档：镜头向后弹开；两侧的行人和汽车从街道深处冲来，被拉成彩色的线条和色带。\n· 第二档：【主角】跑起来，镜头侧面跟着；高架上的电车一节接一节连成一条不断头的长龙，店门飞快开合。\n· 第三档：镜头仰起，楼一栋栋从地面冒出来、变旧、倒下，再冒出新的。\n· 天空：白天和黑夜越换越快，太阳和月亮的轨迹连成两道发光的圆环（金色、银色）。\n· 色彩：越快越浓、越刺眼。",
+     "en": "One continuous shot, no cuts, no montage; every change happens on the same street; only [hero] moves at normal speed.\n- Trigger: as [hero] finishes shouting, ambient sound vanishes, a leaf hangs in the air for a beat; the crossing countdown starts jumping down, faster and faster, hits zero, light turns green.\n- Gear 1: the camera snaps backward; pedestrians and cars rush in from deep down the street, stretched into colored lines and streaks.\n- Gear 2: [hero] starts running, camera tracking from the side; the elevated train becomes one endless chain of cars, shop doors flick open and shut.\n- Gear 3: the camera tilts up; buildings pop out of the ground, age, fall and new ones pop up.\n- Sky: day and night alternate faster and faster, the paths of sun and moon join into two glowing rings, gold and silver.\n- Color: the faster it gets, the denser and more glaring."
+    },
+    {
+     "seg": "分段 · 段 1 触发 + 十倍速",
+     "cn": "接首帧。路口中间站着一个人，他喊完的瞬间环境声消失，周围一切开始快进：镜头向后弹开拉远，他本人保持正常速度、愣在原地；两侧行人和汽车从街道深处冲过来，被拉成彩色的线条和色带；同一条街，不换场景，不切镜。",
+     "en": "From the first frame. A man stands in the middle of the crossing; the instant he finishes shouting the ambient sound drops out and everything around him goes into fast-forward: the camera snaps backward into a wide shot, he stays at normal speed, frozen in surprise, while pedestrians and cars rush in from deep down the street, stretched into colored lines and streaks; same street, no scene change, no cuts."
+    },
+    {
+     "seg": "分段 · 段 2 百倍、千倍",
+     "cn": "接上一段尾帧。他在同一条街上迎着镜头正常速度地跑，镜头倒退跟着；两侧楼面飞快往后掠，高架电车一节接一节首尾相连、飞快掠过；随后镜头向上仰起，路边的楼一节节快速长高，有的变旧、倒下，又长出新的；不换场景、不切镜。",
+     "en": "From the previous last frame. He runs toward the camera at normal speed along the same street, the camera backing away in front of him; facades on both sides streak past, elevated train cars join head to tail and rush by; then the camera tilts up and the roadside buildings shoot up segment by segment, some age and fall and new ones grow; same street, no cuts."
+    },
+    {
+     "seg": "分段 · 段 3 日月成环",
+     "cn": "接上一段尾帧。镜头从他肩后缓缓仰起看天空，天空白天、黄昏、夜晚越来越快地轮换，太阳和月亮的轨迹连成两道明亮的光环挂在城市上空；楼群保持在原位；最后镜头落回他仰头大笑的脸。",
+     "en": "From the previous last frame. The camera tilts up from behind his shoulder to the sky; day, dusk and night cycle faster and faster, the paths of the sun and moon join into two bright rings above the city; the buildings stay in place; finally the camera comes back down to his face, laughing up at the sky."
+    }
+   ],
+   "pitfalls": [
+    "一段长提示词里写满细节，模型只挑大意象做。《请慢一点》写了斑马线像钢琴键往后飞、人行道像自动扶梯、360 度环绕、金银两道光环，成片里都没出现：光环只有一道淡黄的，而且是月牙自己长成的圈，不是日月轨迹连成的。",
+    "「楼长出来又倒塌」在成片里只看得出楼在变高，倒塌和新楼替代看不出（原片约 19.5–20.5 秒）。想要这层，得单独一段写，或者后期做。",
+    "提示词里写的秒数，模型不严格照做：博主写的是 15–24 秒，成片这段在 13–21.5 秒（倒计时约 13–15 秒，加速约 15–21.5 秒），整体往前缩了。",
+    "号称一镜到底，成片里仍有几处像跳切：19.5 秒前后靠甩镜拉丝带过；20.3 秒前后白天直接跳成黄昏。日月换天这种变化，模型爱用整格换掉来交差。",
+    "倒计时数字模型写不准（成片在瞳孔倒影里一闪而过，数字看不清，喊叫还没完就跳完了）。要观众看清数字，后期叠字。",
+    "分段做的话：模型容易把「快进」做成普通延时（人和车只是走得快，不被拉成线），要写清「被拉成彩色线条」；还容易每段换一条街，要用尾帧接首帧锁住空间。"
+   ],
+   "code_alt": "After Effects：街景分层，背景层时间重映射加速，再加像素运动模糊或 Echo 残影拉成线；楼用缩放关键帧从地面长出；日月用旋转加 Echo 残影画成光环；主角层保持原速。示意片是 2D 代码画的。"
+  },
+  "cases": [
+   {
+    "work": "《请慢一点》（博主公开了提示词的 45 秒二维手绘 AI 短片）",
+    "model": "可灵 4.5 文生视频",
+    "made_as": "一段提示词一次出完：整条 45 秒写在一段文生视频提示词里，没出分镜、没用参考图，不是分段拼的。",
+    "film_t": [
+     13,
+     21.5
+    ],
+    "prompt_t": [
+     15,
+     24
+    ],
+    "prompt_gist": "按「触发 → 三档加速 → 天空」分层写，每档只点一种被拉快的东西；全片总设定规定时间流逝只在同一个空间、不许切镜，颜色随速度越来越浓。",
+    "seen": "倒计时做出来了，但数字看不清。行人、车、电车被拉成彩色色带，很清楚。日月光环只出了一道淡黄的，楼倒塌看不出。",
+    "status": "博主出片验证过，自家没试过"
+   }
+  ],
+  "demo": {
+   "video": "media/same-place-time-rush.mp4",
+   "poster": "media/same-place-time-rush.jpg",
+   "note": "代码示意（2D）：只看几档加速怎么往上叠、镜头怎么走，不是成片样子。源文件 demos/same-place-time-rush.html"
+  },
+  "refs": [],
+  "refs_missing": "实例就是《请慢一点》：原片和博主的提示词只存在本机（不公开转载），所以这里不放链接；出片情况见「出片实例」。",
+  "related": [
+   "hyperlapse-city",
+   "day-to-night-lights",
+   "time-freeze-walk",
+   "day-in-life-clock",
+   "speed-ramp-hit"
+  ],
+  "user_notes": [],
+  "origin": [
+   "AI 动画短片"
+  ],
+  "role": [
+   "表现规模 / 氛围",
+   "卡节奏 / 冲击",
+   "情绪转折"
+  ],
+  "subject": [
+   "场景空间",
+   "人"
+  ]
+ },
+ {
+  "id": "outgrown-chase",
+  "name_cn": "追不上的人：边跑边长大 / 变老 + 四季穿过",
+  "name_en": "The chase you can't win: growing up / aging on the run, seasons rushing past",
+  "aliases": [
+   "追不上",
+   "边跑边变老",
+   "边跑边长大",
+   "四季龙卷风",
+   "四季隧道",
+   "时光追逐",
+   "Aging chase",
+   "Seasons rushing past"
+  ],
+  "level": "高阶",
+  "genres": [
+   "品牌片",
+   "剧情广告",
+   "短视频"
+  ],
+  "mood": [
+   "温暖",
+   "沉浸代入",
+   "炫技眩晕"
+  ],
+  "duration": "示意 8 秒（原片这段约 7 秒：22–29 秒）",
+  "oneliner": "两个人一前一后在同一条街上跑：前面的人边跑边长大、一样一样换装，越跑越远；后面的人拼命追，越追越老；四季的花、叶、雪从四面八方迎面扑来，最后他追不上，跪下。",
+  "why": "「时间过得太快」本来是一句空话，这里变成一个看得见的动作：一个人在追，另一个人在长大，两个人中间隔着一整个四季。观众不用任何解释就懂。变化跟着奔跑发生，跑得越快变得越快，动作和时间绑在一起，比站着慢慢变老更有冲击。",
+  "use_when": "讲成长、陪伴、时间的品牌片（母婴、教育、保险、银行、家电「陪你很多年」）；情绪转折前的高潮段。拿来做产品片时，可以让产品当那个「一直不变的标志物」：人一路长大变老，手里或身边的产品还是那一个。",
+  "avoid_when": "要讲清产品功能的段落（这段只讲情绪）；整条片子不到 15 秒，前面没铺垫人物关系，观众不知道这两个人是谁，追也不揪心。",
+  "key": [
+   "先交代两个人的关系再开跑：前一段要让观众看到他们牵着手，镜头再沿手臂滑到那只手，变化从手开始。",
+   "变化一次只换一样，按顺序换：手指变长 → 鞋换了 → 裙子变校服 → 发型变长 → 礼服 → 婚纱。写清楚每一样从什么变成什么，能少一点「整个人一下换掉」，但原片照样是跳着换的，别指望一次出得顺滑。",
+   "变老也按顺序：皱纹 → 鬓角白 → 脸颊凹 → 背弯 → 衣服变宽大 → 步子踉跄。同时写清楚哪些东西一直不变（眼镜、领带、手表、星星发卡），观众靠它们认出这还是同一个人。",
+   "距离就是故事：前面的人越来越小、越来越远，后面的人越来越近、越来越老。镜头绕到追的人正面倒退跟拍，让观众和他一起看着对方远去。",
+   "四季不用换场景，让花、叶、雪从四面八方扑过人身边：樱花 → 夏天的绿 → 红叶 → 雪，一季一个主色，颜色就是时间。",
+   "收尾要停：追到最后东西脱手、人跪下、伸手，下一段马上接静止（见「时间静止穿行」），一快一停对比最大。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1
+    ],
+    "what": "镜头沿着牵着的手臂滑到两只手上：小手的手指在变长，被牵着的人在长大。（原片没做出手指变长，镜头到手上后直接接跑。）",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-object-tether",
+      "name": "物体牵引",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-object-tether"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam38-pushtocloseup",
+      "name": "推到特写",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam38-pushtocloseup"
+     }
+    ]
+   },
+   {
+    "t": [
+     1,
+     3
+    ],
+    "what": "被牵着的人挣开手往前跑，镜头贴在她侧面跟着飞：一样一样换装（鞋 → 校服 → 长发 → 礼服 → 婚纱），标志物（发卡）要求一直在；白色花瓣从两侧涌起来。（原片是整套跳着换：黄裙 → 校服 → 深色衣服 → 婚纱，发卡时有时无，见翻车点。）",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam11-trackingside",
+      "name": "侧向跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-morph-motion",
+      "name": "变形转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-morph-motion"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-morph-dissolve",
+      "name": "变形叠化",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-morph-dissolve"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-eccf3261",
+      "name": "跑步脚步：Funny Running Footsteps Slip into Glass Bottles and Cra",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     3,
+     4
+    ],
+    "what": "她回头笑一下，继续往前跑，越来越小。镜头绕过追的人后背，到他正面，倒退跟着他跑。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-follow-orbit",
+      "name": "跟拍转环绕",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-follow-orbit"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam10-steadicamlead",
+      "name": "稳定器倒拍迎面",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam10-steadicamlead"
+     }
+    ]
+   },
+   {
+    "t": [
+     4,
+     6.5
+    ],
+    "what": "他跑得越快老得越快：头发从鬓角白起、背弯下去、步子变碎；镜头绕着他螺旋往前推，四季的花、叶、雪从四面八方迎面扑过（樱花 → 绿荫 → 红叶 → 雪）。（原片头发是半秒内一下变白；四季是迎面扑来的隧道，不是绕人转的龙卷风，见翻车点。）",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-orbit-push",
+      "name": "环绕推近（螺旋推进）",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-orbit-push"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-e2a919e7",
+      "name": "快速嗖声：Swoosh 15 Windy",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-8d81d551",
+      "name": "上升音：Long Panned Riser",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "他已经白发苍苍，手里的东西脱手飞出，踉跄、跪倒，朝远处缩成一个点的背影伸手——下一段接时间静止。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-orbit",
+      "name": "环绕",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-orbit"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-f9feebbb",
+      "name": "喘气：Kali, Breath Heavy, Wheeze_2",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "交给「时间静止穿行」",
+      "url": ""
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "建议拆段、用尾帧接首帧接力，人物用参考图锁住（自家没试过）。原片这段是一段提示词一次出完的，见「出片实例」。",
+   "segments": "3 段，每段 3–4 秒；每个阶段的人物先出定妆图",
+   "steps": [
+    "先出两个人每个阶段的定妆图（长大的人：童年、学生、礼服、婚纱；追的人：中年、花白、老年），每张都画上标志物（发卡、眼镜、领带、手表），并排放在一张图里核对是不是同一个人。",
+    "段 1（手 → 换装）：首帧是两人牵手的特写，写「镜头沿手臂滑到手，小手手指变长，她挣开往前跑，镜头在她侧面跟着，衣服一样一样换」，每次只写一样变化。",
+    "段 2（追 + 变老 + 四季）：首帧用追的人中年正面，尾帧用老年正面，首尾帧生成；写「他拼命追，越跑越老，樱花、绿叶、红叶、雪从四面八方迎面飞过」。",
+    "段 3（跪倒）：首帧用段 2 尾帧，写「东西脱手飞出，他踉跄跪倒，向远处伸手」。",
+    "换装那几下要是模型做成整套跳变，就在跳的那一帧加一阵花瓣遮一下，或者干脆接受快切，节奏够快观众也看得懂。"
+   ],
+   "prompts": [
+    {
+     "seg": "一次出完（自家改写版）",
+     "cn": "一个连续镜头，不切镜，同一条街。\n· 镜头沿【追的人】的手臂滑到掌心：牵着的那只小手手指变长。\n· 【被追的人】挣开手往前跑，镜头贴着她侧面跟飞；她边跑边长大，一次只换一样：鞋 → 校服 → 长发 → 礼服 → 婚纱，【标志物】一直戴着；白色花瓣从两侧涌起。\n· 她回头笑一下继续跑远。镜头绕到【追的人】正面倒退跟拍，他拼命追，跑得越快老得越快：皱纹、鬓角白、背弯、衣服变宽、步子踉跄；【他的标志物】一直在。\n· 两侧樱花、绿叶、红叶、雪轮流从四面八方迎面扑来。\n· 他手里的东西脱手飞出，跪倒在地，向远处缩小的背影伸手。",
+     "en": "One continuous shot, no cuts, the same street.\n- The camera slides along [chaser]'s arm to his palm: the small hand he holds grows longer fingers.\n- [The one chased] slips free and runs ahead, the camera flying close beside her; she grows up as she runs, one change at a time: shoes -> school uniform -> long hair -> graduation gown -> wedding dress, [her keepsake] always on; white petals surge up from both sides.\n- She looks back with a smile and runs on. The camera circles to the front of [chaser] and backs away as he runs after her; the faster he runs the faster he ages: wrinkles, graying temples, a bending back, a shirt growing loose, stumbling steps; [his keepsakes] stay the same.\n- Cherry blossoms, green leaves, red leaves and snow take turns rushing at the camera from every direction.\n- What he was holding flies out of his hand, he drops to his knees and reaches toward the shrinking figure far ahead."
+    },
+    {
+     "seg": "分段 · 段 1 手 → 换装",
+     "cn": "接首帧（两人牵手特写）。镜头沿着【追的人】的手臂滑到两只牵着的手上，那只小手的手指慢慢变长；【被追的人】挣开手往前跑，镜头贴着她侧面跟着飞；她边跑边长大，一次只换一样：【鞋 A → 鞋 B】，【童装 → 校服】，【短发 → 长发】；【她的标志物】一直在；同一条街，不切镜。",
+     "en": "From the first frame (close-up of joined hands). The camera slides along [chaser]'s arm to the joined hands, the small hand's fingers slowly lengthen; [the one chased] slips free and runs ahead, the camera flying close beside her; she grows up as she runs, one item at a time: [shoes A -> shoes B], [child's dress -> school uniform], [short hair -> long hair]; [her keepsake] stays on; same street, no cuts."
+    },
+    {
+     "seg": "分段 · 段 2 追 + 变老 + 四季",
+     "cn": "首帧是中年的【追的人】正面奔跑，尾帧是同一个人白发苍苍。镜头在他正面倒退跟拍，绕着他慢慢螺旋前推；他拼命往前追，越跑越老：额头起皱纹，鬓角先白再全白，背越来越弯，衣服变得宽大，步子变成踉跄小步；【他的标志物】一直不变；前方远处【被追的人】的背影越来越小；春夏秋冬的花、叶、雪依次从四面八方迎面飞过。",
+     "en": "First frame: middle-aged [chaser] running toward camera; last frame: the same man with white hair. The camera backs away in front of him, slowly spiraling forward around him; he chases with all he has and ages as he runs: wrinkles on the forehead, temples graying then all white, back bending, clothes growing loose, steps turning into stumbles; [his keepsakes] never change; far ahead, [the one chased] shrinks into the distance; blossoms, green leaves, red leaves and snow fly at the camera from every direction in turn."
+    }
+   ],
+   "pitfalls": [
+    "模型不做连续的变化，做成一下一下的跳变：原片里女儿的衣服是 1/8 秒内整套换掉的，每换一套机位也跟着换，看着像快切；父亲的头发大约在 25.6–26.1 秒之间由黑变白，中间看不到渐变。好在节奏快，整体仍看得懂。",
+    "写了的中间步骤会被跳掉：提示词写了手指变长、雨靴变运动鞋、书包换单肩包，成片里没看到；女儿从黄裙直接到校服，接着是一套看不清的深色衣服，再到婚纱。",
+    "提示词写的是四季在人身边形成彩色龙卷风，成片做成了从四面八方迎面扑来的四季隧道（樱花、黄叶、红叶、雪依次扑来），不是绕人转的旋涡；「烈日夏天」那一档也看不出来。",
+    "标志物会丢：父亲老了以后眼镜、领带、手表都在，但额前那撮翘发丢了；女儿的星星发卡时有时无（只在几格里看得到）。标志物挑大的、颜色跳的，比挑细小的更稳。",
+    "秒数往前缩：博主写的是 24–32 秒，成片这段在 22–29 秒。",
+    "配音单独做，别让模型在一段视频里同时出台词（原片约 23 秒有一句成年人的台词被念成了童声）。"
+   ],
+   "code_alt": "After Effects：两个人物各做几个阶段的分层插画，用路径变形或叠化一样一样换；四季用粒子发射器从画面中心往外喷，按时间换贴图（花瓣 → 绿叶 → 红叶 → 雪）；镜头用 3D 摄像机绕追的人螺旋前推。示意片是 2D 代码画的。"
+  },
+  "cases": [
+   {
+    "work": "《请慢一点》（博主公开了提示词的 45 秒二维手绘 AI 短片）",
+    "model": "可灵 4.5 文生视频",
+    "made_as": "一段提示词一次出完：整条 45 秒写在一段文生视频提示词里，没出分镜、没用参考图，不是分段拼的。",
+    "film_t": [
+     22,
+     29
+    ],
+    "prompt_t": [
+     24,
+     32
+    ],
+    "prompt_gist": "博主把这段写成一条情绪线：先让牵着的手变，再让被追的人一样样长大、跑远，追的人越跑越老，四季围着他转，最后东西脱手、跪下；人物设定里另列了变老时要保留的标志物。",
+    "seen": "约 22–24 秒女儿换装，衣服是整套跳着换的（黄裙 → 校服 → 深色衣服 → 婚纱），每套只停半秒左右；约 25.6–26.1 秒父亲头发由黑变白；26–28.5 秒樱花、黄叶、红叶、雪依次迎面扑来；约 29 秒跪地，紧接世界静止。父亲老了以后眼镜、领带、手表都还在，翘发没了。",
+    "status": "博主出片验证过，自家没试过"
+   }
+  ],
+  "demo": {
+   "video": "media/outgrown-chase.mp4",
+   "poster": "media/outgrown-chase.jpg",
+   "note": "代码示意（2D）：人物用 demos/figure.js；只看两个人的距离、变化顺序和镜头怎么走，不是成片样子。源文件 demos/outgrown-chase.html"
+  },
+  "refs": [],
+  "refs_missing": "实例就是《请慢一点》：原片和博主的提示词只存在本机（不公开转载），所以这里不放链接；出片情况见「出片实例」。",
+  "related": [
+   "age-morph-relay",
+   "same-place-time-rush",
+   "time-freeze-walk",
+   "morph-lineup",
+   "cover-transform"
+  ],
+  "user_notes": [],
+  "origin": [
+   "AI 动画短片"
+  ],
+  "role": [
+   "情绪转折",
+   "表现规模 / 氛围"
+  ],
+  "subject": [
+   "人",
+   "场景空间"
+  ]
+ },
+ {
+  "id": "age-morph-relay",
+  "name_cn": "一镜长大 / 变老：一次换一样，标志物不变",
+  "name_en": "One-take aging relay: one change at a time, keepsakes stay",
+  "aliases": [
+   "一镜到底长大",
+   "边走边长大",
+   "人生一镜",
+   "换装接力",
+   "变老过程",
+   "Lifetime in one shot",
+   "Age progression oner"
+  ],
+  "level": "进阶",
+  "genres": [
+   "品牌片",
+   "剧情广告",
+   "短视频"
+  ],
+  "mood": [
+   "温暖",
+   "流畅"
+  ],
+  "duration": "示意 8 秒",
+  "oneliner": "一个人在镜头里一直走，边走边长大、变老：每次只换一样（鞋、衣服、发型、白发），一样接一样；身上有一样东西从头到尾不变，观众靠它认出这还是同一个人。这是从《请慢一点》两人版（女儿长大、父亲变老）推广出来的写法。",
+  "why": "人一辈子的变化压进几秒，观众看到的是一个人「一路走过来」，不是几张照片拼起来。一次只换一样，变化有节奏、看得清；不变的标志物把所有阶段串成一个人，也是最好的情绪落点（发卡还在，手表还在）。",
+  "use_when": "讲陪伴、成长、几十年的品牌片（母婴、教育、保险、银行、家电、老字号）。做产品片时，让产品当那个不变的标志物：人从小到老，手上那块表、桌上那台机器、门口那辆车一直是它。",
+  "avoid_when": "要讲清产品功能的段落；人物没有前情、观众不在乎他是谁时，变化只是炫技；变化阶段太多（超过 5–6 样）塞进几秒，会糊成一团。",
+  "key": [
+   "一条片子总共只变 5–6 样（长大和变老合起来算），排好顺序：长大先换小件再换大件（鞋 → 衣服 → 发型 → 个子），变老先换头发和脸再换身体（白发 → 背弯 → 步子变小）。",
+   "标志物写成清单，每个阶段都在：手表、眼镜、发卡这类大而颜色跳的东西最稳，细小的（一撮翘发）容易丢。做产品片就让产品当标志物。",
+   "变化跟着动作走：人一直在走 / 跑，镜头跟着，每一步换一样；人站着不动慢慢变，会像特效展示。",
+   "每次变化找个东西遮一下：飘过的花瓣、扫过的光、经过的柱子。模型做不出顺滑插值时，遮住那一帧观众就不在意是跳过去的。",
+   "最后给标志物一个特写收住：人已经全变了，镜头落在那个没变的东西上。"
+  ],
+  "timeline": [
+   {
+    "t": [
+     0,
+     1.5
+    ],
+    "what": "起点：童年的主角在走，镜头先给标志物一个近景（发卡 / 手表 / 手里的产品），再拉开跟着走。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam38-pushtocloseup",
+      "name": "推到特写",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam38-pushtocloseup"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "adcam-pull-out",
+      "name": "拉镜头",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-pull-out"
+     }
+    ]
+   },
+   {
+    "t": [
+     1.5,
+     4.5
+    ],
+    "what": "长大：镜头侧面跟着走，每走几步换一样——鞋 → 衣服 → 发型 → 个子长高；每次变化时一阵花瓣或一道光扫过遮一下（遮挡是建议做法，原片没有）。",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam11-trackingside",
+      "name": "侧向跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
+     },
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "cm-morph-motion",
+      "name": "变形转场",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-morph-motion"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-morph-dissolve",
+      "name": "变形叠化",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-morph-dissolve"
+     },
+     {
+      "lib": "pack",
+      "lib_name": "包装",
+      "id": "",
+      "name": "每次只换一样（字幕标出换了什么）",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "t": [
+     4.5,
+     6.5
+    ],
+    "what": "变老：继续走，先是鬓角白、头发全白，再是背弯、步子变小。（原片父亲是跳着变的，看不到中间状态。）",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam11-trackingside",
+      "name": "侧向跟拍",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
+     },
+     {
+      "lib": "fx",
+      "lib_name": "转场特效库",
+      "id": "tf-morph-dissolve",
+      "name": "变形叠化",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-morph-dissolve"
+     }
+    ]
+   },
+   {
+    "t": [
+     6.5,
+     8
+    ],
+    "what": "停下：镜头推到标志物特写——人已经老了，那样东西还是原来那个。（建议做法，原片这里是跪倒。）",
+    "parts": [
+     {
+      "lib": "camera",
+      "lib_name": "运镜库",
+      "id": "seedcam-cam38-pushtocloseup",
+      "name": "推到特写",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam38-pushtocloseup"
+     },
+     {
+      "lib": "sound",
+      "lib_name": "声音库",
+      "id": "ov-fr-2f625a33",
+      "name": "时钟滴答：Clock Tick",
+      "url": "https://lixiaoshu125-lgtm.github.io/sound-library/"
+     }
+    ]
+   }
+  ],
+  "ai": {
+   "method": "建议每个年龄阶段先出定妆图，再用首尾帧把相邻两个阶段接起来（自家没试过）。原片是一段提示词一次出完的，而且是两个人，见「出片实例」和「追不上的人」。",
+   "segments": "变 5–6 样就是 5–6 段首尾帧，每段 1.5–2 秒，合起来 8–10 秒",
+   "steps": [
+    "列一张变化顺序表：每一格只写一样变化（从什么变成什么），再列一张标志物清单（每个阶段都必须出现）。",
+    "按表出每个阶段的定妆图，同一个机位、同一套光，标志物在每张图里位置差不多。",
+    "相邻两张当首尾帧生成 2–3 秒，提示词只写这一样变化和走路动作；接起来时用同一条街、同一方向的跟拍。",
+    "接缝处要是看得出跳，后期在那一帧加一阵花瓣 / 光扫过遮住。"
+   ],
+   "prompts": [
+    {
+     "seg": "一次出完（自家改写版）",
+     "cn": "一个连续镜头，不切镜。镜头在【主角】侧面跟着他沿街往前走，他边走边长大、变老，一次只换一样：【变化 1】→【变化 2】→【变化 3】→……每次变化时有【花瓣 / 光】从画面前扫过。整个过程中【标志物清单】一直在、样子不变。最后镜头推到【标志物】特写。",
+     "en": "One continuous shot, no cuts. The camera tracks beside [hero] as he walks down the street, growing up and growing old as he goes, one change at a time: [change 1] -> [change 2] -> [change 3] -> ... and with each change [petals / a sweep of light] pass in front of the lens. Throughout, [keepsake list] stays on him, unchanged. Finally the camera pushes in to a close-up of [keepsake]."
+    },
+    {
+     "seg": "分段 · 相邻两阶段（首尾帧）",
+     "cn": "首帧是【阶段 A】的主角，尾帧是【阶段 B】的同一个人。镜头侧面跟着他往前走，他走着走着只有【这一样】慢慢变成【新样子】，其余都不变；【标志物】一直在原位。",
+     "en": "First frame: [hero] at [stage A]; last frame: the same person at [stage B]. The camera tracks beside him as he walks; only [this one thing] gradually turns into [new look], everything else stays the same; [keepsake] stays in place."
+    }
+   ],
+   "pitfalls": [
+    "模型一次把整个人都换掉，或者换着换着脸也变了，像换了一个演员：每段只写一样变化，并给每个阶段的定妆图。原片的跳着换、标志物丢的情况见「追不上的人」的翻车点。",
+    "倒着变（变回年轻）更难：原片 36.5–38 秒没演变化过程，是镜头绕到别的东西上、再回来时人已经年轻了。这样用遮挡带过去，观感也够。"
+   ],
+   "code_alt": "After Effects / 剪辑软件：每个阶段一张定妆图做成跟拍的平移镜头，相邻两张用变形叠化（形状对齐）或花瓣遮挡切换；标志物单独做一层，位置钉住不动。示意片是 2D 代码画的。"
+  },
+  "cases": [
+   {
+    "work": "《请慢一点》（博主公开了提示词的 45 秒二维手绘 AI 短片）",
+    "model": "可灵 4.5 文生视频",
+    "made_as": "一段提示词一次出完：整条 45 秒写在一段文生视频提示词里，没出分镜、没用参考图，不是分段拼的。",
+    "film_t": [
+     22,
+     29
+    ],
+    "prompt_t": [
+     24,
+     32
+    ],
+    "prompt_gist": "人物设定里先列标志物，写明变老时要保留；变化段按先小件后大件、先脸后身体的顺序，一次写一样。",
+    "seen": "原片是两个人：女儿边跑边长大、父亲边跑边变老，都是跳着变的，看不到中间状态。一个人从小走到老，原片没有，是这张卡推广出来的写法。详细见「追不上的人」。",
+    "status": "博主出片验证过，自家没试过"
+   }
+  ],
+  "demo": {
+   "video": "media/age-morph-relay.mp4",
+   "poster": "media/age-morph-relay.jpg",
+   "note": "代码示意（2D）：人物用 demos/figure.js；只看变化顺序、遮挡和标志物怎么串起来，不是成片样子。源文件 demos/age-morph-relay.html"
+  },
+  "refs": [],
+  "refs_missing": "实例是《请慢一点》：原片和博主的提示词只存在本机（不公开转载），所以这里不放链接；出片情况见「出片实例」。没找到用这个手法的知名广告成片。",
+  "related": [
+   "outgrown-chase",
+   "morph-lineup",
+   "cover-transform",
+   "same-place-time-rush"
+  ],
+  "user_notes": [],
+  "origin": [
+   "AI 动画短片"
+  ],
+  "role": [
+   "情绪转折"
+  ],
+  "subject": [
+   "人"
   ]
  }
 ]

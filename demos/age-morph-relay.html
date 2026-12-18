@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>一镜长大 / 变老 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script src="figure.js"></script>
+<script>
+// 一镜长大 / 变老：一次换一样，标志物不变（示意：手腕上的一块橙色表从头到尾不变）
+// ① 0–1.5 表的近景 → 拉开，小孩侧面在街上走
+// ② 1.5–4.5 侧向跟拍：鞋 → 衣服 → 发型 → 长高 → 长高，每次变化一阵花瓣扫过遮一下
+// ③ 4.5–6.5 继续走开始变老：鬓角白 → 头发全白 → 背弯 → 步子变小走得慢（扫过的是金色落叶 / 暖光）
+// ④ 6.5–8 人停下，镜头推到同一块表的特写，和开头呼应
+// 2D 手绘感：粗描边 + 平涂 + 线条每 1/8 秒轻微抖动；人物用 figure.js 的小人，表和鞋、鬓角白叠在上面。
+const {clamp,smooth,lerp,track,rng,ease,easeOut}=E;
+const W=E.W,H=E.H,TAU=Math.PI*2;
+const ctx=document.getElementById('c').getContext('2d');
+const D={
+  title:'一镜长大 / 变老', dur:8,
+  segs:[
+    {t0:0,  t1:1.5,label:'① 表的近景 → 拉开 · 小孩在走',parts:'运镜库 · 推到特写 + 拉镜头'},
+    {t0:1.5,t1:4.5,label:'② 长大 · 一次只换一样',parts:'运镜库 · 侧向跟拍 + 变形转场（花瓣遮一下）'},
+    {t0:4.5,t1:6.5,label:'③ 变老 · 先换脸再换身体',parts:'运镜库 · 侧向跟拍 + 变形转场（落叶遮一下）'},
+    {t0:6.5,t1:8,  label:'④ 停下 · 推到那块表的特写',parts:'运镜库 · 推到特写 + 物体牵引（表是不变的）'},
+  ],
+  beats:[1.9,2.5,3.1,3.7,4.3,4.85,5.3,5.75,6.15],
+};
+// ---------- 变化清单 ----------
+const CH=[
+  {t:1.9, txt:'换了：鞋',        tg:'foot', warm:0},
+  {t:2.5, txt:'换了：衣服',      tg:'torso',warm:0},
+  {t:3.1, txt:'换了：发型',      tg:'head', warm:0},
+  {t:3.7, txt:'长高了',          tg:'top',  warm:0},
+  {t:4.3, txt:'再长高',          tg:'top',  warm:0},
+  {t:4.85,txt:'鬓角白了',        tg:'head', warm:1},
+  {t:5.3, txt:'头发全白',        tg:'head', warm:1},
+  {t:5.75,txt:'背弯了',          tg:'back', warm:1},
+  {t:6.15,txt:'步子小了、走慢了',tg:'foot', warm:1},
+];
+const boil=t=>Math.floor(t*8);
+function jit(seed,t,a){const r=rng(seed*977+boil(t)*131);return (r()-0.5)*2*(a||1.4);}
+const C={ink:'#26283a',bld:['#f3d9a4','#e9b98e','#cfe0e8','#f0c7c0','#d6e6c6','#f6e7b8'],tree:'#3fb85a',walk:'#efe6cf',road:'#d9d3c4'};
+function hex(h){h=h.replace('#','');const n=parseInt(h,16);return [n>>16,n>>8&255,n&255];}
+function mixc(a,b,k){const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k))})`;}
+function stroke(w){ctx.lineWidth=w||4;ctx.strokeStyle=C.ink;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();}
+function poly(pts,fill,w,seed,t){ctx.beginPath();pts.forEach((p,i)=>{const x=p[0]+jit(seed+i,t),y=p[1]+jit(seed+i+50,t);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(w!==0)stroke(w);}
+// ---------- 随时间变化的量 ----------
+const GY=1000, HX=330;                          // 脚底 y、人物 x
+const AGE=track([[0,6],[3.55,6],[4.0,16],[4.2,16],[4.5,30],[4.8,30],[5.45,60],[5.9,64],[6.4,80],[8,80]]);
+function sizeS(t){ // 人物整身高度（像素）
+  let s=330;
+  s=lerp(s,460,smooth(3.58,3.95,t));
+  s=lerp(s,570,smooth(4.18,4.55,t));
+  return s;
+}
+const leanOld=t=>0.52*smooth(5.65,6.0,t);
+const kStride=t=>lerp(lerp(1,0.8,smooth(4.8,5.5,t)),0.3,smooth(6.0,6.3,t))*(1-smooth(6.4,6.8,t));
+const cycRate=t=>lerp(1.3,0.8,smooth(3.6,4.4,t))*lerp(1,0.65,smooth(6.05,6.3,t));
+// 预积分：地面滚动距离 X 与步伐相位 PH
+const NT=961,DT=1/120,SX=[0],PH=[0];
+for(let i=1;i<NT;i++){const t=i*DT;const v=cycRate(t)*0.7*sizeS(t)*Math.max(0.0,kStride(t));PH.push(PH[i-1]+cycRate(t)*DT*(1-smooth(6.4,6.8,t)*0.9));SX.push(SX[i-1]+v*DT);}
+const at=(arr,t)=>{const f=clamp(t/DT,0,NT-1.001),i=Math.floor(f);return lerp(arr[i],arr[i+1],f-i);};
+// ---------- 人物外观（按时间选） ----------
+function look(t){
+  const c={};
+  c.shoe=t<CH[0].t?'#e5322d':'#ffffff';
+  c.shoeEdge=t<CH[0].t?'#ffffff':'#e5322d';
+  c.fill=t<CH[1].t?['#ffd23a','#f0b400']:['#2f9e6e','#1f7a52'];
+  c.pants=t<CH[1].t?'#3f6fd8':'#2b3350';
+  c.hair=(t<CH[2].t||t>=CH[6].t)?'short':'long';
+  const wh=smooth(CH[6].t-0.08,CH[6].t+0.1,t);
+  c.hairColor=mixc('#3a2a22','#d2d2de',wh);
+  c.temple=smooth(CH[5].t-0.08,CH[5].t+0.1,t)*(1-wh);
+  c.skin='#f1c9a5';
+  return c;
+}
+// ---------- 姿势 + 关节位置（表要跟着手腕走）----------
+const NEAR='l';
+function pose(t){
+  const k=kStride(t),ph=at(PH,t);
+  let p=FIG.mix(FIG.stand(),FIG.walk(ph),clamp(k,0,1));
+  const stop=smooth(6.4,6.9,t);
+  p.lean=(p.lean||0)+leanOld(t);
+  p.headTilt=-leanOld(t)*0.5;
+  // 近镜头的那只手臂：前臂抬在身前，表朝向镜头；走路时只轻轻晃
+  const bob=Math.sin(ph*TAU)*0.12*(1-stop);
+  p[NEAR+'Sh']=lerp(0.3+bob,0.55,stop);
+  p[NEAR+'El']=lerp(1.0,1.25,stop);
+  p[NEAR+'SAbd']=0.12;
+  return p;
+}
+const DEF={lean:0,twist:0,lAbd:0.035,rAbd:0.035,lHip:0,lKnee:0,rHip:0,rKnee:0,lFoot:0,rFoot:0,lSh:0.03,lEl:0.16,rSh:-0.03,rEl:0.16,lSAbd:0.09,rSAbd:0.09,lift:0,dy:null};
+function joints(pz,S,x,y){
+  const P=Object.assign({},DEF,pz);const yaw=Math.PI/2,psi=yaw+P.twist,cs=Math.cos(psi),sn=Math.sin(psi);
+  const hip=0.53,cl=Math.cos(P.lean),sl=Math.sin(P.lean);
+  const up=p=>{const dy=p[1]-hip;return [p[0],hip+dy*cl-p[2]*sl,p[2]*cl+dy*sl];};
+  const add=(a,d,l)=>[a[0]+d[0]*l,a[1]+d[1]*l,a[2]+d[2]*l];
+  const J={};
+  for(const [n,s] of [['l',-1],['r',1]]){
+    const a=P[n+'Hip'],k=P[n+'Knee'],ab=P[n+'Abd'];
+    const dir=g=>[s*Math.sin(ab),-Math.cos(ab)*Math.cos(g),Math.cos(ab)*Math.sin(g)];
+    const H0=[s*0.055,hip,0],K=add(H0,dir(a),0.245),A=add(K,dir(a-k),0.245);
+    const pitch=0.45*(a-k)+P[n+'Foot'];
+    J[n+'leg']={A,heel:[A[0],A[1]-0.018,A[2]-0.032],toe:[A[0],A[1]-0.026+Math.sin(pitch)*0.09,A[2]+Math.cos(pitch)*0.09]};
+    const sh=up([s*0.128,0.804,0]);const sa=P[n+'Sh'],sab=P[n+'SAbd'],el=P[n+'El'];
+    const ad=g=>[s*Math.sin(sab),-Math.cos(sab)*Math.cos(g),Math.cos(sab)*Math.sin(g)];
+    const Eb=add(sh,ad(sa),0.168),Wr=add(Eb,ad(sa+el),0.15);
+    J[n+'arm']={sh,E:Eb,Wr};
+  }
+  let g=1e9;for(const n of ['l','r']){const L=J[n+'leg'];g=Math.min(g,L.A[1]-0.042,L.toe[1]-0.018,L.heel[1]-0.02);}
+  const shift=-g+(P.lift||0);
+  const pj=p=>[x+(-p[0]*cs+p[2]*sn)*S,y-(p[1]+shift)*S];
+  const o={};
+  for(const n of ['l','r']){const L=J[n+'leg'];o[n+'heel']=pj(L.heel);o[n+'toe']=pj(L.toe);o[n+'ank']=pj(L.A);}
+  o.wr=pj(J[NEAR+'arm'].Wr);o.el=pj(J[NEAR+'arm'].E);
+  o.head=pj(up([0,0.948,0.014]));o.back=pj(up([-0.0,0.7,-0.06]));o.chest=pj(up([0,0.7,0.0]));
+  return o;
+}
+// 画一块表：橙色表带 + 白表盘，指针随年龄转（同一块表，时间在走）
+function watch(t,J,S){
+  const dx=J.wr[0]-J.el[0],dy=J.wr[1]-J.el[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  const cx=J.wr[0]-ux*S*0.018,cy=J.wr[1]-uy*S*0.018;
+  ctx.save();
+  ctx.lineCap='round';ctx.strokeStyle=C.ink;ctx.lineWidth=S*0.066+4;ctx.beginPath();ctx.moveTo(J.wr[0]-ux*S*0.04,J.wr[1]-uy*S*0.04);ctx.lineTo(J.wr[0]+ux*S*0.05,J.wr[1]+uy*S*0.05);ctx.stroke();
+  ctx.strokeStyle='#f1c9a5';ctx.lineWidth=S*0.066;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(J.wr[0]+ux*S*0.078,J.wr[1]+uy*S*0.078,S*0.036,S*0.03,Math.atan2(uy,ux),0,TAU);ctx.fillStyle='#f1c9a5';ctx.fill();stroke(Math.max(2,S*0.01));
+  ctx.lineCap='butt';ctx.strokeStyle=C.ink;ctx.lineWidth=S*0.086+5;
+  ctx.beginPath();ctx.moveTo(cx-ux*S*0.022,cy-uy*S*0.022);ctx.lineTo(cx+ux*S*0.022,cy+uy*S*0.022);ctx.stroke();
+  ctx.strokeStyle='#ff7a1a';ctx.lineWidth=S*0.086;ctx.stroke();
+  const R=S*0.052;
+  ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fillStyle='#ffffff';ctx.fill();stroke(Math.max(2.5,S*0.012));
+  ctx.beginPath();ctx.arc(cx,cy,R*0.72,0,TAU);ctx.strokeStyle='#ff7a1a';ctx.lineWidth=Math.max(1.5,S*0.007);ctx.stroke();
+  for(let i=0;i<12;i++){const a=i/12*TAU;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*R*0.8,cy+Math.sin(a)*R*0.8);ctx.lineTo(cx+Math.cos(a)*R*0.92,cy+Math.sin(a)*R*0.92);ctx.strokeStyle=C.ink;ctx.lineWidth=Math.max(1,S*0.005);ctx.stroke();}
+  const ag=AGE(t),am=ag*0.9,ah=ag*0.075;
+  ctx.strokeStyle=C.ink;ctx.lineCap='round';
+  ctx.lineWidth=Math.max(2,S*0.011);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.sin(am)*R*0.68,cy-Math.cos(am)*R*0.68);ctx.stroke();
+  ctx.lineWidth=Math.max(2.5,S*0.014);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.sin(ah)*R*0.45,cy-Math.cos(ah)*R*0.45);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,Math.max(2,S*0.009),0,TAU);ctx.fillStyle='#ff7a1a';ctx.fill();
+  ctx.restore();
+}
+// ---------- 背景 ----------
+const R0=rng(21);
+const FAR=[];{let x=0;while(x<1500){const w=70+R0()*90,h=170+R0()*200;FAR.push({x,w,h});x+=w+R0()*30;}}
+const MID=[];{let x=0;while(x<1800){const w=170+R0()*110,h=250+R0()*260;MID.push({x,w,h,c:C.bld[MID.length%6],cols:Math.floor(w/55),rows:Math.floor(h/80)});x+=w+14+R0()*24;}}
+const FARP=1500+120, MIDP=1800+90;
+function bgTone(t){return smooth(4.3,7.4,t);}
+function background(t,X){
+  const tn=bgTone(t);
+  const g=ctx.createLinearGradient(0,-300,0,950);
+  g.addColorStop(0,mixc('#5fb2ff','#ff9a72',tn));g.addColorStop(1,mixc('#d8f0ff','#ffe4a8',tn));
+  ctx.fillStyle=g;ctx.fillRect(-1600,-1800,4000,3200);
+  // 太阳：越走越低
+  const sy=lerp(330,560,tn);
+  ctx.beginPath();ctx.arc(560,sy,64,0,TAU);ctx.fillStyle=mixc('#ffe35a','#ff8a3a',tn);ctx.fill();stroke(4);
+  // 云
+  for(let i=0;i<4;i++){const x=(((i*340-X*0.12)%1360)+1360)%1360-300,y=250+(i%2)*110+i*30;ctx.beginPath();ctx.ellipse(x,y,100,38,0,0,TAU);ctx.ellipse(x+62,y-26,70,42,0,0,TAU);ctx.fillStyle=mixc('#ffffff','#ffd9b8',tn);ctx.fill();stroke(3);}
+  // 远景楼群（淡）
+  const fo=-((X*0.25)%FARP);
+  for(let rep=0;rep<2;rep++)for(const b of FAR){const x=b.x+fo+rep*FARP;if(x>800||x+b.w<-100)continue;
+    ctx.fillStyle=mixc('#c4dcf0','#e9b49a',tn);ctx.fillRect(x,940-b.h,b.w,b.h);}
+  // 中景楼
+  const mo=-((X*0.55)%MIDP);
+  for(let rep=0;rep<2;rep++)for(const b of MID){const x=b.x+mo+rep*MIDP;if(x>800||x+b.w<-100)continue;
+    poly([[x,940],[x,940-b.h],[x+b.w,940-b.h],[x+b.w,940]],b.c,4,Math.floor(b.x),t);
+    for(let r=0;r<b.rows;r++)for(let c=0;c<b.cols;c++){ctx.fillStyle=tn>0.5&&(r*7+c*3+Math.floor(b.x))%3===0?'#ffe48a':'rgba(40,60,90,0.35)';ctx.fillRect(x+16+c*55,940-b.h+22+r*80,32,44);}
+    ctx.fillStyle='rgba(38,40,58,0.12)';ctx.fillRect(x,940-70,b.w,70);}
+  // 地面：人行道 + 路缘 + 马路
+  ctx.fillStyle=C.walk;ctx.fillRect(-1600,940,4000,122);
+  ctx.fillStyle=C.road;ctx.fillRect(-1600,1062,4000,400);
+  ctx.fillStyle=C.ink;ctx.fillRect(-1600,938,4000,4);ctx.fillRect(-1600,1060,4000,5);
+  const jo=-(X%150);
+  ctx.strokeStyle='rgba(38,40,58,0.28)';ctx.lineWidth=3;
+  for(let i=-1;i<7;i++){const x=i*150+jo;ctx.beginPath();ctx.moveTo(x,942);ctx.lineTo(x-26,1060);ctx.stroke();}
+  ctx.fillStyle='rgba(255,255,255,0.8)';const dd=-(X%260);for(let i=-1;i<4;i++)ctx.fillRect(i*260+dd,1170,150,10);
+}
+// 近景：路灯、树（脚后面）
+function nearProps(t,X){
+  const lo=-((X)%620);
+  for(let i=-1;i<3;i++){const x=i*620+lo+120;
+    ctx.fillStyle='#6b6f7a';ctx.fillRect(x-6,640,12,400);ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.strokeRect(x-6,640,12,400);
+    poly([[x-30,640],[x+30,640],[x+22,612],[x-22,612]],'#ffcf4a',3,40+i,t);}
+  const to=-((X)%1240);
+  for(let i=-1;i<2;i++){const x=i*1240+to+700;
+    ctx.fillStyle='#7a5a3a';ctx.fillRect(x-12,800,24,240);ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.strokeRect(x-12,800,24,240);
+    const tn=bgTone(t);ctx.beginPath();ctx.ellipse(x,760,120,100,0,0,TAU);ctx.ellipse(x-60,810,70,60,0,0,TAU);ctx.ellipse(x+64,800,74,60,0,0,TAU);ctx.fillStyle=mixc('#3fb85a','#e8a23a',tn);ctx.fill();stroke(3);}
+}
+// ---------- 遮挡扫过的花瓣 / 落叶 + 暖光 ----------
+const PET=[];{const r=rng(5);for(let i=0;i<60;i++)PET.push({dx:(r()-0.5)*560,y:140+r()*1000,a:r()*TAU,sp:2+r()*5,s:0.8+r()*0.9,c:r()});}
+function sweep(t){
+  for(const c of CH){
+    const u=(t-(c.t-0.22))/0.5;if(u<=0||u>=1)continue;
+    const front=W+280-u*(W+700);
+    ctx.save();
+    const gr=ctx.createLinearGradient(front-300,0,front+60,0);
+    const col=c.warm?'255,196,110':'255,236,214';
+    gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(0.7,`rgba(${col},0.38)`);gr.addColorStop(1,`rgba(${col},0)`);
+    ctx.fillStyle=gr;ctx.fillRect(front-300,0,360,H);
+    for(const p of PET){
+      const x=front+p.dx*0.7-60+Math.sin(t*6+p.a)*14,y=p.y+Math.sin(t*5+p.a*2)*22+u*60;
+      const lag=(x-front);if(lag>140||lag<-380)continue;
+      if(Math.abs(x-360)<120&&y>230&&y<1040)continue;
+      if(x>380&&y>150&&y<420)continue;
+      ctx.save();ctx.translate(x,y);ctx.rotate(p.a+t*p.sp);ctx.scale(p.s,p.s);
+      ctx.beginPath();
+      if(c.warm){ctx.moveTo(-14,0);ctx.quadraticCurveTo(0,-14,16,0);ctx.quadraticCurveTo(0,12,-14,0);ctx.fillStyle=p.c>0.5?'#f0a030':'#d9622a';}
+      else{ctx.ellipse(0,0,15,8,0,0,TAU);ctx.fillStyle=p.c>0.5?'#ff9fc0':'#ffe6ee';}
+      ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=C.ink;ctx.stroke();ctx.restore();}
+    ctx.restore();
+  }
+}
+// ---------- 变化标签（右上，带引线指向变化处）----------
+function tags(t,J,S,cam){
+  const M=(x,y)=>[W/2+(x-cam.fx)*cam.s,H/2+(y-cam.fy)*cam.s];
+  CH.forEach((c,i)=>{
+    const nx=i+1<CH.length?CH[i+1].t:99,end=Math.min(c.t+0.75,nx-0.02);
+    const a=smooth(c.t-0.03,c.t+0.03,t)*(1-smooth(end-0.06,end,t));if(a<=0)return;
+    let tx,ty;
+    if(c.tg==='foot'){tx=(J.lank[0]+J.rank[0])/2;ty=J.lank[1];}
+    else if(c.tg==='torso'){tx=J.chest[0];ty=J.chest[1];}
+    else if(c.tg==='head'){tx=J.head[0];ty=J.head[1];}
+    else if(c.tg==='back'){tx=J.back[0];ty=J.back[1];}
+    else {tx=J.head[0];ty=J.head[1]-S*0.085;}
+    const q=M(tx,ty);tx=q[0];ty=q[1];
+    const bx=548,by=330,w=270,h=60;
+    ctx.save();ctx.globalAlpha=a;
+    const u=clamp((t-c.t)/0.5,0,1),rr=S*cam.s*0.11*(0.7+0.5*easeOut(u));
+    ctx.beginPath();ctx.arc(tx,ty,rr,0,TAU);ctx.strokeStyle='#ffffff';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#ff7a1a';ctx.lineWidth=5;ctx.stroke();
+    ctx.strokeStyle=C.ink;ctx.lineWidth=4;ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(bx-w/2+20,by+h/2);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.roundRect(bx-w/2,by-h/2,w,h,16);ctx.fillStyle='#fffbe8';ctx.fill();stroke(4);
+    E.text(c.txt,bx,by+2,30,'#26283a');
+    ctx.restore();
+  });
+}
+// ---------- 底部：人生进度条 + 年龄读数 ----------
+const NODES=[[6,'童年'],[16,'少年'],[30,'青年'],[60,'中年'],[80,'老年']];
+function lifeBar(t){
+  const x0=70,x1=650,y=1108,ag=AGE(t);
+  let pos=0;for(let i=0;i<4;i++){if(ag>=NODES[i][0]){pos=i+clamp((ag-NODES[i][0])/(NODES[i+1][0]-NODES[i][0]),0,1);}}
+  ctx.save();
+  ctx.fillStyle='#fffdf2';ctx.beginPath();ctx.roundRect(28,1050,W-56,110,18);ctx.fill();stroke(3);
+  ctx.lineCap='round';ctx.strokeStyle='rgba(38,40,58,0.28)';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+  const px=x0+(x1-x0)*pos/4;
+  ctx.strokeStyle='#ff7a1a';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(px,y);ctx.stroke();
+  NODES.forEach((n,i)=>{const x=x0+(x1-x0)*i/4,on=pos>=i-0.01;ctx.beginPath();ctx.arc(x,y,10,0,TAU);ctx.fillStyle=on?'#ff7a1a':'#fff';ctx.fill();stroke(3);
+    E.text(n[0]+'岁',x,y+30,22,'#26283a',{weight:600});});
+  // 表的小图标在进度点上：同一块表一路带着
+  ctx.beginPath();ctx.arc(px,y,17,0,TAU);ctx.fillStyle='#fff';ctx.fill();stroke(4);ctx.beginPath();ctx.arc(px,y,9,0,TAU);ctx.fillStyle='#ff7a1a';ctx.fill();
+  ctx.restore();
+  // 年龄读数
+  ctx.save();ctx.fillStyle='#fffdf2';ctx.beginPath();ctx.roundRect(W-218,176,190,92,16);ctx.fill();stroke(3);
+  const st=ag<12?'童年':ag<22?'少年':ag<45?'青年':ag<70?'中年':'老年';
+  E.text(Math.round(ag)+' 岁',W-123,208,40,'#26283a');E.text(st+' · 同一块表',W-123,248,20,'#ff7a1a',{weight:600});
+  ctx.restore();
+}
+// ---------- 主 ----------
+D.draw=function(t){
+  const X=at(SX,t),S=sizeS(t),pz=pose(t),L=look(t);
+  const J=joints(pz,S,HX,GY);
+  // 镜头：开头 / 结尾推到手腕上的表（表落在画面正中），中间正常侧向跟拍
+  const e=Math.max(1-smooth(0.3,1.5,t),smooth(7.1,7.7,t));
+  const midK=1,zm=clamp(700/S,1.25,2.4);
+  const s0=lerp(1,zm,midK),f0x=lerp(W/2,HX,midK),f0y=lerp(H/2,GY-370/zm,midK);
+  const Zc=3.2,s=lerp(s0,Zc,e);
+  const fx=lerp(f0x,J.wr[0],e),fy=lerp(f0y,J.wr[1],e);
+  ctx.save();
+  ctx.translate(W/2,H/2);ctx.scale(s,s);ctx.translate(-fx,-fy);
+  background(t,X);nearProps(t,X);
+  ctx.fillStyle='rgba(255,140,60,'+(0.16*bgTone(t))+')';ctx.fillRect(-1600,-1800,4000,3200);
+  // 地上影子
+  ctx.save();ctx.fillStyle='rgba(38,40,58,0.22)';ctx.beginPath();ctx.ellipse(HX+S*(0.03+leanOld(t)*0.2),GY+4,S*0.22,S*0.03,0,0,TAU);ctx.fill();ctx.restore();
+  // 人物：按镜头放大倍数加大绘制尺寸，近景不糊
+  const Zf=Math.max(1,s);
+  ctx.save();ctx.translate(HX,GY);ctx.scale(1/Zf,1/Zf);
+  FIG.draw(ctx,{x:0,y:0,scale:S*Zf,view:'side',pose:pz,fill:L.fill,pants:L.pants,hair:L.hair,hairColor:L.hairColor,skin:L.skin,shirt:'#ffffff',rim:'#fff3c8'});
+  ctx.restore();
+  // 鞋
+  for(const n of ['l','r']){
+    const h=J[n+'heel'],to=J[n+'toe'],an=J[n+'ank'];
+    ctx.save();ctx.lineCap='round';
+    ctx.strokeStyle=C.ink;ctx.lineWidth=S*0.058+5;ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.lineTo(to[0],to[1]);ctx.stroke();
+    ctx.strokeStyle=L.shoe;ctx.lineWidth=S*0.058;ctx.stroke();
+    ctx.strokeStyle=L.shoeEdge;ctx.lineWidth=S*0.014;ctx.beginPath();ctx.moveTo(h[0]+2,h[1]+S*0.026);ctx.lineTo(to[0],to[1]+S*0.026);ctx.stroke();
+    ctx.restore();
+  }
+  // 鬓角白
+  if(L.temple>0){ctx.save();ctx.globalAlpha=L.temple;ctx.fillStyle='#f4f4f6';
+    ctx.beginPath();ctx.ellipse(J.head[0]-S*0.004,J.head[1]+S*0.012,S*0.026,S*0.042,0.1,0,TAU);ctx.fill();stroke(Math.max(1.5,S*0.005));ctx.restore();}
+  if(t>=CH[5].t){const k=smooth(CH[6].t-0.08,CH[6].t+0.1,t);const hx=J.head[0],hy=J.head[1];
+    ctx.save();ctx.strokeStyle=C.ink;ctx.lineJoin='round';
+    ctx.globalAlpha=k;ctx.lineWidth=Math.max(2,S*0.006);ctx.beginPath();ctx.ellipse(hx-S*0.008,hy-S*0.006,S*0.062,S*0.07,0,Math.PI*0.62,Math.PI*2.15);ctx.stroke();
+    ctx.globalAlpha=1;ctx.lineWidth=Math.max(2.2,S*0.007);
+    ctx.beginPath();ctx.arc(hx+S*0.038,hy+S*0.004,S*0.016,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(hx+S*0.022,hy+S*0.002);ctx.lineTo(hx-S*0.03,hy-S*0.002);ctx.stroke();
+    ctx.restore();}
+  watch(t,J,S);
+  ctx.restore();
+  // 扫过的花瓣 / 落叶 + 讲解
+  sweep(t);
+  tags(t,J,S,{s:s,fx:fx,fy:fy});
+  lifeBar(t);
+};
+E.start(D);
+</script>
+</body></html>

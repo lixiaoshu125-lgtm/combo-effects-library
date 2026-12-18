@@ -58,7 +58,8 @@ h4{margin:22px 0 10px;font-size:15.5px;border-top:1px solid var(--line);padding-
 .seg .w{margin:1px 0 5px}
 .chip{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 8px;margin:0 5px 4px 0;font-size:12px;text-decoration:none;border:1px solid;background:#fff}
 .chip small{font-size:10.5px;opacity:.8}
-.chip.camera{color:var(--cam);border-color:#bcd0fb}.chip.fx{color:var(--fx);border-color:#f0c9a8}.chip.sound{color:var(--snd);border-color:#ead9a6}.chip.scale{color:var(--scale);border-color:#a7dcd5}.chip.pack{color:var(--pack);border-color:#d6d8dd}
+.chip.camera{color:var(--cam);border-color:#bcd0fb}.chip.fx{color:var(--fx);border-color:#f0c9a8}.chip.sound{color:var(--snd);border-color:#ead9a6}.chip.scale{color:var(--scale);border-color:#a7dcd5}.chip.pack{color:var(--pack);border-color:#d6d8dd}.chip.todo{color:#9a3412;border-color:#fdba74;border-style:dashed}
+.case{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:8px 12px;margin:6px 0;background:var(--soft);font-size:13.5px}.case div{margin:3px 0}.case b{margin-right:6px}
 .legend{font-size:12px;color:var(--dim);margin-bottom:8px}
 .legend .chip{pointer-events:none}
 ul.k{margin:4px 0;padding-left:20px}ul.k li{margin:3px 0}
@@ -89,7 +90,7 @@ footer{color:var(--dim);font-size:12px;margin-top:30px}
 <script>
 const L=window.LIB, $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LIBN={camera:'运镜',fx:'转场',sound:'声音',scale:'尺度',pack:'包装'};
+const LIBN={camera:'运镜',fx:'转场',sound:'声音',scale:'尺度',pack:'包装',todo:'待补'};
 let sel={role:null,subject:null,origin:null,genres:null,mood:null,level:null};
 const ORDER={role:['开场 / 片头','揭示亮相','讲构造 / 工艺','讲功能 / 使用','换场串场','表现规模 / 氛围','卡节奏 / 冲击','情绪转折'],subject:['产品','人','场景空间','文字 / 标志']};
 // 计数跟着别的分类走：每个标签后的数字 = 在其他分类已选条件下、再选它会剩几条（用户 12-12：选了开场再点产品一个都没有，不通人性）
@@ -128,6 +129,7 @@ function open(id){const e=L.find(x=>x.id===id);if(!e)return;
    <div class="legend">${['camera','fx','sound','scale','pack'].map(k=>`<span class="chip ${k}"><small>${LIBN[k]}</small>${{camera:'运镜库',fx:'转场特效库',sound:'声音库',scale:'尺度感对照',pack:'字幕 / 标注 / 标题'}[k]}</span>`).join('')}</div>
    <div class="tl">${e.timeline.map((s,i)=>`<div class="seg" data-t="${s.t[0]}" data-i="${i}"><div class="tm">${fmt(s.t)}</div><div class="w">${esc(s.what)}</div>${s.parts.map(chip).join('')}</div>`).join('')}</div>
    <h4>让它成立的关键</h4><ul class="k">${e.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>
+   ${e.cases&&e.cases.length?`<h4>出片实例：别人真做出来的</h4>${e.cases.map(c=>`<div class="case"><div><b>${esc(c.work)}</b>${esc(c.model)} · 原片第 ${c.film_t[0]}–${c.film_t[1]} 秒${c.prompt_t?`（提示词里写的是第 ${c.prompt_t[0]}–${c.prompt_t[1]} 秒）`:''} · <span style="color:var(--warn)">${esc(c.status)}</span></div><div><b>做法</b>${esc(c.made_as)}</div><div><b>提示词大意</b>${esc(c.prompt_gist)}</div><div><b>成片里看到</b>${esc(c.seen)}</div></div>`).join('')}`:''}
    <h4>怎么用 AI 做出来</h4>
    <div class="row"><b>做法</b>${esc(a.method)}（${esc(a.segments)}）</div>
    <ol class="k">${a.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
