@@ -8,6 +8,9 @@ from collections import Counter
 from pathlib import Path
 
 LIB = Path(__file__).resolve().parents[1] / "library.json"
+sys.path.insert(0, str(LIB.parent / "tools"))
+import sou  # noqa: E402  搜索词怎么配、搜不到怎么说（七个库共用的做法，2026-12-22）
+ONLINE = "https://lixiaoshu125-lgtm.github.io/combo-effects-library/"  # 在线版，#卡号 直接跳到那张卡看示意片
 sys.stdin = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8")
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", newline="\n")
 
@@ -23,23 +26,44 @@ def _has(e, key, val):
     return val in str(v or "")
 
 
+def _short(e):  # 单个字只在这里找：名字、别名
+    return " ".join([e["name_cn"], e.get("name_en") or "", *(e.get("aliases") or [])])
+
+
 def search(query="", role="", genre="", level="", mood="", limit=10):
-    ws = [w.lower() for w in str(query).split()]
-    out = []
-    for e in L():
-        blob = json.dumps(e, ensure_ascii=False).lower()
-        if ws and not all(w in blob for w in ws):
-            continue
-        if role and not _has(e, "role", role):
-            continue
-        if genre and not _has(e, "genres", genre):
-            continue
-        if level and not _has(e, "level", level):
-            continue
-        if mood and not _has(e, "mood", mood):
-            continue
-        out.append({"id": e["id"], "name_cn": e["name_cn"], "oneliner": e.get("oneliner"), "role": e.get("role"), "duration": e.get("duration")})
-    return out[: int(limit or 10)]
+    lib = L()
+    f = {k: v for k, v in {"role": role, "genre": genre, "level": level, "mood": mood}.items() if v}
+    key = {"role": "role", "genre": "genres", "level": "level", "mood": "mood"}
+    for k, v in f.items():  # 筛选词填错：列出能填的
+        if not any(_has(e, key[k], v) for e in lib):
+            return {"共找到": 0, "列出": [], **(sou.check_filter(k, v, lib, lambda e, kk=key[k]: e.get(kk), "eq") or {})}
+    ws = sou.words(query)
+    if not ws and not f:
+        return sou.nothing(ws, len(lib))
+    items = [e for e in lib if all(_has(e, key[k], v) for k, v in f.items())]
+    fdesc = "、".join(f"{k}={v}" for k, v in f.items())
+    info, got, wh = {}, {}, {}
+    if not items:
+        info["没找到"] = f"筛选条件（{fdesc}）叠在一起一条都没有；每个单独剩：" + "，".join(f"{k}={v} {sum(1 for e in lib if _has(e, key[k], v))} 条" for k, v in f.items())
+    elif ws:
+        scope = len(items)
+        rows, per = sou.rank(items, ws, lambda e: json.dumps({k: v for k, v in e.items() if k != "avoid_when"}, ensure_ascii=False), _short)  # 「别用」不参与匹配
+        rows, all_hit = sou.pick(rows, ws)
+        tiers = lambda e: [_short(e), " ".join([e.get("oneliner") or "", e.get("use_when") or "", " ".join(e.get("role") or []), " ".join(e.get("subject") or [])])]
+        rows = sou.order(rows, tiers)  # 名字里中的在前，再是一句话 / 什么时候用
+        wh = {e["id"]: sou.snip(sou.flat({k: v for k, v in e.items() if k != "avoid_when"}), g, [_short(e), " ".join([e.get("oneliner") or "", " ".join(e.get("role") or [])])]) for e, g in rows}  # 返回里看得到的字段没有这个词，就摘出在哪中的
+        items = [e for e, _ in rows]
+        got = {e["id"]: g for e, g in rows}
+        info.update(sou.notes(ws, per, all_hit, len(rows), scope, f"筛选（{fdesc}）留下的" if fdesc else "组合效果库"))
+        if not rows:
+            info["没找到"] = "没有命中：组合效果库里没有这个效果，不要拿不相干的卡顶。可以去运镜库、转场库按零件找。"
+    else:
+        info["说明"] = f"没填搜索词，下面是筛选条件（{fdesc}）留下的全部，按库里顺序。"
+    limit = max(1, min(int(limit or 10), 68))
+    show = items[:limit]
+    return {"共找到": len(items), "总数说明": sou.total_line(len(items), len(show)) if items else "0 条", **info,
+            "列出": [{"id": e["id"], "name_cn": e["name_cn"], "oneliner": e.get("oneliner"), "role": e.get("role"), "duration": e.get("duration"),
+                     "在线看": f"{ONLINE}#{e['id']}", **({"中了": got[e["id"]]} if info.get("注意") else {}), **({"在哪中的": wh[e["id"]]} if wh.get(e["id"]) else {})} for e in show]}
 
 
 def get(id):
@@ -74,7 +98,7 @@ INSTRUCTIONS = ("组合效果库：宇宙缩放、主角登场环绕、子弹时
                 "生成任何视频前先报哪几段、怎么做、多少钱，等用户明确同意。")
 STR = {"type": "string"}
 TOOLS = [
-    {"name": "search_combos", "description": "搜组合效果。query 是关键词（中文名、英文名、别名、画面描述，空格分开都要命中）；其余是筛选，都可不填。",
+    {"name": "search_combos", "description": "搜组合效果。query 是关键词（中文名、英文名、别名、画面描述，空格分开；单个字只在名字、别名里找；没有全中的会给部分命中的并标「中了」）；其余是筛选，都可不填，填错会列出能填的词。返回真实总数，每条带在线链接。",
      "inputSchema": {"type": "object", "properties": {
          "query": STR,
          "role": {**STR, "description": "这个效果在片子里干什么，如 开场 / 片头、揭示亮相、讲构造 / 工艺、讲功能 / 使用、换场串场、表现规模 / 氛围（list_facets 看全部）"},
