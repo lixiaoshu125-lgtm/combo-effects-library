@@ -146,7 +146,7 @@ function hud(t,D){
   ctx.save();
   const segs=D.segs||[];
   for(let i=0;i<segs.length;i++){const s=segs[i];
-    const a=E.smooth(s.t0,s.t0+0.25,t)*(1-E.smooth(s.t1-0.15,s.t1+0.05,t)); if(a<=0)continue;
+    const a=D.hudSnap?((t>=s.t0&&(t<s.t1||i===segs.length-1))?1:0):E.smooth(s.t0,s.t0+0.25,t)*(i===segs.length-1?1:1-E.smooth(s.t1-0.15,s.t1+0.05,t)); if(a<=0)continue;   // hudSnap：讲硬切的示意片用，标签跟着切点一下换，不淡入淡出；最后一段的标签留到片尾不淡出（12-27 Neon 看片提的）
     ctx.globalAlpha=a;ctx.font='700 32px "Microsoft YaHei",sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
     const w1=ctx.measureText(s.label).width;ctx.font='500 22px "Microsoft YaHei",sans-serif';const w2=s.parts?ctx.measureText(s.parts).width:0;
     ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(28,52,Math.max(w1,w2)+40,s.parts?96:60);
