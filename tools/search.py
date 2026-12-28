@@ -21,7 +21,7 @@ rows, per = sou.rank(L, ws, lambda e: json.dumps({k: v for k, v in e.items() if 
 rows, all_hit = sou.pick(rows, ws)
 rows = sou.order(rows, lambda e: [" ".join([e["name_cn"], e.get("name_en") or "", *(e.get("aliases") or [])]), " ".join([e.get("oneliner") or "", " ".join(e.get("say") or []), e.get("use_when") or ""])])
 info = sou.notes(ws, per, all_hit, len(rows), len(L), "组合效果库")
-out = {"共找到": len(rows), **info, "列出": [{"id": e["id"], "name_cn": e["name_cn"], "oneliner": e["oneliner"], **{k: v for k, v in {"大白话": " ".join(e.get("say") or []), "按秒": e.get("row"), **(e.get("status") or {})}.items() if v}, "在线看": f"{ONLINE}#{e['id']}",
+out = {"共找到": len(rows), **info, "列出": [{"id": e["id"], "name_cn": e["name_cn"], "oneliner": e["oneliner"], **{k: v for k, v in {"大白话": " ".join(e.get("say") or []), "按秒": e.get("row"), "状态": (e.get("status") or {}).get("短")}.items() if v}, "在线看": f"{ONLINE}#{e['id']}",
                                             **({"中了": g} if info.get("注意") else {})} for e, g in rows]}
 if not rows:
     out["没找到"] = "没有命中：组合效果库里没有这个效果。"

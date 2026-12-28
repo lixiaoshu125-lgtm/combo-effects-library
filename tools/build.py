@@ -87,7 +87,9 @@ for e in entries:
         tl.append("示意片 Neon 看过，人没看过")
     if e.get("user_notes"):
         tl.append(f"用户提过意见 {len(e['user_notes'])} 条（见 user_notes）")
-    e["status"] = {"零件": parts_line, "示意片": demo_line, "验过没": "；".join(tl)}
+    short_t = "自家片用过、没考过" if e.get("tested") else ("别人出过片、自家没试" if e.get("cases") else "没验过")
+    short = f"零件 {len({(p['lib'], p['id']) for p in linked})} 张" + ("都连得上" if not broken else f"，{len(broken)} 处断了") + (f"，{len(todo)} 处待补" if todo else "") + "｜" + ("没有示意片" if not has_v else ("有示意片（开源作者样片）" if "开源作者" in demo_line else "有示意片（代码画的）")) + "｜" + short_t
+    e["status"] = {"短": short, "零件": parts_line, "示意片": demo_line, "验过没": "；".join(tl)}
     # 拿走这个：按秒的先后顺序，原样取自 timeline，不新编
     e["take"] = [{"样": "顺序", "给": "分镜 / 剪辑", "文": " → ".join(f"{seg['t'][0]}–{seg['t'][1]} 秒 {seg['what']}" for seg in e["timeline"]),
                   "出自": "本卡 timeline（" + ("示意片的秒数" if has_v else "没有示意片") + "；有出片实例的看 cases 里原片的秒数）"}]
