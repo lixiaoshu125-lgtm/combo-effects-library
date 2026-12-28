@@ -64,6 +64,40 @@ for e in entries:
             else:
                 problems.append(f"{e['id']}：不认识的零件写法 {ref}")
         seg["parts"] = out
+    # 搜出来那一行要带的三样（2026-12-28 资源库十轮第 9 轮）：零件齐不齐、有没有示意片、验过没。都是这里算的，不手写。
+    ps = [p for seg in e["timeline"] for p in seg["parts"]]
+    linked = [p for p in ps if p["lib"] in LIBS]
+    broken = [p for p in linked if not p["url"]]
+    todo = [p for p in ps if p["lib"] == "todo"]
+    proved = {p["id"] for p in linked if p["url"] and index[p["lib"]][p["id"]].get("tested")}
+    cnt = "、".join(f"{LIBS[k][0][:2]} {n}" for k in LIBS if (n := len({p['id'] for p in linked if p['lib'] == k})))
+    parts_line = f"零件 {len({(p['lib'], p['id']) for p in linked})} 张（{cnt}）" + ("都连得上" if not broken else f"，{len(broken)} 处断了") + (f"，另有 {len(todo)} 处待补卡" if todo else "") + (f"；其中 {len(proved)} 张在零件库里有验过的记录" if proved else "")
+    dm = e.get("demo") or {}
+    has_v = bool(dm.get("video")) and (ROOT / "site" / dm["video"]).exists()
+    demo_line = "示意片：没有" if not has_v else ("示意片：有（开源作者渲的样片，不是自家做的）" if str(dm.get("note") or "").startswith("预览片") else "示意片：有（代码画的示意，不是成片样子）")
+    tl = []
+    for t in e.get("tested") or []:
+        tl.append(f"{t['考']}：{t['数']}（{t['谁判']}判）")
+    if not any("考试" in t["考"] for t in e.get("tested") or []):
+        tl.append("没进过「有卡对没卡」的考试")
+    tl.append("提示词没在视频模型上试过")
+    for c in e.get("cases") or []:
+        tl.append(f"出片实例 {c['work']}：{c['status']}")
+    if "Neon 看过" in str(dm.get("note") or ""):
+        tl.append("示意片 Neon 看过，人没看过")
+    if e.get("user_notes"):
+        tl.append(f"用户提过意见 {len(e['user_notes'])} 条（见 user_notes）")
+    e["status"] = {"零件": parts_line, "示意片": demo_line, "验过没": "；".join(tl)}
+    # 拿走这个：按秒的先后顺序，原样取自 timeline，不新编
+    e["take"] = [{"样": "顺序", "给": "分镜 / 剪辑", "文": " → ".join(f"{seg['t'][0]}–{seg['t'][1]} 秒 {seg['what']}" for seg in e["timeline"]),
+                  "出自": "本卡 timeline（" + ("示意片的秒数" if has_v else "没有示意片") + "；有出片实例的看 cases 里原片的秒数）"}]
+    e["row"] = " → ".join(f"{seg['t'][0]}–{seg['t'][1]} 秒 " + (seg["what"] if len(seg["what"]) <= 22 else seg["what"][:21] + "…") for seg in e["timeline"])
+    for t in e.get("tested") or []:
+        for k in ("考", "数", "谁判"):
+            if not t.get(k):
+                problems.append(f"{e['id']}：tested 缺 {k}")
+    if not e.get("say"):
+        problems.append(f"{e['id']}：缺 say（普通人会怎么说这个效果，一两句大白话）")
     for r in e.get("related", []):
         if r not in ids:
             problems.append(f"{e['id']}：相关条目 {r} 不存在")
@@ -106,13 +140,15 @@ lines = [
     "- 口味：画面震动、重闪白这类十几年前流行的做法，在宣传广告里显俗套，冲击感优先交给光、粒子、节奏和声音（用户 2026-12-11）。",
     "- cases（出片实例）：别人真做出来的例子——哪条片子第几秒、什么模型、怎么做的（比如一段提示词一次出完，不是分段拼）、提示词大意、成片里看到了什么。写着「博主出片验证过，自家没试过」的，只说明别人做成过，我们没试。",
     "- 零件写成 todo:… 的，是零件库还没有那张卡，先占位。",
+    "- say（大白话）：普通人会怎么说这个效果，一两句，不带行话。用户描述一个说不出名字的效果时，拿他的说法和这一栏对。",
+    "- status：零件齐不齐、有没有示意片、验过没（重建时算的）。take：按秒的先后顺序，原样取自 timeline。",
     "- 生成任何视频之前，先说出哪几段、怎么做、多少钱，等用户同意。",
     "",
     "## 条目",
 ]
 for e in entries:
     case = "｜有出片实例" if e.get("cases") else ""
-    lines.append(f"- {e['id']}：{e['name_cn']}（{e['name_en']}）[作用：{'、'.join(e.get('role', []))}｜主角：{'、'.join(e.get('subject', []))}｜{' / '.join(e.get('origin', []))}{case}] — {e['oneliner']}")
+    lines.append(f"- {e['id']}：{e['name_cn']}（{e['name_en']}）[作用：{'、'.join(e.get('role', []))}｜主角：{'、'.join(e.get('subject', []))}｜{' / '.join(e.get('origin', []))}{case}] — {e['oneliner']}｜大白话：{' '.join(e.get('say') or [])}｜{e['status']['零件']}｜{e['status']['示意片']}｜验过没：{e['status']['验过没']}")
 (ROOT / "site" / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 print(f"条目 {len(entries)} 条；问题 {len(problems)} 条")

@@ -30,6 +30,12 @@ def _short(e):  # 单个字只在这里找：名字、别名
     return " ".join([e["name_cn"], e.get("name_en") or "", *(e.get("aliases") or [])])
 
 
+def _row(e):  # 搜出来那一行带的：大白话说法、按秒几段、零件齐不齐、有没有示意片、验过没（2026-12-28；都是 build.py 算好的，旧的 library.json 没有就不带）
+    st = e.get("status") or {}
+    r = {"大白话": " ".join(e.get("say") or []), "按秒": e.get("row"), "零件": st.get("零件"), "示意片": st.get("示意片"), "验过没": st.get("验过没")}
+    return {k: v for k, v in r.items() if v}
+
+
 def search(query="", role="", genre="", level="", mood="", limit=10):
     lib = L()
     f = {k: v for k, v in {"role": role, "genre": genre, "level": level, "mood": mood}.items() if v}
@@ -49,9 +55,9 @@ def search(query="", role="", genre="", level="", mood="", limit=10):
         scope = len(items)
         rows, per = sou.rank(items, ws, lambda e: json.dumps({k: v for k, v in e.items() if k != "avoid_when"}, ensure_ascii=False), _short)  # 「别用」不参与匹配
         rows, all_hit = sou.pick(rows, ws)
-        tiers = lambda e: [_short(e), " ".join([e.get("oneliner") or "", e.get("use_when") or "", " ".join(e.get("role") or []), " ".join(e.get("subject") or [])])]
+        tiers = lambda e: [_short(e), " ".join([e.get("oneliner") or "", " ".join(e.get("say") or []), e.get("use_when") or "", " ".join(e.get("role") or []), " ".join(e.get("subject") or [])])]
         rows = sou.order(rows, tiers)  # 名字里中的在前，再是一句话 / 什么时候用
-        wh = {e["id"]: sou.snip(sou.flat({k: v for k, v in e.items() if k != "avoid_when"}), g, [_short(e), " ".join([e.get("oneliner") or "", " ".join(e.get("role") or [])])]) for e, g in rows}  # 返回里看得到的字段没有这个词，就摘出在哪中的
+        wh = {e["id"]: sou.snip(sou.flat({k: v for k, v in e.items() if k != "avoid_when"}), g, [_short(e), " ".join([e.get("oneliner") or "", " ".join(e.get("say") or []), e.get("row") or "", " ".join(e.get("role") or [])])]) for e, g in rows}  # 返回里看得到的字段没有这个词，就摘出在哪中的
         items = [e for e, _ in rows]
         got = {e["id"]: g for e, g in rows}
         info.update(sou.notes(ws, per, all_hit, len(rows), scope, f"筛选（{fdesc}）留下的" if fdesc else "组合效果库"))
@@ -62,7 +68,7 @@ def search(query="", role="", genre="", level="", mood="", limit=10):
     limit = max(1, min(int(limit or 10), 68))
     show = items[:limit]
     return {"共找到": len(items), "总数说明": sou.total_line(len(items), len(show)) if items else "0 条", **info,
-            "列出": [{"id": e["id"], "name_cn": e["name_cn"], "oneliner": e.get("oneliner"), "role": e.get("role"), "duration": e.get("duration"),
+            "列出": [{"id": e["id"], "name_cn": e["name_cn"], "oneliner": e.get("oneliner"), **_row(e), "role": e.get("role"), "duration": e.get("duration"),
                      "在线看": f"{ONLINE}#{e['id']}", **({"中了": got[e["id"]]} if info.get("注意") else {}), **({"在哪中的": wh[e["id"]]} if wh.get(e["id"]) else {})} for e in show]}
 
 
@@ -98,7 +104,7 @@ INSTRUCTIONS = ("组合效果库：宇宙缩放、主角登场环绕、子弹时
                 "生成任何视频前先报哪几段、怎么做、多少钱，等用户明确同意。")
 STR = {"type": "string"}
 TOOLS = [
-    {"name": "search_combos", "description": "搜组合效果。query 是关键词（中文名、英文名、别名、画面描述，空格分开；单个字只在名字、别名里找；没有全中的会给部分命中的并标「中了」）；其余是筛选，都可不填，填错会列出能填的词。返回真实总数，每条带在线链接。",
+    {"name": "search_combos", "description": "搜组合效果。query 是关键词（中文名、英文名、别名、画面描述，空格分开；单个字只在名字、别名里找；没有全中的会给部分命中的并标「中了」；用户的大白话说法拆成两三个字的词来搜，每张卡的「大白话」一栏也在搜的范围里）；其余是筛选，都可不填，填错会列出能填的词。返回真实总数，每条带在线链接、大白话说法、按秒几段、零件齐不齐、有没有示意片、验过没。",
      "inputSchema": {"type": "object", "properties": {
          "query": STR,
          "role": {**STR, "description": "这个效果在片子里干什么，如 开场 / 片头、揭示亮相、讲构造 / 工艺、讲功能 / 使用、换场串场、表现规模 / 氛围（list_facets 看全部）"},

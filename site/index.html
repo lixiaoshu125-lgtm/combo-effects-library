@@ -122,6 +122,8 @@ function open(id){const e=L.find(x=>x.id===id);if(!e)return;
   <div class="cols"><div><div class="vid"><video id="dv" src="${e.demo.video}" controls muted loop playsinline autoplay></video><div class="note">${esc(e.demo.note)}。点右边时间轴的某一段，视频跳到那一段。</div></div></div>
   <div>
    <div class="lead">${esc(e.oneliner)}</div>
+   ${e.say&&e.say.length?`<div class="row"><b>大白话怎么说</b>${e.say.map(esc).join(' ')}</div>`:''}
+   ${e.status?`<div class="row"><b>零件 / 示意片 / 验过没</b>${esc(e.status['零件'])}。${esc(e.status['示意片'])}。验过没：${esc(e.status['验过没'])}。</div>`:''}
    <div class="row"><b>为什么好看</b>${esc(e.why)}</div>
    <div class="row yes"><b>什么时候用</b>${esc(e.use_when)}</div>
    <div class="row no"><b>什么时候别用</b>${esc(e.avoid_when)}</div>
