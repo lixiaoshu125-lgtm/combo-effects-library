@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>产品登场（三秒版） · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 产品登场（三秒版）：黑里只亮轮廓 → 后仰翻 + 整体亮起 → 大字从背后升起（先暗）→ 镜片依次闪 → 字亮透 → 硬切到字卡
+// 产品是通用造型（一块带三镜头模组的机身上半截），字是占位词，不是真实品牌。秒数照参考片 0–3.0 秒，后 1 秒是切过去的字卡。
+const {clamp,smooth,lerp,ease}=E;
+const W=720,H=1280,CX=360,CY=700;
+const ctx=E.ctx;
+const D={
+  title:'产品登场（三秒版）', dur:4,
+  segs:[
+    {t0:0,t1:1.0, label:'① 黑里只亮一圈轮廓光', parts:'运镜库 · 固定镜头 · 包装 · 轮廓光'},
+    {t0:1.0,t1:2.0, label:'② 后仰翻 + 整体亮起 · 大字从背后升', parts:'运镜库 · 产品入场转正 · 风格图鉴 · 大字从产品背后升起'},
+    {t0:2.0,t1:3.0, label:'③ 镜片依次闪 · 字亮透 · 停住', parts:'组合效果库 · 光在不动的产品上走（附）'},
+    {t0:3.0,t1:4.0, label:'④ 硬切到字卡 · 鼓进', parts:'转场库 · 硬切 · 声音库 · 配乐结构（铺垫 → 砸进）'},
+  ],
+  beats:[3.0],
+};
+function rr(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+const OR=(a)=>`rgba(255,128,48,${clamp(a,0,1)})`;
+const BW=430,BH=640;
+// 机身：k 后仰进度 0–1，bright 整体亮度，rim 轮廓光，fu 镜片闪光的时间（秒，从第一块开始闪算起；<0 不闪）
+function body(k,bright,rim,fu){
+  const sy=lerp(1,0.66,k),dy=lerp(0,70,k),sc=lerp(1,0.93,k);
+  ctx.save();ctx.translate(CX,CY+dy);ctx.scale(sc,sy*sc);
+  ctx.beginPath();rr(ctx,-BW/2,-BH/2,BW,BH,56);ctx.save();ctx.clip();
+  const c=(m)=>{const b=Math.round(3+m*bright*150);return `rgb(${Math.round(b*1.12)},${Math.round(b*0.86)},${Math.round(b*0.7)})`;};
+  let g=ctx.createLinearGradient(0,-BH/2,0,BH/2);g.addColorStop(0,c(0.8));g.addColorStop(1,c(0.22));ctx.fillStyle=g;ctx.fillRect(-BW/2,-BH/2,BW,BH);
+  for(const s of [-1,1]){g=ctx.createLinearGradient(s*BW/2,0,s*(BW/2-18),0);g.addColorStop(0,OR(rim));g.addColorStop(1,OR(0));ctx.fillStyle=g;ctx.fillRect(s>0?BW/2-18:-BW/2,-BH/2,18,BH);}
+  g=ctx.createLinearGradient(0,-BH/2,0,-BH/2+14);g.addColorStop(0,OR(rim*0.8));g.addColorStop(1,OR(0));ctx.fillStyle=g;ctx.fillRect(-BW/2,-BH/2,BW,14);
+  // 模组底板
+  ctx.beginPath();rr(ctx,-BW/2+26,-BH/2+30,BW-52,230,40);ctx.fillStyle=c(0.5);ctx.fill();
+  ctx.restore();
+  [[-112,-200],[0,-200],[112,-200]].forEach(([lx,ly],i)=>{const r=50;
+    ctx.save();ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.clip();
+    let q=ctx.createRadialGradient(lx-10,ly-12,2,lx,ly,r);q.addColorStop(0,'#1b2028');q.addColorStop(1,'#040506');ctx.fillStyle=q;ctx.fillRect(lx-r,ly-r,2*r,2*r);
+    const p=(fu-0.2*i)/0.22;
+    if(fu>=0&&p>-0.3&&p<1.3){const yy=ly-r-30+(2*r+60)*p;q=ctx.createLinearGradient(0,yy-36,0,yy+36);q.addColorStop(0,'rgba(190,240,255,0)');q.addColorStop(0.5,'rgba(205,244,255,0.95)');q.addColorStop(1,'rgba(190,240,255,0)');ctx.fillStyle=q;ctx.fillRect(lx-r,ly-r,2*r,2*r);}
+    ctx.restore();
+    ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.strokeStyle=`rgba(255,150,80,${0.25+0.5*rim})`;ctx.lineWidth=4;ctx.stroke();});
+  if(rim>0){ctx.beginPath();rr(ctx,-BW/2,-BH/2,BW,BH,56);ctx.shadowColor=OR(0.8*rim);ctx.shadowBlur=24;ctx.strokeStyle=OR(0.35*rim);ctx.lineWidth=1.5;ctx.stroke();}
+  ctx.restore();
+}
+function cap(a,b){E.text(a,40,1104,24,'#ffd166',{align:'left',weight:700});E.text(b,40,1142,23,'#d5dbe3',{align:'left',weight:500});}
+
+D.draw=function(t){
+  E.bg('#010102','#030405');
+  if(t<3){
+    const rim=smooth(0.05,0.6,t), k=ease((t-1.0)/1.0), bright=smooth(1.0,1.5,t);
+    // 大字：1.2 秒起从机身背后升起，先暗，2.4 秒亮透。先画字，再画机身，机身挡住字的下缘
+    const rise=smooth(1.2,2.2,t), lit=smooth(1.9,2.4,t);
+    if(t>1.2){const y=lerp(640,330,rise);const v=Math.round(lerp(46,238,lit));
+      E.text('一号机',CX,y-128,34,`rgb(${v},${v},${v})`,{weight:500});
+      E.text('PRIME',CX,y,172,`rgb(${v},${Math.round(v*0.74)},${Math.round(v*0.5)})`,{weight:900});}
+    body(k,0.06+0.94*bright,rim,t-1.75);
+    if(t<1.0) cap('0–1.0 秒 · 产品不动','只有背后一圈轮廓光，机身近乎全黑');
+    else if(t<2.0) cap('1.0–2.0 秒 · 往后仰约 50–60°','同时整体亮起；1.2 秒起大字从背后升，还是暗的');
+    else cap('2.0–3.0 秒 · 停住','镜片一块接一块闪过；2.4 秒字亮透');
+    E.vignette(0.5);
+  }else{                                  // 3.0 硬切：黑底字卡，第一个字砸出来（鼓进）
+    const u=t-3;
+    const g=ctx.createLinearGradient(160,0,560,0);g.addColorStop(0,'#ffb070');g.addColorStop(1,'#ff7a2a');
+    ctx.save();ctx.fillStyle=g;ctx.font='900 '+Math.round(lerp(236,250,smooth(0,1,u)))+'px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(u<0.5?'全':'新',CX,640);ctx.restore();
+    cap('3.0 秒 · 硬切到字卡','到这一刻鼓和低音才进；前 3 秒只有铺垫');
+  }
+};
+E.start(D);
+</script>
+</body></html>

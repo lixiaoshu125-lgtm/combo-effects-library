@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>同构图三连切：换颜色换环境 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 同构图三连切：同一个机位、同一个构图，每镜约 0.75 秒硬切；机身换一种颜色，环境换一种考验（沙尘 / 雨 / 碎石）。最后一镜压暗到黑。
+// 产品是通用造型；粒子是代码画的示意，不是成片的质感。连放两遍方便看。
+const {clamp,smooth,lerp,ease}=E;
+const W=720,H=1280,CX=360,CY=700;
+const ctx=E.ctx;
+const S=0.77;                          // 一镜的长度（参考片三镜是 0.83、0.74、0.73 秒）
+const D={
+  title:'同构图三连切：换颜色换环境', dur:6.0,
+  segs:[
+    {t0:0,t1:S, label:'① 灰 · 沙尘', parts:'运镜库 · 固定镜头 · 转场库 · 硬切'},
+    {t0:S,t1:2*S, label:'② 深蓝 · 斜雨', parts:'转场库 · 匹配剪辑（构图不变）'},
+    {t0:2*S,t1:3*S, label:'③ 橙 · 碎石，镜尾压暗', parts:'转场库 · 闪黑（只压到黑、接硬切）'},
+    {t0:3*S,t1:3.0, label:'（黑一下，再放一遍）', parts:'—'},
+    {t0:3.0,t1:3.0+S, label:'① 灰 · 沙尘', parts:'运镜库 · 固定镜头 · 转场库 · 硬切'},
+    {t0:3.0+S,t1:3.0+2*S, label:'② 深蓝 · 斜雨', parts:'转场库 · 匹配剪辑（构图不变）'},
+    {t0:3.0+2*S,t1:3.0+3*S, label:'③ 橙 · 碎石，镜尾压暗', parts:'转场库 · 闪黑（只压到黑、接硬切）'},
+    {t0:3.0+3*S,t1:6.0, label:'（黑）', parts:'—'},
+  ],
+  beats:[],
+};
+function rr(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function cap(a,b){E.text(a,40,1104,24,'#ffd166',{align:'left',weight:700});E.text(b,40,1142,23,'#d5dbe3',{align:'left',weight:500});}
+const LOOK=[ {body:['#8d9096','#4a4c50'],ring:'#b9bcc2',bg:['#3a3b3d','#1b1c1d']},
+             {body:['#2c3f66','#0f1728'],ring:'#6f8fd0',bg:['#0a1020','#03060c']},
+             {body:['#e0763a','#6d2f10'],ring:'#ffb07a',bg:['#1c0d05','#070302']} ];
+function module(L){                     // 摄像头模组微距：三次都画在同一个位置、同一个大小
+  ctx.save();ctx.translate(CX,CY);
+  ctx.beginPath();rr(ctx,-300,-360,600,720,90);let g=ctx.createLinearGradient(0,-360,0,360);g.addColorStop(0,L.body[0]);g.addColorStop(1,L.body[1]);ctx.fillStyle=g;ctx.fill();
+  [[-130,-150],[130,-150],[0,90]].forEach(([x,y])=>{const r=118;ctx.beginPath();ctx.arc(x,y,r,0,7);let q=ctx.createRadialGradient(x-24,y-28,6,x,y,r);q.addColorStop(0,'#252a33');q.addColorStop(1,'#030405');ctx.fillStyle=q;ctx.fill();ctx.strokeStyle=L.ring;ctx.lineWidth=8;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,r*0.45,0,7);ctx.strokeStyle='rgba(255,255,255,0.10)';ctx.lineWidth=3;ctx.stroke();});
+  ctx.restore();
+}
+function dust(u){const R=E.rng(7);ctx.save();for(let i=0;i<260;i++){const x=(R()*900+u*520*(0.4+R()))%900-90,y=R()*H+Math.sin(u*6+i)*10,s=1+R()*5;ctx.globalAlpha=0.10+R()*0.35;ctx.fillStyle='#d9d6cf';ctx.beginPath();ctx.arc(x,y,s,0,7);ctx.fill();}
+  ctx.globalAlpha=0.22;ctx.fillStyle='#c9c6bf';ctx.fillRect(0,0,W,H);ctx.restore();}
+function rain(u){const R=E.rng(11);ctx.save();ctx.lineCap='round';for(let i=0;i<150;i++){const sp=900+R()*900,x=(R()*1000-140+u*sp*0.32)%1000-140,y=(R()*1500+u*sp)%1500-110,l=40+R()*90;ctx.globalAlpha=0.25+R()*0.55;ctx.strokeStyle='#bcd4ff';ctx.lineWidth=1.5+R()*2.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+l*0.32,y+l);ctx.stroke();}ctx.restore();}
+function rocks(u){const R=E.rng(23);ctx.save();for(let i=0;i<70;i++){const a=R()*6.28,v=250+R()*900,big=R()<0.18,s=big?18+R()*38:3+R()*9;const x=CX+Math.cos(a)*v*(u+0.15)+(R()-0.5)*200,y=CY+160+Math.sin(a)*v*(u+0.15)*0.8+500*u*u;
+    ctx.globalAlpha=big?0.55:0.9;ctx.fillStyle=big?'#3a2416':'#c98a5a';if(big)ctx.filter='blur(5px)';else ctx.filter='none';ctx.beginPath();const n=5+Math.floor(R()*3);for(let j=0;j<n;j++){const b=j/n*6.28+a,rr2=s*(0.6+R()*0.5);const px=x+Math.cos(b)*rr2,py=y+Math.sin(b)*rr2;j?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.fill();}ctx.restore();}
+const NAME=[['灰 · 沙尘','同一个构图、产品和镜头都不动'],['深蓝 · 斜雨','硬切，只换机身颜色和环境'],['橙 · 碎石（有大有小、有虚实）','这一镜最后压暗到黑']];
+D.draw=function(t){
+  const tt=t>=5.99?2.99:t%3.0, i=Math.floor(tt/S), u=(tt-i*S)/S;
+  if(i>2){E.bg('#000');return;}
+  const L=LOOK[i];E.bg(L.bg[0],L.bg[1]);
+  module(L); [dust,rain,rocks][i](u);
+  if(i===2){const d=smooth(0.72,1.0,u);if(d>0){ctx.fillStyle=`rgba(0,0,0,${d})`;ctx.fillRect(0,0,W,H);}}
+  cap(NAME[i][0],NAME[i][1]);
+  E.vignette(0.45);
+};
+E.start(D);
+</script>
+</body></html>

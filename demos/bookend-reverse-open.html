@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>首尾闭环：开场动作倒放当收尾 · 示意</title></head>
+<body>
+<script src="engine.js"></script>
+<script>
+// 首尾闭环：开场那一镜（黑里亮轮廓 → 后仰翻 + 亮起 → 镜片闪）渲一次，收尾倒着再用一次（慢一点、不带字），再暗回只剩轮廓、全黑，接配色并排。
+// 产品是通用造型，字是占位词。示意片把中间四十多秒压成 0.8 秒的省略。
+const {clamp,smooth,lerp,ease}=E;
+const W=720,H=1280,CX=360,CY=700;
+const ctx=E.ctx;
+const D={
+  title:'首尾闭环：开场动作倒放当收尾', dur:8.4,
+  segs:[
+    {t0:0,t1:3.0, label:'① 开场：亮轮廓 → 后仰翻 → 镜片闪（带大字）', parts:'组合效果库 · 产品登场（三秒版）'},
+    {t0:3.0,t1:3.8, label:'…… 中间四十多秒（省略）', parts:'—'},
+    {t0:3.8,t1:6.0, label:'② 收尾：同一镜倒放，慢一点，不带字', parts:'转场库 · 倒放 · 运镜库 · 产品入场转正'},
+    {t0:6.0,t1:8.4, label:'③ 暗到全黑 → 配色并排从黑里亮起', parts:'转场库 · 淡入 / 淡出'},
+  ],
+  beats:[],
+};
+function rr(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+const OR=(a)=>`rgba(255,128,48,${clamp(a,0,1)})`;
+const BW=430,BH=640;
+// 机身：k 后仰进度 0–1，bright 整体亮度，rim 轮廓光，fu 镜片闪光的时间（秒，从第一块开始闪算起；<0 不闪）
+function body(k,bright,rim,fu){
+  const sy=lerp(1,0.66,k),dy=lerp(0,70,k),sc=lerp(1,0.93,k);
+  ctx.save();ctx.translate(CX,CY+dy);ctx.scale(sc,sy*sc);
+  ctx.beginPath();rr(ctx,-BW/2,-BH/2,BW,BH,56);ctx.save();ctx.clip();
+  const c=(m)=>{const b=Math.round(3+m*bright*150);return `rgb(${Math.round(b*1.12)},${Math.round(b*0.86)},${Math.round(b*0.7)})`;};
+  let g=ctx.createLinearGradient(0,-BH/2,0,BH/2);g.addColorStop(0,c(0.8));g.addColorStop(1,c(0.22));ctx.fillStyle=g;ctx.fillRect(-BW/2,-BH/2,BW,BH);
+  for(const s of [-1,1]){g=ctx.createLinearGradient(s*BW/2,0,s*(BW/2-18),0);g.addColorStop(0,OR(rim));g.addColorStop(1,OR(0));ctx.fillStyle=g;ctx.fillRect(s>0?BW/2-18:-BW/2,-BH/2,18,BH);}
+  g=ctx.createLinearGradient(0,-BH/2,0,-BH/2+14);g.addColorStop(0,OR(rim*0.8));g.addColorStop(1,OR(0));ctx.fillStyle=g;ctx.fillRect(-BW/2,-BH/2,BW,14);
+  // 模组底板
+  ctx.beginPath();rr(ctx,-BW/2+26,-BH/2+30,BW-52,230,40);ctx.fillStyle=c(0.5);ctx.fill();
+  ctx.restore();
+  [[-112,-200],[0,-200],[112,-200]].forEach(([lx,ly],i)=>{const r=50;
+    ctx.save();ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.clip();
+    let q=ctx.createRadialGradient(lx-10,ly-12,2,lx,ly,r);q.addColorStop(0,'#1b2028');q.addColorStop(1,'#040506');ctx.fillStyle=q;ctx.fillRect(lx-r,ly-r,2*r,2*r);
+    const p=(fu-0.2*i)/0.22;
+    if(fu>=0&&p>-0.3&&p<1.3){const yy=ly-r-30+(2*r+60)*p;q=ctx.createLinearGradient(0,yy-36,0,yy+36);q.addColorStop(0,'rgba(190,240,255,0)');q.addColorStop(0.5,'rgba(205,244,255,0.95)');q.addColorStop(1,'rgba(190,240,255,0)');ctx.fillStyle=q;ctx.fillRect(lx-r,ly-r,2*r,2*r);}
+    ctx.restore();
+    ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.strokeStyle=`rgba(255,150,80,${0.25+0.5*rim})`;ctx.lineWidth=4;ctx.stroke();});
+  if(rim>0){ctx.beginPath();rr(ctx,-BW/2,-BH/2,BW,BH,56);ctx.shadowColor=OR(0.8*rim);ctx.shadowBlur=24;ctx.strokeStyle=OR(0.35*rim);ctx.lineWidth=1.5;ctx.stroke();}
+  ctx.restore();
+}
+function cap(a,b){E.text(a,40,1104,24,'#ffd166',{align:'left',weight:700});E.text(b,40,1142,23,'#d5dbe3',{align:'left',weight:500});}
+
+// 开场一镜在 u 秒（0–3）时的样子；withText 开场带字，收尾不带
+function shot(u,withText){
+  const rim=smooth(0.05,0.6,u), k=ease((u-1.0)/1.0), bright=smooth(1.0,1.5,u);
+  if(withText&&u>1.2){const rise=smooth(1.2,2.2,u), lit=smooth(1.9,2.4,u);const y=lerp(640,330,rise);const v=Math.round(lerp(46,238,lit));
+    E.text('PRIME',CX,y,172,`rgb(${v},${Math.round(v*0.74)},${Math.round(v*0.5)})`,{weight:900});}
+  body(k,0.06+0.94*bright,rim,u-1.75);
+}
+function mini(x,col,turn,bright){   // 并排的小机身：turn 0 侧棱 → 1 正面
+  const w=lerp(14,150,turn),h=330;ctx.save();ctx.translate(x,700);ctx.beginPath();rr(ctx,-w/2,-h/2,w,h,Math.min(26,w/2));
+  ctx.globalAlpha=bright;ctx.fillStyle=col;ctx.fill();
+  if(turn>0.6){ctx.globalAlpha=bright*(turn-0.6)/0.4;ctx.fillStyle='#0a0b0d';ctx.beginPath();rr(ctx,-w/2+12,-h/2+14,w-24,96,20);ctx.fill();}
+  ctx.restore();
+}
+D.draw=function(t){
+  E.bg('#010102','#030405');
+  if(t<3.0){ shot(t,true); cap('开场 0–3.0 秒 · 正着放','亮轮廓 → 后仰翻、整体亮起 → 镜片闪 → 字亮透'); E.vignette(0.5); }
+  else if(t<3.8){ E.text('· · ·',CX,640,90,'#5b616b'); cap('中间四十多秒','机身、性能、六个功能（这里省略）'); }
+  else if(t<6.0){                       // 倒放：从后仰（u=2.4）退回正对、再暗回只剩轮廓（u=0.2），约 2.2 秒走完 2.2 秒的素材 ×1.0；翻的那 1 秒放成 1.4 秒
+    const v=t-3.8;                      // 0–2.2
+    let u; if(v<1.4) u=lerp(2.4,1.0,v/1.4); else u=lerp(1.0,0.0,(v-1.4)/0.8);
+    shot(u,false);
+    const dark=smooth(1.9,2.2,v); if(dark>0){ctx.fillStyle=`rgba(0,0,0,${dark})`;ctx.fillRect(0,0,W,H);}
+    cap(v<1.4?'收尾 · 同一镜倒着放':'收尾 · 暗回只剩轮廓光，再全黑', v<1.4?'从后仰翻回正对，约 1.4 秒（开场是 1 秒）；镜片再闪一遍':'不带字；开场怎么亮起来，这里怎么暗回去');
+    E.vignette(0.5);
+  }else{                                // 并排：从全黑亮起，左右两台从侧棱转到正面，中间不转
+    const u=t-6.0, b=smooth(0.1,1.2,u), turn=E.easeOut((u-0.1)/0.6);
+    mini(170,'#c9ccd1',turn,b); mini(360,'#e0763a',1,b); mini(550,'#27344f',turn,b);
+    cap('接配色并排 → 型号字 → 品牌标','从全黑亮起；左右两台从侧棱转到正面，中间不转');
+  }
+};
+E.start(D);
+</script>
+</body></html>
