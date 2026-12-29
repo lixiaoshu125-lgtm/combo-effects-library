@@ -1,5 +1,7 @@
 # 给 AI 用：组合效果库
 
+> **往后只收两种（2026-12-28 定）**：**经典**（值得借鉴的真广告、真片子）和**元素**（拆干净、换字换颜色就能和别的拼的零件）。旧的条目照用，不再大改；自家练手片的画面不再往里收。
+
 写给 Claude（或别的 AI 助手）。本机 `C:\Users\langh\repos\combo-effects-library`；在线版 https://lixiaoshu125-lgtm.github.io/combo-effects-library/ ，AI 入口 `llms.txt`，全部条目 `library.json`。
 
 ## 这是什么
