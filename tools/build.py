@@ -11,6 +11,9 @@
 """
 import json, pathlib, sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import sou  # noqa: E402  总表：通用名、片种（原件在 repos\\ziyuanku-zongbiao，2026-12-31）
+
 # 作用、主角：固定选项（2026-12-12 用户：「在分类上不太好分，或者说没有做好分类」）
 ROLES = ["开场 / 片头", "揭示亮相", "讲构造 / 工艺", "讲功能 / 使用", "换场串场", "表现规模 / 氛围", "卡节奏 / 冲击", "情绪转折"]
 SUBJECTS = ["产品", "人", "场景空间", "文字 / 标志"]
@@ -120,6 +123,7 @@ for e in entries:
         if not e.get(k) and not (k == "refs" and e.get("refs_missing")):
             problems.append(f"{e['id']}：缺字段 {k}")
 
+problems += sou.unify("组合", entries)
 txt = json.dumps(entries, ensure_ascii=False, indent=1)
 (ROOT / "library.json").write_text(txt, encoding="utf-8")
 (ROOT / "site" / "library.json").write_text(txt, encoding="utf-8")

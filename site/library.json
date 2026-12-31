@@ -19,8 +19,8 @@
   ],
   "level": "高阶",
   "genres": [
-   "产品发布",
-   "科普解说",
+   "产品发布片",
+   "解说片",
    "品牌片"
   ],
   "mood": [
@@ -73,7 +73,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-prd03-explodedbuild",
-      "name": "爆炸拆解组装",
+      "name": "爆炸图（穿过零件再合体）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-prd03-explodedbuild"
      },
      {
@@ -284,7 +284,6 @@
   "aliases": [
    "主角登场",
    "英雄镜头",
-   "Hero Shot",
    "迈克尔·贝环绕",
    "Michael Bay shot",
    "360 环绕登场",
@@ -297,7 +296,7 @@
   "level": "进阶",
   "genres": [
    "品牌片",
-   "产品发布",
+   "产品发布片",
    "活动 / 片头",
    "人物 / 明星"
   ],
@@ -335,7 +334,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam29-lowanglehero",
-      "name": "低角度仰拍",
+      "name": "仰拍",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam29-lowanglehero"
      }
     ]
@@ -513,7 +512,7 @@
  },
  {
   "id": "bullet-time",
-  "name_cn": "子弹时间",
+  "name_cn": "子弹时间（整套做法）",
   "name_en": "Bullet time",
   "aliases": [
    "子弹时间",
@@ -529,7 +528,7 @@
   "level": "高阶",
   "genres": [
    "品牌片",
-   "产品发布",
+   "产品发布片",
    "运动"
   ],
   "mood": [
@@ -724,9 +723,10 @@
  },
  {
   "id": "exploded-assembly",
-  "name_cn": "爆炸拆解再组装",
+  "name_cn": "爆炸图：拆开再合体（整套做法）",
   "name_en": "Exploded view & reassemble",
   "aliases": [
+   "爆炸拆解再组装",
    "爆炸图",
    "拆解动画",
    "零件悬浮",
@@ -740,8 +740,8 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
-   "科普解说"
+   "产品发布片",
+   "解说片"
   ],
   "mood": [
    "精密",
@@ -770,7 +770,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-obj16-productspin",
-      "name": "产品旋转展示",
+      "name": "转台展示（快转刹停）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj16-productspin"
      }
     ]
@@ -786,7 +786,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-prd03-explodedbuild",
-      "name": "爆炸拆解组装",
+      "name": "爆炸图（穿过零件再合体）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-prd03-explodedbuild"
      },
      {
@@ -1252,7 +1252,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      }
     ]
@@ -1403,7 +1403,7 @@
   "genres": [
    "品牌片",
    "短视频",
-   "产品发布"
+   "产品发布片"
   ],
   "mood": [
    "活力",
@@ -1625,7 +1625,7 @@
   "level": "进阶",
   "genres": [
    "品牌片",
-   "产品发布",
+   "产品发布片",
    "活动 / 片头"
   ],
   "mood": [
@@ -1709,7 +1709,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      }
     ]
@@ -1945,7 +1945,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-cut-on-action",
-      "name": "动作顺接",
+      "name": "动作匹配（动作做一半切）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-cut-on-action"
      }
     ]
@@ -1961,7 +1961,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-cut-on-action",
-      "name": "动作顺接",
+      "name": "动作匹配（动作做一半切）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-cut-on-action"
      },
      {
@@ -2090,7 +2090,7 @@
   ],
   "level": "入门",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "电商"
   ],
   "mood": [
@@ -2127,7 +2127,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      }
     ]
@@ -2166,7 +2166,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "adcam-crash-zoom",
-      "name": "急推变焦",
+      "name": "急速变焦",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-crash-zoom"
      },
      {
@@ -2297,7 +2297,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "App / 软件"
   ],
   "mood": [
@@ -2689,7 +2689,7 @@
   ],
   "level": "入门",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "汽车",
    "奢侈品 / 手表"
   ],
@@ -2743,7 +2743,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -2773,7 +2773,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -2931,7 +2931,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布"
+   "产品发布片"
   ],
   "mood": [
    "高级",
@@ -2992,7 +2992,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -3195,7 +3195,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布"
+   "产品发布片"
   ],
   "mood": [
    "高级",
@@ -3452,7 +3452,7 @@
   ],
   "level": "入门",
   "genres": [
-   "产品发布"
+   "产品发布片"
   ],
   "mood": [
    "高级",
@@ -3669,7 +3669,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布"
+   "产品发布片"
   ],
   "mood": [
    "硬朗",
@@ -3868,7 +3868,7 @@
   "genres": [
    "奢侈品 / 手表",
    "汽车",
-   "产品发布"
+   "产品发布片"
   ],
   "mood": [
    "精致",
@@ -4398,7 +4398,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -4581,7 +4581,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -4611,7 +4611,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -4664,7 +4664,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam24-shortarc",
-      "name": "短弧线",
+      "name": "弧形环绕（只绕一小段）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam24-shortarc"
      },
      {
@@ -4777,9 +4777,10 @@
  },
  {
   "id": "robot-arm-whip",
-  "name_cn": "高速机械臂甩拍",
+  "name_cn": "高速机械臂慢动作（整套做法）",
   "name_en": "High-speed robotic arm whip (Glambot style)",
   "aliases": [
+   "高速机械臂甩拍",
    "Glambot",
    "红毯机械臂",
    "机械臂慢动作",
@@ -4825,7 +4826,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-prd06-glambot",
-      "name": "红毯机械臂慢动作",
+      "name": "高速机械臂慢动作（Glambot）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-prd06-glambot"
      },
      {
@@ -5088,14 +5089,14 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam29-lowanglehero",
-      "name": "低角度仰拍",
+      "name": "仰拍",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam29-lowanglehero"
      },
      {
@@ -5125,7 +5126,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -5282,9 +5283,10 @@
  },
  {
   "id": "dolly-zoom-realize",
-  "name_cn": "希区柯克变焦",
+  "name_cn": "希区柯克变焦（整套做法）",
   "name_en": "Dolly zoom (Vertigo effect)",
   "aliases": [
+   "希区柯克变焦",
    "滑动变焦",
    "眩晕变焦",
    "Vertigo effect",
@@ -5300,7 +5302,7 @@
   "level": "进阶",
   "genres": [
    "剧情广告",
-   "科普解说"
+   "解说片"
   ],
   "mood": [
    "心理冲击",
@@ -5330,7 +5332,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -5353,14 +5355,14 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "adcam-dolly-zoom",
-      "name": "滑动变焦（希区柯克变焦）",
+      "name": "希区柯克变焦",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-dolly-zoom"
      },
      {
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-act04-sprintdollyzoom",
-      "name": "冲刺滑动变焦",
+      "name": "希区柯克变焦（冲刺版）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-act04-sprintdollyzoom"
      }
     ]
@@ -5550,7 +5552,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      }
     ]
@@ -5566,7 +5568,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -5742,7 +5744,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -5936,7 +5938,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "电商"
   ],
   "mood": [
@@ -6486,7 +6488,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -6623,9 +6625,10 @@
  },
  {
   "id": "fake-oner-stitch",
-  "name_cn": "伪长镜头（遮挡缝合）",
+  "name_cn": "隐形剪辑：伪一镜到底（整套做法）",
   "name_en": "Hidden-cut fake oner",
   "aliases": [
+   "伪长镜头（遮挡缝合）",
    "伪一镜到底",
    "隐藏剪辑长镜头",
    "Fake one-take",
@@ -7162,7 +7165,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -7259,7 +7262,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -7415,8 +7418,8 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
-   "科普解说",
+   "产品发布片",
+   "解说片",
    "汽车"
   ],
   "mood": [
@@ -7469,14 +7472,14 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -7506,7 +7509,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -7536,7 +7539,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -7930,7 +7933,7 @@
    "奢侈品 / 手表",
    "美妆 / 香水 / 护肤",
    "汽车",
-   "产品发布"
+   "产品发布片"
   ],
   "mood": [
    "高级",
@@ -8042,7 +8045,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -8205,7 +8208,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam30-highangle",
-      "name": "高角度俯拍",
+      "name": "俯拍",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam30-highangle"
      },
      {
@@ -8309,7 +8312,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -8423,9 +8426,10 @@
  },
  {
   "id": "pull-out-transition",
-  "name_cn": "拉出换场",
+  "name_cn": "拉出转场（整套做法）",
   "name_en": "Pull-out reveal transition",
   "aliases": [
+   "拉出换场",
    "拉出转场",
    "一级一级拉远揭示",
    "Pull-out reveal",
@@ -8438,7 +8442,7 @@
   "level": "进阶",
   "genres": [
    "品牌片",
-   "科普解说",
+   "解说片",
    "地产 / 城市",
    "短视频"
   ],
@@ -8801,7 +8805,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      }
     ]
@@ -8948,7 +8952,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "运动",
    "时尚 / 服饰",
    "短视频",
@@ -9404,7 +9408,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "电商",
    "品牌片"
   ],
@@ -9465,7 +9469,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -9645,8 +9649,8 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
-   "科普解说",
+   "产品发布片",
+   "解说片",
    "汽车"
   ],
   "mood": [
@@ -9676,7 +9680,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-ang11-birdseye",
-      "name": "顶视俯拍（上帝视角）",
+      "name": "顶拍（正上方往下）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang11-birdseye"
      },
      {
@@ -9759,7 +9763,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -9885,10 +9889,10 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "品牌片",
    "电商",
-   "科普解说"
+   "解说片"
   ],
   "mood": [
    "工艺感",
@@ -9917,7 +9921,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-ang11-birdseye",
-      "name": "顶视俯拍（上帝视角）",
+      "name": "顶拍（正上方往下）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang11-birdseye"
      },
      {
@@ -9947,7 +9951,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "adcam-tilt",
-      "name": "俯仰摇（上下摇）",
+      "name": "上下摇",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-tilt"
      },
      {
@@ -10139,7 +10143,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "品牌片",
    "电商",
    "短视频"
@@ -10201,7 +10205,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -10231,7 +10235,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -10261,7 +10265,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -10400,9 +10404,9 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "电商",
-   "科普解说",
+   "解说片",
    "汽车"
   ],
   "mood": [
@@ -10439,7 +10443,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -10685,8 +10689,8 @@
   "level": "进阶",
   "genres": [
    "App / 软件",
-   "产品发布",
-   "科普解说"
+   "产品发布片",
+   "解说片"
   ],
   "mood": [
    "科技",
@@ -10812,7 +10816,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -10930,10 +10934,10 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "汽车",
    "App / 软件",
-   "科普解说"
+   "解说片"
   ],
   "mood": [
    "科技",
@@ -11022,7 +11026,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -11181,7 +11185,7 @@
   "level": "入门",
   "genres": [
    "App / 软件",
-   "产品发布",
+   "产品发布片",
    "电商",
    "美妆 / 香水 / 护肤"
   ],
@@ -11242,14 +11246,14 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -11415,8 +11419,8 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
-   "科普解说",
+   "产品发布片",
+   "解说片",
    "汽车"
   ],
   "mood": [
@@ -11453,7 +11457,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -11483,7 +11487,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -11520,7 +11524,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -11686,7 +11690,7 @@
   "genres": [
    "品牌片",
    "App / 软件",
-   "产品发布",
+   "产品发布片",
    "地产 / 城市"
   ],
   "mood": [
@@ -11753,7 +11757,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -11984,7 +11988,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "电商",
    "App / 软件",
    "品牌片"
@@ -12053,7 +12057,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -12256,7 +12260,7 @@
   "genres": [
    "品牌片",
    "地产 / 城市",
-   "产品发布",
+   "产品发布片",
    "App / 软件"
   ],
   "mood": [
@@ -12367,7 +12371,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -12397,7 +12401,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-ang11-birdseye",
-      "name": "顶视俯拍（上帝视角）",
+      "name": "顶拍（正上方往下）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang11-birdseye"
      },
      {
@@ -12533,7 +12537,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "品牌片",
    "活动 / 片头"
   ],
@@ -12594,7 +12598,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -12767,7 +12771,7 @@
   "genres": [
    "品牌片",
    "地产 / 城市",
-   "产品发布",
+   "产品发布片",
    "电商"
   ],
   "mood": [
@@ -12797,7 +12801,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-ang11-birdseye",
-      "name": "顶视俯拍（上帝视角）",
+      "name": "顶拍（正上方往下）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-ang11-birdseye"
      },
      {
@@ -12983,9 +12987,10 @@
  },
  {
   "id": "object-wipe-transition",
-  "name_cn": "产品擦过换场",
+  "name_cn": "遮挡转场：用产品擦过（整套做法）",
   "name_en": "Product wipe transition",
   "aliases": [
+   "产品擦过换场",
    "物体划像",
    "自然擦除",
    "遮挡转场（产品版）",
@@ -12998,7 +13003,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "电商",
    "品牌片"
   ],
@@ -13066,7 +13071,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -13149,7 +13154,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -13301,7 +13306,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "电商",
    "时尚 / 服饰",
    "品牌片"
@@ -13400,7 +13405,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -13540,9 +13545,9 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "电商",
-   "科普解说"
+   "解说片"
   ],
   "mood": [
    "干净",
@@ -13571,14 +13576,14 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -13772,7 +13777,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "汽车",
    "电商",
    "App / 软件"
@@ -13804,14 +13809,14 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -13878,7 +13883,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -14007,7 +14012,7 @@
   "level": "进阶",
   "genres": [
    "品牌片",
-   "产品发布",
+   "产品发布片",
    "App / 软件",
    "电商"
   ],
@@ -14068,7 +14073,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -14135,7 +14140,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -14263,7 +14268,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "电商",
    "运动",
    "汽车"
@@ -14325,7 +14330,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -14362,7 +14367,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -14392,7 +14397,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -14511,10 +14516,10 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "汽车",
    "运动",
-   "科普解说"
+   "解说片"
   ],
   "mood": [
    "清晰",
@@ -14684,7 +14689,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -14802,8 +14807,8 @@
   "level": "进阶",
   "genres": [
    "App / 软件",
-   "产品发布",
-   "科普解说",
+   "产品发布片",
+   "解说片",
    "品牌片"
   ],
   "mood": [
@@ -14833,7 +14838,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -14877,7 +14882,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -15068,7 +15073,7 @@
   "level": "高级",
   "genres": [
    "App / 软件",
-   "产品发布",
+   "产品发布片",
    "电商",
    "品牌片"
   ],
@@ -15099,7 +15104,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -15143,7 +15148,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -15180,7 +15185,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-wipe",
-      "name": "擦除（划像）",
+      "name": "划像（擦除）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-wipe"
      },
      {
@@ -15217,7 +15222,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam24-shortarc",
-      "name": "短弧线",
+      "name": "弧形环绕（只绕一小段）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam24-shortarc"
      },
      {
@@ -15336,7 +15341,7 @@
   "genres": [
    "品牌片",
    "活动 / 片头",
-   "产品发布"
+   "产品发布片"
   ],
   "mood": [
    "精致",
@@ -15365,7 +15370,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-slow-digital-push",
-      "name": "缓慢数字推近",
+      "name": "缓慢数字放大",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-slow-digital-push"
      },
      {
@@ -15439,7 +15444,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -15607,7 +15612,7 @@
   ],
   "level": "高阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "App / 软件",
    "品牌片"
   ],
@@ -15707,7 +15712,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -15864,7 +15869,7 @@
   ],
   "level": "高阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "App / 软件"
   ],
   "mood": [
@@ -16078,7 +16083,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -16180,7 +16185,7 @@
   ],
   "level": "高阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "App / 软件"
   ],
   "mood": [
@@ -16234,7 +16239,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {
@@ -16420,7 +16425,7 @@
   ],
   "level": "进阶",
   "genres": [
-   "产品发布",
+   "产品发布片",
    "App / 软件",
    "品牌片"
   ],
@@ -16536,7 +16541,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-glow",
-      "name": "发光（柔光）",
+      "name": "辉光（柔光）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-glow"
      },
      {

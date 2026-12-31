@@ -13,6 +13,7 @@ if a[:1] == ["--part"]:
     print(json.dumps(hits, ensure_ascii=False, indent=1)); sys.exit()
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import sou  # noqa: E402  和插件同一套搜法（2026-12-22）
+sou.LIB = "组合"
 ONLINE = "https://lixiaoshu125-lgtm.github.io/combo-effects-library/"
 ws = sou.words(" ".join(a))
 if not ws:

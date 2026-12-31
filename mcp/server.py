@@ -10,6 +10,7 @@ from pathlib import Path
 LIB = Path(__file__).resolve().parents[1] / "library.json"
 sys.path.insert(0, str(LIB.parent / "tools"))
 import sou  # noqa: E402  搜索词怎么配、搜不到怎么说（七个库共用的做法，2026-12-22）
+sou.LIB = "组合"
 ONLINE = "https://lixiaoshu125-lgtm.github.io/combo-effects-library/"  # 在线版，#卡号 直接跳到那张卡看示意片
 sys.stdin = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8")
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", newline="\n")
@@ -38,6 +39,7 @@ def _row(e):  # 搜出来那一行带的：大白话说法、按秒几段、零�
 
 def search(query="", role="", genre="", level="", mood="", limit=10):
     lib = L()
+    genre = sou.fit(genre, lib, lambda e: e.get("genres"))
     f = {k: v for k, v in {"role": role, "genre": genre, "level": level, "mood": mood}.items() if v}
     key = {"role": "role", "genre": "genres", "level": "level", "mood": "mood"}
     for k, v in f.items():  # 筛选词填错：列出能填的
@@ -108,7 +110,7 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {
          "query": STR,
          "role": {**STR, "description": "这个效果在片子里干什么，如 开场 / 片头、揭示亮相、讲构造 / 工艺、讲功能 / 使用、换场串场、表现规模 / 氛围（list_facets 看全部）"},
-         "genre": {**STR, "description": "片种，如 产品发布片、宣传广告"},
+         "genre": {**STR, "description": "片种，如 产品发布片、品牌片、电商、解说片；旧叫法也认"},
          "level": STR, "mood": STR, "limit": {"type": "integer"}}}},
     {"name": "get_combo", "description": "按卡号（或准确的中文名 / 英文名 / 别名）取一条的全部内容：按秒时间轴和每段的零件卡号、成败关键、什么时候用 / 别用、AI 分段做法、示意片、参考、用户意见。",
      "inputSchema": {"type": "object", "properties": {"id": STR}, "required": ["id"]}},
@@ -128,8 +130,10 @@ def handle(req):
         return {"tools": TOOLS}
     if m == "tools/call":
         try:
-            r = CALL[p["name"]](**(p.get("arguments") or {}))
-            return {"content": [{"type": "text", "text": json.dumps(r, ensure_ascii=False, indent=1)}]}
+            a = p.get("arguments") or {}
+            r = CALL[p["name"]](**a)
+            if p["name"] == "search_combos": r = sou.finish(r, a.get("query", ""))
+            return {"content": [{"type": "text", "text": sou.dump(r)}]}
         except Exception as e:
             return {"content": [{"type": "text", "text": f"出错：{e!r}"}], "isError": True}
     if m == "ping":
