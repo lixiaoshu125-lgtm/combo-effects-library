@@ -3833,18 +3833,18 @@
    }
   ],
   "ai": {
-   "method": "提示词写明「滑动变焦」，AI 模型大多认得；要精确就在后期用关键帧模拟：给素材做缩放，同时对背景做相反的缩放（需要抠像或分层）。",
+   "method": "提示词写明「希区柯克变焦」，AI 模型大多认得；要精确就在后期用关键帧模拟：给素材做缩放，同时对背景做相反的缩放（需要抠像或分层）。",
    "segments": "1 段，5–7 秒",
    "steps": [
     "先出一张走廊 + 人的定稿图，人站在正中。",
-    "生成一段 5–7 秒的滑动变焦：提示词里写镜头后退同时变焦推近，人的大小保持不变，背景走廊被拉长。",
+    "生成一段 5–7 秒的希区柯克变焦：提示词里写镜头后退同时变焦推近，人的大小保持不变，背景走廊被拉长。",
     "检查人是否真的不变：如果人也在放大，说明模型做成了普通推镜头，重来。",
     "后期叠上机位距离和视场角的读数，帮观众读懂。"
    ],
    "prompts": [
     {
      "seg": "② 后退 + 变焦推近",
-     "cn": "希区柯克式滑动变焦，一个人站在长长的走廊中间，镜头匀速向后退的同时变焦推近，人物在画面中的大小保持不变，背景里的走廊和两侧柱子被拉长、向中间挤压，人物不动，画面稳定。",
+     "cn": "希区柯克变焦，一个人站在长长的走廊中间，镜头匀速向后退的同时变焦推近，人物在画面中的大小保持不变，背景里的走廊和两侧柱子被拉长、向中间挤压，人物不动，画面稳定。",
      "en": "A Hitchcock-style dolly zoom: a person stands in the middle of a long corridor; the camera dollies backward while zooming in at the same rate so the person stays the same size in frame, the corridor and pillars behind stretching and compressing toward the center, the person motionless, stable frame."
     },
     {
@@ -4746,7 +4746,7 @@
      0,
      3
     ],
-    "what": "跟着一个穿橙色外套的人沿街往前走，镜头匀速侧向跟拍，背景是黄昏街道。",
+    "what": "跟着一个穿橙色外套的人沿街往前走，镜头匀速侧面跟拍，背景是黄昏街道。",
     "parts": [
      "camera:seedcam-cam11-trackingside",
      "sound:ov-fr-a0b0b1f4",

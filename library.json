@@ -1,9 +1,10 @@
 [
  {
   "id": "cosmic-zoom",
-  "name_cn": "宇宙缩放（连续尺度推进）",
+  "name_cn": "宇宙缩放（一路推近到微观）",
   "name_en": "Cosmic zoom / Powers of Ten",
   "aliases": [
+   "宇宙缩放（连续尺度推进）",
    "宇宙缩放",
    "十的次方式推进",
    "Powers of Ten",
@@ -80,7 +81,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-super-dolly-in",
-      "name": "超级推近",
+      "name": "大幅推近（远景到特写）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-in"
      }
     ]
@@ -96,7 +97,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-through-object-in",
-      "name": "穿过物体推进",
+      "name": "穿过物体推近",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-through-object-in"
      }
     ]
@@ -327,7 +328,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam10-steadicamlead",
-      "name": "稳定器倒拍迎面",
+      "name": "迎面跟拍（倒退着拍）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam10-steadicamlead"
      },
      {
@@ -580,7 +581,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-freeze-frame",
-      "name": "定格",
+      "name": "定格（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-freeze-frame"
      },
      {
@@ -619,7 +620,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -793,7 +794,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-orbit-push",
-      "name": "环绕推近（螺旋推进）",
+      "name": "环绕推近",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-orbit-push"
      }
     ]
@@ -950,9 +951,10 @@
  },
  {
   "id": "fpv-oner",
-  "name_cn": "FPV 穿越一镜到底",
+  "name_cn": "穿越机一镜到底（FPV）",
   "name_en": "FPV fly-through one-take",
   "aliases": [
+   "FPV 穿越一镜到底",
    "穿越机一镜到底",
    "FPV 长镜头",
    "Cinewhoop 穿梭",
@@ -1028,7 +1030,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "adcam-fpv",
-      "name": "FPV 穿越机",
+      "name": "穿越机飞行（FPV）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-fpv"
      },
      {
@@ -1051,7 +1053,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-through-object-out",
-      "name": "穿过物体退出",
+      "name": "穿过物体拉远",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-through-object-out"
      }
     ]
@@ -1067,7 +1069,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-orbit-push",
-      "name": "环绕推近（螺旋推进）",
+      "name": "环绕推近",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-orbit-push"
      },
      {
@@ -1229,7 +1231,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      }
     ]
@@ -1448,7 +1450,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-whip-transition",
-      "name": "甩镜转场",
+      "name": "甩镜转场（拍出来）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-whip-transition"
      },
      {
@@ -1494,7 +1496,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-whip-transition",
-      "name": "甩镜转场",
+      "name": "甩镜转场（拍出来）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-whip-transition"
      },
      {
@@ -1890,7 +1892,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam10-steadicamlead",
-      "name": "稳定器倒拍迎面",
+      "name": "迎面跟拍（倒退着拍）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam10-steadicamlead"
      }
     ]
@@ -2120,7 +2122,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -2542,14 +2544,14 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-super-dolly-out",
-      "name": "超级拉远",
+      "name": "大幅拉远（特写到远景）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-out"
      },
      {
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-pull-rise",
-      "name": "拉升",
+      "name": "边拉远边升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
      }
     ]
@@ -2796,7 +2798,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -2969,7 +2971,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -3256,7 +3258,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -3536,7 +3538,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      }
     ]
@@ -3559,7 +3561,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -4161,14 +4163,14 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-freeze-frame",
-      "name": "定格",
+      "name": "定格（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-freeze-frame"
      },
      {
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      }
     ]
@@ -4184,7 +4186,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -4375,7 +4377,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-prd04-probeflythrough",
-      "name": "探针穿越原料",
+      "name": "探针镜头穿过原料",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-prd04-probeflythrough"
      },
      {
@@ -4574,7 +4576,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-low-angle-push",
-      "name": "低角度前推",
+      "name": "贴地推近（略仰）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-low-angle-push"
      },
      {
@@ -4588,7 +4590,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      }
     ]
@@ -4634,14 +4636,14 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam11-trackingside",
-      "name": "侧向跟拍",
+      "name": "侧面跟拍（并排走）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
      },
      {
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -4833,7 +4835,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      }
     ]
@@ -4849,7 +4851,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-motion-control",
-      "name": "机械臂运镜",
+      "name": "机械臂镜头",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-motion-control"
      },
      {
@@ -4886,7 +4888,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -4932,7 +4934,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -5103,7 +5105,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      }
     ]
@@ -5133,7 +5135,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -5156,7 +5158,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -5392,18 +5394,18 @@
    }
   ],
   "ai": {
-   "method": "提示词写明「滑动变焦」，AI 模型大多认得；要精确就在后期用关键帧模拟：给素材做缩放，同时对背景做相反的缩放（需要抠像或分层）。",
+   "method": "提示词写明「希区柯克变焦」，AI 模型大多认得；要精确就在后期用关键帧模拟：给素材做缩放，同时对背景做相反的缩放（需要抠像或分层）。",
    "segments": "1 段，5–7 秒",
    "steps": [
     "先出一张走廊 + 人的定稿图，人站在正中。",
-    "生成一段 5–7 秒的滑动变焦：提示词里写镜头后退同时变焦推近，人的大小保持不变，背景走廊被拉长。",
+    "生成一段 5–7 秒的希区柯克变焦：提示词里写镜头后退同时变焦推近，人的大小保持不变，背景走廊被拉长。",
     "检查人是否真的不变：如果人也在放大，说明模型做成了普通推镜头，重来。",
     "后期叠上机位距离和视场角的读数，帮观众读懂。"
    ],
    "prompts": [
     {
      "seg": "② 后退 + 变焦推近",
-     "cn": "希区柯克式滑动变焦，一个人站在长长的走廊中间，镜头匀速向后退的同时变焦推近，人物在画面中的大小保持不变，背景里的走廊和两侧柱子被拉长、向中间挤压，人物不动，画面稳定。",
+     "cn": "希区柯克变焦，一个人站在长长的走廊中间，镜头匀速向后退的同时变焦推近，人物在画面中的大小保持不变，背景里的走廊和两侧柱子被拉长、向中间挤压，人物不动，画面稳定。",
      "en": "A Hitchcock-style dolly zoom: a person stands in the middle of a long corridor; the camera dollies backward while zooming in at the same rate so the person stays the same size in frame, the corridor and pillars behind stretching and compressing toward the center, the person motionless, stable frame."
     },
     {
@@ -5774,7 +5776,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-low-angle-push",
-      "name": "低角度前推",
+      "name": "贴地推近（略仰）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-low-angle-push"
      }
     ]
@@ -5790,7 +5792,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-through-object-in",
-      "name": "穿过物体推进",
+      "name": "穿过物体推近",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-through-object-in"
      },
      {
@@ -6175,9 +6177,10 @@
  },
  {
   "id": "rack-focus-reveal",
-  "name_cn": "转焦揭示",
+  "name_cn": "移焦揭示（整套做法）",
   "name_en": "Rack focus reveal",
   "aliases": [
+   "转焦揭示",
    "移焦揭示",
    "焦点转移",
    "Rack focus",
@@ -6221,7 +6224,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-pull-focus-reveal",
-      "name": "焦外入场揭示",
+      "name": "移焦揭示（由虚到实）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-focus-reveal"
      },
      {
@@ -6511,7 +6514,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -6666,13 +6669,13 @@
      0,
      3
     ],
-    "what": "跟着一个穿橙色外套的人沿街往前走，镜头匀速侧向跟拍，背景是黄昏街道。",
+    "what": "跟着一个穿橙色外套的人沿街往前走，镜头匀速侧面跟拍，背景是黄昏街道。",
     "parts": [
      {
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam11-trackingside",
-      "name": "侧向跟拍",
+      "name": "侧面跟拍（并排走）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
      },
      {
@@ -6725,7 +6728,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam11-trackingside",
-      "name": "侧向跟拍",
+      "name": "侧面跟拍（并排走）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
      },
      {
@@ -6771,7 +6774,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam07-craneup",
-      "name": "升降机上升",
+      "name": "摇臂上升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam07-craneup"
      },
      {
@@ -6874,7 +6877,7 @@
    {
     "样": "顺序",
     "给": "分镜 / 剪辑",
-    "文": "0–3 秒 跟着一个穿橙色外套的人沿街往前走，镜头匀速侧向跟拍，背景是黄昏街道。 → 3–3.6 秒 镜头擦过一根前景混凝土柱子，柱面（模板接缝、拉杆孔、柱脚台阶）整屏挡满约 0.2 秒，出来已经在店里（接缝①）。 → 3.6–6 秒 店内暖光，人物在画面里的位置和大小不变，继续匀速跟走。 → 6–6.6 秒 镜头擦过他的深色外套，外套挡满画面，出来已经在天台（接缝②）。 → 6.6–10 秒 天台夜景，人继续走然后站住，镜头升起，城市灯海展开。",
+    "文": "0–3 秒 跟着一个穿橙色外套的人沿街往前走，镜头匀速侧面跟拍，背景是黄昏街道。 → 3–3.6 秒 镜头擦过一根前景混凝土柱子，柱面（模板接缝、拉杆孔、柱脚台阶）整屏挡满约 0.2 秒，出来已经在店里（接缝①）。 → 3.6–6 秒 店内暖光，人物在画面里的位置和大小不变，继续匀速跟走。 → 6–6.6 秒 镜头擦过他的深色外套，外套挡满画面，出来已经在天台（接缝②）。 → 6.6–10 秒 天台夜景，人继续走然后站住，镜头升起，城市灯海展开。",
     "出自": "本卡 timeline（示意片的秒数；有出片实例的看 cases 里原片的秒数）"
    }
   ],
@@ -6958,7 +6961,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-through-object-in",
-      "name": "穿过物体推进",
+      "name": "穿过物体推近",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-through-object-in"
      },
      {
@@ -7004,14 +7007,14 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-pull-rise",
-      "name": "拉升",
+      "name": "边拉远边升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
      },
      {
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -7188,7 +7191,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-freeze-frame",
-      "name": "定格",
+      "name": "定格（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-freeze-frame"
      },
      {
@@ -7553,7 +7556,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -7710,7 +7713,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -7763,7 +7766,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -7800,7 +7803,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -7992,7 +7995,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -8052,7 +8055,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -8245,7 +8248,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -8275,14 +8278,14 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-pull-rise",
-      "name": "拉升",
+      "name": "边拉远边升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
      },
      {
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-dji-dronie",
-      "name": "后拉升空",
+      "name": "拉远升空（无人机）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-dji-dronie"
      },
      {
@@ -8319,7 +8322,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      }
     ]
@@ -8519,7 +8522,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-super-dolly-out",
-      "name": "超级拉远",
+      "name": "大幅拉远（特写到远景）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-out"
      },
      {
@@ -8542,7 +8545,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-pull-rise",
-      "name": "拉升",
+      "name": "边拉远边升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
      },
      {
@@ -8572,7 +8575,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -8691,9 +8694,10 @@
  },
  {
   "id": "mirror-transition",
-  "name_cn": "镜面倒影换场",
+  "name_cn": "镜面倒影转场（整套做法）",
   "name_en": "Mirror / reflection transition",
   "aliases": [
+   "镜面倒影换场",
    "镜子转场",
    "穿镜换场",
    "倒影换场",
@@ -8828,7 +8832,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -9068,7 +9072,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -9256,7 +9260,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -9286,7 +9290,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -9536,7 +9540,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -9740,7 +9744,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-pull-rise",
-      "name": "拉升",
+      "name": "边拉远边升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
      },
      {
@@ -9770,7 +9774,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -10018,7 +10022,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -10288,7 +10292,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -10526,7 +10530,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-push-rise",
-      "name": "推升",
+      "name": "边推近边升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-push-rise"
      },
      {
@@ -10563,7 +10567,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -10809,7 +10813,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -11063,7 +11067,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -11169,9 +11173,10 @@
  },
  {
   "id": "before-after-wipe",
-  "name_cn": "前后对比划屏",
+  "name_cn": "前后对比划像（整套做法）",
   "name_en": "Before / after wipe reveal",
   "aliases": [
+   "前后对比划屏",
    "前后对比",
    "划屏对比",
    "滑块对比",
@@ -11306,7 +11311,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -11517,7 +11522,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-pull-rise",
-      "name": "拉升",
+      "name": "边拉远边升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
      },
      {
@@ -11561,7 +11566,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -11854,7 +11859,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -12131,7 +12136,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -12327,7 +12332,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-pull-rise",
-      "name": "拉升",
+      "name": "边拉远边升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
      },
      {
@@ -12364,7 +12369,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-dji-dronie",
-      "name": "后拉升空",
+      "name": "拉远升空（无人机）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-dji-dronie"
      },
      {
@@ -12408,7 +12413,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -12522,9 +12527,10 @@
  },
  {
   "id": "text-mask-reveal",
-  "name_cn": "大字透出画面",
+  "name_cn": "镂空字透出画面（整套做法）",
   "name_en": "Text mask reveal",
   "aliases": [
+   "大字透出画面",
    "文字遮罩开场",
    "镂空字开场",
    "Zoom-through text",
@@ -12575,7 +12581,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -12621,7 +12627,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-super-dolly-in",
-      "name": "超级推近",
+      "name": "大幅推近（远景到特写）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-in"
      },
      {
@@ -12831,14 +12837,14 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-overhead-spin-rise",
-      "name": "俯视旋转上升",
+      "name": "顶拍旋转上升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-overhead-spin-rise"
      },
      {
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-dji-helix",
-      "name": "螺旋上升",
+      "name": "环绕上升（螺旋）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-dji-helix"
      },
      {
@@ -12891,7 +12897,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -13177,7 +13183,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -13398,7 +13404,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-super-dolly-in",
-      "name": "超级推近",
+      "name": "大幅推近（远景到特写）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-in"
      },
      {
@@ -13613,7 +13619,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-super-dolly-out",
-      "name": "超级拉远",
+      "name": "大幅拉远（特写到远景）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-out"
      },
      {
@@ -14622,7 +14628,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam11-trackingside",
-      "name": "侧向跟拍",
+      "name": "侧面跟拍（并排走）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
      },
      {
@@ -14696,7 +14702,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -14956,7 +14962,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -15141,7 +15147,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-pull-rise",
-      "name": "拉升",
+      "name": "边拉远边升",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-pull-rise"
      },
      {
@@ -15229,7 +15235,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -15481,7 +15487,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -16564,7 +16570,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "tf-fade-in-out",
-      "name": "淡入 / 淡出",
+      "name": "淡入淡出",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-fade-in-out"
      },
      {
@@ -16744,7 +16750,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-hf-super-dolly-out",
-      "name": "超级拉远",
+      "name": "大幅拉远（特写到远景）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-hf-super-dolly-out"
      },
      {
@@ -16758,7 +16764,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      },
      {
@@ -16781,7 +16787,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam10-steadicamlead",
-      "name": "稳定器倒拍迎面",
+      "name": "迎面跟拍（倒退着拍）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam10-steadicamlead"
      },
      {
@@ -16795,7 +16801,7 @@
       "lib": "fx",
       "lib_name": "转场特效库",
       "id": "fx-speed-ramp",
-      "name": "变速（速度坡）",
+      "name": "变速（后期做）",
       "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#fx-speed-ramp"
      }
     ]
@@ -16811,7 +16817,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-obj11-tiltuptall",
-      "name": "仰摇显高",
+      "name": "上摇显高",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj11-tiltuptall"
      },
      {
@@ -16834,7 +16840,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-low-angle-spin",
-      "name": "仰拍转圈",
+      "name": "仰拍环绕",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-low-angle-spin"
      },
      {
@@ -17050,7 +17056,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam11-trackingside",
-      "name": "侧向跟拍",
+      "name": "侧面跟拍（并排走）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
      },
      {
@@ -17094,7 +17100,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam10-steadicamlead",
-      "name": "稳定器倒拍迎面",
+      "name": "迎面跟拍（倒退着拍）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam10-steadicamlead"
      }
     ]
@@ -17110,7 +17116,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "cm-orbit-push",
-      "name": "环绕推近（螺旋推进）",
+      "name": "环绕推近",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#cm-orbit-push"
      },
      {
@@ -17331,7 +17337,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam11-trackingside",
-      "name": "侧向跟拍",
+      "name": "侧面跟拍（并排走）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
      },
      {
@@ -17368,7 +17374,7 @@
       "lib": "camera",
       "lib_name": "运镜库",
       "id": "seedcam-cam11-trackingside",
-      "name": "侧向跟拍",
+      "name": "侧面跟拍（并排走）",
       "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-cam11-trackingside"
      },
      {
