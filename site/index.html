@@ -43,6 +43,7 @@ main{padding:14px 16px 60px;max-width:1400px;margin:0 auto}
 .cols{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;margin-top:10px}
 @media(max-width:820px){.cols{grid-template-columns:1fr}}
 .vid{position:sticky;top:0}
+.nodemo{position:absolute;inset:0;padding:22% 9% 0;color:#aab;font-size:13px;line-height:1.7}
 .vid video{width:100%;border-radius:10px;background:#000;display:block}
 .note{color:var(--dim);font-size:12px;margin-top:6px}
 .lead{font-size:15.5px;font-weight:600;margin:4px 0 8px}
@@ -106,10 +107,10 @@ function match(e){const q=$('#q').value.trim().toLowerCase();
   if(!q)return true;const s=JSON.stringify(e).toLowerCase();return q.split(/\s+/).every(w=>s.includes(w));}
 function mini(e){const d=e.timeline[e.timeline.length-1].t[1];return `<div class="mini">${e.timeline.map(s=>`<i style="flex:${s.t[1]-s.t[0]}"></i>`).join('')}</div>`;}
 function drawGrid(){const list=L.filter(match);$('#count').textContent=`${list.length} / ${L.length} 条`;
-  $('#grid').innerHTML=list.map(e=>`<div class="card" data-id="${e.id}"><div class="pv"><img src="${e.demo.poster}" alt="" loading="lazy"><span class="lv">${esc([].concat(e.origin||[]).join(' / '))} · ${esc(e.level)} · ${esc(e.duration)}</span></div>
+  $('#grid').innerHTML=list.map(e=>`<div class="card" data-id="${e.id}"><div class="pv">${e.demo.poster?`<img src="${e.demo.poster}" alt="" loading="lazy">`:`<div class="nodemo">${esc(e.oneliner)}<br><br>没有示意片，点开看真片</div>`}<span class="lv">${esc([].concat(e.origin||[]).join(' / '))} · ${esc(e.level)} · ${esc(e.duration)}</span></div>
    <div class="b"><div class="t">${esc(e.name_cn)}</div><div class="e">${esc(e.name_en)}</div><div class="s">${esc(e.oneliner)}</div>${mini(e)}</div></div>`).join('');
   document.querySelectorAll('.card').forEach(c=>{const e=L.find(x=>x.id===c.dataset.id);c.onclick=()=>open(e.id);
-    c.onmouseenter=()=>{if(c.querySelector('video'))return;const v=document.createElement('video');v.src=e.demo.video;v.muted=true;v.loop=true;v.playsInline=true;c.querySelector('.pv').appendChild(v);v.play().catch(()=>{});};
+    c.onmouseenter=()=>{if(!e.demo.video||c.querySelector('video'))return;const v=document.createElement('video');v.src=e.demo.video;v.muted=true;v.loop=true;v.playsInline=true;c.querySelector('.pv').appendChild(v);v.play().catch(()=>{});};
     c.onmouseleave=()=>{const v=c.querySelector('video');if(v)v.remove();};});
 }
 function chip(p){const tag=p.url?'a':'span';return `<${tag} class="chip ${p.lib}" ${p.url?`href="${esc(p.url)}" target="_blank" rel="noopener"`:''} title="${esc(p.lib_name)}${p.id?' · '+esc(p.id):''}"><small>${LIBN[p.lib]}</small>${esc(p.name)}</${tag}>`;}
@@ -119,7 +120,7 @@ function open(id){const e=L.find(x=>x.id===id);if(!e)return;
   const a=e.ai;
   $('#box').innerHTML=`<button class="x" onclick="closeD()">关闭</button>
   <h2>${esc(e.name_cn)}</h2><div class="en">${esc(e.name_en)} · 作用：${esc([].concat(e.role||[]).join('、'))} · 主角：${esc([].concat(e.subject||[]).join('、'))} · 出处：${esc([].concat(e.origin||[]).join(' / '))} · ${esc(e.level)} · ${esc(e.duration)} · 也叫：${e.aliases.map(esc).join('、')}</div>
-  <div class="cols"><div><div class="vid"><video id="dv" src="${e.demo.video}" controls muted loop playsinline autoplay></video><div class="note">${esc(e.demo.note)}。点右边时间轴的某一段，视频跳到那一段。</div></div></div>
+  <div class="cols"><div><div class="vid">${e.demo.video?`<video id="dv" src="${e.demo.video}" controls muted loop playsinline autoplay></video><div class="note">${esc(e.demo.note)}。点右边时间轴的某一段，视频跳到那一段。</div>`:`<div class="note">这张没有示意片，看真片（秒数写在下面）：</div>${e.refs.map(r=>`<div class="row"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="note">${esc(r.note)}</div></div>`).join('')}`}</div></div>
   <div>
    <div class="lead">${esc(e.oneliner)}</div>
    ${e.say&&e.say.length?`<div class="row"><b>大白话怎么说</b>${e.say.map(esc).join(' ')}</div>`:''}
@@ -146,8 +147,8 @@ function open(id){const e=L.find(x=>x.id===id);if(!e)return;
   </div></div>`;
   $('#dlg').classList.add('on');document.body.style.overflow='hidden';$('#dlg').scrollTop=0;
   const v=$('#dv');
-  document.querySelectorAll('.seg').forEach(s=>s.onclick=ev=>{if(ev.target.closest('a'))return;v.currentTime=+s.dataset.t;v.play();});
-  v.ontimeupdate=()=>{document.querySelectorAll('.seg').forEach(s=>{const sg=e.timeline[+s.dataset.i];s.classList.toggle('on',v.currentTime>=sg.t[0]&&v.currentTime<sg.t[1]);});};
+  if(v)document.querySelectorAll('.seg').forEach(s=>s.onclick=ev=>{if(ev.target.closest('a'))return;v.currentTime=+s.dataset.t;v.play();});
+  if(v)v.ontimeupdate=()=>{document.querySelectorAll('.seg').forEach(s=>{const sg=e.timeline[+s.dataset.i];s.classList.toggle('on',v.currentTime>=sg.t[0]&&v.currentTime<sg.t[1]);});};
   document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{const t=b.parentElement.firstChild.textContent;navigator.clipboard.writeText(t);b.textContent='已复制';setTimeout(()=>b.textContent='复制',1200);});
   document.querySelectorAll('.rel span').forEach(s=>s.onclick=()=>open(s.dataset.r));
 }
