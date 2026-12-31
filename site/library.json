@@ -13343,9 +13343,9 @@
      {
       "lib": "fx",
       "lib_name": "转场特效库",
-      "id": "tf-window-slices",
-      "name": "窗格切换",
-      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-window-slices"
+      "id": "tf-slice-wipe",
+      "name": "百叶窗划像",
+      "url": "https://lixiaoshu125-lgtm.github.io/transition-fx-library/#tf-slice-wipe"
      },
      {
       "lib": "fx",
@@ -13521,7 +13521,7 @@
   ],
   "status": {
    "短": "零件 11 张都连得上｜有示意片（代码画的）｜没验过",
-   "零件": "零件 11 张（运镜 2、转场 5、声音 4）都连得上；其中 2 张在零件库里有验过的记录",
+   "零件": "零件 11 张（运镜 2、转场 5、声音 4）都连得上；其中 3 张在零件库里有验过的记录",
    "示意片": "示意片：有（代码画的示意，不是成片样子）",
    "验过没": "没进过「有卡对没卡」的考试；提示词没在视频模型上试过"
   },
@@ -16816,9 +16816,9 @@
      {
       "lib": "camera",
       "lib_name": "运镜库",
-      "id": "seedcam-obj11-tiltuptall",
-      "name": "上摇显高",
-      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#seedcam-obj11-tiltuptall"
+      "id": "adcam-tilt",
+      "name": "上下摇",
+      "url": "https://lixiaoshu125-lgtm.github.io/camera-move-library/#adcam-tilt"
      },
      {
       "lib": "camera",
@@ -16965,7 +16965,7 @@
   ],
   "status": {
    "短": "零件 13 张都连得上｜有示意片（代码画的）｜别人出过片、自家没试",
-   "零件": "零件 13 张（运镜 9、转场 1、声音 3）都连得上；其中 2 张在零件库里有验过的记录",
+   "零件": "零件 13 张（运镜 9、转场 1、声音 3）都连得上；其中 3 张在零件库里有验过的记录",
    "示意片": "示意片：有（代码画的示意，不是成片样子）",
    "验过没": "没进过「有卡对没卡」的考试；提示词没在视频模型上试过；出片实例 《请慢一点》（博主公开了提示词的 45 秒二维手绘 AI 短片）：博主出片验证过，自家没试过"
   },

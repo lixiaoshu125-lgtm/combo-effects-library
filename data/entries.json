@@ -9084,7 +9084,7 @@
     ],
     "what": "4×6 网格，每格一款配色的鞋（统一 3/4 视角）在轻微地动；格子按节拍从左上到右下对角线一波波亮起。",
     "parts": [
-     "fx:tf-window-slices",
+     "fx:tf-slice-wipe",
      "fx:fx-split-screen",
      "sound:own-b9f38faa"
     ]
@@ -11180,7 +11180,7 @@
     ],
     "what": "×1000：镜头仰起来看楼，楼一节节往上长，有的变旧、倒下（往画面两边倒，别压主角），原位再冒出新楼。原片只看得出楼在变高，倒塌和新楼没出来，见翻车点。",
     "parts": [
-     "camera:seedcam-obj11-tiltuptall",
+     "camera:adcam-tilt",
      "camera:cm-motion-timelapse"
     ]
    },
